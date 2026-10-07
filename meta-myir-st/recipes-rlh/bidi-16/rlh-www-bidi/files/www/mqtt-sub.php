@@ -7,7 +7,7 @@ $cookie_lifetime = 600; // 10 minutes
 session_set_cookie_params([
     'lifetime' => $cookie_lifetime,
     'path' => '/',
-    'secure' => isset($_SERVER['HTTPS']),  // true if HTTPS
+    'secure' => isset($_SERVER['HTTPS']),
     'httponly' => true,
     'samesite' => 'Lax'
 ]);
@@ -23,22 +23,18 @@ setcookie(session_name(), session_id(), [
     'samesite' => 'Lax'
 ]);
 
-// If the user is not logged in redirect to the login page...
 if (!isset($_SESSION['loggedin'])) {
     header('Location: login.php');
     exit();
 }
 
-if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview page
+if ($_SESSION['id'] == 2) {
     header('Location: overview.php');
     exit();
 }
 
-
-// Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
-    // If there is an error with the connection, stop the script and display the error.
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
@@ -47,35 +43,42 @@ $subscriber_count_query = "SELECT COUNT(*) as count FROM mqtt_publisher_status W
 $subscriber_count_result = mysqli_query($con, $subscriber_count_query);
 $subscriber_count = mysqli_fetch_assoc($subscriber_count_result)['count'] ?? 0;
 
-// Fetch all allowed IPs from the database
-$query = "SELECT ip FROM sub_allowed_ip";
-$result = mysqli_query($con, $query);
-$allowed_ips = [];
-if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $allowed_ips[] = $row['ip'];
-    }
-} else {
-    // Debugging: Check if query executed successfully
-    echo "Error fetching data from allowed_ip table: " . mysqli_error($con);
-}
-
+// Fetch configuration
 $query1 = "SELECT * FROM mqtt_sub_conf";
 $results1 = mysqli_query($con, $query1);
 $row1 = mysqli_fetch_assoc($results1);
-// put sql info in variables
-$enable    = $row1['enable'];
-$broker    = $row1['broker'];
-$port      = $row1['port']; 
-$client_id = $row1['client_id']; 
-$login     = $row1['login']; 
-$username  = $row1['username'];
-$password  = $row1['password'];
-$tls       = $row1['tls'];
-$qos       = $row1['qos'];
-$topic     = $row1['topic'];
-//$msg       = $row1['msg'];
-$connection= $row1['connection'];
+
+// General settings
+$enable    = $row1['enable'] ?? 0;
+$broker    = $row1['broker'] ?? '';
+$port      = $row1['port'] ?? 1883;
+$client_id = $row1['client_id'] ?? '';
+$login     = $row1['login'] ?? 0;
+$username  = $row1['username'] ?? '';
+$password  = $row1['password'] ?? '';
+$tls       = $row1['tls'] ?? 0;
+$qos       = $row1['qos'] ?? 0;
+$topic     = $row1['topic'] ?? '';
+$connection= $row1['connection'] ?? '';
+
+// AWS settings
+$broker_type     = $row1['broker_type'] ?? 'general';
+$aws_endpoint    = $row1['aws_endpoint'] ?? '';
+$aws_region      = $row1['aws_region'] ?? '';
+$aws_thing_name  = $row1['aws_thing_name'] ?? '';
+$aws_client_cert = $row1['aws_client_cert'] ?? '';
+$aws_private_key = $row1['aws_private_key'] ?? '';
+$aws_ca_cert     = $row1['aws_ca_cert'] ?? '';
+
+// ----- NEW: Azure settings -----
+$azure_iot_hostname        = $row1['azure_iot_hostname'] ?? '';
+$azure_device_id           = $row1['azure_device_id'] ?? '';
+$azure_sas_token           = $row1['azure_sas_token'] ?? '';
+$azure_eventgrid_namespace = $row1['azure_eventgrid_namespace'] ?? '';
+$azure_eventgrid_client_id = $row1['azure_eventgrid_client_id'] ?? '';
+$azure_eventgrid_client_cert = $row1['azure_eventgrid_client_cert'] ?? '';
+$azure_eventgrid_private_key = $row1['azure_eventgrid_private_key'] ?? '';
+$azure_eventgrid_ca_cert     = $row1['azure_eventgrid_ca_cert'] ?? '';
 
 $checked1 = ($enable == 1) ? 'checked="checked"' : '';
 $checked2 = ($login == 1) ? 'checked="checked"' : '';
@@ -88,30 +91,48 @@ switch ($qos) {
     case 2:  $chosen6 = 'selected="selected"'; break;
 }
 
-//$chosen7 = $chosen8 = '';
-//switch ($msg) {
-//    case 0:  $chosen7 = 'selected="selected"'; break;
-//    case 1:  $chosen8 = 'selected="selected"'; break;
-//}
-
-?>
-
-<?php
-    function statusMessage($file, $name) {
-        if (file_exists($file)) {
-            return "<span style='color: green;'>** $name is present</span>";
-        } else {
-            return "<span style='color: red;'>* $name is not present</span>";
-        }
+// Helper: status message for general CA cert
+function statusMessage($file, $name) {
+    if (file_exists($file)) {
+        return "<span style='color: green;'>** $name is present</span>";
+    } else {
+        return "<span style='color: red;'>* $name is not present</span>";
     }
-    
-    $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/ca.crt', 'CA certificate');
-    //$client_certs_presence = statusMessage('/etc/ssl/mqtt/certs/client.crt', 'Client certificate');
-    //$client_key_presence = statusMessage('/etc/ssl/mqtt/certs/client.key', 'Client key');
+}
+
+$ca_crt_path = '/etc/ssl/mqtt/certs/ca.crt';
+$ca_crt_exists = file_exists($ca_crt_path);
+
+// AWS certificate checks
+$aws_dir = '/etc/ssl/mqtt/certs/aws/';
+$aws_client_cert_path = $aws_dir . 'client.crt';
+$aws_private_key_path = $aws_dir . 'client.key';
+$aws_ca_cert_path     = $aws_dir . 'root-CA.crt';
+
+$client_cert_exists = file_exists($aws_client_cert_path);
+$private_key_exists = file_exists($aws_private_key_path);
+$ca_cert_exists     = file_exists($aws_ca_cert_path);
+
+// Azure Event Grid certificate checks (same paths used in backend)
+$azure_eg_dir = '/etc/ssl/mqtt/certs/azure/';
+$azure_eg_client_cert_path = $azure_eg_dir . 'client.crt';
+$azure_eg_private_key_path = $azure_eg_dir . 'client.key';
+$azure_eg_ca_cert_path     = $azure_eg_dir . 'root-CA.crt';
+
+$azure_eg_client_cert_exists = file_exists($azure_eg_client_cert_path);
+$azure_eg_private_key_exists = file_exists($azure_eg_private_key_path);
+$azure_eg_ca_cert_exists     = file_exists($azure_eg_ca_cert_path);
+
+// Determine if TLS should be checked for AWS (preserve value)
+$aws_tls_checked = ($tls == 1) ? 'checked="checked"' : '';
+// For AWS we force TLS on, but we can leave it to the user's saved preference.
+// We'll make it checked by default if not set.
+if (empty($aws_tls_checked) && $broker_type == 'aws') {
+    $aws_tls_checked = 'checked="checked"';
+}
+
+require '_assets/includes/head-include.php'; 
 ?>
-
-<?php require '_assets/includes/head-include.php'; ?>
-
 <title>MQTT Subscriber</title>
 </head>
 <body class="bg-light">
@@ -120,34 +141,18 @@ switch ($qos) {
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="mb-0">MQTT Subscriber</h2>
-                <!--
-                <a href="mqtt-publisher-status.php" class="btn btn-info btn-lg">
-                    <i class="fas fa-chart-line"></i> Publisher Status
-                    <?php if ($subscriber_count > 0): ?>
-                        <span class="badge badge-light"><?php echo $subscriber_count; ?> online</span>
-                    <?php endif; ?>
-                </a>
-                -->
+                <h2 class="mb-0">MQTT Subscriber
+                    <!-- Help link to manual -->
+                    <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
+                        <i class="fas fa-question-circle"></i> Help
+                    </a>
+                </h2>
             </div>
-            <!--
-            <div id="connect_status" style="display: none;">
-                <?php 
-                    if ($connection == 1) {
-                        echo '<span style="color: green;">Broker is connected.</span>';
-                    } else {
-                        echo '<span style="color: red;">Broker is disconnected.</span>';
-                    }
-                ?>
-            </div>
-            -->
-            <div id="app_log" class="success_message" style="display: none;">
-            </div>
+            
             <div id="error_message_mqtt_sub" class="error_message">
                 <p>
                     <?php 
-                        $error_message_mqtt_sub = $_SESSION['error_message'];
-                        echo $error_message_mqtt_sub;
+                        echo $_SESSION['error_message'] ?? '';
                         unset($_SESSION['error_message']);
                     ?>
                 </p>
@@ -155,113 +160,411 @@ switch ($qos) {
             <div id="success_message_mqtt_sub" class="success_message">
                 <p>
                     <?php 
-                        $success_message_mqtt_sub = $_SESSION['success_message'];
-                        echo $success_message_mqtt_sub;
+                        echo $_SESSION['success_message'] ?? '';
                         unset($_SESSION['success_message']);
                     ?>
                 </p>
             </div>
-            <!-- form -->
+
             <div class="card mb-4">
                 <div class="card-body">
-                    <form action="_assets/admin/admin-mqtt-sub.php"  method="post">
-                        <!-- first section -->
+                    <form action="_assets/admin/admin-mqtt-sub.php" method="post" enctype="multipart/form-data">
+                        <!-- Enable checkbox -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2"></div>
                             <div class="col-sm-10">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="mqtt_sub_enable" name="mqtt_sub_enable" <?php echo $checked1; ?>>
-                                    <label class="form-check-label">
-                                        Enable MQTT Subscriber 
-                                    </label>
+                                    <label class="form-check-label">Enable MQTT Subscriber</label>
                                 </div>
                             </div>
                         </div>
-                        
+						
+                        <!-- Broker Type Dropdown -->
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Broker IP:</label>
+                            <label class="col-sm-2 col-form-label">Broker Type:</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="broker_address" name="broker_address" value="<?php echo $broker; ?>" maxlength="50">
-                                <small id="ip_error" class="text-danger" style="display:none;">Please enter a valid IP address.</small>
+                                <select class="form-control default_select"  id="broker_type" name="broker_type">
+                                    <option value="general" <?php echo ($broker_type == 'general') ? 'selected' : ''; ?>>General MQTT Broker</option>
+                                    <option value="aws" <?php echo ($broker_type == 'aws') ? 'selected' : ''; ?>>AWS IoT Core</option>
+                                    <option value="azure_iot" <?php echo ($broker_type == 'azure_iot') ? 'selected' : ''; ?>>Azure IoT Hub</option>
+                                    <option value="azure_eventgrid" <?php echo ($broker_type == 'azure_eventgrid') ? 'selected' : ''; ?>>Azure Event Grid MQTT</option>
+                                </select>
                             </div>
                         </div>
                         
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Port:</label>
-                            <div class="col-sm-10">
-                                <input type="number" class="form-control" id="mqtt_sub_port" name="mqtt_sub_port" value="<?php echo $port; ?>" min="0" max="65535">
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Subscriber Unique ID:</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" id="client_id" name="client_id" maxlength="50" value="<?php echo $client_id; ?>" placeholder="Enter subscriber unique ID">
-                            </div>
-                        </div>
-                        <hr>                        
-                        
-                        <div class="form-group row mb-0">
-                            <div class="col-sm-2"></div>
-                            <div class="col-sm-10">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="mqtt_login" name="mqtt_login" <?php echo $checked2; ?>>
-                                    <label class="form-check-label">
-                                        Login Broker 
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div id="login">
+                        <!-- ===== GENERAL MQTT SETTINGS ===== -->
+                        <div id="general-settings">
                             <div class="form-group row">
-                                <label class="col-sm-2 col-form-label">Username:</label>
+                                <label class="col-sm-2 col-form-label">Broker IP:</label>
                                 <div class="col-sm-10">
-                                    <input type="text" class="form-control" id="login_username" name="login_username" maxlength="50" value="<?php echo $username; ?>" placeholder="Enter username">
+                                    <input type="text" class="form-control" id="broker_address" name="broker_address" value="<?php echo $broker; ?>" maxlength="50">
+                                    <small id="ip_error" class="text-danger" style="display:none;">Please enter a valid IP address.</small>
                                 </div>
                             </div>
                             
                             <div class="form-group row">
-                                <label class="col-sm-2 col-form-label">Password:</label>
+                                <label class="col-sm-2 col-form-label">Port:</label>
                                 <div class="col-sm-10">
-                                    <input type="text" class="form-control" id="login_password" name="login_password" maxlength="240" value="<?php echo $password; ?>" placeholder="Enter Password">
+                                    <input type="number" class="form-control" id="mqtt_sub_port" name="mqtt_sub_port" value="<?php echo $port; ?>" min="0" max="65535">
                                 </div>
                             </div>
-                        </div>
-                        <hr>
-                        
-                        <div class="form-group row mb-0">
-                            <div class="col-sm-2"></div>
-                            <div class="col-sm-10">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="mqtt_tls_enable" name="mqtt_tls_enable" <?php echo $checked3; ?>>
-                                    <label class="form-check-label">
-                                        Enable MQTT TLS 
-                                    </label>
+                            
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Subscriber Unique ID:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="client_id" name="client_id" maxlength="50" value="<?php echo $client_id; ?>" placeholder="Enter subscriber unique ID">
                                 </div>
                             </div>
-                        </div>
-                        <div id="certificate">
+                            <hr>                        
+                            
                             <div class="form-group row mb-0">
-                                <div class="col-sm-2"> <label>CA Certificate:</label> </div>
-                                <div class="col-sm-10"> <label> <?php echo $ca_crt_presence; ?> </label> </div>
-                            
                                 <div class="col-sm-2"></div>
-                                <div class="col-sm-10 alert alert-warning alert-dismissible" style="max-width: 800px;">
-                                    For self-signed certificates, the MQTT broker's certificate must include the broker's IP in the SAN field.  
-                                    Download <code>ca.crt/ca.key/broker-server.cnf</code> from the  
-                                    <a href="certificates.php" class="alert-link">Certificates Page</a>  
-                                    and generate <code>server.crt</code> using the <a href="#" id="toggleCommands" class="alert-link">following commands</a>:  
-                                    <pre id="commandBlock" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; display: none;">openssl genrsa -out server.key 2048 <br>openssl req -new -sha256 -key server.key -out server.csr -config server.cnf <br>openssl x509 -req -days 36500 -sha256 -CA ca.crt -CAkey ca.key -CAserial ca.srl -CAcreateserial -in server.csr -out server.crt -extensions req_ext -extfile broker-server.cnf</pre>
-                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                        <span aria-hidden="true">×</span>
-                                    </button>
-                                </div> 
-                            </div>    
+                                <div class="col-sm-10">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mqtt_login" name="mqtt_login" <?php echo $checked2; ?>>
+                                        <label class="form-check-label">Login Broker</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="login">
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Username:</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="login_username" name="login_username" maxlength="50" value="<?php echo $username; ?>" placeholder="Enter username">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">Password:</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="login_password" name="login_password" maxlength="240" value="<?php echo $password; ?>" placeholder="Enter Password">
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            
+                            <!-- TLS checkbox for General (no name, only for UI) -->
+                            <div class="form-group row mb-0">
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable_general" <?php echo $checked3; ?>>
+                                        <label class="form-check-label">Enable MQTT TLS</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="certificate">
+                                <!-- CA Certificate upload (same design as AWS) -->
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label">CA Certificate:</label>
+                                    <div class="col-sm-10">
+                                        <?php if ($ca_crt_exists): ?>
+                                            <span style="color: green;">✔ Available</span>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('general_ca_upload')">Replace</button>
+                                            <div id="general_ca_upload" style="display:none; margin-top:5px;">
+                                                <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                                <small class="form-text text-muted">Upload a new CA certificate (PEM).</small>
+                                            </div>
+                                        <?php else: ?>
+                                            <span style="color: red;">✘ Not available</span>
+                                            <div style="margin-top:5px;">
+                                                <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                                <small class="form-text text-muted">Upload CA certificate (PEM).</small>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            
+                                <!-- Keep the existing alert with instructions for self-signed certificates -->
+                                <div class="form-group row">
+                                    <div class="col-sm-2"></div>
+                                    <div class="col-sm-10 alert alert-info alert-dismissible" style="max-width: 800px; border-left: 4px solid #17a2b8;">
+                                        <strong><i class="fas fa-info-circle"></i> TLS Certificate Setup</strong>
+                                        <p class="mt-2 mb-1">
+                                            To enable TLS, upload your MQTT broker's <code>ca.crt</code> certificate file using the 
+                                            <a href="certificates.php" class="alert-link"><strong>Certificates Page</strong></a>.
+                                        </p>
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                        </div> <!-- end general-settings -->
+                        
+                        <!-- ===== AWS IOT CORE SETTINGS ===== -->
+                        <div id="aws-settings" style="display:none;">
+                            <!-- AWS IoT Core Setup Guide -->
+                            <div class="form-group row">
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10">
+                                    <div class="alert alert-light border" style="border-left: 4px solid #ff9900 !important; background: #fafafa; border-radius: 4px;">
+                                        <div class="d-flex align-items-start">
+                                            <div class="mr-3" style="font-size: 2rem; color: #ff9900; line-height: 1;">
+                                                <i class="fab fa-aws"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-2" style="color: #232f3e; font-weight: 600;">AWS IoT Core Setup</h6>
+                                                <div class="row small">
+                                                    <div class="col-md-12">
+                                                        <span class="badge badge-secondary mr-1">1</span> Create a Thing in AWS console and get endpoint<br>
+                                                        <span class="badge badge-secondary mr-1">2</span> Download certificates (client.crt, client.key, root-CA.crt)<br>
+                                                        <span class="badge badge-secondary mr-1">3</span> Upload certificates & enter endpoint/region/thing name<br>
+                                                        <span class="badge badge-success mr-1">✓</span> Save to connect
+                                                    </div>
+                                                </div>
+                                                <div class="mt-1">
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-external-link-alt"></i> 
+                                                        <a href="https://docs.aws.amazon.com/iot/latest/developerguide/iot-gs.html" target="_blank" class="text-primary">AWS IoT Core Documentation</a>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">AWS Endpoint:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="aws_endpoint" name="aws_endpoint" value="<?php echo $aws_endpoint; ?>" placeholder="e.g., a1b2c3d4e5f6-ats.iot.us-east-1.amazonaws.com">
+                                    <small class="form-text text-muted">Your AWS IoT Core endpoint (found in the AWS IoT console).</small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Region:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="aws_region" name="aws_region" value="<?php echo $aws_region; ?>" placeholder="e.g., us-east-1">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Thing Name (Client ID):</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="aws_thing_name" name="aws_thing_name" value="<?php echo $aws_thing_name; ?>" placeholder="Your AWS IoT thing name">
+                                </div>
+                            </div>
+                            
+                            <!-- Client Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Client Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($client_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('client_cert_upload')">Replace</button>
+                                        <div id="client_cert_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_client_cert_file" accept=".crt,.pem">
+                                            <small class="form-text text-muted">Upload a new client certificate (PEM format).</small>
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <div style="margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_client_cert_file" accept=".crt,.pem">
+                                            <small class="form-text text-muted">Upload client certificate (PEM).</small>
+                                        </div>
+                                    <?php endif; ?>
+                                    <input type="hidden" name="aws_client_cert" value="<?php echo $aws_client_cert_path; ?>">
+                                </div>
+                            </div>
+                            
+                            <!-- Private Key -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Private Key:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($private_key_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('private_key_upload')">Replace</button>
+                                        <div id="private_key_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_private_key_file" accept=".key,.pem">
+                                            <small class="form-text text-muted">Upload a new private key (PEM).</small>
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <div style="margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_private_key_file" accept=".key,.pem">
+                                            <small class="form-text text-muted">Upload private key (PEM).</small>
+                                        </div>
+                                    <?php endif; ?>
+                                    <input type="hidden" name="aws_private_key" value="<?php echo $aws_private_key_path; ?>">
+                                </div>
+                            </div>
+                            
+                            <!-- Root CA Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Root CA Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($ca_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('ca_cert_upload')">Replace</button>
+                                        <div id="ca_cert_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_ca_cert_file" accept=".crt,.pem">
+                                            <small class="form-text text-muted">Upload a new root CA certificate (PEM).</small>
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <div style="margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="aws_ca_cert_file" accept=".crt,.pem">
+                                            <small class="form-text text-muted">Upload root CA certificate (PEM).</small>
+                                        </div>
+                                    <?php endif; ?>
+                                    <input type="hidden" name="aws_ca_cert" value="<?php echo $aws_ca_cert_path; ?>">
+                                </div>
+                            </div>
+                            
+                            <!-- TLS checkbox for AWS (no name, only UI) -->
+                            <div class="form-group row mb-0">
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable_aws" <?php echo $aws_tls_checked; ?>>
+                                        <label class="form-check-label">Enable TLS (required for AWS IoT Core)</label>
+                                    </div>
+                                    <small class="form-text text-muted">AWS IoT Core requires TLS. Keep this checked.</small>
+                                </div>
+                            </div>
+                            <hr>
+                        </div> <!-- end aws-settings -->
+
+                        <!-- ===== AZURE IOT HUB SETTINGS ===== -->
+                        <div id="azure-iot-settings" style="display:none;">
+                            <div class="alert alert-info" style="border-left:4px solid #0078d4;">
+                                <i class="fab fa-microsoft"></i> <strong>Azure IoT Hub</strong><br>
+                                Use <a href="https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-mqtt-support" target="_blank">MQTT support in IoT Hub</a>.
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">IoT Hub Hostname:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_iot_hostname" name="azure_iot_hostname"
+                                           value="<?php echo htmlspecialchars($azure_iot_hostname); ?>" placeholder="your-hub.azure-devices.net">
+                                    <small class="form-text text-muted">Found in the Azure portal → IoT Hub → Overview.</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Device ID:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_device_id" name="azure_device_id"
+                                           value="<?php echo htmlspecialchars($azure_device_id); ?>" placeholder="my-device">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">SAS Token:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_sas_token" name="azure_sas_token"
+                                           value="<?php echo htmlspecialchars($azure_sas_token); ?>" placeholder="SharedAccessSignature sr=...">
+                                    <small class="form-text text-muted">
+                                        Generate with 
+                                        <code>az iot hub generate-sas-token --device-id &lt;device&gt; --hub-name &lt;hub&gt;</code>
+                                        or from the Azure portal.
+                                    </small>
+                                </div>
+                            </div>
+                            <!-- TLS always enabled (no checkbox, handled by JS) -->
+                            <!-- CA certificate upload (same as general) -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">CA Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($ca_crt_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_iot_ca_upload')">Replace</button>
+                                        <div id="azure_iot_ca_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <small class="form-text text-muted">Upload the Baltimore CyberTrust Root or DigiCert Global Root (PEM).</small>
+                                </div>
+                            </div>
+                            <hr>
+                        </div>
+
+                        <!-- ===== AZURE EVENT GRID MQTT SETTINGS ===== -->
+                        <div id="azure-eventgrid-settings" style="display:none;">
+                            <div class="alert alert-info" style="border-left:4px solid #0078d4;">
+                                <i class="fab fa-microsoft"></i> <strong>Azure Event Grid MQTT</strong><br>
+                                Uses <strong>X.509 client certificates</strong> (mTLS). Follow the 
+                                <a href="https://learn.microsoft.com/en-us/azure/event-grid/mqtt-publish-and-subscribe-portal" target="_blank">official guide</a>.
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Namespace Hostname:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_eventgrid_namespace" name="azure_eventgrid_namespace"
+                                           value="<?php echo htmlspecialchars($azure_eventgrid_namespace); ?>" placeholder="your-namespace.region-1.ts.eventgrid.azure.net">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Client ID:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_eventgrid_client_id" name="azure_eventgrid_client_id"
+                                           value="<?php echo htmlspecialchars($azure_eventgrid_client_id); ?>" placeholder="my-mqtt-client">
+                                    <small class="form-text text-muted">Must match the client ID registered in Event Grid.</small>
+                                </div>
+                            </div>
+                            <!-- Client Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Client Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_client_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_client_upload')">Replace</button>
+                                        <div id="azure_eg_client_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_client_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_client_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_client_cert" value="<?php echo $azure_eg_client_cert_path; ?>">
+                                </div>
+                            </div>
+                            <!-- Private Key -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Private Key:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_private_key_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_key_upload')">Replace</button>
+                                        <div id="azure_eg_key_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_private_key_file" accept=".key,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_private_key_file" accept=".key,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_private_key" value="<?php echo $azure_eg_private_key_path; ?>">
+                                </div>
+                            </div>
+                            <!-- Root CA Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Root CA Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_ca_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_ca_upload')">Replace</button>
+                                        <div id="azure_eg_ca_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_ca_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_ca_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_ca_cert" value="<?php echo $azure_eg_ca_cert_path; ?>">
+                                </div>
+                            </div>
+                            <!-- TLS always enabled (no checkbox, handled by JS) -->
+                            <hr>
                         </div>
                         
-                        <hr>
+                        <!-- ===== SINGLE HIDDEN FIELD FOR TLS (submitted value) ===== -->
+                        <input type="hidden" id="mqtt_tls_enable_hidden" name="mqtt_tls_enable" value="<?php echo $tls; ?>">
                         
+                        <!-- ===== COMMON SETTINGS ===== -->
                         <div class="form-group row">
                             <label class="col-sm-2 col-form-label">QoS Level:</label>
                             <div class="col-sm-10">
@@ -280,38 +583,72 @@ switch ($qos) {
                             </div>
                         </div>
                         
-                        <!-- Format Examples Section - Fixed Alignment -->
+                        <!-- Accepted Format Section (unchanged) -->
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Accept Format</label>
+                            <label class="col-sm-2 col-form-label">Accepted Format</label>
                             <div class="col-sm-10">
-                                <label class="col-form-label">JSON or Plain Text</label>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"></label>
-                            <div class="col-sm-10">
-                                <pre style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; max-width: 800px; margin-top: 5px;">JSON Format Example：
+                                <div class="json-note">
+                                    <div class="format-header" style="cursor: pointer;" onclick="toggleFormatDetails()">
+                                        <strong><i class="fas fa-file-code"></i> JSON Message Format</strong>
+                                        <span class="size-limit-badge"><i class="fas fa-weight-hanging"></i> Max Size: 1 KB (1024 bytes)</span>
+                                        <span id="toggleIcon" style="float: right; color: #007bff;">
+                                            <i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>
+                                        </span>
+                                    </div>
+                                    
+                                    <div id="formatDetails" style="display: none; margin-top: 15px;">
+                                        <p class="mt-2 mb-2">The system accepts <strong>any JSON format</strong> (not restricted to a specific schema).</p>
+                                        
+                                        <div class="alert alert-warning mb-2" style="border-left: 4px solid #ffc107;">
+                                            <strong><i class="fas fa-exclamation-triangle"></i> Size Limit:</strong>
+                                            <p class="mb-0 mt-1">All JSON messages <strong>MUST NOT exceed 1 KB (1024 bytes)</strong>. Messages larger than this limit will be rejected.</p>
+                                        </div>
+                                        
+                                        <p class="example-title"><strong>Example - GPIO Control Message:</strong></p>
+                                        <p style="font-size: 0.9rem; color: #495057; margin: -0.5rem 0 0.5rem 0;">
+                                            This message format controls relays via the GPIO protocol. Each character in the 
+                                            <code>status</code> and <code>mask</code> strings represents an individual input (1-8, left to right).
+                                        </p>
+                                        <pre>
 {
-    "destination": ["192.168.1.201", "192.168.1.202", "192.168.1.203"],
-    "source": "192.168.1.212",
-    "INPUT1": 1,
-    "INPUT2": 0,
-    ...
+  "from": "192.168.1.100",
+  "status": "10101010",
+  "mask": "11111111"
 }</pre>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"></label>
-                            <div class="col-sm-10">
-                                <pre style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; max-width: 800px; margin-top: 5px;">Plain Text Example：
-destination: 192.168.1.201, 192.168.1.202, 192.168.1.203
-source: 192.168.2.1
-INPUT1: 1
-INPUT2: 0
-...</pre>
-                                <small class="text-muted">The field "destination" may have 1 or more IPs</small>
+                                        
+                                        <p class="example-title"><strong>Example - Sensor Data Message (any other format):</strong></p>
+                                        <pre>
+{
+  "temperature": 25.5,
+  "humidity": 65,
+  "sensor_id": "sensor_001",
+  "unit": "celsius"
+}</pre>
+                                        
+                                        <p class="example-title"><strong>Example - Heartbeat Message:</strong></p>
+                                        <pre>
+{
+  "type": "heartbeat",
+  "timestamp": 1234567890,
+  "status": "online"
+}</pre>
+                                        
+                                        <ul class="mt-3 mb-0">
+                                            <li><strong>GPIO Control:</strong> If the JSON contains <code>from</code>, <code>status</code>, and <code>mask</code> fields, it will be processed for relay control</li>
+                                            <li><strong>Other JSON:</strong> Any other JSON format is accepted, saved to database, and can be processed by the Conditional Logic Engine (CLE)</li>
+                                            <li><strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes) - larger messages are rejected</li>
+                                        </ul>
+                                        
+                                        <div class="info-box" style="margin-top: 15px;">
+                                            <strong><i class="fas fa-external-link-alt"></i> For External Developers:</strong>
+                                            <p class="mt-2 mb-0">
+                                                If an external device or application connects to this MQTT system, please use the JSON format described above.
+                                                <strong>Any valid JSON format is accepted</strong> as long as the total message size does not exceed <strong>1 KB (1024 bytes)</strong>.
+                                                GPIO control messages must include the <code>from</code>, <code>status</code>, and <code>mask</code> fields as shown in the example.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
@@ -321,141 +658,165 @@ INPUT2: 0
                     </form>
                 </div>
             </div>
-            <!-- end form -->
         </div>
     </div>
     
-<script>
-    async function fetchLogData() {
-        try {
-            const response = await fetch('check-mqtt-log.php');
-            const data = await response.json();
-
-            if (data.error) {
-                document.getElementById("app_log").innerHTML = `<span style="color: red;">${data.error}</span>`;
-            } else {
-                document.getElementById("app_log").innerHTML = `<pre style="max-width:800px; white-space:pre-wrap; word-wrap:break-word;">${data.log}</pre>`; 
-            }
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            document.getElementById("app_log").innerHTML = `<span style="color: red;">Error loading log data</span>`;
-        }
-    }
-    // Fetch data every 1 second
-    setInterval(fetchLogData, 1000);
-
-    // Initial fetch when the page loads
-    fetchLogData();
-</script>    
+    <style>
+        .json-note { background: #f8f9fa; padding: 15px; margin-top: 15px; border-radius: 4px; }
+        .size-limit-badge { background: #dc3545; color: white; padding: 3px 8px; border-radius: 12px; font-size: 12px; margin-left: 10px; font-weight: normal; }
+        .info-box { background: #e7f3ff; padding: 15px; border-radius: 4px; }
+        pre { background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #ddd; font-family: monospace; font-size: 13px; overflow-x: auto; }
+        .example-title { font-weight: 600; margin-top: 10px; margin-bottom: 5px; color: #495057; }
+        .format-header { user-select: none; transition: background-color 0.2s; }
+        .format-header:hover { background-color: rgba(0, 123, 255, 0.05); margin: -5px; padding: 5px; border-radius: 4px; }
+    </style>
     
 <script>
-    document.getElementById('broker_address').addEventListener('input', function() {
-        const brokerAddress = document.getElementById('broker_address').value;
-        const ipError = document.getElementById('ip_error');
-        
-        // Regular expression for validating an IP address
-        const ipPattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+document.addEventListener("DOMContentLoaded", function() {
 
-        // Check if the input matches the IP address pattern
-        if (ipPattern.test(brokerAddress)) {
-            ipError.style.display = 'none';  // Hide the error message if valid
-        } else {
-            ipError.style.display = 'block'; // Show the error message if invalid
+    // ---- Get elements ----
+    var brokerType = document.getElementById('broker_type');
+    var generalDiv = document.getElementById('general-settings');
+    var awsDiv = document.getElementById('aws-settings');
+    var azureIotDiv = document.getElementById('azure-iot-settings');
+    var azureEgDiv = document.getElementById('azure-eventgrid-settings');
+    var enableCheck = document.getElementById('mqtt_sub_enable');
+
+    // ---- TLS checkboxes and hidden field ----
+    var tlsGeneral = document.getElementById('mqtt_tls_enable_general');
+    var tlsAWS = document.getElementById('mqtt_tls_enable_aws');
+    var hiddenTls = document.getElementById('mqtt_tls_enable_hidden');
+
+    // ---- Function to update hidden TLS value ----
+    function updateTlsValue() {
+        var type = brokerType.value;
+        var tls = 0;
+        if (type === 'general') {
+            tls = tlsGeneral && tlsGeneral.checked ? 1 : 0;
+        } else if (type === 'aws') {
+            tls = tlsAWS && tlsAWS.checked ? 1 : 0;
+        } else if (type === 'azure_iot' || type === 'azure_eventgrid') {
+            tls = 1;  // Azure always requires TLS
         }
-    });
-</script>    
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    var checkbox = document.getElementById("mqtt_login");
-    var loginDiv = document.getElementById("login");
-
-    function toggleLoginDiv() {
-        loginDiv.style.display = checkbox.checked ? "block" : "none";
+        hiddenTls.value = tls;
     }
 
-    // Initialize the visibility based on the initial state of the checkbox
-    toggleLoginDiv();
+    // ---- Toggle function ----
+    function toggleSettings() {
+        if (!brokerType) return;
+        var type = brokerType.value;
+        console.log('Switching to broker type:', type);
 
-    // Add event listener to update visibility when checkbox is toggled
-    checkbox.addEventListener("change", toggleLoginDiv);
-});
+        // Hide all sections
+        generalDiv.style.display = 'none';
+        awsDiv.style.display = 'none';
+        azureIotDiv.style.display = 'none';
+        azureEgDiv.style.display = 'none';
 
-document.getElementById("toggleCommands").addEventListener("click", function(event) {
-        event.preventDefault();
-        var commandBlock = document.getElementById("commandBlock");
-        if (commandBlock.style.display === "none") {
-            commandBlock.style.display = "block";
-        } else {
-            commandBlock.style.display = "none";
+        // Show the selected section and manage TLS controls
+        if (type === 'general') {
+            generalDiv.style.display = 'block';
+            tlsGeneral.disabled = false;
+            tlsAWS.disabled = true;
+            // Show certificate section based on TLS checkbox
+            var certDiv = document.getElementById('certificate');
+            if (certDiv) {
+                certDiv.style.display = tlsGeneral.checked ? 'block' : 'none';
+            }
+        } else if (type === 'aws') {
+            awsDiv.style.display = 'block';
+            tlsAWS.checked = true;
+            tlsAWS.disabled = false;
+            tlsGeneral.disabled = true;
+        } else if (type === 'azure_iot') {
+            azureIotDiv.style.display = 'block';
+            tlsGeneral.disabled = true;
+            tlsAWS.disabled = true;
+        } else if (type === 'azure_eventgrid') {
+            azureEgDiv.style.display = 'block';
+            tlsGeneral.disabled = true;
+            tlsAWS.disabled = true;
         }
-    });
-</script>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    var checkbox = document.getElementById("mqtt_tls_enable");
-    var certificateDiv = document.getElementById("certificate");
-
-    function toggleCertificateDiv() {
-        certificateDiv.style.display = checkbox.checked ? "block" : "none";
+        // Update hidden TLS value after visibility changes
+        updateTlsValue();
     }
 
-    // Initialize the visibility based on the initial state of the checkbox
-    toggleCertificateDiv();
-
-    // Add event listener to update visibility when checkbox is toggled
-    checkbox.addEventListener("change", toggleCertificateDiv);
-});
-</script>
-
-<script>
-        const mqttSubEnable         = document.getElementById('mqtt_sub_enable');
-        const mqttbrokeraddress     = document.getElementById('broker_address');
-        const mqttsubport           = document.getElementById('mqtt_sub_port');
-        const mqttlogin             = document.getElementById('mqtt_login');
-        const loginusername         = document.getElementById('login_username');
-        const loginpassword         = document.getElementById('login_password');
-        const clientid              = document.getElementById('client_id'); 
-        const mqtttlsenable         = document.getElementById('mqtt_tls_enable');
-        const qoslevel              = document.getElementById('qos_level');
-        const mqtttopic             = document.getElementById('mqtt_topic');
-        const ipInput               = document.getElementById('ipInput');
-        //const messageformat         = document.getElementById('message_format');
-        //var   connection            = document.getElementById('connect_status');
-        var   applog                = document.getElementById('app_log');
-        
-        function toggleSelect() {
-            mqttbrokeraddress.disabled   = !mqttSubEnable.checked;
-            mqttsubport.disabled   = !mqttSubEnable.checked;
-            mqttlogin.disabled     = !mqttSubEnable.checked;
-            loginusername.disabled = !mqttSubEnable.checked;
-            loginpassword.disabled = !mqttSubEnable.checked;
-            clientid.disabled      = !mqttSubEnable.checked;
-            mqtttlsenable.disabled = !mqttSubEnable.checked; 
-            qoslevel.disabled      = !mqttSubEnable.checked;
-            mqtttopic.disabled     = !mqttSubEnable.checked;
-            ipInput.disabled       = !mqttSubEnable.checked;
-            //messageformat.disabled = !mqttSubEnable.checked; 
-            if (mqttSubEnable.checked) {       
-                //connection.style.display = "block"; 
-                applog.style.display = "block";                 
-            }
-            else {
-                //connection.style.display = "none";
-                applog.style.display = "none";
-            }
-        }
-        
-        // Add event listeners to all radio buttons
-        mqttSubEnable.addEventListener('change', toggleSelect);
-       
-        // Initialize the state on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            toggleSelect();
+    // ---- Attach events ----
+    if (brokerType) {
+        brokerType.addEventListener('change', function() {
+            toggleSettings();
         });
-</script>
+        // Also toggle when enable checkbox changes (to enable/disable fields)
+        if (enableCheck) {
+            enableCheck.addEventListener('change', function() {
+                var enabled = enableCheck.checked;
+                // Disable all input fields except the enable checkbox itself?
+                // We can leave that to the backend validation.
+            });
+        }
+        // Initial run
+        toggleSettings();
+    }
 
+    // ---- Login toggle ----
+    var loginCheck = document.getElementById('mqtt_login');
+    var loginDiv = document.getElementById('login');
+    if (loginCheck && loginDiv) {
+        function toggleLogin() {
+            loginDiv.style.display = loginCheck.checked ? 'block' : 'none';
+        }
+        toggleLogin();
+        loginCheck.addEventListener('change', toggleLogin);
+    }
+
+    // ---- General TLS checkbox change ----
+    if (tlsGeneral) {
+        tlsGeneral.addEventListener('change', function() {
+            var certDiv = document.getElementById('certificate');
+            if (certDiv && brokerType.value === 'general') {
+                certDiv.style.display = tlsGeneral.checked ? 'block' : 'none';
+            }
+            updateTlsValue();
+        });
+    }
+
+    // ---- AWS TLS checkbox change ----
+    if (tlsAWS) {
+        tlsAWS.addEventListener('change', updateTlsValue);
+    }
+
+    // ---- IP validation ----
+    var ipInput = document.getElementById('broker_address');
+    var ipError = document.getElementById('ip_error');
+    if (ipInput && ipError) {
+        ipInput.addEventListener('input', function() {
+            var pattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+            ipError.style.display = pattern.test(this.value) ? 'none' : 'block';
+        });
+    }
+
+    // ---- Toggle upload fields ----
+    window.toggleUpload = function(elementId) {
+        var el = document.getElementById(elementId);
+        if (el) el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+    };
+
+    // ---- Toggle format details ----
+    window.toggleFormatDetails = function() {
+        var details = document.getElementById('formatDetails');
+        var icon = document.getElementById('toggleIcon');
+        if (!details || !icon) return;
+        if (details.style.display === 'none' || details.style.display === '') {
+            details.style.display = 'block';
+            icon.innerHTML = '<i class="fas fa-chevron-up"></i> <span id="toggleText">Show less</span>';
+        } else {
+            details.style.display = 'none';
+            icon.innerHTML = '<i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>';
+        }
+    };
+
+});
+</script>
 <?php $con->close(); ?>    
-    
 <?php require '_assets/includes/foot-include.php'; ?>

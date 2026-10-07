@@ -31,58 +31,6 @@ function initializeRelayConfig() {
     // Get reference to the specific_off input field (it's inside snmpv1_off div)
     const specificOffInput = document.querySelector('input[name="specific_off"]');
     const specificOffRow = specificOffInput ? specificOffInput.closest('.form-group.row') : null;
-    
-    // Get references to the new nested containers
-    const controlRadio6 = document.getElementById('control_radio6');
-    const controlRadio7 = document.getElementById('control_radio7');
-    const trapAlarmContainer = document.getElementById('trapAlarmContainer');
-    const mappingProtocolConfig = document.getElementById('mappingProtocolConfig');
-    const protocolSelect = document.getElementById('mapping_protocol_select');
-    const msgProtocolTcp = document.getElementById('msg_protocol_tcp');
-    const msgProtocolMqtt = document.getElementById('msg_protocol_mqtt');
-    const msgProtocolDds = document.getElementById('msg_protocol_dds');
-
-    // Function to hide all protocol messages
-    function hideAllProtocolMessages() {
-        if (msgProtocolTcp) msgProtocolTcp.style.display = 'none';
-        if (msgProtocolMqtt) msgProtocolMqtt.style.display = 'none';
-        if (msgProtocolDds) msgProtocolDds.style.display = 'none';
-    }
-
-    // Function to show protocol message based on selection
-    function showProtocolMessage() {
-        hideAllProtocolMessages();
-        
-        if (protocolSelect && controlRadio7 && controlRadio7.checked) {
-            const selectedValue = protocolSelect.value;
-            if (selectedValue === 'tcp' && msgProtocolTcp) {
-                msgProtocolTcp.style.display = 'block';
-            } else if (selectedValue === 'mqtt' && msgProtocolMqtt) {
-                msgProtocolMqtt.style.display = 'block';
-            } else if (selectedValue === 'dds' && msgProtocolDds) {
-                msgProtocolDds.style.display = 'block';
-            }
-        }
-    }
-
-    // Function to update visibility of nested containers based on selected radio
-    function updateNestedVisibility() {
-        // Handle Trap Receiver container
-        if (controlRadio6 && controlRadio6.checked) {
-            if (trapAlarmContainer) trapAlarmContainer.style.display = 'block';
-        } else {
-            if (trapAlarmContainer) trapAlarmContainer.style.display = 'none';
-        }
-        
-        // Handle Mapping Protocol container
-        if (controlRadio7 && controlRadio7.checked) {
-            if (mappingProtocolConfig) mappingProtocolConfig.style.display = 'block';
-            showProtocolMessage();
-        } else {
-            if (mappingProtocolConfig) mappingProtocolConfig.style.display = 'none';
-            hideAllProtocolMessages();
-        }
-    }
 
     // Event Listener to toggle SNMP Trap Alarm section
     if (enableRelayTrapTriggerOn) {
@@ -284,24 +232,13 @@ function initializeRelayConfig() {
         }
     }
 
-    // Add event listeners to all radio buttons for the original toggleSelect
+    // Add event listeners to all radio buttons
     if (radioControl1) radioControl1.addEventListener('change', toggleSelect);
     if (radioControl2) radioControl2.addEventListener('change', toggleSelect);
     if (radioControl3) radioControl3.addEventListener('change', toggleSelect);
-    
-    // Add event listeners for nested visibility
-    if (controlRadio6) controlRadio6.addEventListener('change', updateNestedVisibility);
-    if (controlRadio7) controlRadio7.addEventListener('change', updateNestedVisibility);
-    
-    // Add event listener for protocol select dropdown
-    if (protocolSelect) {
-        protocolSelect.addEventListener('change', showProtocolMessage);
-    }
 
     // Initialize the state on page load
     toggleSelect();
-    updateNestedVisibility();
-    showProtocolMessage();
     
     if (enableRelayTrapTriggerOn) {
         if (enableRelayTrapTriggerOn.checked) {

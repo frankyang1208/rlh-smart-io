@@ -44,8 +44,8 @@ $config = mysqli_fetch_assoc($result);
 
 if (!$config) {
     // Insert default if not exists
-    mysqli_query($con, "INSERT INTO system_alarm_config (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds) VALUES (1, 0, 1, 1, 1)");
-    $config = ['enable_alarm' => 0, 'monitor_tcp' => 1, 'monitor_mqtt' => 1, 'monitor_dds' => 1, 
+    mysqli_query($con, "INSERT INTO system_alarm_config (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua) VALUES (1, 0, 1, 1, 1, 1)");
+    $config = ['enable_alarm' => 0, 'monitor_tcp' => 1, 'monitor_mqtt' => 1, 'monitor_dds' => 1, 'monitor_opcua' => 1, 
                 'email_notifications' => 0, 'snmp_trap_notifications' => 0, 'alarm_cooldown_minutes' => 5];
 }
 
@@ -58,6 +58,7 @@ $enable_alarm = $config['enable_alarm'] ?? 0;
 $monitor_tcp = $config['monitor_tcp'] ?? 1;
 $monitor_mqtt = $config['monitor_mqtt'] ?? 1;
 $monitor_dds = $config['monitor_dds'] ?? 1;
+$monitor_opcua = $config['monitor_opcua'] ?? 1;
 $email_notifications = $config['email_notifications'] ?? 0;
 $snmp_notifications = $config['snmp_trap_notifications'] ?? 0;
 $alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
@@ -70,6 +71,7 @@ $checked_alarm = $enable_alarm ? 'checked="checked"' : '';
 $checked_tcp = $monitor_tcp ? 'checked="checked"' : '';
 $checked_mqtt = $monitor_mqtt ? 'checked="checked"' : '';
 $checked_dds = $monitor_dds ? 'checked="checked"' : '';
+$checked_opcua = $monitor_opcua ? 'checked="checked"' : '';
 $checked_email = $email_notifications ? 'checked="checked"' : '';
 $checked_snmp = $snmp_notifications ? 'checked="checked"' : '';
 
@@ -328,6 +330,20 @@ require '_assets/includes/head-include.php';
                         </div>
                     </div>
                     
+                    <div class="form-group row mb-0">
+                        <div class="col-sm-2"></div>
+                        <div class="col-sm-10">
+                            <div class="form-check">
+                                <input class="form-check-input monitor-checkbox" type="checkbox" id="monitor_opcua" 
+                                       name="monitor_opcua" <?php echo $checked_opcua; ?> data-protocol="opcua">
+                                <label class="form-check-label">
+                                    OPC UA Communication
+                                </label>
+                                <div class="small-help">Monitor OPCUA Client & Server communication</div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <hr>
                     
                     <!-- Notification Settings -->
@@ -362,6 +378,7 @@ require '_assets/includes/head-include.php';
                     <hr>
                     
                     <!-- Advanced Settings -->
+                    <!---
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label">Alarm Cooldown:</label>
                         <div class="col-sm-10">
@@ -375,7 +392,7 @@ require '_assets/includes/head-include.php';
                             <div class="small-help">Minimum time between alarm triggers (prevents notification flooding)</div>
                         </div>
                     </div>
-                    
+                    -->
                     <!-- Info Message -->
                     <div class="info-message">
                         <i class="fas fa-info-circle"></i>
@@ -384,7 +401,9 @@ require '_assets/includes/head-include.php';
                             <li>The physical alarm activates when ANY monitored protocol loses connection</li>
                             <li>The alarm automatically clears when ALL monitored connections are restored</li>
                             <li>Email notifications are sent only when the alarm state changes</li>
+                            <!--
                             <li>Cooldown period prevents repeated notifications during flapping connections</li>
+                            -->
                         </ul>
                     </div>
                     
@@ -406,7 +425,7 @@ require '_assets/includes/head-include.php';
             <div class="card-body p-3">
                 <div class="row">
                     <!-- TCP Status -->
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="compact-status p-2" id="tcp_status" data-protocol="tcp">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <strong>
@@ -444,7 +463,7 @@ require '_assets/includes/head-include.php';
                     </div>
                     
                     <!-- MQTT Status -->
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="compact-status p-2" id="mqtt_status" data-protocol="mqtt">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <strong>
@@ -482,7 +501,7 @@ require '_assets/includes/head-include.php';
                     </div>
                     
                     <!-- DDS Status -->
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="compact-status p-2" id="dds_status" data-protocol="dds">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <strong>
@@ -518,6 +537,45 @@ require '_assets/includes/head-include.php';
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- OPCUA Status -->
+                    <div class="col-md-3">
+                        <div class="compact-status p-2" id="opcua_status" data-protocol="opcua">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <strong>
+                                    <i class="fas fa-share-alt"></i> OPCUA
+                                    <span id="opcua_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
+                                </strong>
+                                <div id="opcua_indicator">
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status" style="width: 0.875rem; height: 0.875rem;">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="opcua_details" class="small text-muted">Loading...</div>
+                            
+                            <!-- Output Channels -->
+                            <div class="channel-section mt-2">
+                                <div class="channel-section-title" id="opcua_output_title">
+                                    <i class="fas fa-arrow-up"></i> Outputs
+                                </div>
+                                <div id="opcua_output_bits" class="channel-bits">
+                                    <div class="text-muted small">Loading...</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Input Channels -->
+                            <div class="channel-section mt-2">
+                                <div class="channel-section-title" id="opcua_input_title">
+                                    <i class="fas fa-arrow-down"></i> Inputs
+                                </div>
+                                <div id="opcua_input_bits" class="channel-bits">
+                                    <div class="text-muted small">Loading...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -530,7 +588,8 @@ require '_assets/includes/head-include.php';
 const monitorSettings = {
     tcp: <?php echo $monitor_tcp ? 'true' : 'false'; ?>,
     mqtt: <?php echo $monitor_mqtt ? 'true' : 'false'; ?>,
-    dds: <?php echo $monitor_dds ? 'true' : 'false'; ?>
+    dds: <?php echo $monitor_dds ? 'true' : 'false'; ?>,
+    opcua: <?php echo $monitor_opcua ? 'true' : 'false'; ?>
 };
 
 let lastUpdateTime = null;
@@ -568,11 +627,11 @@ function updateBitmaskSection(containerId, configuredChannels, bitmask, isOutput
         let isConnected = false;
         
         if (isOutput) {
-            // Output bits are in positions 12-23
-            isConnected = (bitmask >> (channelId + 12)) & 1;
-        } else {
-            // Input bits are in positions 0-11
+            // Output bits are in positions 0-3
             isConnected = (bitmask >> channelId) & 1;
+        } else {
+            // Input bits are in positions 4-7
+            isConnected = (bitmask >> (channelId + 4)) & 1;
         }
         
         const statusClass = isConnected ? 'bit-connected' : 'bit-disconnected';
@@ -687,16 +746,17 @@ function updateProtocolWithMonitoring(protocol, protocolData) {
     const totalConfigured = outputChannels.length + inputChannels.length;
     let connectedCount = 0;
     
-    // Count connected outputs (bits 12-23)
-    for (const channel of outputChannels) {
+    // Count connected inputs (bits 4-7)
+    for (const channel of inputChannels) {
         const channelId = channel - 1;
-        if ((bitmask >> (channelId + 12)) & 1) {
+        if ((bitmask >> (channelId + 4)) & 1) {
             connectedCount++;
         }
     }
     
-    // Count connected inputs (bits 0-11)
-    for (const channel of inputChannels) {
+    
+    // Count connected outputs (bits 0- 3)
+    for (const channel of outputChannels) {
         const channelId = channel - 1;
         if ((bitmask >> channelId) & 1) {
             connectedCount++;
@@ -737,7 +797,7 @@ function updateAlarmStatus(alarm) {
     if (!badgeDiv || !detailsDiv) return;
     
     // Check if any protocol is being monitored
-    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds;
+    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
     
     // If no protocols are being monitored, always show "No Alarm"
     if (!anyProtocolMonitored) {
@@ -793,7 +853,7 @@ function showNoProtocolsMonitored() {
 
 function fetchProtocolStatus() {
     // Check if any protocol is being monitored
-    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds;
+    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
     
     // If no protocols monitored, don't even fetch
     if (!anyProtocolMonitored) {
@@ -830,6 +890,7 @@ function fetchProtocolStatus() {
             updateProtocolWithMonitoring('tcp', data.protocols ? data.protocols.tcp : null);
             updateProtocolWithMonitoring('mqtt', data.protocols ? data.protocols.mqtt : null);
             updateProtocolWithMonitoring('dds', data.protocols ? data.protocols.dds : null);
+            updateProtocolWithMonitoring('opcua', data.protocols ? data.protocols.opcua : null);
         })
         .catch(error => {
             console.error('Error fetching status:', error);
@@ -838,7 +899,7 @@ function fetchProtocolStatus() {
 }
 
 function showError() {
-    const protocols = ['tcp', 'mqtt', 'dds'];
+    const protocols = ['tcp', 'mqtt', 'dds', 'opcua'];
     protocols.forEach(protocol => {
         const isMonitored = monitorSettings[protocol];
         const indicatorDiv = document.getElementById(`${protocol}_indicator`);
@@ -933,10 +994,11 @@ function initializeBadges() {
     updateProtocolMonitorUI('tcp', monitorSettings.tcp);
     updateProtocolMonitorUI('mqtt', monitorSettings.mqtt);
     updateProtocolMonitorUI('dds', monitorSettings.dds);
+    updateProtocolMonitorUI('opcua', monitorSettings.opcua);
 }
 
 // Start polling only if at least one protocol is monitored
-if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds) {
+if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua) {
     initializeBadges();
     fetchProtocolStatus();
     pollingInterval = setInterval(fetchProtocolStatus, 5000);

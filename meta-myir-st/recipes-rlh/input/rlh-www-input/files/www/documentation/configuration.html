@@ -109,7 +109,7 @@
                     <li>Select the input channel you wish to configure (Input 1 through Input 8).</li>
                 </ol>
 
-                <h4>2. Set the Input Name</h4>
+                <h4>2. Set the Input Name (Optional)</h4>
                 <ol class="step-list">
                     <li>Locate the <strong>Name</strong> field.</li>
                     <li>Enter a descriptive name for the input (e.g., "Door Sensor", "Motion Detector").</li>
@@ -128,7 +128,7 @@
                     <li>
                         <strong>Enable Mapping to Output</strong> — Check this box to publish the input state via
                         the configured protocols. When enabled, the input state will be transmitted through:
-                        <ul>
+                        <ul style="padding-left: 24px; margin: 6px 0;">
                             <li><strong>TCP/TLS Tunnel</strong> — Securely transmit input state to a paired relay output device.</li>
                             <li><strong>MQTT Publisher</strong> — Publish input state changes to an MQTT broker.</li>
                             <li><strong>DDS Publisher</strong> — Publish input state changes via DDS protocol.</li>
@@ -138,7 +138,7 @@
                             <h4><i class="fas fa-info-circle"></i> How It Works</h4>
                             <p>When this box is checked, each configured protocol will receive the input state
                             changes and transmit them to their respective destinations. For example:</p>
-                            <ul>
+                            <ul style="padding-left: 24px; margin: 6px 0;">
                                 <li><strong>MQTT:</strong> The input state will be published to the configured MQTT topic.</li>
                                 <li><strong>DDS:</strong> The input state will be published to the DDS domain.</li>
                                 <li><strong>OPC UA:</strong> The input state will be available as an OPC UA variable.</li>
@@ -221,7 +221,7 @@
                     <h4><i class="fas fa-info-circle"></i> Protocol Configuration</h4>
                     <p>Click on any of the protocol links to navigate to the detailed configuration page for that specific
                     protocol. Each protocol requires its own configuration before it can be used.</p>
-                    <ul>
+                    <ul style="padding-left: 24px; margin: 6px 0;">
                         <li><strong>TCP/TLS Tunnel:</strong> Configure pairing with relay output devices.</li>
                         <li><strong>MQTT Publisher:</strong> Configure broker IP, topic, and authentication.</li>
                         <li><strong>DDS Publisher:</strong> Configure domain ID, topic, and transport.</li>
@@ -232,7 +232,7 @@
                 <div class="note-box success">
                     <h4><i class="fas fa-check-circle"></i> Example Scenario</h4>
                     <p>If you want to publish Input 1 state to both MQTT and OPC UA:</p>
-                    <ol>
+                    <ol style="padding-left: 24px; margin: 6px 0;">
                         <li>Check <strong>Enable Mapping to Output</strong> on Input 1 configuration.</li>
                         <li>Configure <strong>MQTT Publisher</strong> with the desired broker and topic.</li>
                         <li>Configure <strong>OPC UA Server</strong> with the desired endpoint and channel.</li>

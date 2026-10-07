@@ -1,4 +1,7 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 require '_assets/includes/db-connection-include.php'; 
 header('Content-Type: application/json');
 
@@ -28,7 +31,7 @@ if ($REST_ENABLED === 0) {
     exit();
 }
 
-// Authentication
+// Authentication - ALL endpoints require Authorization header
 $headers = getallheaders();
 if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $API_KEY") {
     http_response_code(401);
@@ -38,17 +41,34 @@ if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $
 
 // Get request path and method
 $method = $_SERVER['REQUEST_METHOD'];
-// Handle help request
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$path = trim($requestUri, '/');
+
+// Remove any prefix like "api.php/" from the path
+if (strpos($path, 'api.php') === 0) {
+    $path = substr($path, 7);
+}
+$path = trim($path, '/');
+
+// Handle CLE message ingestion (any POST request with JSON)
+if ($method === 'POST' && ($path === 'cle')) {
+    handleCleMessage($con);
+    exit();
+}
+
+// Handle help request - SUPPORT BOTH /help AND /api.php/help
 if (isset($_GET['help'])) {
     showHelp();
     exit();
 }
-$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$path = trim($requestUri, '/');
 
+// Explicit help endpoint - NOW WORKS WITH /help
+if ($method === 'GET' && $path === 'help') {
+    showHelp();
+    exit();
+}
 
-
-// RESTful routing based on path
+// RESTful routing based on path - RELAYS (4) + INPUTS (4) + STATUS + CLE
 switch (true) {
     case $path === 'relays':
         handleRelays($method);
@@ -59,21 +79,212 @@ switch (true) {
     case $path === 'inputs':
         handleInputs($method);
         break;
+    case preg_match('/^inputs\/(\d+)$/', $path, $matches):
+        handleSpecificInput($method, $matches[1]);
+        break;
     case $path === 'status':
         handleStatus($method);
         break;
+    case $path === '':
+        // Root endpoint - show help
+        if ($method === 'GET') {
+            showHelp();
+        } else {
+            http_response_code(405);
+            echo json_encode(["error" => "Method not allowed"]);
+        }
+        break;
     default:
-        http_response_code(404);
-        echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
-            "GET /relays",
-            "GET /relays/{id}",
-            "PUT /relays/{id}",
-            "POST /relays",
-            "GET /inputs",
-            "GET /status"
-        ]]);
+        // If it's a GET request to unknown path, return 404
+        if ($method === 'GET') {
+            http_response_code(404);
+            echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
+                "GET /",
+                "GET /help",
+                "GET /relays",
+                "GET /relays/{id}",
+                "PUT /relays/{id}",
+                "POST /relays",
+                "GET /inputs",
+                "GET /inputs/{id}",
+                "GET /status",
+                "POST /cle",
+                "GET /?help"
+            ]]);
+        } else {
+            // For POST requests that didn't match above
+            http_response_code(404);
+            echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
+                "POST /relays",
+                "POST /cle"
+            ]]);
+        }
         break;
 }
+
+/**
+ * Handle incoming JSON messages and save to cle_incoming_messages table
+ */
+function handleCleMessage($con) {
+    // Get raw input
+    $raw_input = file_get_contents('php://input');
+    
+    // Check if payload is empty
+    if (empty($raw_input)) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "Empty payload. Please provide valid JSON data."
+        ]);
+        return;
+    }
+    
+    // Check payload size (limit to 1KB)
+    $MAX_PAYLOAD_SIZE = 1024; // 1KB
+    if (strlen($raw_input) > $MAX_PAYLOAD_SIZE) {
+        http_response_code(413);
+        echo json_encode([
+            "success" => false,
+            "error" => "Payload too large. Maximum size is 1KB."
+        ]);
+        return;
+    }
+    
+    // Try to parse JSON to validate it's valid JSON
+    $json_data = json_decode($raw_input, true);
+    
+    if ($json_data === null && json_last_error() !== JSON_ERROR_NONE) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "Invalid JSON format: " . json_last_error_msg(),
+            "received_preview" => substr($raw_input, 0, 200) . (strlen($raw_input) > 200 ? "..." : "")
+        ]);
+        return;
+    }
+    
+    // Save to database with protocol = "rest-api"
+    $save_result = saveIncomingMessage($con, $raw_input);
+    
+    if ($save_result['success']) {
+        http_response_code(201);
+        echo json_encode([
+            "success" => true,
+            "message" => "JSON message saved to CLE successfully",
+            "message_id" => $save_result['message_id'],
+            "protocol" => "rest-api",
+            "timestamp" => date('Y-m-d H:i:s')
+        ]);
+    } else {
+        http_response_code(500);
+        echo json_encode([
+            "success" => false,
+            "error" => "Failed to save message: " . $save_result['error']
+        ]);
+    }
+}
+
+/**
+ * Save incoming message to cle_incoming_messages table
+ */
+function saveIncomingMessage($con, $payload) {
+    $max_payload_size = 1024; // 1KB in bytes
+    $payload_size = strlen($payload);
+    
+    if ($payload_size > $max_payload_size) {
+        return [
+            "success" => false,
+            "error" => "Payload size exceeds maximum limit of 1KB (current: " . $payload_size . " bytes)",
+            "payload_size" => $payload_size,
+            "max_size" => $max_payload_size
+        ];
+    }
+    
+    json_decode($payload);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        return [
+            "success" => false,
+            "error" => "Invalid JSON payload: " . json_last_error_msg()
+        ];
+    }
+    
+    $escaped_payload = mysqli_real_escape_string($con, $payload);
+    $protocol = "rest-api";
+    $escaped_protocol = mysqli_real_escape_string($con, $protocol);
+    
+    // Check for duplicates (within last 10 seconds)
+    $check_query = "SELECT id, processed FROM cle_incoming_messages 
+                    WHERE protocol = '$escaped_protocol' 
+                    AND payload = '$escaped_payload' ";
+    
+    $check_result = mysqli_query($con, $check_query);
+    
+    if ($check_result && mysqli_num_rows($check_result) > 0) {
+        $row = mysqli_fetch_assoc($check_result);
+        $message_id = $row['id'];
+        $processed  = (int)$row['processed'];
+        
+        // If the existing message was already processed (processed = 1),
+        // reset it: update timestamp AND set processed = 0 so CLE picks it up again
+        if ($processed === 1) {
+            $update_query = "UPDATE cle_incoming_messages 
+                            SET received_at = NOW(), processed = 0 
+                            WHERE id = $message_id";
+        } else {
+            // Otherwise just refresh the timestamp (keep processed = 0)
+            $update_query = "UPDATE cle_incoming_messages 
+                            SET received_at = NOW() 
+                            WHERE id = $message_id";
+        }
+        
+        if (mysqli_query($con, $update_query)) {
+            return [
+                "success" => true,
+                "message_id" => $message_id,
+                "duplicate" => true,
+                "processed_reset" => ($processed === 1),
+                "payload_size" => $payload_size,
+                "max_size" => $max_payload_size
+            ];
+        }
+    }
+    
+    // Insert new message
+    $insert_query = "INSERT INTO cle_incoming_messages 
+                    (protocol, payload, processed, received_at) 
+                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW())";
+    
+    if (mysqli_query($con, $insert_query)) {
+        $message_id = mysqli_insert_id($con);
+        
+        // Keep only last 30 messages
+        $cleanup_query = "DELETE FROM cle_incoming_messages 
+                         WHERE id NOT IN (
+                             SELECT id FROM (
+                                 SELECT id FROM cle_incoming_messages 
+                                 ORDER BY received_at DESC 
+                                 LIMIT 30
+                             ) AS temp
+                         )";
+        mysqli_query($con, $cleanup_query);
+        
+        return [
+            "success" => true,
+            "message_id" => $message_id,
+            "duplicate" => false,
+            "max_size" => $max_payload_size
+        ];
+    }
+    
+    return [
+        "success" => false,
+        "error" => mysqli_error($con)
+    ];
+}
+
+/* ============================================================
+   RELAY HANDLERS (4 relays)
+   ============================================================ */
 
 function handleRelays($method) {
     global $con;
@@ -128,6 +339,7 @@ function handleRelays($method) {
 function handleSpecificRelay($method, $relayId) {
     $relayIndex = $relayId - 1;
     
+    // Validate relay ID for 4 relays
     if ($relayId < 1 || $relayId > 4) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid relay ID. Must be between 1-4"]);
@@ -179,66 +391,33 @@ function handleSpecificRelay($method, $relayId) {
     }
 }
 
-function handleInputs($method) {
-    if ($method !== 'GET') {
-        http_response_code(405);
-        echo json_encode(["error" => "Method not allowed"]);
-        return;
-    }
-    
+/**
+ * Helper function to check if a relay is API-controllable (control = 2)
+ */
+function isRelayApiControllable($relayIndex) {
     global $con;
-    $result = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
-    $inputs = [];
-    
-    while ($row = $result->fetch_assoc()) {
-        $inputNumber = $row['id'] + 1;
-        $inputs[] = [
-            "id" => $inputNumber,
-            "name" => "Input-$inputNumber",
-            "status" => $row['status'] ? "ON" : "OFF"
-        ];
+    $stmt = $con->prepare("SELECT control FROM output WHERE id = ?");
+    $stmt->bind_param("i", $relayIndex);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($row = $result->fetch_assoc()) {
+        return (int)$row['control'] === 2;
     }
-    
-    echo json_encode(["inputs" => $inputs]);
-}
-
-function handleStatus($method) {
-    if ($method !== 'GET') {
-        http_response_code(405);
-        echo json_encode(["error" => "Method not allowed"]);
-        return;
-    }
-    
-    global $con;
-    
-    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
-    $inputs = [];
-    while ($row = $inputResult->fetch_assoc()) {
-        $inputNumber = $row['id'] + 1;
-        $inputs["Input-$inputNumber"] = $row['status'] ? "ON" : "OFF";
-    }
-    
-    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 4");
-    $outputs = [];
-    while ($row = $outputResult->fetch_assoc()) {
-        $outputNumber = $row['id'] + 1;
-        $outputs["Relay-$outputNumber"] = $row['status'] ? "ON" : "OFF";
-    }
-    
-    echo json_encode([
-        "device" => "RLH Smart BiDi",
-        "inputs" => $inputs,
-        "relays" => $outputs,
-        "timestamp" => date('c')
-    ]);
+    return false;
 }
 
 function setRelayStatus($relayIndex, $status) {
     global $con;
     
+    // Check control again as a safety layer
+    if (!isRelayApiControllable($relayIndex)) {
+        return ["error" => "Output Relay is not configured for REST API control."];
+    }
+    
     $status = strtoupper($status);
     $statusValue = ($status === "ON") ? 1 : 0;
     
+    // Commands array for 4 relays
     $commands = [
         0 => [ // Relay-1
             "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
@@ -270,7 +449,7 @@ function setRelayStatus($relayIndex, $status) {
     $stmt->bind_param("ii", $statusValue, $relayIndex);
     $stmt->execute();
     
-    $logText = "Relay " . ($relayIndex + 1) . " was set to $status via HTTP API";
+    $logText = "Output Relay " . ($relayIndex + 1) . " was set to $status via HTTP API";
     $logStmt = $con->prepare("INSERT INTO event_log (log_text) VALUES (?)");
     $logStmt->bind_param("s", $logText);
     $logStmt->execute();
@@ -280,147 +459,364 @@ function setRelayStatus($relayIndex, $status) {
     return ["status" => $status, "message" => "Relay updated successfully"];
 }
 
+/* ============================================================
+   INPUT HANDLERS (4 inputs)
+   ============================================================ */
+
+function handleInputs($method) {
+    if ($method !== 'GET') {
+        http_response_code(405);
+        echo json_encode(["error" => "Method not allowed"]);
+        return;
+    }
+    
+    global $con;
+    $result = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
+    $inputs = [];
+    
+    while ($row = $result->fetch_assoc()) {
+        $inputNumber = $row['id'] + 1;
+        $inputs[] = [
+            "id" => $inputNumber,
+            "name" => "Input-$inputNumber",
+            "status" => $row['status'] ? "ON" : "OFF"
+        ];
+    }
+    
+    echo json_encode(["inputs" => $inputs]);
+}
+
+function handleSpecificInput($method, $inputId) {
+    if ($method !== 'GET') {
+        http_response_code(405);
+        echo json_encode(["error" => "Method not allowed"]);
+        return;
+    }
+    
+    if ($inputId < 1 || $inputId > 4) {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid input ID. Must be between 1-4"]);
+        return;
+    }
+    
+    $inputIndex = $inputId - 1;
+    global $con;
+    
+    $stmt = $con->prepare("SELECT status FROM input WHERE id = ?");
+    $stmt->bind_param("i", $inputIndex);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows === 0) {
+        http_response_code(404);
+        echo json_encode(["error" => "Input not found"]);
+        return;
+    }
+    
+    $row = $result->fetch_assoc();
+    echo json_encode([
+        "id" => $inputId,
+        "name" => "Input-$inputId",
+        "status" => $row['status'] ? "ON" : "OFF"
+    ]);
+}
+
+/* ============================================================
+   STATUS HANDLER (relays + inputs)
+   ============================================================ */
+
+function handleStatus($method) {
+    if ($method !== 'GET') {
+        http_response_code(405);
+        echo json_encode(["error" => "Method not allowed"]);
+        return;
+    }
+    
+    global $con;
+    
+    // Get inputs (4)
+    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
+    $inputs = [];
+    while ($row = $inputResult->fetch_assoc()) {
+        $inputNumber = $row['id'] + 1;
+        $inputs["Input-$inputNumber"] = $row['status'] ? "ON" : "OFF";
+    }
+    
+    // Get outputs/relays (4)
+    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 4");
+    $outputs = [];
+    while ($row = $outputResult->fetch_assoc()) {
+        $outputNumber = $row['id'] + 1;
+        $outputs["Relay-$outputNumber"] = $row['status'] ? "ON" : "OFF";
+    }
+    
+    echo json_encode([
+        "device" => "RLH Smart BiDi",
+        "inputs" => $inputs,
+        "relays" => $outputs,
+        "timestamp" => date('c')
+    ]);
+}
+
+/* ============================================================
+   HELP
+   ============================================================ */
+
 function showHelp() {
-    $baseUrl = "http://" . $_SERVER['HTTP_HOST'];
+    $baseUrl = "http://" . $_SERVER['HTTP_HOST'] . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
     
     echo json_encode([
         "api" => "RLH Smart BiDi REST API",
-        "version" => "1.0",
-        "endpoints" => [
-            "GET  /" => "This help message",
-            "GET  /relays" => "Get all relays status",
-            "GET  /relays/{id}" => "Get specific relay status",
-            "PUT  /relays/{id}" => "Set specific relay status",
-            "POST /relays" => "Set multiple relays",
-            "GET  /inputs" => "Get all inputs status",
-            "GET  /status" => "Get complete device status"
+        "version" => "2.0",
+        "description" => "API for relay control (4), input reading (4), device status, and CLE JSON message ingestion",
+        
+        "authentication" => [
+            "description" => "Bearer token authentication required for all endpoints",
+            "header" => "Authorization: Bearer YOUR_API_TOKEN",
+            "token_location" => "web.key_token table or System → Web → HTTP/HTTPS in web interface"
         ],
-        "authentication" => "Bearer token in Authorization header",
-        "examples" => [
-            "Get all relays" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/relays'",
-            "Get relay 1" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/relays/1'",
-            "Set relay 1 to ON" => "curl -X PUT -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"status\":\"ON\"}' '$baseUrl/relays/1'",
-            
-            // MULTIPLE RELAYS EXAMPLES - ADDED THIS SECTION
-            "Set multiple relays" => [
-                "description" => "Set multiple relays in a single POST request",
-                "curl_example" => "curl -X POST -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"Relay-1\": \"ON\", \"Relay-2\": \"OFF\", \"Relay-3\": \"ON\"}' '$baseUrl/relays'",
-                "javascript_example" => "fetch('$baseUrl/relays', {
-                                          method: 'POST',
-                                          headers: {
-                                            'Authorization': 'Bearer your-token',
-                                            'Content-Type': 'application/json'
-                                          },
-                                          body: JSON.stringify({
-                                            'Relay-1': 'ON',
-                                            'Relay-2': 'OFF', 
-                                            'Relay-3': 'ON'
-                                          })
-                                        }).then(response => response.json()).then(console.log);",
-                "python_example" => "import requests
-                                     import json
-                                     
-                                     url = '$baseUrl/relays'
-                                     headers = {
-                                         'Authorization': 'Bearer your-token',
-                                         'Content-Type': 'application/json'
-                                     }
-                                     data = {
-                                         'Relay-1': 'ON',
-                                         'Relay-2': 'OFF',
-                                         'Relay-3': 'ON'
-                                     }
-
-                                     response = requests.post(url, headers=headers, json=data)
-                                     print(response.json())",
-                "php_example" => "<?php
-                                  $url = '$baseUrl/relays';
-                                  $data = [
-                                      'Relay-1' => 'ON',
-                                      'Relay-2' => 'OFF',
-                                      'Relay-3' => 'ON'
-                                  ];
-                                  
-                                  $options = [
-                                      'http' => [
-                                          'header' => [
-                                              'Authorization: Bearer your-token',
-                                              'Content-Type: application/json'
-                                          ],
-                                          'method' => 'POST',
-                                          'content' => json_encode($data)
-                                      ]
-                                  ];
-                                  
-                                  $context = stream_context_create($options);
-                                  $result = file_get_contents($url, false, $context);
-                                  echo $result;
-                                  ?>",
-                "expected_response" => [
-                            "success" => [
-                                            "{
-                                              \"results\": [
-                                                             {
-                                                               \"relay\": \"Relay-1\",
-                                                               \"status\": \"ON\",
-                                                               \"message\": \"Relay updated successfully\"
-                                                             },
-                                                             {
-                                                               \"relay\": \"Relay-2\",
-                                                               \"status\": \"OFF\",
-                                                               \"message\": \"Relay updated successfully\"
-                                                             },
-                                                             {
-                                                               \"relay\": \"Relay-3\",
-                                                               \"status\": \"ON\",
-                                                               \"message\": \"Relay updated successfully\"
-                                                             }
-                                                           ]
-                                            }"
-                                        ],
-                            "partial_success" => [
-                                                    "{
-                                                      \"results\": [
-                                                                     {
-                                                                       \"relay\": \"Relay-1\",
-                                                                       \"status\": \"ON\",
-                                                                       \"message\": \"Relay updated successfully\"
-                                                                     },
-                                                                     {
-                                                                       \"relay\": \"Relay-5\",
-                                                                       \"error\": \"Invalid relay name\"
-                                                                     },
-                                                                     {
-                                                                       \"relay\": \"Relay-3\",
-                                                                       \"status\": \"ON\",
-                                                                       \"message\": \"Relay updated successfully\"
-                                                                     }
-                                                                   ]
-                                                    }"
-                                                 ]
+        
+        "endpoints" => [
+            [
+                "method" => "GET",
+                "path" => "/",
+                "description" => "This help message"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/help",
+                "description" => "This help message"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/relays",
+                "description" => "Get all relays status (1-4)"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/relays/{id}",
+                "description" => "Get specific relay status (1-4)"
+            ],
+            [
+                "method" => "PUT",
+                "path" => "/relays/{id}",
+                "description" => "Set specific relay status (1-4)"
+            ],
+            [
+                "method" => "POST",
+                "path" => "/relays",
+                "description" => "Set multiple relays at once"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/inputs",
+                "description" => "Get all inputs status (1-4)"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/inputs/{id}",
+                "description" => "Get specific input status (1-4)"
+            ],
+            [
+                "method" => "GET",
+                "path" => "/status",
+                "description" => "Get complete device status (relays + inputs)"
+            ],
+            [
+                "method" => "POST",
+                "path" => "/cle",
+                "description" => "Send JSON message to CLE engine (requires Bearer token)"
+            ]
+        ],
+        
+        "relay_api" => [
+            "description" => "Control and monitor 4 relays",
+            "valid_relays" => ["Relay-1", "Relay-2", "Relay-3", "Relay-4"],
+            "valid_states" => ["ON", "OFF"],
+            "examples" => [
+                [
+                    "action" => "Get Relay 1 Status",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays/1\"",
+                    "response" => [
+                        "id" => "1",
+                        "name" => "Relay-1",
+                        "status" => "OFF"
+                    ]
+                ],
+                [
+                    "action" => "Get All Relays",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays\"",
+                    "response" => [
+                        "relays" => [
+                            ["id" => "1", "name" => "Relay-1", "status" => "OFF"],
+                            ["id" => "2", "name" => "Relay-2", "status" => "ON"]
+                        ]
+                    ]
+                ],
+                [
+                    "action" => "Turn Relay 1 ON",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' \"$baseUrl/relays/1\"",
+                    "response" => [
+                        "id" => "1",
+                        "name" => "Relay-1",
+                        "status" => "ON",
+                        "message" => "Relay updated successfully"
+                    ]
+                ],
+                [
+                    "action" => "Turn Relay 1 OFF",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"OFF\"}' \"$baseUrl/relays/1\""
+                ],
+                [
+                    "action" => "Set Multiple Relays",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"Relay-1\":\"ON\",\"Relay-2\":\"OFF\",\"Relay-3\":\"ON\"}' \"$baseUrl/relays\""
+                ]
+            ]
+        ],
+        
+        "input_api" => [
+            "description" => "Read 4 input statuses (read-only)",
+            "valid_inputs" => ["Input-1", "Input-2", "Input-3", "Input-4"],
+            "status_values" => ["ON", "OFF"],
+            "examples" => [
+                [
+                    "action" => "Get All Inputs",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/inputs\"",
+                    "response" => [
+                        "inputs" => [
+                            ["id" => "1", "name" => "Input-1", "status" => "OFF"],
+                            ["id" => "2", "name" => "Input-2", "status" => "ON"]
+                        ]
+                    ]
+                ],
+                [
+                    "action" => "Get Specific Input",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/inputs/1\"",
+                    "response" => [
+                        "id" => "1",
+                        "name" => "Input-1",
+                        "status" => "OFF"
+                    ]
+                ]
+            ]
+        ],
+        
+        "status_api" => [
+            "description" => "Get complete device status including all relays and inputs",
+            "endpoint" => "GET /status",
+            "example" => [
+                "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/status\"",
+                "response" => [
+                    "device" => "RLH Smart BiDi",
+                    "inputs" => [
+                        "Input-1" => "OFF",
+                        "Input-2" => "ON",
+                        "Input-3" => "OFF",
+                        "Input-4" => "ON"
+                    ],
+                    "relays" => [
+                        "Relay-1" => "OFF",
+                        "Relay-2" => "ON",
+                        "Relay-3" => "OFF",
+                        "Relay-4" => "OFF"
+                    ],
+                    "timestamp" => "2026-06-10T14:40:00+00:00"
+                ]
+            ]
+        ],
+        
+        "cle_ingestion_api" => [
+            "description" => "Send any valid JSON to be stored in cle_incoming_messages table for processing by the Conditional Logic Engine (CLE)",
+            "endpoint" => "POST /cle",
+            "content_type" => "application/json",
+            "authentication" => "Bearer token required",
+            "max_payload_size" => "1KB (1024 bytes)",
+            "examples" => [
+                [
+                    "description" => "Send Temperature/Humidity Data",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"temperature\":23.5,\"humidity\":65}' \"$baseUrl/cle\""
+                ],
+                [
+                    "description" => "Send Motion Detection Event",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"motion\":true,\"location\":\"front_door\"}' \"$baseUrl/cle\""
+                ],
+                [
+                    "description" => "Send Alarm Event",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"alarm\":true,\"zone\":\"warehouse\"}' \"$baseUrl/cle\""
+                ],
+                [
+                    "description" => "Send GPIO Control Format",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"from\":\"192.168.1.100\",\"status\":\"10101010\",\"mask\":\"11111111\"}' \"$baseUrl/cle\""
                 ]
             ],
-            
-            "Get inputs" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/inputs'",
-            "Get status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
+            "success_response" => [
+                "success" => true,
+                "message" => "JSON message saved to CLE successfully",
+                "message_id" => 123,
+                "protocol" => "rest-api",
+                "payload_size" => 34,
+                "timestamp" => "2026-06-10 14:40:00"
+            ],
+            "error_responses" => [
+                [
+                    "code" => 400,
+                    "description" => "Empty payload or invalid JSON",
+                    "example" => [
+                        "success" => false,
+                        "error" => "Invalid JSON format: Syntax error"
+                    ]
+                ],
+                [
+                    "code" => 401,
+                    "description" => "Unauthorized - Missing or invalid token",
+                    "example" => [
+                        "success" => false,
+                        "error" => "Unauthorized"
+                    ]
+                ],
+                [
+                    "code" => 413,
+                    "description" => "Payload too large (max 1KB)",
+                    "example" => [
+                        "success" => false,
+                        "error" => "Payload too large. Maximum size is 1KB."
+                    ]
+                ]
+            ]
         ],
-        "relay_specifications" => [
-            "valid_relays" => ["Relay-1", "Relay-2", "Relay-3", "Relay-4"],
-            "valid_states" => ["ON", "OFF", "on", "off", "On", "Off"],
-            "notes" => "Relay names are case-sensitive. States are case-insensitive."
+        
+        "verify_cle_messages" => [
+            "description" => "Check stored messages in database",
+            "sql_queries" => [
+                [
+                    "description" => "View recently received messages",
+                    "sql" => "SELECT id, protocol, payload, processed, received_at FROM cle_incoming_messages ORDER BY id DESC LIMIT 20;"
+                ],
+                [
+                    "description" => "Check unprocessed messages",
+                    "sql" => "SELECT COUNT(*) FROM cle_incoming_messages WHERE processed = 0;"
+                ],
+                [
+                    "description" => "View messages from last hour",
+                    "sql" => "SELECT * FROM cle_incoming_messages WHERE received_at > DATE_SUB(NOW(), INTERVAL 1 HOUR) ORDER BY received_at DESC;"
+                ]
+            ],
+            "processed_field" => [
+                "0" => "Waiting for CLE processing",
+                "1" => "Processed by CLE engine"
+            ]
         ],
-        "common_scenarios" => [
-            "turn_on_all_relays" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"ON\", \"Relay-3\": \"ON\", \"Relay-4\": \"ON\"}",
-            "turn_off_all_relays" => "{\"Relay-1\": \"OFF\", \"Relay-2\": \"OFF\", \"Relay-3\": \"OFF\", \"Relay-4\": \"OFF\"}",
-            "alternate_relays" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"OFF\", \"Relay-3\": \"ON\", \"Relay-4\": \"OFF\"}",
-            "first_two_on" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"ON\"}"
-        ],
-        "troubleshooting" => [
-            "check_authentication" => "Verify Bearer token is correct",
-            "check_content_type" => "Ensure Content-Type: application/json header is set",
-            "check_json_format" => "Verify JSON is properly formatted",
-            "check_relay_names" => "Use exact relay names: Relay-1, Relay-2, etc.",
-            "check_api_status" => "Ensure REST API is enabled in database"
+        
+        "quick_start" => [
+            "description" => "Quick test commands (replace YOUR_DEVICE_IP and YOUR_API_TOKEN)",
+            "commands" => [
+                "Get help" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/help",
+                "Get relay status" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/relays/1",
+                "Turn relay ON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' http://YOUR_DEVICE_IP/relays/1",
+                "Get all inputs" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/inputs",
+                "Get device status" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/status",
+                "Send test JSON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"test\":true,\"value\":123}' http://YOUR_DEVICE_IP/cle"
+            ]
         ]
     ]);
 }

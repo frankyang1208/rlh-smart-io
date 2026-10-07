@@ -1,9 +1,29 @@
 #include "rlh-pairing-io.h"
 // using namespace std;
+// Add this near your global variables
+pthread_mutex_t relay_status_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 /**
- * @brief Clean up all TCP/SSL related resources
+ * @brief Clean up all TCP/SSL related resources and reset network state
+ * 
+ * This comprehensive cleanup function releases all network-related resources
+ * including file descriptors, SSL contexts, and connection states. It ensures
+ * proper shutdown of SSL sessions, closes all socket file descriptors, clears
+ * fd_set structures, and resets the global connection state. The function is
+ * essential for clean transitions between pairing configurations and error
+ * recovery scenarios.
+ * 
  * @param none
+ * 
+ * @return void
+ * 
+ * @note The function performs cleanup in a specific order: first clearing fd_sets,
+ *       then closing file descriptors, followed by SSL resource cleanup, and finally
+ *       resetting connection state. This ordering prevents resource leaks and
+ *       ensures proper protocol shutdown.
+ * 
+ * @warning This function should only be called when network operations are
+ *          quiescent to avoid race conditions with active I/O operations.
  */
 void cleanup_all_network_resources(void)
 {
@@ -240,11 +260,11 @@ int gpio_get_level(const char *port, char *level)
  * - This function interprets a physical '0' level as ON and '1' as OFF.
  * - Uses `set_bit()` and `clear_bit()` utility functions to manage the bitfield.
  */
-unsigned char get_output_status(void)
+uint32_t get_output_status(void)
 {
     int  i;
     int  ret;
-    unsigned char currentvalue = 0;
+    uint32_t currentvalue = 0;
     
     char clevel = 0;
   
@@ -252,7 +272,7 @@ unsigned char get_output_status(void)
     for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
     {
         clevel = '0';
-        ret = gpio_get_level(gpio_io_s[i+4], &clevel);
+        ret = gpio_get_level(gpio_io_s[i + 4], &clevel);
         if (ret < 0) {
             continue;
         }
@@ -268,34 +288,203 @@ unsigned char get_output_status(void)
     return currentvalue;
 }
 
-//******************************************************************************
+
 /**
- * @brief Log and notify changes in connection status of the Smart IO system.
+ * @brief Update TCP connection bitmask in database and compute overall connection status
  *
- * This function monitors the `pairio.connection` status. If the connection
- * status changes:
- * 1. Updates the `pair_io` table in the database with the current status.
- * 2. Toggles system LED (gpio_sysled_s) to reflect connection state.
- * 3. If `pairio.alarm` is enabled:
- *    - Logs the connection event to the `event_log` table (keeps max 150 entries).
- *    - Sends an email notification if email notifications are enabled.
- *    - Ensures only the latest 100 email notifications are kept.
+ * This function calculates which input and output channels require TCP connections
+ * based on database configuration (input.pair=1 for inputs, output.control=7 AND 
+ * output.mapping_protocol=1 for outputs). It then updates the tcp_bitmask field
+ * in the connection_status table and recalculates the overall_bitmask by OR-ing
+ * together TCP, MQTT, and DDS bitmasks.
  *
- * @pre The MySQL database "smart_db" exists with tables `pair_io`, `event_log`, and `email_cnf`.
- * @pre `pairio`, `gpio_sysled_s`, `gpio_alarm_s`, and `dbg_printf` are initialized and accessible.
+ * The function uses a static cache of the previous connection state to avoid
+ * unnecessary database updates when the connection state hasn't changed.
  *
- * @post Database and LEDs are updated to reflect connection state.
- * @post Email notifications are generated if configured.
+ * @param connection_state Current connection state (1=connected, 0=disconnected)
+ * 
+ * @return bool true if the database update was successful, false if database
+ *              connection or query failed
  *
- * @param None
- * @return None
+ * @pre Database connection to smart_db must be available
+ * @pre inputcfg.pair[] and relaycfg.control[] arrays must be initialized
  *
- * @remarks
- * - Connects to MySQL as root user with password "rlh@admin".
- * - Uses global variables: `pairio`, `gpio_sysled_s`, `gpio_alarm_s`.
- * - Limits log and email entries to prevent database overflow.
+ * @post The connection_status table is updated with new tcp_bitmask and overall_bitmask
+ *
+ * @note This function is called whenever the TCP connection state changes
+ *       to ensure the database reflects current connectivity for alarm
+ *       and monitoring systems.
  */
-void alarm_log_email_connection(void)
+bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
+{
+    static unsigned char pre_connection_status = 0xFF;  // Initialize to different value
+    uint32_t output_bits = 0;  // Bits 3-0 for outputs
+    uint32_t input_bits = 0;   // Bits 7-4 for inputs
+    
+    if (pairio.mode != PAIRING_LEGACY) {
+         return false;    
+    }
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    // Check if connection state has changed
+    if (pre_connection_status == connection_state)
+    {
+        dbg_printf("TCP bitmask: No change in connection state (%d), skipping update\n", connection_state);
+        return true;  // No change, return success without updating
+    }
+    
+    dbg_printf("TCP bitmask: Connection state changed from %d to %d, updating...\n", 
+               pre_connection_status, connection_state);
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        dbg_printf("Failed to connect to database for TCP bitmask update\n");
+        mysql_close(&mysql);
+        return false;
+    }
+    
+    // Handle INPUT channels (bits 4-7)
+    // Check input table for pair=1 (paired inputs that need connection)
+    if (mysql_query(&mysql, "SELECT id FROM input WHERE pair=1 AND id BETWEEN 0 AND 3;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            while ((row = mysql_fetch_row(res)))
+            {
+                int input_id = row[0] ? atoi(row[0]) : -1;
+                if (input_id >= 0 && input_id < 4)  // Input channels 0-11 map to bits 0-11
+                {
+                    
+                    int bit_position = input_id + 4;  // Input channels start at bit 4
+                    if (connection_state)
+                    {
+                        input_bits |= (1UL << bit_position);
+                    }
+                    dbg_printf("TCP INPUT channel %d (bit %d): connection=%d\n", 
+                               input_id, input_id, connection_state);
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    // Handle OUTPUT channels (bits 0-3)
+    // Check output table for control=7 AND mapping_protocol=1 (TCP protocol mapping)
+    if (mysql_query(&mysql, "SELECT id FROM output WHERE control=7 AND mapping_protocol=1 AND id BETWEEN 0 AND 3;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            while ((row = mysql_fetch_row(res)))
+            {
+                int output_id = row[0] ? atoi(row[0]) : -1;
+                if (output_id >= 0 && output_id < 4)  // Output channels 1-3 map to bits 0-3
+                {
+                    int bit_position = output_id;  // Output channels start at bit 0
+                    if (connection_state)
+                    {
+                        output_bits |= (1UL << bit_position);
+                    }
+                    dbg_printf("TCP OUTPUT channel %d (bit %d): connection=%d\n", 
+                               output_id, bit_position, connection_state);
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    // Build new TCP bitmask (input bits | output bits )
+    uint32_t new_tcp_bitmask = input_bits | output_bits;
+    
+    dbg_printf("New_tcp_bitmask is 0x%02x\n", new_tcp_bitmask);
+    
+    // Read current MQTT and DDS bitmasks to calculate overall_bitmask
+    uint32_t current_mqtt_bitmask = 0;
+    uint32_t current_dds_bitmask = 0;
+    uint32_t current_opcua_bitmask = 0;
+    
+    if (mysql_query(&mysql, "SELECT mqtt_bitmask, dds_bitmask, opcua_bitmask FROM connection_status WHERE id = 1") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                if (row[0]) current_mqtt_bitmask = (uint32_t)atoi(row[0]);
+                if (row[1]) current_dds_bitmask = (uint32_t)atoi(row[1]);
+                if (row[2]) current_opcua_bitmask = (uint32_t)atoi(row[2]);
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    // Calculate overall_bitmask as OR of tcp, mqtt, and dds bitmasks
+    uint32_t overall_bitmask = new_tcp_bitmask | current_mqtt_bitmask | current_dds_bitmask | current_opcua_bitmask;
+    
+    // Update the database with tcp_bitmask and overall_bitmask
+    char update_query[512];
+    snprintf(update_query, sizeof(update_query), 
+             "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1",
+             new_tcp_bitmask, overall_bitmask);
+    
+    if (mysql_query(&mysql, update_query) != 0)
+    {
+        dbg_printf("Failed to update tcp_bitmask: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return false;
+    }
+    
+    dbg_printf("TCP bitmask updated: input bits 0x%02X, output bits 0x%02X, tcp_bitmask=0x%04X\n",
+               (new_tcp_bitmask >> 4) & 0xFF, new_tcp_bitmask & 0xFF, new_tcp_bitmask);
+    dbg_printf("Overall bitmask = TCP(0x%048X) | MQTT(0x%04X) | DDS(0x%04X) = 0x%04X\n",
+               new_tcp_bitmask, current_mqtt_bitmask, current_dds_bitmask, overall_bitmask);
+    
+    mysql_close(&mysql);
+    
+    // Update the static variable only after successful update
+    pre_connection_status = connection_state;
+    
+    return true;
+}
+
+/**
+ * @brief Monitor connection status and trigger alarms, LED updates, and output clearing
+ *
+ * This comprehensive function manages the entire connection alarm system including:
+ * - Reading alarm configuration from system_alarm_config table
+ * - Calculating expected vs actual connection bitmasks
+ * - Updating system LED based on connection health
+ * - Clearing output states for disconnected channels where retain=0
+ * - Triggering audible/visual alarms when connections are missing
+ * - Queueing email notifications for connection issues and restoration
+ * - Logging all connection state changes to event_log
+ *
+ * The function implements cooldown logic to prevent alarm flooding and tracks
+ * connection state changes to only trigger actions when transitions occur.
+ *
+ * @param none
+ * 
+ * @return void
+ *
+ * @pre Database connection must be available
+ * @pre inputcfg.pair[] and relaycfg.control[] arrays must be initialized
+ * @pre GPIO configurations must be set up for system LED and alarm outputs
+ *
+ * @post System LED reflects overall connection status
+ * @post Alarm GPIO is set/cleared based on missing connections
+ * @post Database logs and email notifications are generated as needed
+ * @post Output states are cleared for disconnected non-retained channels
+ *
+ * @note This function is called periodically (typically every 500ms) to monitor
+ *       connection status and should not block for extended periods.
+ */
+void handle_connection_alarm(void)
 {
     MYSQL mysql;
     MYSQL_RES *res;
@@ -305,76 +494,399 @@ void alarm_log_email_connection(void)
     char body[300];
     char subject[100];
     
-    static unsigned char pre_connection_status = 0;
     unsigned char email_notification_on = 0;
+    unsigned char alarm_enabled = 0;
+    unsigned char monitor_tcp = 1;
+    unsigned char monitor_mqtt = 1;
+    unsigned char monitor_dds = 1;
+    unsigned char monitor_opcua = 1;
+    int alarm_cooldown_minutes = 5;
     
-    if ((pre_connection_status ^ pairio.connection) == 0 )
+    static time_t last_alarm_time = 0;
+    static unsigned char alarm_active = 0;
+    static unsigned char previous_all_connected = 0;
+    static uint32_t previous_overall_bitmask = 0;
+    
+    uint32_t overall_bitmask = 0;
+    uint32_t expected_bitmask = 0;
+    uint32_t missing_bits = 0;
+    unsigned char all_connected = 0;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
         return;
-    
-    pre_connection_status = pairio.connection;
-    gpio_set_level(gpio_sysled_s[0], pairio.connection == 1);
-    dbg_printf("Status Changed! cur_output_status = %d\n", pairio.connection);
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       mysql_close(&mysql);  //close mysql connection
-       return;
     }
-    mysql_query(&mysql, "use smart_db;");
     
-    //record connection to the table pair_o
-    if (pairio.connection) 
-        mysql_query(&mysql, "UPDATE pair_io SET connection=1;");
-    else 
-        mysql_query(&mysql, "UPDATE pair_io SET connection=0;");
-    
-    if (pairio.alarm) 
+    // Step 1: Read system_alarm_config
+    if (mysql_query(&mysql, "SELECT enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua, email_notifications FROM system_alarm_config WHERE id = 1;") == 0)
     {
-        gpio_set_level(gpio_alarm_s[0], pairio.connection == 0 ? 1 : 0);
-        snprintf(subject, sizeof(subject), "The connection is %s", pairio.connection ? "On" : "Off");
-        
-        //log it
-        snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s');", subject);
-        mysql_query(&mysql, s);
-        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
-
-        if (mysql_query(&mysql, "select email from email_cnf;") == 0)  
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
         {
-            res = mysql_store_result(&mysql);
-            if (res != NULL) 
+            alarm_enabled         = row[0] ? (unsigned char)atoi(row[0]) : 0;
+            monitor_tcp           = row[1] ? (unsigned char)atoi(row[1]) : 0;
+            monitor_mqtt          = row[2] ? (unsigned char)atoi(row[2]) : 0;
+            monitor_dds           = row[3] ? (unsigned char)atoi(row[3]) : 0;
+            monitor_opcua         = row[4] ? (unsigned char)atoi(row[4]) : 0;
+            email_notification_on = row[5] ? (unsigned char)atoi(row[5]) : 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    // Step 2: Get current overall_bitmask from connection_status
+    if (mysql_query(&mysql, "SELECT overall_bitmask FROM connection_status WHERE id = 1;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
+        {
+            overall_bitmask = row[0] ? (uint32_t)strtoul(row[0], NULL, 10) : 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    // Step 3: Build expected_bitmask using existing in-memory arrays (NO DB QUERY)
+    // Check inputcfg.pair[] array for paired inputs
+    for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
+    {
+        int bit_position = 0;  // Output channels start at bit 12
+        if (inputcfg.pair[i] == 1)  // Paired input needs connection
+        {
+            bit_position = i + 4;  // Output channels start at bit 12
+            expected_bitmask |= (1UL << bit_position);
+            dbg_printf("Expected INPUT channel %d (bit %d) to be connected\n", i, i);
+        }
+    }
+    
+    // Check relaycfg.control[] array for control=7 (paired outputs that need connection)
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        if (relaycfg.control[i] == 7)  // control=7 means paired output needs connection
+        {
+            expected_bitmask |= (1UL << i);
+            dbg_printf("Expected OUTPUT channel %d (bit %d) to be connected\n", i, i);
+        }
+    }
+    
+    // Step 4: Calculate missing bits and determine if all connections are established
+    missing_bits = expected_bitmask & ~overall_bitmask;
+    all_connected = (missing_bits == 0);
+    
+    // Step 5: Update system LED based on connection status
+    gpio_set_level(gpio_sysled_s[0], all_connected);
+    
+    // Step 6: Handle output state clearing when disconnected
+    // Check which output channels are newly disconnected (were connected, now disconnected)
+    for (int i = 0; i < 4; i++)
+    {
+        int output_id = i;  // Convert bit position to output index (0 - 3)
+        
+        // Check if this output channel is currently missing (disconnected)
+        if (missing_bits & (1UL << i))
+        {
+            // Check if this output was previously connected
+            if (previous_overall_bitmask & (1UL << i))
             {
-                row = mysql_fetch_row(res);
-                email_notification_on = (row[0] != NULL) ? atoi(row[0]) : 0;
+                // This output just got disconnected
+                dbg_printf("Output channel %d disconnected\n", output_id + 1);
+                
+                // Check relaycfg.retain array for this output
+                if (relaycfg.retain[output_id] == 0)
+                {
+                    // Clear the output state
+                    char update_query[300];
+                    snprintf(update_query, sizeof(update_query),
+                             "UPDATE output SET status = 0 WHERE id = %d;", output_id + 1);
+                    
+                    if (mysql_query(&mysql, update_query) == 0)
+                    {
+                        dbg_printf("Output channel %d: retain=0 - State cleared\n", output_id + 1);
+                        
+                        // Update in-memory output status and GPIOs
+                        gpio_set_level(gpio_led_s[output_id + 4], 0);
+                        gpio_set_level(gpio_io_s[output_id + 4], 0);
+                        
+                        pthread_mutex_lock(&relay_status_mutex);  // Assume you have a mutex for relay status
+                        if (is_set(previous_relay_status, output_id)) {
+                            clear_bit(&previous_relay_status, output_id);
+                        }
+                        pthread_mutex_unlock(&relay_status_mutex);
+                    
+                        // Log the action
+                        snprintf(s, sizeof(s), 
+                                 "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=0) - State cleared');",
+                                 output_id + 1);
+                        mysql_query(&mysql, s);
+                    }
+                    else
+                    {
+                        dbg_printf("Failed to clear output %d state\n", output_id + 1);
+                    }
+                }
+                else
+                {
+                    dbg_printf("Output channel %d: retain=1 - State preserved\n", output_id + 1);
+                    
+                    // Log retain=1 case
+                    snprintf(s, sizeof(s), 
+                             "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=1) - State preserved');",
+                             output_id + 1);
+                    mysql_query(&mysql, s);
+                }
             }
         }
-        if (email_notification_on) 
+    }
+    
+    // Also handle inputs disconnection logging
+    for (int i = 4; i < 8; i++)
+    {
+        if (missing_bits & (1UL << i))
         {
-            // Step 1: Check the number of rows
-            snprintf(s, sizeof(s),"SELECT COUNT(*) FROM email_content;");
-            mysql_query(&mysql, s);
-            MYSQL_RES *result = mysql_store_result(&mysql);
-            MYSQL_ROW row = mysql_fetch_row(result);
-            int row_count = atoi(row[0]);
-            
-            // Step 2: If more than 20 rows, delete the oldest ones
-            if (row_count >= 20) {
-                snprintf(s, sizeof(s),"DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+            if (previous_overall_bitmask & (1UL << i))
+            {
+                dbg_printf("Input channel %d disconnected\n", i - 3 );
+                snprintf(s, sizeof(s), 
+                         "INSERT INTO `event_log`(`log_text`) VALUES('Input %d disconnected');",
+                         i - 3);
                 mysql_query(&mysql, s);
             }
-            
-            // Step 3: Insert the new row
-            snprintf(body, sizeof(body), "The connection between Smart IOs was %s \\n\\nRLH Industries Smart Bidi Device", pairio.connection ? "On" : "Off");
-            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
-            mysql_query(&mysql, s);
         }
     }
-    else 
+    
+    // Step 7: Check if connection status changed (for logging and alarm trigger)
+    if (previous_all_connected != all_connected)
     {
-       gpio_set_level(gpio_alarm_s[0], 0) ;
+        previous_all_connected = all_connected;
+        
+        if (all_connected)
+        {
+            dbg_printf("All connections established! System Link LED ON\n");
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections established, and System Link LED ON');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+        }
+        else
+        {
+            dbg_printf("Some connections missing! System LED OFF (Expected: 0x%08X, Overall: 0x%08X, Missing: 0x%08X)\n",
+                       expected_bitmask, overall_bitmask, missing_bits);
+        }
     }
-    mysql_close(&mysql);  //close mysql connection
-    dbg_printf("Status Saved done!\n");
+    
+    // Step 8: Handle alarm based on missing bits
+    int has_connection_issue = (missing_bits != 0);
+    
+    if (has_connection_issue)
+    {
+        if (alarm_enabled)
+        {
+            time_t current_time = time(NULL);
+            //int time_since_last_alarm = (alarm_active == 0) ? alarm_cooldown_minutes + 1 : 
+            //                            (int)(current_time - last_alarm_time) / 60;
+            
+            //if (alarm_active == 0 && time_since_last_alarm >= alarm_cooldown_minutes)
+            if (alarm_active == 0)
+            {
+                gpio_set_level(gpio_alarm_s[0], 1);
+                alarm_active = 1;
+                last_alarm_time = current_time;
+                
+                dbg_printf("Connection issue detected - Alarm triggered\n");
+                
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Connection issue detected: Missing connections');");
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                
+                if (email_notification_on)
+                {
+                    bool g_email;
+                    if (mysql_query(&mysql, "SELECT email FROM email_cnf WHERE email = 1 LIMIT 1;") == 0)
+                    {
+                        g_email = true; 
+                    }
+                    else
+                    {
+                        g_email = false;
+                    }
+                    
+                    if (g_email) 
+                    {
+                       // Build missing details in comma-separated format
+                        char missing_details[1024] = {0};
+                        char temp[64];
+                        int first = 1;
+                        
+                        // Collect and format missing inputs
+                        int has_inputs = 0;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            if (missing_bits & (1UL << (i + 4)))
+                            {
+                                if (!has_inputs)
+                                {
+                                    snprintf(missing_details, sizeof(missing_details), "Input ");
+                                    has_inputs = 1;
+                                }
+                                else
+                                {
+                                    strncat(missing_details, ", ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                }
+                                snprintf(temp, sizeof(temp), "%d", i + 1);
+                                strncat(missing_details, temp, sizeof(missing_details) - strlen(missing_details) - 1);
+                            }
+                        }
+                        if (has_inputs)
+                        {
+                            strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
+                        }
+                        
+                        // Collect and format missing outputs
+                        int has_outputs = 0;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            if (missing_bits & (1UL << i))
+                            {
+                                if (!has_outputs)
+                                {
+                                    strncat(missing_details, "Output ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                    has_outputs = 1;
+                                }
+                                else
+                                {
+                                    strncat(missing_details, ", ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                }
+                                snprintf(temp, sizeof(temp), "%d", i);
+                                strncat(missing_details, temp, sizeof(missing_details) - strlen(missing_details) - 1);
+                            }
+                        }
+                        if (has_outputs)
+                        {
+                            strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
+                        }
+                        
+                        // If no specific channels found
+                        if (!has_inputs && !has_outputs)
+                        {
+                            snprintf(missing_details, sizeof(missing_details), "Unknown channels\n");
+                        }
+                       
+                        snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                        mysql_query(&mysql, s);
+                        MYSQL_RES *result = mysql_store_result(&mysql);
+                        if (result)
+                        {
+                            row = mysql_fetch_row(result);
+                            int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                            mysql_free_result(result);
+                            
+                            if (row_count >= 30) {
+                                snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
+                                mysql_query(&mysql, s);
+                            }
+                            
+                            snprintf(subject, sizeof(subject), "Connection Issue Detected");
+                            snprintf(body, sizeof(body), 
+                                     "Connection issues detected on the following channels:\n\n%s\n"
+                                     "Please check the network connection for these channels.\n\n"
+                                     "RLH Industries Smart Bidi Device",
+                                      missing_details);
+                             
+                            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                            mysql_query(&mysql, s);
+                            dbg_printf("Email notification queued for connection issue\n");
+                        }
+                    }
+                }
+            }
+            else if (alarm_active == 1)
+            {
+                //dbg_printf("Alarm already active, last alarm %d minutes ago (cooldown: %d minutes)\n",
+                //           time_since_last_alarm, alarm_cooldown_minutes);
+            }
+        }
+    }
+    else
+    {
+        if (alarm_active)
+        {
+            gpio_set_level(gpio_alarm_s[0], 0);
+            alarm_active = 0;
+            last_alarm_time = 0;
+            dbg_printf("All connections restored - Alarm cleared\n");
+            
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections restored - Alarm cleared');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+            
+            if (email_notification_on)
+            {
+                snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                mysql_query(&mysql, s);
+                MYSQL_RES *result = mysql_store_result(&mysql);
+                if (result)
+                {
+                    row = mysql_fetch_row(result);
+                    int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                    mysql_free_result(result);
+                    
+                    if (row_count >= 20) {
+                        snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                        mysql_query(&mysql, s);
+                    }
+                    
+                    snprintf(subject, sizeof(subject), "All Connections Restored");
+                    snprintf(body, sizeof(body), 
+                             "All connections have been restored.\n\nRLH Industries Smart Bidi Device");
+                    snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                    mysql_query(&mysql, s);
+                    dbg_printf("Email notification queued for connection restoration\n");
+                }
+            }
+        }
+    }
+    
+    // Store current bitmask for next iteration
+    previous_overall_bitmask = overall_bitmask;
+    
+    // Clean up
+    mysql_next_result(&mysql);
+    mysql_close(&mysql);
+    
+    dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
+               expected_bitmask, overall_bitmask, missing_bits, all_connected);
+}
+
+/**
+ * @brief Master function for connection monitoring, alarm handling, and logging
+ *
+ * This function serves as the primary entry point for all connection-related
+ * monitoring and response actions. It coordinates the update of TCP bitmasks
+ * and the handling of connection alarms, emails, and logging. The function
+ * ensures that the connection status in the database stays synchronized with
+ * actual hardware/network conditions and that appropriate alerts are generated
+ * when issues are detected.
+ *
+ * @param none
+ * 
+ * @return void
+ *
+ * @pre Database connection must be available
+ * @pre Network configuration must be initialized
+ *
+ * @post TCP bitmask in connection_status table is updated
+ * @post Connection alarms, emails, and logs are processed
+ *
+ * @note This is a wrapper function that calls update_bidi_tcp_bitmask_and_overall()
+ *       followed by handle_connection_alarm() to provide a complete connection
+ *       monitoring solution in a single call.
+ */
+void alarm_log_email_retain_connection(void)
+{
+    // Update TCP bitmask and overall_bitmask first
+    update_bidi_tcp_bitmask_and_overall(pairio.connection);
+    
+    // Handle all alarm-related functions (LED, GPIO alarm, email, logging)
+    handle_connection_alarm();
 }
 
 
@@ -382,13 +894,17 @@ void alarm_log_email_connection(void)
 /**
  * @brief Store relay status changes as email notifications in the database.
  *
- * This function monitors the current relay output status and compares it with
- * the previous state. If any relay status has changed:
- * 1. It checks if email notifications are enabled in the `email_cnf` table.
- * 2. For each relay that changed and is configured for email notifications:
- *    - Constructs the email subject and body using relay name and description.
- *    - Inserts the notification into the `email_content` table.
- *    - Ensures only the latest 100 notifications are kept in the table.
+ * This comprehensive function monitors the current relay output status and
+ * compares it with the previous state. When any relay status has changed:
+ * 1. It checks if email notifications are enabled globally in the `email_cnf` table.
+ * 2. For each relay that changed state and is configured for email notifications:
+ *    - Constructs an email subject and body using relay name and description.
+ *    - Inserts the notification into the `email_content` table for later processing.
+ *    - Maintains a FIFO queue by ensuring only the latest 100 notifications are kept.
+ * 3. Updates the in-memory previous relay status for the next comparison.
+ *
+ * The function handles both ON->OFF and OFF->ON transitions and creates
+ * appropriate status text ("On" or "Off") in the notification.
  *
  * @pre `previous_relay_status` and `relaycfg` must be initialized.
  * @post Relay status changes are logged to the database for email notifications.
@@ -398,8 +914,12 @@ void alarm_log_email_connection(void)
  *
  * @remarks
  * - Connects to the MySQL database "smart_db" as root user with password "rlh@admin".
- * - Limits the number of email notification entries to avoid database overflow.
+ * - Limits the number of email notification entries to 100 to avoid database overflow.
  * - Uses global structures `previous_relay_status` and `relaycfg`.
+ * - Skips database operations if no status changes are detected.
+ * 
+ * @note This function is typically called from a periodic thread (e.g., every 500ms)
+ *       to capture and report relay state changes in near real-time.
  */
 void generate_relay_email(void)
 {
@@ -413,10 +933,13 @@ void generate_relay_email(void)
     char name[100];
     char status[4];
     
-    static unsigned char pre_output_status =0xff;
-    unsigned char cur_output_status = 0x00;
+    static uint32_t pre_output_status =0x00000fff;
+    uint32_t cur_output_status = 0x0;
+    uint32_t diff_bit = 0;
     unsigned char email_notification_on = 0;
-    unsigned char diff_bit = 0;
+    
+    // if (pairio.mode != PAIRING_LEGACY)
+    //      return;
     
     cur_output_status = get_output_status();
     
@@ -513,18 +1036,27 @@ uint64_t get_milliseconds()
 
 //****************************************************************************
 /**
- * @brief Initialize the application, configure GPIOs, and synchronize with the database.
+ * @brief Initialize the application, configure GPIOs, and synchronize with database
  *
- * This function performs the following steps:
- * 1. Retrieves pairing and input/relay configuration.
- * 2. Connects to the local MySQL database and reads the current output states.
- * 3. Updates the database and hardware GPIOs for outputs accordingly.
- * 4. Reads the input GPIOs, applies inversion logic, updates the current input status,
- *    and updates LEDs and database to reflect the input states.
- * 5. Initializes connection status and clears alarms and system LED indicators.
+ * This comprehensive initialization function performs system startup tasks
+ * in a specific sequence:
+ * 1. Retrieves pairing and input/output configuration from database
+ * 2. Reads current output states from MySQL
+ * 3. Aligns hardware GPIO outputs with database states (forcing OFF for undefined controls)
+ * 4. Reads all input GPIO levels, applies inversion logic, and updates database
+ * 5. Initializes connection status, clears alarms, and turns off system LED
  *
- * @pre None
- * @post Hardware and database states are synchronized. Input and output GPIOs are configured.
+ * Critical safety feature: Any output with control value not explicitly 1 (ON)
+ * is forced to OFF state, ensuring predictable startup behavior.
+ *
+ * @pre MySQL server must be running locally with root access
+ * @pre GPIO sysfs interfaces must be available
+ * @pre Global arrays gpio_io_s, gpio_led_s, gpio_alarm_s, gpio_sysled_s must be defined
+ *
+ * @post All GPIO outputs are in known states matching database
+ * @post Input statuses are read and stored in recent_input_status structure
+ * @post Database input status fields are updated to current hardware state
+ * @post System LED and alarm are turned off
  *
  * @param None
  * @return None
@@ -533,6 +1065,11 @@ uint64_t get_milliseconds()
  * - Assumes MySQL server is running locally with user "root" and password "rlh@admin".
  * - Uses global structures `pairio`, `inputcfg`, `recent_input_status`, and `previous_relay_status`.
  * - Hardware control is done via `gpio_set_level` and `gpio_get_level`.
+ * - The function is intended to be called once at program startup before the main loop.
+ *
+ * @note If database connection fails, initialization will abort early without
+ *       fully configuring outputs, which may leave hardware in uncertain states.
+ *       Ensure database is available before calling this function.
  */
 void init_app(void)
 {
@@ -545,7 +1082,7 @@ void init_app(void)
     
     char        clevel = 0;
     char        s[100];
-    unsigned char relay_currentvalue = 0x00;
+    uint32_t   relay_currentvalue = 0x0;
     
     get_pair_para();
     get_input_relay_cfg();
@@ -558,68 +1095,86 @@ void init_app(void)
     }
     
     /* Query current output states */
-    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 4;") == 0)
+    if (mysql_query(&mysql, "SELECT control, id FROM output WHERE id BETWEEN 0 AND 3;") == 0)
     {
         res = mysql_store_result(&mysql);
         i = 0;
 
+        dbg_printf("DEBUG: Fetching output control values from database\n");
+        
         while ((row = mysql_fetch_row(res)) && i < 4)
         {
             int control = (row[0] ? atoi(row[0]) : 0);
-
+            int id = (row[1] ? atoi(row[1]) : i);
+            
             char sql_update[128];
+            
+            dbg_printf("DEBUG: Relay[%d] (id=%d) control=%d\n", i, id, control);
 
-            switch (control)
+            /* Simplified control logic:
+             * control == 0 -> OFF
+             * control == 1 -> ON  
+             * control == other -> OFF
+             */
+            if (control == 1)  // ON
             {
-                case 0:     /* OFF */
-                case 2:     /* Also OFF according to new rule */
-                    /* Update DB: status = 0 */
-                    snprintf(sql_update, sizeof(sql_update),
-                             "UPDATE output SET status = 0 WHERE id = %d;", i);
-                    mysql_query(&mysql, sql_update);
-
-                    /* Hardware OFF */
-                    //clear_bit(&relay_currentvalue, i);
-                    gpio_set_level(gpio_led_s[i+4], 0);
-                    gpio_set_level(gpio_io_s[i+4], 0);
-                    break;
-
-                case 1:     /* ON */
-                    /* Update DB: status = 1 */
-                    snprintf(sql_update, sizeof(sql_update),
-                             "UPDATE output SET status = 1 WHERE id = %d;", i);
-                    mysql_query(&mysql, sql_update);
-
-                    /* Hardware ON */
-                    set_bit(&relay_currentvalue, i);
-                    gpio_set_level(gpio_led_s[i+4], 1);
-                    gpio_set_level(gpio_io_s[i+4], 1);
-                    break;
-
-                default:    /* Any unexpected value → treat as OFF */
-                    snprintf(sql_update, sizeof(sql_update),
-                             "UPDATE output SET status = 0 WHERE id = %d;", i);
-                    mysql_query(&mysql, sql_update);
-
-                    //clear_bit(&relay_currentvalue, i);
-                    gpio_set_level(gpio_led_s[i+4], 0);
-                    gpio_set_level(gpio_io_s[i+4], 0);
-                    break;
+                dbg_printf("DEBUG: Relay[%d] - Setting ON (control=1)\n", i);
+                
+                /* Update DB: status = 1 */
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE output SET status = 1 WHERE id = %d;", id);
+                if (mysql_query(&mysql, sql_update) != 0) {
+                    dbg_printf("ERROR: Failed to update status for relay %d: %s\n", i, mysql_error(&mysql));
+                }
+                
+                /* Hardware ON */
+                gpio_set_level(gpio_led_s[i + 4], 1);
+                gpio_set_level(gpio_io_s[i + 4], 1);
+                //set_bit(&relay_currentvalue, i);
+                //dbg_printf("DEBUG: Relay[%d] - Hardware set to ON, bit %d set in relay_currentvalue\n", i, i);
+                
+                set_bit(&relay_currentvalue, i);
+                dbg_printf("DEBUG: Relay[%d] - Hardware set to ON, bit %d set in relay_currentvalue\n", i, i);
             }
-
+            else  // OFF (control == 0 or any other value)
+            {
+                dbg_printf("DEBUG: Relay[%d] - Setting OFF (control=%d)\n", i, control);
+                /* Update DB: status = 0 */
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE output SET status = 0 WHERE id = %d;", id);
+                if (mysql_query(&mysql, sql_update) != 0) {
+                    dbg_printf("ERROR: Failed to update status for relay %d: %s\n", i, mysql_error(&mysql));
+                }
+                
+                /* Hardware OFF */
+                // clear_bit(&relay_currentvalue, i);
+                gpio_set_level(gpio_led_s[i+4], 0);
+                gpio_set_level(gpio_io_s[i+4], 0);
+                
+                dbg_printf("DEBUG: Relay[%d] - Hardware set to OFF, bit %d cleared in relay_currentvalue\n", i, i);
+                clear_bit(&relay_currentvalue, i);
+            }
+            
             i++;
         }
 
         mysql_free_result(res);
+        dbg_printf("DEBUG: Processed %d relays\n", i);
+    }
+    else
+    {
+        dbg_printf("ERROR: Query failed: %s\n", mysql_error(&mysql));
     }
     
+    pthread_mutex_lock(&relay_status_mutex);  // Assume you have a mutex for relay status
     previous_relay_status = relay_currentvalue;  
+    pthread_mutex_unlock(&relay_status_mutex);
     
     pairio.connection = 0;
     gpio_set_level(gpio_alarm_s[0], 0);
-    gpio_set_level(gpio_sysled_s[0], 0);    
+    gpio_set_level(gpio_sysled_s[0], 0); 
      
-    unsigned char current_input_value = 0;
+    uint32_t current_input_value = 0;
     checktime = time(NULL);
     for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
     {
@@ -652,7 +1207,9 @@ void init_app(void)
         mysql_query(&mysql, s);
     }
     recent_input_status.currentvalue = current_input_value;
-    mysql_query(&mysql, "UPDATE pair_io SET connection = 0;");
+    mysql_query(&mysql, "UPDATE pairio SET connection = 0;");
+    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0 WHERE id = 1;");
+    // mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -663,7 +1220,7 @@ void init_app(void)
  */
 
 /**
- * @brief Sets a specific bit in a byte.
+ * @brief Sets a specific bit in a 32-int.
  *
  * Sets the bit at index `i` in the byte pointed to by `a` to 1.
  *
@@ -672,9 +1229,10 @@ void init_app(void)
  *
  * @return None
  */
-void set_bit(unsigned char *a, int i)
+void set_bit(uint32_t *a, int i)
 {
-    *a |= (1<<i);
+    if (i < 0 || i >= 24) return;   // protect range
+    *a |= (1UL << i);
 }
 
 /**
@@ -687,10 +1245,12 @@ void set_bit(unsigned char *a, int i)
  *
  * @return None
  */
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
+void clear_bit(uint32_t *a, int i)
+{
+    if (i < 0 || i >= 24) return;
+    *a &= ~(1UL << i);
 }
+
 
 /**
  * @brief Checks if a specific bit is set.
@@ -702,32 +1262,38 @@ void clear_bit(unsigned char *a, int i)
  *
  * @return 1 if the bit is set, 0 otherwise.
  */
-unsigned char is_set(const unsigned char a, int i)
+unsigned char is_set(const uint32_t a, int i)
 {
-    if (a & (1<<i)) 
-        return 1;
-    else 
-        return 0;
+    return (a & (1UL << i)) != 0;
 }
 
 
 /**
- * @brief Synchronizes the relay with the remote input sensor.
+ * @brief Synchronizes the relay with the remote input sensor
  *
- * This function handles the pairing and connection management between the relay
- * and input sensor devices. Depending on the pairing state, it calls the appropriate
- * TCP or SSL client/server routines to establish or maintain communication.
+ * This critical function manages the pairing and connection lifecycle between
+ * the local relay unit and a remote input sensor. It implements a two-phase
+ * connection protocol:
+ *
+ * When pairing configuration changes (pairing_changed = true):
+ *   - Steps through initialization phases in sequence:
+ *     1. TCP client connection
+ *     2. SSL client connection
+ *     3. TCP server connection
+ *     4. SSL server connection
+ *   - After all connections are established, cleans up resources
+ *
+ * When running normally (pairing_changed = false):
+ *   - Continuously maintains all active connections by calling all four
+ *     connection handlers each iteration
+ *
+ * The state machine approach ensures orderly connection establishment
+ * and prevents resource conflicts during reconfiguration.
  *
  * @pre
  *  - Network resources must be available for connection.
  *  - Pairing parameters (pairio) must be initialized.
- *
- * @note
- *  - If `pairing_changed` is true, the function steps through initialization
- *    routines in a sequential manner (TCP/SSL client and server) to re-establish
- *    connections.
- *  - If `pairing_changed` is false, it continuously maintains the existing connections
- *    by calling all TCP and SSL client/server handlers.
+ *  - `pairing_changed` flag must be properly maintained.
  *
  * @param None
  *
@@ -736,6 +1302,13 @@ unsigned char is_set(const unsigned char a, int i)
  * @remarks
  *  - Uses a static variable `step` to track initialization progress during pairing.
  *  - Calls `cleanup_all_network_resources()` when pairing is complete or changed.
+ *  - Handler functions (client_2_remote_unit_by_tcp, etc.) are non-blocking state machines.
+ *
+ * @note This function should be called repeatedly from a dedicated thread
+ *       to maintain continuous connections and handle reconnections.
+ *
+ * @warning The function does not have its own timeout; connection attempts
+ *          may block if the underlying handlers are not properly non-blocking.
  */
 void sync_remote_unit_status(void)
 {
@@ -778,55 +1351,6 @@ void sync_remote_unit_status(void)
     }
 }
 
-/**
- * @brief Builds an input status message for transmission if input states changed.
- *
- * This function compares the current input status with the previously transmitted
- * status. If any input state has changed, it constructs a fixed-length message
- * containing the pairing configuration and status of each input channel. The
- * message is framed with start (0x1A) and end (0x1C) markers for transmission.
- *
- * @pre
- *  - The buffer must point to at least 18 bytes of writable memory.
- *
- * @param[out] buffer Pointer to the output message buffer.
- *
- * @return int
- *  - 1: Message successfully built and ready to send.
- *  - 0: No change detected; no message generated.
- *
- * @remarks
- *  - The function uses a static variable to track the last transmitted input state.
- *  - Inputs beyond GPIO_MAXNUM_INPUT up to 8 are padded with ASCII '0' (0x30).
- *  - Only changes in input state trigger message generation.
- */
-int build_message(char *buffer)
-{
-    int           i;
-    int           diff;
-    static unsigned char lasttime_input_status = 0xff;
-  
-    diff = lasttime_input_status ^ recent_input_status.currentvalue;
-    
-    if (diff == 0)     
-        return 0;
-    lasttime_input_status = recent_input_status.currentvalue;
-    
-    buffer[0] = 0x1a; //message begin marker
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
-    {
-        buffer[2*i+1] = inputcfg.pair[i] | 0x30;
-        buffer[2*i+2] = recent_input_status.status[i] | 0x30;
-    }
-    
-    for (i=4; i<8; i++) 
-    {
-        buffer[2*i+1] =  0x30;
-        buffer[2*i+2] =  0x30;
-    }
-    buffer[17] = 0x1c; //message end marker    
-    return 1;
-}
 
 /**
  * @brief Acts as a non-blocking TCP server to receive sensor messages
@@ -885,14 +1409,14 @@ void server_2_remote_unit_by_tcp(void)
     static time_t checktime;
     static uint64_t last_rx_activity_time = 0;
     
-    int wlen;
+    int wlen = 0;
+    int bytes_read = 0;
     int k, i,rc, on=1;
     
     struct timeval timeout;  
     
-    char rxbuff[50] = {0};
+    char rxbuff[70] = {0};
     
-    static char  buffer[20] = {0x30};
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
     static int timeout_cnt = 0;
@@ -905,7 +1429,7 @@ void server_2_remote_unit_by_tcp(void)
     }
         
     
-    if (!(pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 0))
+    if (!(pairio.mode == PAIRING_LEGACY && pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 0))
     {
         if (server_tcp_listen_fd != -1) {
             close(server_tcp_listen_fd);
@@ -936,7 +1460,7 @@ void server_2_remote_unit_by_tcp(void)
     //    dbg_printf("last_rx_activity_time > 10s\n"); 
     //    tcpstate = SM_CLOSE_SOCK;
     //}
-    dbg_printf("It is here in  server tcp, tcpstate=%d \n", tcpstate);
+    // dbg_printf("It is here in  server tcp, tcpstate=%d \n", tcpstate);
     switch (tcpstate)
     {
         case SM_SERVER_PREPARE:
@@ -1067,6 +1591,7 @@ void server_2_remote_unit_by_tcp(void)
                     if (FD_ISSET (server_tcp_conn_fd, &read_fd_set))           
                     {    
                         dbg_printf("It is reading server_tcp_conn_fd\n");
+#if 0                        
                         wlen = recv(server_tcp_conn_fd, rxbuff, sizeof(rxbuff), 0);
                         
                         if (wlen > 0)
@@ -1083,6 +1608,38 @@ void server_2_remote_unit_by_tcp(void)
                                 pairio.connection = 1;
                             }
                         }
+#endif                   
+                        // First read the minimum expected bytes (18)
+                        wlen = recv(server_tcp_conn_fd, rxbuff, 18, 0);
+                        
+                        if (wlen > 0) 
+                        {
+                            #ifdef DEBUG
+                            dbg_printf("message length is %d\n, wlen");
+                            for (i=0;i<wlen;i++) {
+                               dbg_printf("%x ", rxbuff[i]);
+                               if (rxbuff[i] == 0x1c) dbg_printf("\n");
+                            }
+                            #endif
+                            // Check if this is a 67-byte message
+                            // Criteria: we read 18 bytes AND rxbuff[17] is 0x1C AND there's more data pending
+                            if (wlen == 18 && rxbuff[17] == 0x1c)
+                            {
+                                // Use MSG_DONTWAIT to check if more data is available without blocking
+                                bytes_read = recv(server_tcp_conn_fd, rxbuff + wlen, 49, MSG_DONTWAIT);
+                                if (bytes_read > 0)
+                                {
+                                    wlen += bytes_read;
+                                }
+                                
+                                if (process_income_message(rxbuff, wlen)) 
+                                {
+                                    last_rx_activity_time = now_ms;
+                                    pairio.connection = 1;
+                                }
+                        
+                            }     
+                        }
                         else if (wlen < 0) {
                             dbg_printf("Connection closed by peer or no data received.\n");
                             FD_CLR(server_tcp_conn_fd, &read_fd_set);
@@ -1091,30 +1648,30 @@ void server_2_remote_unit_by_tcp(void)
                             tcpstate = SM_CLOSE_SOCK;
                             break;
                         }
-                    }
-                    
-                    if (FD_ISSET (server_tcp_conn_fd, &write_fd_set))//for testing the other side still is live.
-                    {
-                        //newmessage = build_message(buffer);
-                        dbg_printf("It is writing server_tcp_conn_fd\n");
-                        if (is_new_message_ready == true) {
-                            dbg_printf("Sent out new message to sync\n");
-                            wlen = send(server_tcp_conn_fd, message_buffer, MSGLENGTH, 0);
-                            if (wlen == MSGLENGTH) 
-                            { //succefully
-                                is_new_message_ready =  false;
-                            }
-                            else 
-                            {
-                                tcpstate = SM_CLOSE_SOCK;
-                                FD_CLR(server_tcp_conn_fd, &read_fd_set);
-                                FD_CLR(server_tcp_conn_fd, &write_fd_set);
-                                FD_CLR(server_tcp_conn_fd, &active_fd_set);
-                                break;
+                        
+                        if (FD_ISSET (server_tcp_conn_fd, &write_fd_set))//for testing the other side still is live.
+                        {
+                            //newmessage = build_message(buffer);
+                            dbg_printf("It is writing server_tcp_conn_fd\n");
+                            if (is_new_message_ready == true) {
+                                dbg_printf("Sent out new message to sync\n");
+                                wlen = send(server_tcp_conn_fd, message_buffer, MSGLENGTH, 0);
+                                if (wlen == MSGLENGTH) 
+                                { //succefully
+                                    is_new_message_ready =  false;
+                                }
+                                else 
+                                {
+                                    tcpstate = SM_CLOSE_SOCK;
+                                    FD_CLR(server_tcp_conn_fd, &read_fd_set);
+                                    FD_CLR(server_tcp_conn_fd, &write_fd_set);
+                                    FD_CLR(server_tcp_conn_fd, &active_fd_set);
+                                    break;
+                                }
                             }
                         }
+                        tcpstate = SM_CHECK_UPDATED;
                     }
-                    tcpstate = SM_CHECK_UPDATED;
                 }
             }            
             break;
@@ -1206,10 +1763,11 @@ void server_2_remote_unit_by_ssl(void)
     static uint64_t last_rx_activity_time = 0;
     
     int rc, on;
+    int bytes_read = 0;
     
     struct timeval timeout;
     
-    char buffer[50];
+    char buffer[70] = {0x30};
     int wlen;
     
     int client_sockets[MAX_CLIENTS];
@@ -1225,7 +1783,7 @@ void server_2_remote_unit_by_ssl(void)
         return;
     }    
     
-    if (!(pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 1))
+    if (!(pairio.mode == PAIRING_LEGACY && pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 1))
     {
         if (server_ssl_fd != -1) {
             close(server_ssl_fd);
@@ -1470,6 +2028,7 @@ void server_2_remote_unit_by_ssl(void)
                     if (FD_ISSET(server_ssl_conn_fd, &read_fd_set))
                     {
                         checktime = time(NULL);
+#if 0                        
                         while (true) 
                         {
                             wlen = SSL_read((SSL*)server_ssl, buffer, 18);
@@ -1491,6 +2050,38 @@ void server_2_remote_unit_by_ssl(void)
                                last_rx_activity_time = now_ms;  // Update last activity time
                                pairio.connection = 1;
                         }
+#endif
+                        while (true) 
+                        {
+                            // First read the minimum expected bytes (18)
+                            wlen = SSL_read((SSL*)server_ssl, buffer, 18);
+                            if (wlen > 0 || (time(NULL) - checktime > 2)) 
+                                break;
+                            //usleep(10000); // Sleep briefly to prevent CPU overuse
+                        }
+                        
+                        //dbg_printf("read %d data\n ", wlen);
+                        if (wlen > 0)  
+                        {  
+                            // Check if this is a 67-byte message
+                            // Criteria: we read 18 bytes AND buffer[17] is 0x1C AND there's more data pending
+                            if (wlen == 18 && buffer[17] == 0x1c && SSL_pending((SSL*)server_ssl) > 0)
+                            {
+                                // Read the remaining 49 bytes to complete the 67-byte message
+                                bytes_read = SSL_read((SSL*)server_ssl, buffer + wlen, 49);
+                                if (bytes_read > 0)
+                                {
+                                    wlen += bytes_read;
+                                }
+                            }
+                            
+                            // Process the message with the actual length
+                            if (process_income_message(buffer, wlen)) {
+                                //last_rx_activity_time = time(NULL);  // Update last activity time
+                                last_rx_activity_time = now_ms;  // Update last activity time
+                                pairio.connection = 1;
+                            }
+                        }                        
                         else if (wlen < 0) {
                              dbg_printf("This socket can not be reached!\n");
                              FD_CLR (server_ssl_conn_fd, &read_fd_set);
@@ -1604,10 +2195,10 @@ void client_2_remote_unit_by_tcp(void)
     
     static struct sockaddr_in server_addr;
     struct sockaddr_in        new_server_addr;
-    char buffer[20] = "0x30";
-    char rxbuffer[20];
+    char rxbuffer[70];
     
     int i, wlen, rc, on=1;
+    int bytes_read = 0;
     
     int error;
     bool ret;
@@ -1628,7 +2219,10 @@ void client_2_remote_unit_by_tcp(void)
         return;
     }
     
-    if (!(pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 0 )) {
+    if (pairio.mode != PAIRING_LEGACY) 
+        return;
+    
+    if (!(pairio.mode == PAIRING_LEGACY && pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 0  )) {
         if (client_tcp_fd != -1) {
             close(client_tcp_fd);
             client_tcp_fd = -1;
@@ -1724,6 +2318,7 @@ void client_2_remote_unit_by_tcp(void)
             {
                 if (FD_ISSET(client_tcp_fd, &read_fd_set))
                 {
+#if 0                    
                     wlen = recv(client_tcp_fd, rxbuffer, MSGLENGTH, 0);
                     
                     if (wlen > 0) 
@@ -1746,6 +2341,29 @@ void client_2_remote_unit_by_tcp(void)
                         }
                         tcpstate = SM_CHECK_UPDATED;
                     }
+#endif               
+                    // First read the minimum expected bytes (18)
+                    wlen = recv(client_tcp_fd, rxbuffer, 18, 0);
+                    if (wlen > 0) {
+                        // Check if this is a 67-byte message
+                        // Criteria: we read 18 bytes AND buffer[17] is 0x1C AND there's more data pending
+                        if (wlen == 18 && rxbuffer[17] == 0x1c)
+                        {
+                            // Use MSG_DONTWAIT to check if more data is available without blocking
+                            bytes_read = recv(client_tcp_fd, rxbuffer + wlen, 49, MSG_DONTWAIT);
+                            if (bytes_read > 0)
+                            {
+                                wlen += bytes_read;
+                            }
+                        }
+                        
+                        // Process the message with the actual length
+                        if (process_income_message(rxbuffer, wlen)) {
+                            pairio.connection = 1;
+                            last_rx_activity_time = now_ms;
+                        }
+                        tcpstate = SM_CHECK_UPDATED;
+                    }      
                     else if (wlen < 0) {
                         dbg_printf("recv() error: %s\n", strerror(errno));
                         //close(client_tcp_fd);
@@ -1858,11 +2476,10 @@ void client_2_remote_unit_by_ssl(void)
 
     static struct sockaddr_in server_addr;
     struct sockaddr_in        new_server_addr;
-    static char               buffer[20] = "0x30";
-    char rxbuffer[50];
-    int                       seed_int[100];
+    char                      rxbuffer[70];
     
-    int                       wlen;
+    int                       wlen = 0;
+    int                       bytes_read = 0;
 
     int                       error = -1;
     bool                      ret = false;
@@ -1887,7 +2504,7 @@ void client_2_remote_unit_by_ssl(void)
         return;
     }
     
-    if (!(pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 1)) {
+    if (!(pairio.mode == PAIRING_LEGACY && pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 1)) {
         if (client_ssl_fd != -1) {
             close(client_ssl_fd);
             client_ssl_fd = -1;
@@ -2157,11 +2774,11 @@ void client_2_remote_unit_by_ssl(void)
                 }
                 
                 if (FD_ISSET(client_ssl_fd, &read_fd_set)) {
-                    char tbuffer[19];
                	    checktime = time(NULL);
+#if 0                    
                     while (true) 
                     {
-                        wlen = SSL_read( ssl, tbuffer, sizeof(tbuffer));
+                        wlen = SSL_read( ssl, rxbuffer, sizeof(rxbuffer));
                         if (wlen > 0 || (time(NULL) - checktime > 6)) 
                             break;
                         //usleep(10000); // Sleep briefly to prevent CPU overuse
@@ -2169,26 +2786,57 @@ void client_2_remote_unit_by_ssl(void)
                     
                     if (wlen > 0) 
                     {
-      	                if (process_income_message(tbuffer)) {
+      	                if (process_income_message(rxbuffer)) {
                          	 last_rx_activity_time = now_ms;
                              pairio.connection = 1;
                         }
       	                #ifdef DEBUG 
-                        if (tbuffer[0] == 0x1a) {
+                        if (rxbuffer[0] == 0x1a) {
                             dbg_printf("\nReceived sync data! ");
                             for (int i = 0; i < wlen; i++) 
                             {
-                                dbg_printf("%x ", tbuffer[i]);
-                                if (tbuffer[i] == 0x1c) dbg_printf("\n");
+                                dbg_printf("%x ", buffer[i]);
+                                if (rxbuffer[i] == 0x1c) dbg_printf("\n");
                             }
                         }
                         #endif 
                         break;    
 	                }
+#endif               
+                    while (true) 
+                    {
+                        // First read the minimum expected bytes (18)
+                        wlen = SSL_read((SSL*)ssl, rxbuffer, 18);
+                        if (wlen > 0 || (time(NULL) - checktime > 2)) 
+                            break;
+                        usleep(10000); // Sleep briefly to prevent CPU overuse
+                    }
+                    
+                    //dbg_printf("read %d data\n ", wlen);
+                    if (wlen > 0)  
+                    {  
+                        // Check if this is a 67-byte message
+                        // Criteria: we read 18 bytes AND buffer[17] is 0x1C AND there's more data pending
+                        if (wlen == 18 && rxbuffer[17] == 0x1c && SSL_pending((SSL*)ssl) > 0)
+                        {
+                            // Read the remaining 49 bytes to complete the 67-byte message
+                            bytes_read = SSL_read((SSL*)ssl, rxbuffer + wlen, 49);
+                            if (bytes_read > 0)
+                            {
+                                wlen += bytes_read;
+                            }
+                        }
+                        
+                        // Process the message with the actual length
+                        if (process_income_message(rxbuffer, wlen)) {
+                            last_rx_activity_time = now_ms;
+                            pairio.connection = 1;
+                        }
+                    }          
 	                else if (wlen < 0) // ==0 server quit; if (length < 0) ,then something is wrong  
 	                {
-	                	    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-	                	    break;
+	                	ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+	                	break;
 	                }
                 }
             }
@@ -2228,150 +2876,171 @@ void client_2_remote_unit_by_ssl(void)
     }
 }
 
-
 /**
- * @brief Handles relay state retention behavior on pairing connection changes.
+ * @brief Handles an incoming control message and updates relay outputs and system state.
  *
- *        The function monitors the current pairing connection state and detects
- *        transitions using a cached connection status. When a connection loss
- *        is detected while pairing is enabled, all relays that are not marked
- *        for state retention are cleared.
+ *        This function validates the received message frame, extracts paired
+ *        input/output control values, and applies relay and LED updates based
+ *        on the configured mapping table.
  *
- *        For each affected relay, the function:
- *        - Turns off the corresponding relay and LED outputs
- *        - Updates the relay status field in the database
- *        - Logs a disconnection-related event when the relay state changes
- *        - Maintains a bounded event log size
+ *        The resulting relay states are consolidated into a bitmask and compared
+ *        with the previously stored state to detect changes.
  *
- *        Relays configured with retain enabled are left unchanged.
+ *        When a state change is detected, the function:
+ *        - Updates the corresponding relay status entries in the database
+ *        - Records change events in the event_log table
+ *        - Ensures the event_log table does not exceed its maximum size
  *
- * @note Connection state changes are detected using a static cached value to
- *       avoid repeated processing while the connection remains unchanged.
+ *        Bit-level changes are efficiently identified using XOR comparison.
  *
- * @note This function performs synchronous GPIO control and database updates
- *       and should not be called from time-critical or interrupt contexts.
+ * @param buffer   Pointer to the received message buffer. The buffer must
+ *                 contain a properly formatted frame with valid delimiters.
+ * @param msg_len  Length of the received message buffer.
+ *
+ * @return true  if the message is valid and processed successfully
+ * @return false if validation fails or a database error occurs
+ *
+ * @note The function assumes a fixed message structure and predefined lengths.
+ *
+ * @note This function performs synchronous GPIO and database operations and
+ *       should not be called from time-critical or interrupt contexts.
  */
-void relay_keep_or_clear_disconnection(void)
+bool process_income_message(char *buffer, size_t msg_len)
 {
-    char                 s[150]; 
-    static unsigned char connection_status = 0x0;
+    char       s[250]; 
+    uint32_t   current_relay_status = 0x0;
+    uint32_t   bitchanged = 0x0;
+    int        pair = 0, value = 0;
+    int        num_channels = 0;
+    int        mapping_index = 0;
     
     MYSQL mysql;
-    if (connection_status == pairio.connection)
-        return;
-    connection_status = pairio.connection;
-    if (pairio.connection == 0 && pairio.pair == 1) 
-    {
-        mysql_init(&mysql);  
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");
-        for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
-        {
-            if (relaycfg.retain[i] != 1)
-            {
-                gpio_set_level(gpio_led_s[i+4], 0) ;
-                gpio_set_level(gpio_io_s[i+4], 0) ;
-                snprintf(s, sizeof(s),"update `output` set `status`=%d where id=%d;",0, i);
-                mysql_query(&mysql, s); 
-                //mysql_query(&mysql, "update updated set status=1;"); 
-                if (is_set(previous_relay_status,i)) {
-                    clear_bit(&previous_relay_status, i);
-                    snprintf(s, sizeof(s),"insert into `event_log`(`log_text`) values('Relay %d status clear due to loss of connection.');", i+1);
-                    mysql_query(&mysql, s); 
-                    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-                }
-                
-            }
-        }
-        mysql_close(&mysql);  //close mysql connection
-    }
-}
 
-
-/**
- * @brief Processes an incoming paired-control message and updates relay outputs
- *        and system state accordingly.
- *
- *        The function validates the message frame, parses paired input/output
- *        control values, and applies relay and LED updates based on the current
- *        mapping configuration. Relay states are packed into a status bitmask
- *        and compared against the previously applied state.
- *
- *        If any relay state has changed, the function:
- *        - Updates the corresponding relay status fields in the database
- *        - Logs relay change events to the event_log table
- *        - Maintains a bounded event log size
- *
- *        Change detection is performed using XOR comparison to efficiently
- *        identify modified relay bits.
- *
- * @param buffer Pointer to the received message buffer. The buffer must contain
- *        a valid frame with start and end delimiters.
- *
- * @return true  if the message was valid and processed successfully
- * @return false if the message format is invalid or a database operation failed
- *
- * @note The function assumes a fixed message format and buffer length.
- *
- * @note This function performs synchronous GPIO manipulation and database
- *       updates and should not be invoked from real-time or interrupt contexts.
- */
-bool process_income_message(char *buffer)
-{
-    char            s[100]; 
-    unsigned char   current_relay_status_byte = 0xff, bitchanged=0x00;
-    int             pair, value;
-    
-    //static char     previous_buffer[18] = {0}; // Store last processed buffer (assuming 18 bytes)
-    
-    MYSQL mysql;
-    
-    if ((buffer[0] != 0x1a) || (buffer[17] != 0x1c))
-    {
+    // Check if message length is valid
+    if (msg_len != 18 && msg_len != 67) {
+        dbg_printf("Unsupported message length: %d. Expected 18 or 67.\n", msg_len);
         return false;
     }
     
-    current_relay_status_byte = 0;
-    for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) {
-        pair = buffer[2*i + 1] - 0x30;
-        int index = relaycfg.mapping[i];
-        value = buffer[2*index + 2] - 0x30;
-        
-        if (pair == 1 && relaycfg.control[i] == 2)  //paired
-        {
-            gpio_set_level(gpio_led_s[i + 4], value) ;  //setup Channel LED
-            gpio_set_level(gpio_io_s[i + 4], value);  //setup Relay
-            if (value==1) set_bit(&current_relay_status_byte, i);
-        }
+    // Check start marker
+    if (buffer[0] != 0x1a) {
+        dbg_printf("Invalid start marker: 0x%02X, expected 0x1A\n", buffer[0]);
+        return false;
     }
-    if (current_relay_status_byte != previous_relay_status) {
+    
+    // Determine number of channels and validate end marker
+    if (msg_len == 18) {
+        // For 18-byte messages, end marker is at position 17
+        if (buffer[17] != 0x1c) {
+            dbg_printf("Invalid end marker at position 17: 0x%02X, expected 0x1C\n", buffer[17]);
+            return false;
+        }
+        num_channels = 4;  // 4 channels Input and 4 Channel Output
+        
+        dbg_printf("18-byte message: %d channels\n", num_channels);
+    } 
+    else if (msg_len == 67) {
+        // For 67-byte messages, end marker is at position 66 (last byte)
+        if (buffer[66] != 0x1c) {
+            dbg_printf("Invalid end marker at position 66: 0x%02X, expected 0x1C\n", buffer[66]);
+            return false;
+        }
+        num_channels = 12;  // 12 channels Input and 12 Channel Output
+        
+        dbg_printf("67-byte message: %d channels (buffer[17]=0x%02X is data)\n", num_channels, buffer[17]);
+    }
+    
+    // Process channels - handling the different data layouts
+    current_relay_status = 0;
+    
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
+        mapping_index = relaycfg.selected_input[i];
+        
+        if (mapping_index >= 0) {
+            if (mapping_index < 4 ) { //channel 1 .. 4
+                pair  = buffer[1 + (mapping_index * 2)] - 0x30;
+                value = buffer[2 + (mapping_index * 2)] - 0x30;
+            }
+            else if (mapping_index < 12 ) { //channel 4 ... 12
+                if (num_channels == 12) {
+                    pair  = buffer[18 + (mapping_index - 4) * 2] - 0x30;
+                    value = buffer[19 + (mapping_index - 4) * 2] - 0x30;
+                }
+                else {
+                    value = 0;
+                    pair = 0;
+                }
+            }
+        }
+        else {
+            value = 0;
+            pair = 0;
+        }
+       
+        if (pair == 1 && relaycfg.control[i] == 7 && relaycfg.mapping_protocol[i] == 1)  //paired
+        {
+            dbg_printf("DEBUG: Paired relay %d - Setting output to %d\n", i, value);
+            dbg_printf("DEBUG: Pair status=%d, Control=%d, Mapping_protocol=%d\n", 
+                       pair, relaycfg.control[i], relaycfg.mapping_protocol[i]);
+            
+            gpio_set_level(gpio_led_s[i + 4], value);
+            dbg_printf("DEBUG: GPIO LED %s set to level %d\n", gpio_led_s[i + 4], value);
+            
+            gpio_set_level(gpio_io_s[i + 4], value);
+            dbg_printf("DEBUG: GPIO IO %s set to level %d\n", gpio_io_s[i + 4], value);
+            
+            if (value == 1)
+            {
+                set_bit(&current_relay_status, i);
+                dbg_printf("DEBUG: Bit %d set in current_relay_status (now: 0x%X)\n", 
+                           i, current_relay_status);
+            }
+            else
+            {
+                dbg_printf("DEBUG: Value is 0, no bit set for relay %d\n", i);
+            }
+        }
+        else
+        {
+            dbg_printf("DEBUG: Skipping paired relay %d - Conditions not met (pair=%d, control=%d, mapping_protocol=%d)\n", 
+                       i, pair, relaycfg.control[i], relaycfg.mapping_protocol[i]);
+        }
+        
+    }
+    
+    // Update database if status has changed
+    if (current_relay_status != previous_relay_status) {
         mysql_init(&mysql);  
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
         {
             mysql_close(&mysql);  //close mysql connection
             return false;
         }
-        bitchanged = current_relay_status_byte ^ previous_relay_status;
-        for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
+        
+        bitchanged = current_relay_status ^ previous_relay_status;
+        dbg_printf("bitchanged = 0x%02x\n", bitchanged);
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) 
         {
             if (is_set(bitchanged, i)) {
-                if (is_set(current_relay_status_byte, i)) 
-                    snprintf(s, sizeof(s),"UPDATE output SET status=1 WHERE id=%d;", i);
+                if (is_set(current_relay_status, i)) 
+                    snprintf(s, sizeof(s), "UPDATE output SET status=1 WHERE id=%d;", i);
                 else 
-                    snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i); 
-                mysql_query(&mysql,s);
-                snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i+1);
+                    snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i);
                 mysql_query(&mysql, s);
-                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");   
+                
+                snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping via TCP/TLS Tunnel (Legacy) .');", i+1);
+                mysql_query(&mysql, s); 
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
             }                 
         }
+        // mysql_query(&mysql, "update updated set status=1;");
         mysql_close(&mysql);  //close mysql connection 
-        previous_relay_status = current_relay_status_byte; //previous_relay_status was assigned @initapp
+        pthread_mutex_lock(&relay_status_mutex);  // Assume you have a mutex for relay status
+        previous_relay_status = current_relay_status;   //previous_relay_status was assigned @initapp
+        pthread_mutex_unlock(&relay_status_mutex);
+        
     }
+    
     return true;
 }
 
@@ -2418,7 +3087,7 @@ int cable_is_pluged(void) {
  *
  *        The function retrieves pairing enable state, connection type,
  *        remote IP address, TCP port, cryptography enable flag, and alarm
- *        configuration from the `pair_io` table. NULL database fields are
+ *        configuration from the `pairio` table. NULL database fields are
  *        replaced with safe default values.
  *
  *        Before updating, the current pairio structure is backed up and
@@ -2461,14 +3130,16 @@ bool get_pair_para(void)
             if (row)
             {
                 pairio.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
-                pairio.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
-                strcpy(pairio.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
-                pairio.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
-                pairio.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
-                pairio.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+                pairio.mode     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
+                pairio.type     = (row[2] != NULL) ? (unsigned char)atoi(row[2]) : 0;
+                strcpy(pairio.remoteip, (row[3] != NULL) ? row[3] : "127.0.0.1");
+                pairio.tcpport  = (row[4] != NULL) ? atoi(row[4]) : 6402;
+                pairio.crypto   = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+                pairio.alarm    = (row[6] != NULL) ? (unsigned char)atoi(row[6]) : 0;
 
                 // Check if any value has changed
                 if (pairio.pair        != old.pair ||
+                    pairio.mode        != old.mode ||
                     pairio.type        != old.type ||
                     pairio.crypto      != old.crypto ||
                     strcmp(pairio.remoteip, old.remoteip) != 0 ||
@@ -2510,31 +3181,30 @@ void get_input_relay_cfg(void)
     MYSQL     mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    char s[60];
+    char s[200];
     unsigned char i;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         mysql_close(&mysql);  //close mysql connection
         return;
     }
-    mysql_query(&mysql, "use smart_db;");      
 
     for (i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
-        snprintf(s, sizeof(s), "SELECT * FROM output WHERE id = %d;", i);
-        
+        snprintf(s, sizeof(s), "SELECT email, trap, control, name, note, retain, status, selected_input, mapping_protocol FROM output WHERE id = %d;", i);
         if (mysql_query(&mysql, s) == 0) {
             res = mysql_store_result(&mysql);
             if (res && (row = mysql_fetch_row(res))) {
-                relaycfg.email[i]   = row[1] ? atoi(row[1]) : 0;
-                relaycfg.trap[i]    = row[2] ? atoi(row[2]) : 0;
-                relaycfg.control[i] = row[3] ? atoi(row[3]) : 0;
-                strcpy(relaycfg.name[i], row[4] ? row[4] : "");
-                strcpy(relaycfg.note[i], row[5] ? row[5] : "");
-                relaycfg.retain[i]  = row[6] ? atoi(row[6]) : 0;
-                relaycfg.status[i]  = row[7] ? atoi(row[7]) : 0;
-                relaycfg.mapping[i] = row[9] ? atoi(row[9]) : 0;
+                relaycfg.email[i]   = row[0] ? atoi(row[0]) : 0;
+                relaycfg.trap[i]    = row[1] ? atoi(row[1]) : 0;
+                relaycfg.control[i] = row[2] ? atoi(row[2]) : 0;
+                strcpy(relaycfg.name[i], row[3] ? row[3] : "");
+                strcpy(relaycfg.note[i], row[4] ? row[4] : "");
+                relaycfg.retain[i]  = row[5] ? atoi(row[5]) : 0;
+                relaycfg.status[i]  = row[6] ? atoi(row[6]) : 0;
+                relaycfg.selected_input[i] = row[7] ? atoi(row[7]) : 0;
+                relaycfg.mapping_protocol[i] = row[8] ? atoi(row[8]) : 0;
             }
             mysql_free_result(res);
         }
@@ -2575,35 +3245,30 @@ void get_input_relay_cfg(void)
  */
 void update_input_status_and_build_message(void)
 {
-    static unsigned char last_input_value = 0;
-    static int last_connection_status = -1;
-    static time_t last_message_time = 0;
-    static bool is_first_time = true;
+    static uint32_t last_input_value = 0;
+    static int      last_connection_status = -1;
+    static time_t   last_message_time = 0;
+    static bool     is_first_time = true;
        
-    unsigned char current_input_value = 0;
-    unsigned char diff = 0;
-    char clevel = '0';
-    int ret;
+    uint32_t        current_input_value = 0;
+    uint32_t        diff = 0;
+    char            clevel = '0';
+    int             ret = 0;
     
+    //if (pairio.mode != PAIRING_LEGACY) {
+    //    is_new_message_ready = false;
+    //    return;
+    //}
     uint64_t now_ms = get_milliseconds();
     bool connection_changed = (pairio.connection != last_connection_status);
     
-    bool time_triggered = (now_ms - last_message_time >= 150);  // 100-millisecond periodic trigger
-
-    const char *gpio_in_s[] = {
-        INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S
-    };
-
-    const char *led_s[] = {
-        LED_1S, LED_2S, LED_3S, LED_4S
-    };
-    
+    bool time_triggered = (now_ms - last_message_time >= 100);  // 100-millisecond periodic trigger
 
     // Read current GPIO input levels
     for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
     {
         clevel = '0';
-        ret = gpio_get_level(gpio_in_s[i], &clevel);
+        ret = gpio_get_level(gpio_io_s[i], &clevel);
         if (ret < 0) continue;
 
         if (clevel == '0')  // Physical ON
@@ -2637,8 +3302,8 @@ void update_input_status_and_build_message(void)
             if (is_set(diff, i) || time_triggered)
             {
                 recent_input_status.status[i] = is_set(current_input_value, i);
-                gpio_set_level(led_s[i], recent_input_status.status[i]);  // Update LED
-                recent_input_status.t[i] = now_ms;
+                // gpio_set_level(gpio_led_s[i], recent_input_status.status[i]);  // Update LED
+                // recent_input_status.t[i] = now_ms;
             }
         }
 
@@ -2650,19 +3315,24 @@ void update_input_status_and_build_message(void)
         // Build the message buffer
         message_buffer[0] = 0x1A;  // Start marker
 
-        for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
+        for (int i = 0; i < 4; i++)
         {
             message_buffer[2 * i + 1] = inputcfg.pair[i] | 0x30;
             message_buffer[2 * i + 2] = recent_input_status.status[i] | 0x30;
         }
-
+        
+        for (int i=4; i<8; i++) 
+        {
+            message_buffer[2*i+1] =  0x30;
+            message_buffer[2*i+2] =  0x30;
+        }
+        
         message_buffer[17] = 0x1C;  // End marker
-
+        
         // Signal that a new message is ready
         is_new_message_ready = true;
     }
 }
-
 
 //******************************************************************************
 //  Function:       void generate_input_log_email(void)
@@ -2673,14 +3343,17 @@ void update_input_status_and_build_message(void)
 //  Return:         none
 //  Others:         
 //*******************************************************************************
-void generate_input_log_email(void)
+#if 0
+// void generate_input_log_email(void)
 {
     MYSQL       mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
-    static unsigned char lasttimevalue = 0x0f;
-    unsigned char        isemailon = 0;
-    unsigned char        diff, i;
+    
+    unsigned char   isemailon = 0;
+    static uint32_t lasttimevalue = 0x0fff;
+    uint32_t        diff = 0;
+    int             i = 0;
     
     char s[800];
     char body[600];
@@ -2717,7 +3390,7 @@ void generate_input_log_email(void)
         for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
         {
             if (is_set(diff, i)) {
-                snprintf(s, sizeof(s),"update `input` set `status`=%d where id=%d", recent_input_status.status[i], i); 
+                snprintf(s, sizeof(s),"UPDATE `input` SET `status`=%d WHERE id=%d", recent_input_status.status[i], i); 
                 mysql_query(&mysql, s);
                 
                 // Set status as "On" or "Off"
@@ -2727,7 +3400,7 @@ void generate_input_log_email(void)
                 else 
                     snprintf(name, sizeof(name), "Input_%d",i+1);
                 
-                snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, status);
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('%s status changed to %s');", name, status);
                 mysql_query(&mysql, s); 
                 mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");   
                 if (isemailon && inputcfg.email[i]) 
@@ -2748,7 +3421,7 @@ void generate_input_log_email(void)
                     // Step 3: Insert the new row
                     snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart IO Device", name, status, inputcfg.note[i]);
                     snprintf(subject, sizeof(subject), "%s status was changed", name);
-                    snprintf(s, sizeof(s), "insert into `email_content`(`email_subject`, `body`) values ('%s', '%s');", subject, body);
+                    snprintf(s, sizeof(s), "INSERT INTO `email_content`(`email_subject`, `body`) values ('%s', '%s');", subject, body);
                     mysql_query(&mysql, s);
                 }
             }
@@ -2756,6 +3429,7 @@ void generate_input_log_email(void)
         mysql_close(&mysql);  //close mysql connection
     }
 }
+#endif
 
 /**
  * scan_and_update_speeds - Checks eth0 & eth1 speeds, updates DB only if changed
@@ -2814,14 +3488,6 @@ void scan_and_update_speeds(void)
         int speed = ethtool_cmd_speed(&edata);
         int duplex = edata.duplex;
 
-        //dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
-        //       speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
-
-        //if (speed == SPEED_UNKNOWN) {
-        //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
-        //    continue;
-        //}
-
         int value = 0;
         if (speed == 1000 && duplex == DUPLEX_FULL) value = 5;
         else if (speed == 100 && duplex == DUPLEX_FULL) value = 4;
@@ -2835,11 +3501,8 @@ void scan_and_update_speeds(void)
 
         if (prev_values[i] != value) {
             char query[256];
-            snprintf(query, sizeof(query),
-                     "UPDATE network SET speed=%d WHERE id=%d", value, id);
-
+            snprintf(query, sizeof(query), "UPDATE network SET speed=%d WHERE id=%d", value, id);
             mysql_query(&mysql, query);
-
             prev_values[i] = value;
         } 
     }
@@ -2877,10 +3540,10 @@ void check_update_thread()
         }
         
         get_input_relay_cfg();
-        relay_keep_or_clear_disconnection();
-        generate_input_log_email();
-        generate_relay_email();
-        alarm_log_email_connection();
+        // relay_keep_or_clear_disconnection();
+        // generate_input_log_email();
+        // generate_relay_email();
+        alarm_log_email_retain_connection();
         scan_and_update_speeds();
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }

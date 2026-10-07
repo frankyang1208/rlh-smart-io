@@ -41,12 +41,14 @@ $method = $_SERVER['REQUEST_METHOD'];
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = trim($requestUri, '/');
 
-// SIMPLE: Check for help in ANY of these ways
-if ($method === 'GET' && (
-    isset($_GET['help']) ||           // ?help
-    $path === 'help' ||               // /help
-    $path === ''                      // /
-)) {
+// Handle help request
+if (isset($_GET['help'])) {
+    showHelp();
+    exit();
+}
+
+// Explicit help endpoint
+if ($method === 'GET' && $path === 'help') {
     showHelp();
     exit();
 }

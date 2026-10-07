@@ -8,7 +8,7 @@ if (mysqli_connect_errno()) {
 }
 
 // Get current input status (only first 4)
-$sql = "SELECT id, status FROM input WHERE id < 12 ORDER BY id";
+$sql = "SELECT id, status FROM input WHERE id <= 4 ORDER BY id";
 $result = mysqli_query($con, $sql);
 
 $inputs = [];

@@ -1,81 +1,117 @@
-<?php require '../includes/db-connection-include.php'; ?>
-
 <?php
-// start session
 session_start();
+require '../includes/db-connection-include.php';
 
-// Try and connect using the info above.
+if (!isset($_SESSION['loggedin']) || $_SESSION['id'] == 2) {
+    header('Location: ../../login.php');
+    exit();
+}
+
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
-if (mysqli_connect_errno()) {
-	// If there is an error with the connection, stop the script and display the error.
-	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
+if (mysqli_connect_errno()) die('DB error: ' . mysqli_connect_error());
+
+$topMode = $_POST['top_mode'] ?? 'perchannel';
+
+mysqli_begin_transaction($con);
+try {
+
+    if ($topMode === 'legacy') {
+        // =====================================================
+        // LEGACY SHARED MODE  ->  write to pair_io only
+        // type = 2 (Legacy)
+        // =====================================================
+        $link   = isset($_POST['legacy_enable'])     ? 1 : 0;
+        $ip     = trim($_POST['legacy_remote_ip']    ?? '');
+        $port   = (int)($_POST['legacy_remote_port'] ?? 0);
+        $crypto = isset($_POST['legacy_enable_tls']) ? 1 : 0;
+
+        if ($link && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            throw new Exception('Please enter a valid IPv4 remote address.');
+        }
+        if ($link && ($port < 1 || $port > 65535)) {
+            throw new Exception('Port must be between 1 and 65535.');
+        }
+
+        // pair_io is a single-row config table — UPDATE row 1.
+        $stmt = mysqli_prepare($con,
+            "UPDATE pair_io SET link=?, type=2, pairip=?, port=?, crypto=?");
+        mysqli_stmt_bind_param($stmt, 'isii', $link, $ip, $port, $crypto);
+        if (!mysqli_stmt_execute($stmt)) {
+            throw new Exception('Failed to save legacy pairing: ' . mysqli_stmt_error($stmt));
+        }
+        mysqli_stmt_close($stmt);
+
+        // NOTE: We deliberately do NOT touch pair_i / pair_o here.
+        // Their previous per-channel settings are preserved so that if the
+        // user later switches back to Per-channel mode, their last setup
+        // is still available.
+
+    } else {
+        // =====================================================
+        // PER-CHANNEL MODE  ->  write to pair_i and pair_o
+        // type = 0 (Client) or 1 (Server)
+        // =====================================================
+
+        // -----------------------------------------------------
+        // 1) Demote pair_io so the page no longer renders as
+        //    Legacy on the next load. We set type=0 (Client)
+        //    and link=0. pairip is NOT NULL so store ''.
+        // -----------------------------------------------------
+        $stmt = mysqli_prepare($con,
+            "UPDATE pair_io SET link=0, type=0, pairip='', port=0, crypto=0");
+        if (!mysqli_stmt_execute($stmt)) {
+            throw new Exception('Failed to clear legacy pairing: ' . mysqli_stmt_error($stmt));
+        }
+        mysqli_stmt_close($stmt);
+
+        // -----------------------------------------------------
+        // 2) Write the per-channel settings.
+        // -----------------------------------------------------
+        foreach ([['input','pair_i'], ['output','pair_o']] as [$prefix, $table]) {
+
+            $link   = isset($_POST[$prefix . '_enable'])     ? 1 : 0;
+            $mode   = (int)($_POST[$prefix . '_mode']        ?? 0); // 0 = Client, 1 = Server
+            $ip     = trim($_POST[$prefix . '_remote_ip']    ?? '');
+            $port   = (int)($_POST[$prefix . '_remote_port'] ?? 0);
+            $crypto = isset($_POST[$prefix . '_enable_tls']) ? 1 : 0;
+
+            // In Server mode the "remote IP" field is not used — store empty
+            // string so the NOT NULL constraint on pairip is satisfied.
+            if ($mode === 1) {
+                $ip = '';
+            }
+
+            if ($link && $mode === 0 &&
+                !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                throw new Exception("$prefix: please enter a valid IPv4 remote address.");
+            }
+            if ($link && ($port < 1 || $port > 65535)) {
+                throw new Exception("$prefix: port must be between 1 and 65535.");
+            }
+
+            $stmt = mysqli_prepare($con,
+                "UPDATE $table SET link=?, type=?, pairip=?, port=?, crypto=?");
+            mysqli_stmt_bind_param($stmt, 'iisii', $link, $mode, $ip, $port, $crypto);
+            if (!mysqli_stmt_execute($stmt)) {
+                throw new Exception("Failed to save $prefix pairing: " . mysqli_stmt_error($stmt));
+            }
+            mysqli_stmt_close($stmt);
+
+            if ($mode === 1) {
+                // Accept IP list is managed via add/delete-*-listen-ip.php,
+                // so there is nothing to bulk-persist here.
+            }
+        }
+    }
+
+    mysqli_commit($con);
+    $_SESSION['success_message'] = 'TCP/TLS tunnel configuration saved successfully.';
+
+} catch (Exception $e) {
+    mysqli_rollback($con);
+    $_SESSION['error_message'] = $e->getMessage();
 }
 
-// get current values for page
-$sql = "SELECT * FROM pair_io;";
-$results = mysqli_query($con, $sql);
-$row = mysqli_fetch_assoc($results);
-
-// put sql info in variables
-$enable_pairing = $row['link'];
-$type           = $row['type']; // this is the radio
-$remote_ip      = $row['pairip'];
-$remote_port    = $row['port'];
-$enable_tls     = $row['crypto'];
-
-// Now we check if the data was submitted, isset() function will check if the data exists.
-if (isset($_POST['submit'])) { // the form was actually submitted
-    
-    // variables
-    if (isset($_POST['system_pairing_enable'])) {
-        $enable_pairing = 1;
-        $type = $_POST['system_pairing_radio']; // *** this is the radio pair
-        if (isset($_POST['pairing_remote_ip']))
-            $remote_ip = $_POST['pairing_remote_ip']; // *** first radio custom info field 1
-        
-        if (isset($_POST['pairing_remote_port']))
-            $remote_port = $_POST['pairing_remote_port']; // *** first radio custom info field 2
-        
-        if (isset($_POST['pairing_enable_tls'])) { // *** this is the middle checkbox
-            $enable_tls = 1;
-        }
-        else {
-            $enable_tls = 0;
-        }
-    }
-    else {
-        $enable_pairing = 0;
-    }
-    
-    // if (isset($_POST['activate_system_alarm'])) { // *** this is the middle checkbox
-    //     $activate_alarm = 1;
-    // }
-    // else {
-    //     $activate_alarm = 0;
-    // }
-    
-    $sql = "UPDATE pair_io SET 
-             link = $enable_pairing, 
-             type = $type, 
-             pairip = '$remote_ip', 
-             port = $remote_port, 
-             crypto = $enable_tls"; 
-
-    $sql2 = "UPDATE updated SET pair_io = 1";
-    $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Tunnel configuration page')";
-    // a configuration change was logged
-    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
-
-    if (mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {
-        // nothing
-    }
-    else {
-        echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
-    }
-    $_SESSION['success_message'] = 'You successfully updated the TCP/TLS Tunnel configuration.'; // *** success message
-    $_SESSION['error_message'] = ''; // *** clear the error message because it was successful
-}
-
-header('Location: ../../tunnel-system-pairing.php'); // *** redirect back to page and show success message
 mysqli_close($con);
-?>
+header('Location: ../../tunnel-config.php');
+exit();

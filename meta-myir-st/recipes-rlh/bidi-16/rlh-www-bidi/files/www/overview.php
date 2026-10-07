@@ -35,8 +35,8 @@ if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Get ALL inputs (0-11 for 12 inputs)
-$sql_input = "SELECT * FROM input ORDER BY id LIMIT 12";
+// Get ALL inputs (0-3 for 4 inputs)
+$sql_input = "SELECT * FROM input ORDER BY id LIMIT 4";
 $results_input = mysqli_query($con, $sql_input);
 
 $result_array_in = array();
@@ -55,8 +55,8 @@ foreach($result_array_in as &$value) {
     }
 }
 
-// Get ALL outputs (0-11 for 12 outputs/relays)
-$sql_output = "SELECT * FROM output ORDER BY id LIMIT 12";
+// Get ALL outputs (0-3 for 4 outputs/relays)
+$sql_output = "SELECT * FROM output ORDER BY id LIMIT 4";
 $results_output = mysqli_query($con, $sql_output);
 
 $result_array_out = array();
@@ -89,20 +89,19 @@ foreach($result_array_out as &$value) {
     .overview-container {
         display: flex;
         flex-wrap: wrap;
-        justify-content: flex-start;
         gap: 12px;
         padding: 15px 0;
+        justify-content: center;   /* centers the row when cards hit max-width */
     }
-
+    
     .overview-item {
-        flex: 0 0 calc((100% - 84px) / 8);
-        width: calc((100% - 84px) / 8);
-        min-width: 105px;
-        max-width: 125px;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 200px;          /* stops cards from stretching too wide */
         text-align: center;
         background: white;
         border-radius: 8px;
-        padding: 12px 6px 10px;
+        padding: 14px 10px 12px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         transition: all 0.2s ease;
         border: 1px solid #e0e0e0;
@@ -131,10 +130,10 @@ foreach($result_array_out as &$value) {
     }
 
     .overview-number {
-        font-size: 0.8em;
+        font-size: 0.85em;
         color: #6c757d;
-        margin-bottom: 8px;
-        font-weight: 500;
+        margin-bottom: 10px;
+        font-weight: 600;
         letter-spacing: 1px;
     }
 
@@ -142,7 +141,7 @@ foreach($result_array_out as &$value) {
     .channel-strip {
         width: 100%;
         height: 4px;
-        margin: 8px 0;
+        margin: 10px 0;
         border-radius: 2px;
     }
     
@@ -157,11 +156,11 @@ foreach($result_array_out as &$value) {
 
     .status-badge {
         display: inline-block;
-        padding: 3px 10px;
+        padding: 4px 14px;
         border-radius: 14px;
-        font-size: 0.7em;
+        font-size: 0.75em;
         font-weight: 600;
-        margin: 6px 0;
+        margin: 8px 0;
         font-family: 'Courier New', monospace;
         letter-spacing: 1px;
     }
@@ -177,17 +176,17 @@ foreach($result_array_out as &$value) {
     }
 
     .overview-name {
-        font-size: 0.7em;
+        font-size: 0.8em;
         color: #495057;
-        margin: 4px 0 2px;
+        margin: 6px 0 2px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        font-weight: 500;
+        font-weight: 600;
     }
 
     .overview-description {
-        font-size: 0.65em;
+        font-size: 0.7em;
         color: #6c757d;
         white-space: nowrap;
         overflow: hidden;
@@ -481,37 +480,17 @@ foreach($result_array_out as &$value) {
         background: #0056b3;
     }
 
-    @media (max-width: 1400px) {
-        .overview-item {
-            flex: 0 0 calc((100% - 72px) / 7);
-        }
-    }
-
-    @media (max-width: 1200px) {
-        .overview-item {
-            flex: 0 0 calc((100% - 60px) / 6);
-        }
-    }
-
-    @media (max-width: 992px) {
-        .overview-item {
-            flex: 0 0 calc((100% - 48px) / 5);
-        }
-    }
-
+    /* Responsive: stack cards on small screens */
     @media (max-width: 768px) {
         .view-selector {
             flex-direction: column;
             align-items: flex-start;
         }
-        .overview-item {
-            flex: 0 0 calc((100% - 36px) / 4);
-        }
     }
 
     @media (max-width: 576px) {
         .overview-item {
-            flex: 0 0 calc((100% - 24px) / 3);
+            flex: 1 1 calc(50% - 12px);
         }
     }
     </style>
@@ -554,7 +533,7 @@ foreach($result_array_out as &$value) {
                                 <h3><i class="fa fa-fw fa-arrow-down"></i> Inputs</h3>
                             </div>
                             <div id="inputContainer" class="overview-container">
-                                <?php for ($i = 0; $i < 12; $i++): 
+                                <?php for ($i = 0; $i < 4; $i++): 
                                     $input = isset($result_array_in[$i]) ? $result_array_in[$i] : null;
                                     $status = $input ? $input['status_value'] : 0;
                                     $name = $input ? htmlspecialchars($input['name']) : "Input " . ($i + 1);
@@ -579,7 +558,7 @@ foreach($result_array_out as &$value) {
                                 <h3><i class="fa fa-fw fa-arrow-up"></i> Relays</h3>
                             </div>
                             <div id="outputContainer" class="overview-container">
-                                <?php for ($i = 0; $i < 12; $i++): 
+                                <?php for ($i = 0; $i < 4; $i++): 
                                     $output = isset($result_array_out[$i]) ? $result_array_out[$i] : null;
                                     $status = $output ? $output['status_value'] : 0;
                                     $name = $output ? htmlspecialchars($output['name']) : "Relay " . ($i + 1);
@@ -615,7 +594,7 @@ foreach($result_array_out as &$value) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php for ($i = 0; $i < 12; $i++): 
+                                        <?php for ($i = 0; $i < 4; $i++): 
                                             $input = isset($result_array_in[$i]) ? $result_array_in[$i] : null;
                                             $status_value = $input ? $input['status_value'] : 0;
                                             $name = $input ? htmlspecialchars($input['name']) : "Input " . ($i + 1);
@@ -653,7 +632,7 @@ foreach($result_array_out as &$value) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php for ($i = 0; $i < 12; $i++): 
+                                        <?php for ($i = 0; $i < 4; $i++): 
                                             $output = isset($result_array_out[$i]) ? $result_array_out[$i] : null;
                                             $status_value = $output ? $output['status_value'] : 0;
                                             $name = $output ? htmlspecialchars($output['name']) : "Relay " . ($i + 1);

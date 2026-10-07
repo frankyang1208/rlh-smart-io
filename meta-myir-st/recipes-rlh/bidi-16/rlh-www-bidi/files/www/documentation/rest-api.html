@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REST API — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-get {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-put {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-post {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .error-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #721c24;
+        }
+        .error-box ul {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        REST API
+        ============================================================ -->
+        <section class="chapter" id="chapter-rest-api">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 16</span>
+                <h2>REST API</h2>
+            </div>
+
+            <p>
+                The <strong>REST API</strong> allows external applications to read the status of the 8 relay
+                outputs, control individual relays, control multiple relays simultaneously, and send JSON data
+                to the Conditional Logic Engine (CLE). All requests must be authenticated with a Bearer token
+                and return JSON responses.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The REST API provides programmatic access to the device's relay outputs and the Conditional
+                    Logic Engine. It is designed for integration with SCADA systems, custom applications, and
+                    automation platforms. The API supports:
+                </p>
+                <ul>
+                    <li><strong>Read Operations:</strong> Retrieve the current status of all 8 relays or a specific relay.</li>
+                    <li><strong>Single Relay Control:</strong> Turn an individual relay ON or OFF.</li>
+                    <li><strong>Multiple Relay Control:</strong> Turn multiple relays ON or OFF in a single request.</li>
+                    <li><strong>CLE Data Ingestion:</strong> Send JSON messages to the Conditional Logic Engine for processing.</li>
+                </ul>
+                <p>
+                    All API responses are formatted in JSON.
+                </p>
+
+                <div class="info-box">
+                    <h4>Authentication Method</h4>
+                    <p>
+                        The API uses <strong>Bearer token authentication</strong> only. No session cookie or
+                        web login is required. Each request must include the <code>Authorization</code> header
+                        with the API token.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            REST API ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>REST API Architecture</h2>
+                <p>
+                    The diagram below illustrates the REST API architecture. External applications
+                    authenticate using a <strong>Bearer token</strong> and then interact with
+                    the API through two primary paths:
+                </p>
+                <ul>
+                    <li><strong>Relay Control:</strong> <span class="code-inline">GET /relays</span>,
+                        <span class="code-inline">PUT /relays/{id}</span>, and
+                        <span class="code-inline">POST /relays</span> endpoints for reading and
+                        controlling relays.</li>
+                    <li><strong>CLE Data Ingestion:</strong> <span class="code-inline">POST /cle</span>
+                        endpoint for sending JSON data to the Conditional Logic Engine.</li>
+                </ul>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <img src="/documentation/assets/images/rest-api.png"
+                         alt="REST API Architecture" 
+                         style="max-width: 100%; height: auto;">
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure:</strong> REST API Communication Architecture
+                    </p>
+                </div>
+                
+            </div>
+
+            <!-- ============================================================
+            CONTROLLING OUTPUTS VIA CLE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Controlling Outputs via CLE</h2>
+
+                <p>
+                    If you want to control the device's outputs using the REST API, you can use the
+                    <strong>POST /cle</strong> endpoint to send JSON messages to the Conditional Logic Engine.
+                    The CLE will process the incoming JSON and trigger relay actions based on your configured rules.
+                </p>
+
+                <div class="error-box">
+                    <h4>Important: Output Control Method</h4>
+                    <p>
+                        <strong>When using the REST API /cle endpoint to control outputs, you must set the output control method to CLE (Method 8), not REST API.</strong>
+                    </p>
+                    <ul>
+                        <li>Each output must be configured with <strong>Control Method = CLE (8)</strong> in the Relay Configuration.</li>
+                        <li>The REST API /cle endpoint only <strong>ingests data</strong> into the CLE database.</li>
+                        <li>The CLE engine then processes the data and controls the outputs based on your rules.</li>
+                        <li>This is different from the direct relay control endpoints (<span class="code-inline">PUT /relays/{id}</span> and <span class="code-inline">POST /relays</span>) which control relays directly.</li>
+                    </ul>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Prerequisites for CLE Control via REST API</h4>
+                    <ul>
+                        <li><strong>REST API must be enabled</strong> — Enable via <strong>System</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong>.</li>
+                        <li><strong>CLE must be running</strong> — The Conditional Logic Engine must be active to process incoming messages.</li>
+                        <li><strong>Outputs configured for CLE control</strong> — Each output must be set to <strong>Control Method = CLE (8)</strong>.</li>
+                        <li><strong>CLE rules must be defined</strong> — Rules must be configured to match your JSON payload structure.</li>
+                        <li><strong>Valid JSON only</strong> — The payload must be valid JSON (max 1KB).</li>
+                    </ul>
+                </div>
+
+                <p>
+                    <strong>How it works:</strong>
+                </p>
+                <ol class="step-list">
+                    <li><strong>Enable REST API</strong> — Enable External API Access in Web Configuration.</li>
+                    <li><strong>Configure Outputs for CLE</strong> — Set each output's control method to CLE (8).</li>
+                    <li><strong>Define CLE Rules</strong> — Configure rules to match your JSON payload structure.</li>
+                    <li><strong>Send JSON via /cle</strong> — POST your JSON message to the <code>/cle</code> endpoint.</li>
+                    <li><strong>CLE Processes Data</strong> — The CLE evaluates the message against all configured rules.</li>
+                    <li><strong>Outputs Controlled</strong> — When a rule matches, the associated relay action (ON/OFF) is executed.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Example: Control Outputs via CLE</h4>
+                    <p>
+                        <strong>1. Configure Relay 1 for CLE control:</strong>
+                    </p>
+                    <ul>
+                        <li>Navigate to <strong>Configuration</strong> → <strong>Relay Configuration</strong></li>
+                        <li>Set <strong>Control Method</strong> to <strong>CLE (8)</strong></li>
+                    </ul>
+                    <p>
+                        <strong>2. Send JSON to CLE:</strong>
+                    </p>
+                    <div class="code-block" style="margin: 0 0 12px 0;">
+                        curl -H "Authorization: Bearer YOUR_API_TOKEN" \
+                             -H "Content-Type: application/json" \
+                             -X POST \
+                             -d '{"temperature": 25.5, "alarm": true}' \
+                             "http://YOUR_DEVICE_IP/cle"
+                    </div>
+                    <p>
+                        <strong>3. CLE Rule Configuration:</strong>
+                    </p>
+                    <ul>
+                        <li><strong>Condition:</strong> <code>temperature &gt; 25.0</code></li>
+                        <li><strong>Action:</strong> Turn Relay 1 ON</li>
+                        <li><strong>Condition:</strong> <code>temperature &lt;= 25.0</code></li>
+                        <li><strong>Action:</strong> Turn Relay 1 OFF</li>
+                    </ul>
+                    <p>
+                        When <code>{"temperature": 25.5, "alarm": true}</code> is sent, the CLE evaluates the rules
+                        and turns Relay 1 ON automatically.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            AUTHENTICATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Authentication</h2>
+
+                <p>
+                    The REST API uses a single authentication method: <strong>Bearer Token</strong>.
+                </p>
+
+                <h4>Obtaining the API Token</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to <strong>System</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong>.</li>
+                    <li>The <strong>Key Token</strong> field displays the current API token.</li>
+                    <li>Copy the token for use in your API requests.</li>
+                    <li>Optionally, click <strong>Generate New Key</strong> to create a new token (this will invalidate the old one).</li>
+                </ol>
+
+                <h4>Using the Token</h4>
+                <p>
+                    Include the token in the <strong>Authorization</strong> header of every API request:
+                </p>
+                <div class="code-block">
+                    Authorization: Bearer YOUR_API_TOKEN
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important Security Notes</h4>
+                    <ul>
+                        <li><strong>No login required:</strong> The API does not use session cookies. Authentication is solely based on the Bearer token.</li>
+                        <li><strong>Keep it secret:</strong> Anyone with the token can control relays and send CLE messages. Treat it like a password.</li>
+                        <li><strong>Regenerate if compromised:</strong> Use the web interface to generate a new token if the current one is exposed.</li>
+                        <li><strong>HTTPS recommended:</strong> Always use HTTPS in production to protect the token in transit.</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h4>Token Storage</h4>
+                    <p>
+                        The token is stored in the database table <span class="code-inline">web.key_token</span>.
+                        It is also displayed on the <strong>HTTP/HTTPS</strong> configuration page in the web interface.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ENABLING THE API
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Enabling the REST API</h2>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Web</strong>.</li>
+                    <li>Click <strong>HTTP/HTTPS</strong>.</li>
+                    <li>Check <strong>Enable External API Access</strong>.</li>
+                    <li>Note or generate the <strong>Key Token</strong> for API authentication.</li>
+                    <li>Click <strong>Save</strong> to apply the changes.</li>
+                </ol>
+
+                <p>
+                    If the REST API is disabled, all API requests will return a <code>403 Forbidden</code> error.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ENDPOINTS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Endpoints</h2>
+
+                <p>
+                    The API provides the following endpoints:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Method</th>
+                            <th style="width: 25%;">Endpoint</th>
+                            <th style="width: 35%;">Description</th>
+                            <th style="width: 30%;">Response</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/</code></td>
+                            <td>Get API help/documentation</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/?help</code></td>
+                            <td>Get API help/documentation</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/relays</code></td>
+                            <td>Get status of all 8 relays</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/relays/{id}</code></td>
+                            <td>Get status of a specific relay (1–8)</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-put">PUT</span></td>
+                            <td><code>/relays/{id}</code></td>
+                            <td>Set a specific relay ON or OFF (1–8) — <strong>Direct control</strong></td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-post">POST</span></td>
+                            <td><code>/relays</code></td>
+                            <td>Set multiple relays ON/OFF in a single request — <strong>Direct control</strong></td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/status</code></td>
+                            <td>Get device status with all relay values</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-post">POST</span></td>
+                            <td><code>/cle</code></td>
+                            <td>Send JSON message to Conditional Logic Engine — <strong>Rules-based control</strong></td>
+                            <td>JSON</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Relay Control Options</h4>
+                    <ul>
+                        <li><strong>Direct Control (REST API):</strong> Use <span class="code-inline">PUT /relays/{id}</span> or <span class="code-inline">POST /relays</span> to control relays directly. Outputs must be set to <strong>REST API (6)</strong> control method.</li>
+                        <li><strong>Rules-based Control (CLE):</strong> Use <span class="code-inline">POST /cle</span> to send JSON data to the CLE. Outputs must be set to <strong>CLE (8)</strong> control method.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CLE JSON INGESTION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>CLE JSON Ingestion</h2>
+
+                <p>
+                    The <strong>POST /cle</strong> endpoint allows you to send any valid JSON payload to the
+                    Conditional Logic Engine. The message is stored in the <span class="code-inline">cle_incoming_messages</span>
+                    table with the protocol <span class="code-inline">rest-api</span>, where it can be processed
+                    by configured CLE rules.
+                </p>
+
+                <p>
+                    <strong>Key Features:</strong>
+                </p>
+                <ul>
+                    <li><strong>Maximum Payload Size:</strong> 1KB (1024 bytes)</li>
+                    <li><strong>Duplicate Detection:</strong> Identical messages received within 10 seconds are updated (not duplicated).</li>
+                    <li><strong>Auto-Cleanup:</strong> Only the latest 30 messages are retained per protocol.</li>
+                    <li><strong>Protocol Identification:</strong> All messages are tagged with <code>protocol = "rest-api"</code>.</li>
+                </ul>
+
+                <p>
+                    <strong>Example CLE Messages:</strong>
+                </p>
+                <div class="code-block">
+                    <span class="comment"># Send Temperature/Humidity Data</span>
+                    curl -H "Authorization: Bearer YOUR_API_TOKEN" \
+                         -H "Content-Type: application/json" \
+                         -X POST \
+                         -d '{"temperature":23.5,"humidity":65}' \
+                         "http://YOUR_DEVICE_IP/cle"
+                </div>
+
+                <div class="info-box">
+                    <h4>Successful CLE Response</h4>
+                    <div class="code-block" style="margin: 0;">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"success"</span>: <span class="string">true</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"message"</span>: <span class="string">"JSON message saved to CLE successfully"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"message_id"</span>: <span class="number">123</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"protocol"</span>: <span class="string">"rest-api"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"payload_size"</span>: <span class="number">34</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"timestamp"</span>: <span class="string">"2026-07-24 14:40:00"</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            EXAMPLES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Examples</h2>
+
+                <p>
+                    All examples assume the token is <code>your-token</code> and the device IP is <code>192.168.1.202</code>.
+                </p>
+                <p>
+                    <strong>Note:</strong> No session cookie or login is required. Just the Bearer token.
+                </p>
+
+                <h4>1. Get Help / Documentation</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/"
+                </div>
+
+                <h4>2. Get All Relays</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/relays"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"relays"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"id"</span>: <span class="string">"1"</span>, <span class="key">"name"</span>: <span class="string">"Relay-1"</span>, <span class="key">"status"</span>: <span class="string">"OFF"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"id"</span>: <span class="string">"2"</span>, <span class="key">"name"</span>: <span class="string">"Relay-2"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;...<br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                </div>
+
+                <h4>3. Get a Specific Relay</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/relays/1"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"id"</span>: <span class="string">"1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"name"</span>: <span class="string">"Relay-1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"OFF"</span><br>
+                    }
+                </div>
+
+                <h4>4. Turn a Single Relay ON (Direct Control)</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         -H "Content-Type: application/json" \
+                         -X PUT \
+                         -d '{"status":"ON"}' \
+                         "http://192.168.1.202/relays/1"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"id"</span>: <span class="string">"1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"name"</span>: <span class="string">"Relay-1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"ON"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span><br>
+                    }
+                </div>
+                <p>
+                    <strong>Note:</strong> This requires the output to be configured with <strong>Control Method = REST API (6)</strong>.
+                </p>
+
+                <h4>5. Control Multiple Relays Simultaneously (Direct Control)</h4>
+                <p>
+                    Use <strong>POST /relays</strong> to control multiple relays in a single request:
+                </p>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         -H "Content-Type: application/json" \
+                         -X POST \
+                         -d '{"Relay-1":"ON","Relay-2":"OFF","Relay-3":"ON"}' \
+                         "http://192.168.1.202/relays"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"results"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-1"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-2"</span>, <span class="key">"status"</span>: <span class="string">"OFF"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-3"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>}<br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                </div>
+                <p>
+                    <strong>Note:</strong> This requires the outputs to be configured with <strong>Control Method = REST API (6)</strong>.
+                </p>
+
+                <h4>6. Get Device Status</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/status"
+                </div>
+
+                <h4>7. Send JSON to CLE (Rules-based Control)</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         -H "Content-Type: application/json" \
+                         -X POST \
+                         -d '{"temperature": 25.5, "alarm": true}' \
+                         "http://192.168.1.202/cle"
+                </div>
+                <p>
+                    <strong>Note:</strong> This message will be processed by the CLE. Ensure:
+                </p>
+                <ul>
+                    <li>Outputs are configured with <strong>Control Method = CLE (8)</strong></li>
+                    <li>CLE rules are configured to match the JSON structure and trigger the desired relay actions</li>
+                    <li>REST API is enabled in Web Configuration</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ERROR RESPONSES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Error Responses</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Status Code</th>
+                            <th style="width: 30%;">Meaning</th>
+                            <th style="width: 55%;">Example Response</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>200</strong></td>
+                            <td>OK (success)</td>
+                            <td><code>{"data": ...}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>201</strong></td>
+                            <td>Created (CLE message saved)</td>
+                            <td><code>{"success": true, "message_id": 123, ...}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>400</strong></td>
+                            <td>Bad Request</td>
+                            <td><code>{"error": "Invalid relay ID. Must be between 1-8"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>401</strong></td>
+                            <td>Unauthorized</td>
+                            <td><code>{"error": "Unauthorized"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>403</strong></td>
+                            <td>REST API disabled</td>
+                            <td><code>{"error": "REST API is disabled"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>404</strong></td>
+                            <td>Endpoint not found</td>
+                            <td><code>{"error": "Endpoint not found", "available_endpoints": [...]}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>405</strong></td>
+                            <td>Method not allowed</td>
+                            <td><code>{"error": "Method not allowed"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>413</strong></td>
+                            <td>Payload too large (CLE)</td>
+                            <td><code>{"success": false, "error": "Payload too large. Maximum size is 1KB."}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>500</strong></td>
+                            <td>Internal server error</td>
+                            <td><code>{"error": "Database connection failed"}</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>401 Unauthorized</strong></td>
+                            <td>Your Bearer token is missing, invalid, or expired. Check that the token matches exactly the value in the <code>web.key_token</code> table. Regenerate the token if needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>403 Forbidden</strong></td>
+                            <td>The REST API is disabled. Enable it via <strong>System</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>400 Bad Request</strong></td>
+                            <td>Ensure the relay ID is between 1 and 8. For PUT requests, ensure the status is "ON" or "OFF". For POST /relays, ensure relay names are "Relay-1" through "Relay-8". For CLE, ensure your JSON is valid.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>404 Not Found</strong></td>
+                            <td>Verify the endpoint path. Use <code>/relays</code>, <code>/relays/{id}</code>, <code>/status</code>, or <code>/cle</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>405 Method Not Allowed</strong></td>
+                            <td>Check that you are using the correct HTTP method (GET for reading, PUT for single relay, POST for multiple relays or CLE).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>413 Payload Too Large</strong></td>
+                            <td>CLE messages are limited to 1KB (1024 bytes). Reduce the size of your JSON payload.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CLE message not processed</strong></td>
+                            <td>Verify that at least one output is configured with <strong>Control Method = CLE (8)</strong> and that the CLE processing thread is running.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Relay not responding to CLE message</strong></td>
+                            <td>Check that CLE rules are properly configured to match your JSON payload structure. Verify the output is set to CLE (8) control method.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Direct relay control not working</strong></td>
+                            <td>Check that the output is configured with <strong>Control Method = REST API (6)</strong>, not CLE (8).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Authentication</h4>
+                    <ul>
+                        <li><strong>Method:</strong> Bearer Token (no session/login required)</li>
+                        <li><strong>Header:</strong> <code>Authorization: Bearer YOUR_TOKEN</code></li>
+                        <li><strong>Get Token:</strong> System → Web → HTTP/HTTPS → Key Token</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">API Endpoints</h4>
+                    <table class="config-table" style="margin: 0 0 12px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><span class="badge badge-get">GET</span> <code>/</code></td><td>Get API documentation</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/relays</code></td><td>Get all relays (1-8)</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/relays/{id}</code></td><td>Get specific relay (1-8)</td></tr>
+                            <tr><td><span class="badge badge-put">PUT</span> <code>/relays/{id}</code></td><td>Set single relay ON/OFF — <strong>Direct control</strong></td></tr>
+                            <tr><td><span class="badge badge-post">POST</span> <code>/relays</code></td><td>Set multiple relays ON/OFF — <strong>Direct control</strong></td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/status</code></td><td>Get device status</td></tr>
+                            <tr><td><span class="badge badge-post">POST</span> <code>/cle</code></td><td>Send JSON to CLE — <strong>Rules-based control</strong></td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Control Method Comparison</h4>
+                    <table class="config-table" style="margin: 0 0 12px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Direct Control</strong></td><td>REST API (2)</td><td><code>PUT /relays/{id}</code> or <code>POST /relays</code></td></tr>
+                            <tr><td><strong>Rules-based Control</strong></td><td>CLE (8)</td><td><code>POST /cle</code> with JSON data</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">CLE Specifications</h4>
+                    <ul>
+                        <li><strong>Endpoint:</strong> <code>POST /cle</code></li>
+                        <li><strong>Max Size:</strong> 1KB (1024 bytes)</li>
+                        <li><strong>Format:</strong> Any valid JSON</li>
+                        <li><strong>Output Control Method:</strong> CLE (8)</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Prerequisites for CLE Control</h4>
+                    <ul>
+                        <li>REST API must be enabled (System → Web → HTTP/HTTPS)</li>
+                        <li>Outputs configured for CLE control (Method 8)</li>
+                        <li>CLE rules must be defined</li>
+                        <li>Valid JSON payload (max 1KB)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=web.html">Web Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Relay Dashboard</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

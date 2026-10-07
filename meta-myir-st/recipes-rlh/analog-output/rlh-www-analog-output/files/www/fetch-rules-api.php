@@ -44,21 +44,6 @@ SELECT
     r.is_enabled,
     r.cooldown_seconds,
     r.last_triggered_at,
-    
-    -- New action parameter columns
-    r.delay_seconds,
-    r.ramp_duration,
-    r.step_value,
-    r.min_value,
-    r.max_value,
-    r.formula,
-    r.cron_schedule,
-    r.timezone,
-    r.scheduled_values,
-    r.scale_input_min,
-    r.scale_input_max,
-    r.scale_output_min,
-    r.scale_output_max,
 
     c.id AS condition_id,
     c.protocol,
@@ -123,8 +108,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 
     if (!isset($outputs[$outputId]['rules'][$ruleId])) {
 
-        // Build rule data with all new fields
-        $ruleData = array(
+        $outputs[$outputId]['rules'][$ruleId] = array(
             "rule_id" => $ruleId,
             "source_protocol" => $row['source_protocol'],
             "logic_operator" => $row['logic_operator'],
@@ -134,34 +118,8 @@ while ($row = mysqli_fetch_assoc($result)) {
             "is_enabled" => boolval($row['is_enabled']),
             "cooldown_seconds" => intval($row['cooldown_seconds']),
             "last_triggered_at" => $row['last_triggered_at'],
-            
-            // New action parameters
-            "delay_seconds" => $row['delay_seconds'] !== null ? floatval($row['delay_seconds']) : 0,
-            "ramp_duration" => $row['ramp_duration'] !== null ? floatval($row['ramp_duration']) : 0,
-            "step_value" => $row['step_value'] !== null ? floatval($row['step_value']) : 0,
-            "min_value" => $row['min_value'] !== null ? floatval($row['min_value']) : null,
-            "max_value" => $row['max_value'] !== null ? floatval($row['max_value']) : null,
-            "formula" => $row['formula'],
-            "cron_schedule" => $row['cron_schedule'],
-            "timezone" => $row['timezone'] ?: 'UTC',
-            "scheduled_values" => $row['scheduled_values'],
-            "scale_input_min" => $row['scale_input_min'] !== null ? floatval($row['scale_input_min']) : null,
-            "scale_input_max" => $row['scale_input_max'] !== null ? floatval($row['scale_input_max']) : null,
-            "scale_output_min" => $row['scale_output_min'] !== null ? floatval($row['scale_output_min']) : null,
-            "scale_output_max" => $row['scale_output_max'] !== null ? floatval($row['scale_output_max']) : null,
-            
             "conditions" => array()
         );
-
-        // Parse scheduled_values if it's a JSON string
-        if ($row['scheduled_values'] !== null) {
-            $scheduledValues = json_decode($row['scheduled_values'], true);
-            if (json_last_error() === JSON_ERROR_NONE) {
-                $ruleData['scheduled_values'] = $scheduledValues;
-            }
-        }
-
-        $outputs[$outputId]['rules'][$ruleId] = $ruleData;
     }
 
     if ($row['condition_id'] !== null) {
@@ -189,7 +147,7 @@ foreach ($outputs as $output) {
     $response['outputs'][] = $output;
 }
 
-echo json_encode($response, JSON_PRETTY_PRINT | JSON_NUMERIC_CHECK);
+echo json_encode($response, JSON_PRETTY_PRINT);
 
 mysqli_close($con);
 

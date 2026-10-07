@@ -19573,7 +19573,7 @@ handle_relay1control(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 9) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -19682,7 +19682,7 @@ handle_relay2control(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 9) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -19791,7 +19791,7 @@ handle_relay3control(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 9) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -19898,7 +19898,7 @@ handle_relay4control(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 9) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;

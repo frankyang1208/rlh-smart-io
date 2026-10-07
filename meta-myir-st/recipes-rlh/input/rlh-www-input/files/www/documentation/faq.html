@@ -74,44 +74,119 @@
                 </div>
 
                 <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What are the default login credentials?
-                    </div>
-                    <div class="faq-answer">
-                        The default username and password are both <strong><code>admin</code></strong>. For security reasons, we strongly recommend changing the default password after your first login.
-                    </div>
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What are the default login credentials?
+                </div>
+                <div class="faq-answer">
+                    The default username and password are both
+                    <strong><code>admin</code></strong>. For security reasons,
+                    we strongly recommend changing the default password after
+                    your first login.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What authentication methods are supported for device login?
+                </div>
+                <div class="faq-answer">
+                        The device supports two authentication methods for secure access to
+                        the web interface:
+                    <ul>
+                        <li>
+                            <strong>Local User</strong> — User accounts and passwords are
+                            managed locally on the device.
+                        </li>
+                        <li>
+                            <strong>RADIUS Server for Centralized Authentication</strong>
+                            — User authentication is performed through a configured
+                            RADIUS server, allowing the device to use centralized
+                            authentication managed by the network or IT administrator.
+                        </li>
+                    </ul>
+                    
+                    The appropriate authentication method can be selected according to
+                    the network security requirements and user management architecture.
                 </div>
 
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I change the admin password?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
-                    </div>
-                </div>
+            </div>
 
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Can I change the hostname of the device?
-                    </div>
-                    <div class="faq-answer">
-                        Yes. Go to <strong>System → Identification</strong> and enter a new hostname in the <strong>Device Name</strong> field. Click <strong>Save</strong> to apply. The new hostname will be used in the network and can be resolved via DNS if configured.
-                    </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How do I change a local user's password?
                 </div>
+                <div class="faq-answer">
+                        When <strong>Local User</strong> authentication is used, user
+                        accounts and passwords are managed directly on the device.
+                    
+                    Open the <strong>Local User</strong> configuration page, select the
+                    appropriate user account, enter the new password, confirm the
+                    password, and click <strong>Save</strong> to apply the change.
+                    
+                    <p>
+                        For security, change default credentials before deploying the
+                        device on a production or untrusted network. Use a strong,
+                        unique password for each local account.
+                    </p>
+                </div>
+            </div>
 
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How many users can access the web interface simultaneously?
-                    </div>
-                    <div class="faq-answer">
-                        The device supports multiple concurrent sessions. However, only one admin account exists; you can create additional user accounts with limited permissions (if your firmware supports it) via <strong>System → User Management</strong>.
-                    </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What is RADIUS Server for Centralized Authentication?
                 </div>
+                <div class="faq-answer">
+                        <strong>RADIUS Server for Centralized Authentication</strong> allows
+                        the device to authenticate users through a centralized RADIUS
+                        server instead of maintaining individual user passwords locally.
+                
+                    This is useful for enterprise and industrial networks where user
+                    authentication is centrally managed by the network administrator.
+                
+                    The device connects to the configured RADIUS server when a user
+                    attempts to log in and uses the authentication result returned by
+                    the server to determine whether access is permitted.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Can the device use both Local User and RADIUS authentication?
+                </div>
+                <div class="faq-answer">
+                        The device supports both <strong>Local User</strong> authentication
+                        and <strong>RADIUS Server for Centralized Authentication</strong>.
+                        The configured authentication method determines how user login
+                        credentials are verified.
+                
+                    <p>
+                        <strong>Local User</strong> authentication is suitable when user
+                        accounts are managed directly on the device, while
+                        <strong>RADIUS</strong> is suitable when authentication needs to
+                        be managed centrally across multiple devices.
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Can I change the hostname of the device?
+                </div>
+                <div class="faq-answer">
+                    Yes. Go to <strong>System → Network → Hostname</strong> and
+                    enter a new hostname in the <strong>Host Name</strong>
+                    field. Click <strong>Save</strong> to apply.
+                    The new hostname will be used by the network and can be
+                    resolved through DNS if configured.
+                </div>
+            </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
@@ -133,7 +208,7 @@
                                 <strong>Software Reset (Web Interface):</strong>
                                 <ul>
                                     <li>Navigate to <strong>System → Maintenance → Backup & Export</strong>.</li>
-                                    <li>Click the <strong>Reset to Default Settings</strong> option.</li>
+                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
                                     <li>The device will reboot and restore all factory default settings.</li>
                                 </ul>
                             </li>
@@ -200,7 +275,7 @@
                         You can view network configuration in two ways:
                         <ul>
                             <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
-                            <li>Use the Linux Console and run <code>ip a</code> or <code>ifconfig</code>.</li>
+                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
                         </ul>
                     </div>
                 </div>
@@ -235,12 +310,13 @@
                     </div>
                 </div>
                 
+                
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How should I configure the network interfaces when using System Pairing?
                     </div>
-            
+                
                     <div class="faq-answer">
                         <p>
                             When a network interface is used for a direct
@@ -249,7 +325,7 @@
                             the two interfaces on <strong>different IP subnets</strong>. This helps
                             prevent routing and ARP conflicts when both interfaces are active.
                         </p>
-                    
+                
                         <!-- ============================================================
                         SYSTEM PAIRING NETWORK DIAGRAM
                         ============================================================ -->
@@ -258,13 +334,13 @@
                                 <i class="fas fa-network-wired"></i>
                                 Recommended System Pairing Network Configuration
                             </div>
-                    
+                
                             <svg
                                 viewBox="0 0 1000 390"
                                 width="100%"
                                 role="img"
                                 aria-label="System Pairing network configuration diagram">
-                    
+                
                                 <!-- Background -->
                                 <rect
                                     x="5"
@@ -275,7 +351,7 @@
                                     fill="#f8f9fa"
                                     stroke="#e9ecef"
                                     stroke-width="2"/>
-                    
+                
                                 <!-- =====================================================
                                      LAN SWITCH / ROUTER
                                      ===================================================== -->
@@ -288,7 +364,7 @@
                                     fill="#eaf4ff"
                                     stroke="#b8daf8"
                                     stroke-width="2"/>
-                    
+                
                                 <text
                                     x="130"
                                     y="155"
@@ -298,7 +374,7 @@
                                     fill="#1a1a2e">
                                     LAN
                                 </text>
-                    
+                
                                 <text
                                     x="130"
                                     y="179"
@@ -307,7 +383,7 @@
                                     fill="#495057">
                                     Your Network
                                 </text>
-                    
+                
                                 <!-- Switch -->
                                 <rect
                                     x="78"
@@ -316,14 +392,14 @@
                                     height="30"
                                     rx="5"
                                     fill="#5a6c7d"/>
-                    
+                
                                 <rect x="87" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="101" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="115" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="129" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="143" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="157" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
-                    
+                
                                 <text
                                     x="130"
                                     y="244"
@@ -332,7 +408,7 @@
                                     fill="#495057">
                                     LAN Switch / Router
                                 </text>
-                    
+                
                                 <!-- =====================================================
                                      LAN CONNECTION
                                      ===================================================== -->
@@ -343,11 +419,11 @@
                                     y2="210"
                                     stroke="#2c7da0"
                                     stroke-width="5"/>
-                    
+                
                                 <polygon
                                     points="365,202 380,210 365,218"
                                     fill="#2c7da0"/>
-                    
+                
                                 <!-- LAN label -->
                                 <rect
                                     x="235"
@@ -358,7 +434,7 @@
                                     fill="#ffffff"
                                     stroke="#b8daf8"
                                     stroke-width="2"/>
-                    
+                
                                 <text
                                     x="310"
                                     y="165"
@@ -368,7 +444,7 @@
                                     fill="#2c7da0">
                                     SFP (eth1)
                                 </text>
-                    
+                
                                 <text
                                     x="310"
                                     y="184"
@@ -377,7 +453,7 @@
                                     fill="#495057">
                                     192.168.1.x/24
                                 </text>
-                    
+                
                                 <!-- =====================================================
                                      MODULE A
                                      ===================================================== -->
@@ -390,7 +466,7 @@
                                     fill="#ffffff"
                                     stroke="#ced4da"
                                     stroke-width="2"/>
-                    
+                
                                 <rect
                                     x="380"
                                     y="115"
@@ -398,14 +474,14 @@
                                     height="38"
                                     rx="14"
                                     fill="#343a40"/>
-                    
+                
                                 <rect
                                     x="380"
                                     y="135"
                                     width="230"
                                     height="18"
                                     fill="#343a40"/>
-                    
+                
                                 <text
                                     x="495"
                                     y="140"
@@ -415,7 +491,7 @@
                                     fill="#ffffff">
                                     RLH Smart Device
                                 </text>
-                    
+                
                                 <text
                                     x="495"
                                     y="180"
@@ -425,7 +501,7 @@
                                     fill="#1a1a2e">
                                     Module A
                                 </text>
-                    
+                
                                 <!-- SFP port -->
                                 <rect
                                     x="405"
@@ -434,7 +510,7 @@
                                     height="28"
                                     rx="4"
                                     fill="#2c7da0"/>
-                    
+                
                                 <text
                                     x="440"
                                     y="224"
@@ -444,7 +520,7 @@
                                     fill="#ffffff">
                                     SFP
                                 </text>
-                    
+                
                                 <!-- RJ45 port -->
                                 <rect
                                     x="505"
@@ -453,7 +529,7 @@
                                     height="28"
                                     rx="4"
                                     fill="#198754"/>
-                    
+                
                                 <text
                                     x="540"
                                     y="224"
@@ -463,7 +539,7 @@
                                     fill="#ffffff">
                                     RJ45
                                 </text>
-                    
+                
                                 <!-- =====================================================
                                      SYSTEM PAIRING CONNECTION
                                      ===================================================== -->
@@ -474,11 +550,11 @@
                                     y2="219"
                                     stroke="#198754"
                                     stroke-width="5"/>
-                    
+                
                                 <polygon
                                     points="740,211 755,219 740,227"
                                     fill="#198754"/>
-                    
+                
                                 <!-- Pairing label -->
                                 <rect
                                     x="600"
@@ -489,7 +565,7 @@
                                     fill="#ffffff"
                                     stroke="#9bd5b7"
                                     stroke-width="2"/>
-                    
+                
                                 <text
                                     x="687"
                                     y="165"
@@ -499,7 +575,7 @@
                                     fill="#198754">
                                     RJ45 (eth0)
                                 </text>
-                    
+                
                                 <text
                                     x="687"
                                     y="184"
@@ -508,7 +584,7 @@
                                     fill="#495057">
                                     192.168.2.x/24
                                 </text>
-                    
+                
                                 <text
                                     x="687"
                                     y="199"
@@ -517,7 +593,7 @@
                                     fill="#198754">
                                     System Pairing
                                 </text>
-                    
+                
                                 <!-- =====================================================
                                      MODULE B
                                      ===================================================== -->
@@ -530,7 +606,7 @@
                                     fill="#ffffff"
                                     stroke="#ced4da"
                                     stroke-width="2"/>
-                    
+                
                                 <rect
                                     x="755"
                                     y="135"
@@ -538,14 +614,14 @@
                                     height="38"
                                     rx="14"
                                     fill="#343a40"/>
-                    
+                
                                 <rect
                                     x="755"
                                     y="155"
                                     width="205"
                                     height="18"
                                     fill="#343a40"/>
-                    
+                
                                 <text
                                     x="857"
                                     y="160"
@@ -555,7 +631,7 @@
                                     fill="#ffffff">
                                     RLH Smart Device
                                 </text>
-                    
+                
                                 <text
                                     x="857"
                                     y="198"
@@ -565,7 +641,7 @@
                                     fill="#1a1a2e">
                                     Module B
                                 </text>
-                    
+                
                                 <rect
                                     x="820"
                                     y="215"
@@ -573,7 +649,7 @@
                                     height="28"
                                     rx="4"
                                     fill="#198754"/>
-                    
+                
                                 <text
                                     x="857"
                                     y="234"
@@ -583,7 +659,7 @@
                                     fill="#ffffff">
                                     RJ45
                                 </text>
-                    
+                
                                 <!-- =====================================================
                                      DIFFERENT SUBNETS INDICATOR
                                      ===================================================== -->
@@ -594,7 +670,7 @@
                                     y2="325"
                                     stroke="#2c7da0"
                                     stroke-width="2"/>
-                    
+                
                                 <line
                                     x1="687"
                                     y1="275"
@@ -602,7 +678,7 @@
                                     y2="325"
                                     stroke="#198754"
                                     stroke-width="2"/>
-                    
+                
                                 <rect
                                     x="90"
                                     y="315"
@@ -612,7 +688,7 @@
                                     fill="#eaf4ff"
                                     stroke="#b8daf8"
                                     stroke-width="1.5"/>
-                    
+                
                                 <text
                                     x="310"
                                     y="336"
@@ -622,7 +698,7 @@
                                     fill="#2c7da0">
                                     LAN / Web GUI
                                 </text>
-                    
+                
                                 <text
                                     x="310"
                                     y="353"
@@ -631,7 +707,7 @@
                                     fill="#495057">
                                     192.168.1.0/24
                                 </text>
-                    
+                
                                 <rect
                                     x="550"
                                     y="315"
@@ -641,7 +717,7 @@
                                     fill="#eaf8f1"
                                     stroke="#9bd5b7"
                                     stroke-width="1.5"/>
-                    
+                
                                 <text
                                     x="730"
                                     y="336"
@@ -651,7 +727,7 @@
                                     fill="#198754">
                                     System Pairing
                                 </text>
-                    
+                
                                 <text
                                     x="730"
                                     y="353"
@@ -660,9 +736,9 @@
                                     fill="#495057">
                                     192.168.2.0/24
                                 </text>
-                    
+                
                             </svg>
-                    
+                
                             <div class="system-pairing-diagram-note">
                                 <i class="fas fa-info-circle"></i>
                                 <strong>Recommended:</strong>
@@ -670,7 +746,7 @@
                                 System Pairing interface when both interfaces are active.
                             </div>
                         </div>
-                    
+                
                         <p>
                             In this example, the <strong>SFP (eth1)</strong> interface is connected
                             to the LAN and provides Web Interface access using the
@@ -678,13 +754,13 @@
                             interface is connected directly to the paired RLH Smart Device using
                             the separate <code>192.168.2.0/24</code> network.
                         </p>
-                    
+                
                         <p>
                             Keeping the two connections on separate subnets helps keep
                             <strong>System Pairing traffic</strong> separate from normal LAN
                             traffic and reduces the possibility of routing or ARP conflicts.
                         </p>
-                    
+                
                     </div>
                 </div>
             </div>
@@ -748,7 +824,7 @@
                 </div>
             </div>
 
-                        <!-- ============================================================
+            <!-- ============================================================
             PROTOCOL QUESTIONS (expanded)
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
@@ -886,7 +962,7 @@
                         How do I configure SNMP on the device?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Configuration → Management Protocols → SNMP</strong> (or <strong>System → SNMP</strong>). You can:
+                        Navigate to <strong>System → SNMP</strong>. You can:
                         <ul>
                             <li>Enable SNMP (v1/v2c/v3).</li>
                             <li>Set the community string for SNMPv2c.</li>
@@ -952,7 +1028,6 @@
                         <ul>
                             <li><strong>Name:</strong> A descriptive label (e.g., "Door Sensor")</li>
                             <li><strong>Mode:</strong> Choose between <em>Normally Open</em> or <em>Normally Closed</em>.</li>
-                            <li><strong>Debounce Time:</strong> Filter out noise (in milliseconds).</li>
                             <li><strong>Alarm Settings:</strong> Optionally, you can enable an alarm that triggers when the input changes state.</li>
                         </ul>
                         Click <strong>Save</strong> to apply changes.
@@ -1026,44 +1101,452 @@
                 </div>
             </div>
 
-            <!-- ============================================================
-            SECURITY QUESTIONS
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
-                </h4>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I enable HTTPS for the web interface?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>System → Web → HTTPS</strong>. Check the <strong>Enable HTTPS</strong> checkbox. You can either upload a custom certificate or generate a self‑signed certificate. Click <strong>Save</strong> to apply. After enabling, you can access the web interface using <code>https://&lt;device-ip&gt;</code>.
-                    </div>
+            <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                    border: 1px solid #e9ecef; margin-bottom: 24px;">
+        
+            <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i>
+                Security
+            </h4>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What security features are supported by the device?
                 </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I manage certificates for protocols like MQTT or TCP/TLS?
-                    </div>
-                    <div class="faq-answer">
-                        Go to <strong>System → Maintenance → Certificates</strong>. You can upload CA certificates, client certificates, and private keys for each protocol. For MQTT with AWS IoT Core, you need to upload the client certificate and private key, and optionally the CA certificate. For TCP/TLS Server mode, you can upload the server certificate and key.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Can I set a password policy (e.g., minimum length, complexity)?
-                    </div>
-                    <div class="faq-answer">
-                        Some firmware versions support password policies. Check under <strong>System → User Management</strong> for options like minimum length, required characters (uppercase, numbers, special). If not available, you can enforce a strong password manually.
-                    </div>
+                <div class="faq-answer">
+                    Security is a core feature of the Smart Series II platform. The
+                    device provides multiple layers of protection for the web
+                    interface, network access, device communications, and industrial
+                    protocols.
+            
+                    <ul>
+                        <li>
+                            <strong>HTTPS:</strong> Secure access to the web
+                            management interface using TLS encryption.
+                        </li>
+                        <li>
+                            <strong>TCP/TLS:</strong> Encrypted client and server
+                            communication with certificate-based authentication.
+                        </li>
+                        <li>
+                            <strong>MQTT over TLS:</strong> Secure MQTT communication
+                            using CA certificates and TLS credentials.
+                        </li>
+                        <li>
+                            <strong>DDS Security:</strong> Secure DDS communication
+                            using identity, permissions, governance, and certificate
+                            authorities.
+                        </li>
+                        <li>
+                            <strong>OPC UA Security:</strong> Secure OPC UA
+                            communication using application certificates, private
+                            keys, and trusted server certificates.
+                        </li>
+                        <li>
+                            <strong>802.1X / RADIUS:</strong> Network access
+                            authentication using enterprise authentication
+                            infrastructure.
+                        </li>
+                        <li>
+                            <strong>Certificate Management:</strong> Centralized
+                            management of certificates, private keys, CA certificates,
+                            trust information, and protocol-specific security files.
+                        </li>
+                        <li>
+                            <strong>Authentication and Access Control:</strong>
+                            Protected access to device configuration and management
+                            functions.
+                        </li>
+                    </ul>
+            
+                    These security mechanisms can be used independently or together
+                    to provide secure device access and protected communications in
+                    industrial and networked environments.
                 </div>
             </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How do I enable HTTPS for the web interface?
+                </div>
+                <div class="faq-answer">
+                    HTTPS protects communication between the user's browser and the
+                    device by encrypting the web session with TLS.
+            
+                    Navigate to <strong>System → Web → HTTPS</strong> and enable the
+                    <strong>HTTPS</strong> option. Depending on the device
+                    configuration, you can use a custom server certificate and
+                    private key or generate a self-signed certificate.
+            
+                    After HTTPS is enabled, access the device using:
+            
+                    <div style="margin: 12px 0;">
+                        <code>https://&lt;device-ip&gt;</code>
+                    </div>
+            
+                    HTTPS is recommended whenever the device web interface is
+                    accessed over an untrusted or shared network.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How does TLS protect device communications?
+                </div>
+                <div class="faq-answer">
+                    <strong>TLS (Transport Layer Security)</strong> provides encrypted
+                    communication between the device and remote systems. TLS helps
+                    protect sensitive configuration data, control messages, and
+                    protocol traffic from unauthorized interception or modification.
+            
+                    Depending on the protocol and configuration, TLS can provide:
+            
+                    <ul>
+                        <li><strong>Encryption</strong> to protect transmitted data.</li>
+                        <li><strong>Server authentication</strong> using certificates.</li>
+                        <li><strong>Client authentication</strong> using certificates
+                            where supported.</li>
+                        <li><strong>Certificate validation</strong> using trusted
+                            Certificate Authorities (CAs).</li>
+                        <li><strong>Data integrity</strong> to detect unauthorized
+                            modification of communications.</li>
+                    </ul>
+            
+                    TLS security can be configured independently for supported
+                    communication services.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Which protocols support secure communication?
+                </div>
+                <div class="faq-answer">
+                    The Smart Series II platform supports security mechanisms across
+                    multiple communication services.
+            
+                    <ul>
+                        <li>
+                            <strong>Web Interface:</strong> HTTPS / TLS
+                        </li>
+                        <li>
+                            <strong>TCP Tunnel:</strong> TCP/TLS encrypted
+                            communication
+                        </li>
+                        <li>
+                            <strong>MQTT:</strong> MQTT over TLS with certificate
+                            validation and authentication
+                        </li>
+                        <li>
+                            <strong>DDS:</strong> DDS Security with authentication,
+                            access control, and cryptographic protection
+                        </li>
+                        <li>
+                            <strong>OPC UA:</strong> Application authentication and
+                            encrypted OPC UA sessions using security policies and
+                            certificates
+                        </li>
+                        <li>
+                            <strong>HTTPS REST API:</strong> Secure REST API access
+                            through HTTPS
+                        </li>
+                    </ul>
+            
+                    Security settings are configured according to the requirements
+                    of each individual protocol.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How do I manage certificates for secure protocols?
+                </div>
+                <div class="faq-answer">
+                    Go to
+                    <strong>System → Maintenance → Certificates</strong> to manage
+                    certificates and trust information used by the device's secure
+                    communication services.
+            
+                    The certificate configuration supports protocol-specific security
+                    requirements, including:
+            
+                    <ul>
+                        <li>
+                            <strong>TCP/TLS:</strong>
+                            Server/client certificates, private keys, and CA
+                            certificates as required by the configured TLS mode.
+                        </li>
+                        <li>
+                            <strong>MQTT Subscriber:</strong>
+                            CA certificates and TLS credentials used to establish a
+                            trusted connection to the MQTT broker.
+                        </li>
+                        <li>
+                            <strong>DDS Subscriber:</strong>
+                            Identity CA, permissions CA, governance, permissions,
+                            certificates, and private keys required by DDS Security.
+                        </li>
+                        <li>
+                            <strong>OPC UA Client:</strong>
+                            Client application certificate, private key, and trusted
+                            server certificates or trustlist.
+                        </li>
+                        <li>
+                            <strong>Web Interface:</strong>
+                            HTTPS server certificate and corresponding private key.
+                        </li>
+                    </ul>
+            
+                    Proper certificate and trust configuration is required for
+                    certificate-based authentication and secure communication.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What is the difference between a certificate and a CA certificate?
+                </div>
+                <div class="faq-answer">
+                    A device or client <strong>certificate</strong> identifies an
+                    application, device, or service during a secure connection. The
+                    associated <strong>private key</strong> proves ownership of that
+                    certificate.
+            
+                    A <strong>Certificate Authority (CA) certificate</strong> is used
+                    to establish which certificates the device trusts. When a remote
+                    certificate is signed by a trusted CA, the device can validate
+                    the remote identity according to the configured trust model.
+            
+                    For this reason, both the device's own identity credentials and
+                    its trusted CA certificates must be configured correctly when
+                    certificate-based authentication is enabled.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Does the device support mutual TLS authentication?
+                </div>
+                <div class="faq-answer">
+                    Where supported by the configured service, the device can use
+                    <strong>mutual TLS (mTLS)</strong> to authenticate both sides of
+                    a connection.
+            
+                    With mutual TLS, the device verifies the remote system's
+                    certificate while the remote system also verifies the device's
+                    certificate. This provides stronger authentication than
+                    server-only certificate validation and is particularly useful
+                    for machine-to-machine and industrial network communication.
+            
+                    Mutual TLS should be used when both the device and the remote
+                    service require certificate-based identity verification.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How does MQTT security work?
+                </div>
+                <div class="faq-answer">
+                    MQTT communication can be protected using <strong>TLS</strong>.
+                    The device can validate the MQTT broker using a trusted CA
+                    certificate and use the configured TLS credentials to establish a
+                    secure connection.
+            
+                    Depending on the MQTT configuration, security can include:
+            
+                    <ul>
+                        <li>TLS-encrypted MQTT communication</li>
+                        <li>CA certificate validation</li>
+                        <li>Client certificates and private keys</li>
+                        <li>Username/password authentication where supported</li>
+                        <li>Secure MQTT Subscriber and broker connections</li>
+                    </ul>
+            
+                    TLS protects MQTT messages while they are transmitted between
+                    the device and the MQTT infrastructure.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What security does DDS provide?
+                </div>
+                <div class="faq-answer">
+                    DDS communication can use <strong>DDS Security</strong> to provide
+                    authentication, access control, encryption, and message
+                    integrity.
+            
+                    DDS Security uses several security artifacts, including:
+            
+                    <ul>
+                        <li><strong>Identity Certificate / Identity CA</strong> —
+                            establishes the identity of the DDS participant.</li>
+                        <li><strong>Permissions CA</strong> —
+                            validates the authority used for DDS permissions.</li>
+                        <li><strong>Governance File</strong> —
+                            defines security policies for DDS domains and topics.</li>
+                        <li><strong>Permissions File</strong> —
+                            defines which participants and topics are authorized.</li>
+                        <li><strong>Private Key</strong> —
+                            provides the private credential associated with the
+                            participant identity.</li>
+                    </ul>
+            
+                    This allows DDS communication to be secured at the middleware
+                    level rather than relying only on network isolation.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How is OPC UA communication secured?
+                </div>
+                <div class="faq-answer">
+                    <strong>OPC UA</strong> provides application-level security using
+                    certificates and security policies.
+            
+                    The device can use an OPC UA application certificate and private
+                    key to identify the client or application. Trusted server
+                    certificates are maintained in the configured trustlist so that
+                    the device can verify the identity of the OPC UA server.
+            
+                    OPC UA security can provide:
+            
+                    <ul>
+                        <li>Application authentication</li>
+                        <li>Certificate-based trust</li>
+                        <li>Message signing</li>
+                        <li>Message encryption</li>
+                        <li>Secure OPC UA sessions</li>
+                    </ul>
+            
+                    For secure OPC UA connections, the selected endpoint security
+                    policy must be compatible with the certificates and trust
+                    configuration installed on the device.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Does the device support 802.1X network authentication?
+                </div>
+                <div class="faq-answer">
+                    Yes. The device supports <strong>IEEE 802.1X</strong> network
+                    access authentication with <strong>RADIUS</strong> infrastructure.
+            
+                    802.1X provides port-based network access control. Before network
+                    access is granted, the connected device must authenticate through
+                    the configured authentication infrastructure.
+            
+                    This is especially useful in enterprise and industrial networks
+                    where network administrators require authenticated devices before
+                    allowing access to the protected network.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How does certificate-based authentication improve security?
+                </div>
+                <div class="faq-answer">
+                    Certificate-based authentication provides a cryptographic method
+                    for establishing device and application identity.
+            
+                    Instead of relying only on a username and password, certificates
+                    allow a device to prove its identity using a private key while
+                    the remote system verifies the certificate against a trusted CA.
+            
+                    This helps prevent unauthorized devices or applications from
+                    establishing trusted connections and is particularly valuable
+                    for machine-to-machine communication, industrial automation,
+                    cloud connectivity, and distributed control systems.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What should I check if a secure connection fails?
+                </div>
+                <div class="faq-answer">
+                    If a TLS, MQTT, DDS, OPC UA, or HTTPS connection cannot be
+                    established, check the following:
+            
+                    <ol>
+                        <li>
+                            Verify that the required certificate and private key are
+                            installed on the device.
+                        </li>
+                        <li>
+                            Verify that the required CA certificate or trust
+                            information is installed.
+                        </li>
+                        <li>
+                            Check that certificates are valid and have not expired.
+                        </li>
+                        <li>
+                            Verify that the certificate identity matches the expected
+                            application, server, or hostname where required.
+                        </li>
+                        <li>
+                            Confirm that the selected TLS or protocol security policy
+                            is supported by both endpoints.
+                        </li>
+                        <li>
+                            Verify that the device date and time are correct because
+                            certificate validation depends on certificate validity
+                            periods.
+                        </li>
+                        <li>
+                            Check that the required network ports are reachable and
+                            not blocked by a firewall.
+                        </li>
+                        <li>
+                            Review the device event or system logs for certificate,
+                            authentication, or connection errors.
+                        </li>
+                    </ol>
+            
+                    Certificate problems are commonly caused by an expired
+                    certificate, an incorrect trust chain, a mismatched certificate
+                    identity, or an incorrect device system time.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Why is correct device time important for security?
+                </div>
+                <div class="faq-answer">
+                    Accurate system time is important for certificate-based security.
+                    TLS, HTTPS, MQTT, DDS, and OPC UA certificates normally contain
+                    validity periods that specify when the certificate becomes valid
+                    and when it expires.
+            
+                    If the device clock is significantly incorrect, a valid
+                    certificate may be rejected because it appears to be either
+                    <strong>not yet valid</strong> or <strong>expired</strong>.
+            
+                    For reliable secure communication, configure the device with the
+                    correct date, time, and time zone and, where appropriate, enable
+                    <strong>NTP</strong> synchronization.
+                </div>
+            </div>
+        </div>
 
             <!-- ============================================================
             SYSTEM MAINTENANCE QUESTIONS
@@ -1089,7 +1572,12 @@
                         How do I upgrade the firmware?
                     </div>
                     <div class="faq-answer">
-                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file (usually a <code>.bin</code> or <code>.tar</code> file) and follow the on‑screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                        Go to
+                        <strong>System → Maintenance → Upgrade Firmware</strong>.
+                        Upload the firmware package and follow the on-screen
+                        instructions. The device will restart after the upgrade
+                        is complete. Always create a configuration backup before
+                        performing a firmware upgrade.
                     </div>
                 </div>
 
@@ -1099,7 +1587,7 @@
                         How do I manage certificates?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        Navigate to <strong>System → Maintenance → Certificates</strong>. You can download, upload, generate, and manage certificates for various services including:
                         <ul>
                             <li>MQTT Publisher (CA certificate)</li>
                             <li>TCP/TLS Tunnel (server/client certificates)</li>
@@ -1114,7 +1602,7 @@
                         How do I view system logs?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
+                        Navigate to <strong>Event Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
                     </div>
                 </div>
 

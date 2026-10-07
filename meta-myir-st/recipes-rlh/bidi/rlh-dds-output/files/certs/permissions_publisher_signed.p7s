@@ -1,0 +1,85 @@
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----3BCF30E0D2E03240C7C6A201AD3CA4BC"
+
+This is an S/MIME signed message
+
+------3BCF30E0D2E03240C7C6A201AD3CA4BC
+Content-Type: text/plain
+
+<?xml version="1.0" encoding="UTF-8"?>
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="http://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
+  <permissions>
+    <grant name="PublisherGrant">
+      <subject_name>C = US, ST = California, L = Orange, O = RLH, OU = Security PKI, CN = publisher, emailAddress = security@fiberopticlink.com</subject_name>
+      <validity>
+        <not_before>2026-04-22T18:20:26</not_before>
+        <not_after>2036-04-22T18:20:26</not_after>
+      </validity>
+      <allow_rule>
+        <domains>
+          <id>42</id>
+        </domains>
+        <publish>
+          <topics>
+            <topic>*</topic>
+          </topics>
+        </publish>
+        <subscribe>
+          <topics>
+            <topic>*</topic>
+          </topics>
+        </subscribe>
+      </allow_rule>
+      <default>DENY</default>
+    </grant>
+  </permissions>
+</dds>
+
+------3BCF30E0D2E03240C7C6A201AD3CA4BC
+Content-Type: application/x-pkcs7-signature; name="smime.p7s"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="smime.p7s"
+
+MIIHKAYJKoZIhvcNAQcCoIIHGTCCBxUCAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggQjMIIEHzCCAwegAwIBAgIUQZNGb/Mv8FOtkEb3/sQMKnS9weww
+DQYJKoZIhvcNAQELBQAwgZ0xCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9y
+bmlhMQ8wDQYDVQQHDAZPcmFuZ2UxDDAKBgNVBAoMA1JMSDEVMBMGA1UECwwMU2Vj
+dXJpdHkgUEtJMRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEqMCgGCSqGSIb3DQEJ
+ARYbc2VjdXJpdHlAZmliZXJvcHRpY2xpbmsuY29tMCAXDTI2MDQyMjE3MjgyOVoY
+DzIxMjYwMzI5MTcyODI5WjCBnTELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm
+b3JuaWExDzANBgNVBAcMBk9yYW5nZTEMMAoGA1UECgwDUkxIMRUwEwYDVQQLDAxT
+ZWN1cml0eSBQS0kxFzAVBgNVBAMMDlBlcm1pc3Npb25zIENBMSowKAYJKoZIhvcN
+AQkBFhtzZWN1cml0eUBmaWJlcm9wdGljbGluay5jb20wggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQC7GbHzC0juOPYl70KKMUmh4CmqxwLdlAKjxuzAlKpR
+9/jm4H45DW+9z0o5w4VkYeoEoSMban4+TxK2cMaRjaW32LjYoLhWzGGFkjyGhvDC
+Hd2LOn5IezqTY08yzcEiYcddBPyVkaJeIzIBnarRDDUfTLNtEn9lAaq1UMyyrnRE
+SvB7d2N8fTbYj+UD00uJ3nEU5ti84OD4tc1swEvmgdY4qxPN1xHMMSuuU1/Y+p3S
+xOPsCI8DElhlgyzyJExcFrTT8HTZcbK39IY9B70EPEECuROIU9Z3NZEdilmg6A6i
+e1RmQYkRVxiHbPrHYEYDt5NDr7UZNfaBqCjMt67pqtOVAgMBAAGjUzBRMB0GA1Ud
+DgQWBBTfO3ktKjmBFPDg3dkd5FEKCPCL8zAfBgNVHSMEGDAWgBTfO3ktKjmBFPDg
+3dkd5FEKCPCL8zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQAh
+LhV234lEw5Ugh/Uu8ePXnmfgrL6mveXeTlL9uBJ3kGEjLV1WBemzh037mWXMKtlb
+TW/HL4P6Hnq0/GTf+Ml/D1Ivz2dmjRD1p+uFIQvgZ/oeUF15aKzSlvPo0nx2ymKQ
+bU+T+3IeY6qXjsPe9N7OefPa0E+ogEWBzCM/px8A/2j0o7OEojAs1wz9cIZpYjgh
+H4ckByZHPotW07PtX4wzdgzq4OgCGknJlPvCArd2/Mhoi00Anab4lbwpA/tqFsBn
+ndLNvMlKvTGb7vUU0gBvS4XlquYOhrtTnk2oh22dWyz2rAI9fESeMhXGBCLK8833
+I3Emb0yp/fx1Ach10w7wMYICyTCCAsUCAQEwgbYwgZ0xCzAJBgNVBAYTAlVTMRMw
+EQYDVQQIDApDYWxpZm9ybmlhMQ8wDQYDVQQHDAZPcmFuZ2UxDDAKBgNVBAoMA1JM
+SDEVMBMGA1UECwwMU2VjdXJpdHkgUEtJMRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBD
+QTEqMCgGCSqGSIb3DQEJARYbc2VjdXJpdHlAZmliZXJvcHRpY2xpbmsuY29tAhRB
+k0Zv8y/wU62QRvf+xAwqdL3B7DANBglghkgBZQMEAgEFAKCB5DAYBgkqhkiG9w0B
+CQMxCwYJKoZIhvcNAQcBMBwGCSqGSIb3DQEJBTEPFw0yNjA0MjIxODIwMjdaMC8G
+CSqGSIb3DQEJBDEiBCAiFhpuJYZuJThA6hAugsHi2wKWOcYNevXqAeZygTAlhDB5
+BgkqhkiG9w0BCQ8xbDBqMAsGCWCGSAFlAwQBKjALBglghkgBZQMEARYwCwYJYIZI
+AWUDBAECMAoGCCqGSIb3DQMHMA4GCCqGSIb3DQMCAgIAgDANBggqhkiG9w0DAgIB
+QDAHBgUrDgMCBzANBggqhkiG9w0DAgIBKDANBgkqhkiG9w0BAQEFAASCAQCztIwQ
+JxDPE/yFYdkcnFzyS8ayUqc/1SsCrE0dZFJXmoWZenkzDJd0gl5fKdVW3+s0dRMg
++0HBCnNE2qvx/yl6xEji6nZqvQzBHrHlB89Gffnw2RpFePWEb9cVsHYg8U82sDiC
+QHNo2Blm0H+uSRNpzKFZoCrJNw/naBmb0Oa4tL9J9pJWGT5OsnNaXTWOYN4Yo/K9
+fGqlJ4X87nHQTrA/heg6XoLT8TOgFFx/E6iE1Ti3b+wgLtJyTFbb6tPpUkXxTTFq
++4rupwm4uNfLD6xlVOOKoA3KT8VPbLB8y9soEsgyoE+C8U70jDDV4POXvAcPOOCT
+M8Z5aUikAylDLzAP
+
+------3BCF30E0D2E03240C7C6A201AD3CA4BC--
+

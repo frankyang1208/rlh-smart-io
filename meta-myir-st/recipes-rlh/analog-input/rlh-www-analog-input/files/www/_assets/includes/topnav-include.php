@@ -50,9 +50,18 @@
           <a href="#" id="rlh_user" class="nav-link dropdown-toggle rlh_user" data-toggle="dropdown">
             <i class="fa fa-user"></i>&nbsp;&nbsp;<?= $_SESSION['name'] ?>
           </a>
-          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dd_user">
-            <a href="user.php" class="dropdown-item">User Profile</a>
-            <a href="logout.php" class="dropdown-item">Logout</a>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="rlh_user">
+            <a href="user.php" class="dropdown-item">
+              <i class="fa fa-fw fa-user-cog"></i> User Profile
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="manual.php" class="dropdown-item">
+              <i class="fa fa-fw fa-book"></i> User Manual
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="logout.php" class="dropdown-item text-danger">
+              <i class="fa fa-fw fa-sign-out-alt"></i> Logout
+            </a>
           </div>
         </li>
       </ul>

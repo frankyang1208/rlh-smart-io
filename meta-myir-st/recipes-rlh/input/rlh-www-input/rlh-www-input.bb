@@ -87,7 +87,7 @@ do_install (){
         install -d ${D}/etc/nginx/site-available
         install -m 0644 ${S}/default_server ${D}/etc/nginx/site-available/
         
-        install -d ${D}/etc/nginx/site-available
+        install -d ${D}/etc/nginx/sites-available
         install -m 0644 ${S}/default_server ${D}/etc/nginx/sites-available/
         
         # Enable the site by symlinking it

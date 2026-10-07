@@ -371,43 +371,31 @@ void check_stale_connectors(void)
     auto now = std::chrono::steady_clock::now();
     std::vector<std::string> stale_connectors;
     
-    //dbg_printf("DEBUG: Acquiring connector_mutex lock...\n");
-    std::lock_guard<std::mutex> lock(connector_mutex);
-    //dbg_printf("DEBUG: connector_mutex lock acquired\n");
-    
-    // Identify connectors that haven't been seen in 2 seconds
-    //dbg_printf("DEBUG: Checking for stale connectors (timeout: 2 seconds)\n");
-    //dbg_printf("DEBUG: Total connectors in last_seen map: %zu\n", connector_last_seen.size());
-    
-    for (const auto& pair : connector_last_seen) {
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - pair.second).count();
-        //dbg_printf("DEBUG: Connector %s - last seen: %ld ms ago\n", pair.first.c_str(), elapsed);
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
         
-        if (elapsed > 2000) {  // 2 seconds timeout
-            stale_connectors.push_back(pair.first);
-            //dbg_printf("DEBUG: Connector %s marked as STALE (elapsed: %ld ms > 2000 ms)\n", pair.first.c_str(), elapsed);
-        } 
-        //else {
-        //    dbg_printf("DEBUG: Connector %s is still ACTIVE (elapsed: %ld ms)\n", pair.first.c_str(), elapsed);
-        //}
-    }
-    
-    //dbg_printf("DEBUG: Total stale connectors found: %zu\n", stale_connectors.size());
-    
-    // Process each stale connector
-    if (!stale_connectors.empty()) {
+        for (const auto& pair : connector_last_seen) {
+            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - pair.second).count();
+            //dbg_printf("DEBUG: Connector %s - last seen: %ld ms ago\n", pair.first.c_str(), elapsed);
+            
+            if (elapsed > 2000) {  // 2 seconds timeout
+                stale_connectors.push_back(pair.first);
+            } 
+            
+        }
+        
+        // Remove them from the in-memory maps right here, under the same lock.
+        // This way we don't need to re-lock later.
         for (const auto& stale_ip : stale_connectors) {
-            // Key is now just IP (no port)
-            std::string ip = stale_ip;
-            int port = 0;  // Port is no longer tracked in this map
-            
-            // Mark as stale in database (port set to 0 since not available)
-            update_connector_status_in_db(ip, port, "", "", "stale", 0, 0);
-            
-            // Remove from discovered sets
             discovered_connectors.erase(stale_ip);
             connector_last_seen.erase(stale_ip);
         }
+    }
+    
+    // ---- Scope 2: DB work with no locks held ----
+    for (const auto& stale_ip : stale_connectors) {
+        // Key is IP only (no port tracked here)
+        update_connector_status_in_db(stale_ip, 0, "", "", "stale", 0, 0);
     }
     
    // dbg_printf("DEBUG: Current active connectors count: %zu\n", discovered_connectors.size());

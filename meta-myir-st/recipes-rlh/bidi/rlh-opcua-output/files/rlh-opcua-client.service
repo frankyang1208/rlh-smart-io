@@ -1,0 +1,15 @@
+[Unit]
+Description=OPC UA Client for Relay Control
+After=network.target mariadb.service mysqld.service mysql.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/opcua_client
+ExecStop=/bin/kill -TERM $MAINPID
+Restart=always
+TimeoutStopSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

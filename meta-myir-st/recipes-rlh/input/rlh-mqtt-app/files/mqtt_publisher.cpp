@@ -598,14 +598,17 @@ std::string generate_mqtt_message(
     std::string mask_bits;
     
     for (int i = 0; i < MAX_INPUT_PORT; i++) {
+        // Status bit (current state of input)
+        int bit_value = is_bit_set(current_status, i) ? 1 : 0;
+        status_bits += std::to_string(bit_value);
         if (config.pair[i] == 1) {
-            // Status bit (current state of input)
-            int bit_value = is_bit_set(current_status, i) ? 1 : 0;
-            status_bits += std::to_string(bit_value);
-            
             // Mask bit (1 = this input is active/present)
             mask_bits += "1";
         }
+        else {
+            mask_bits += "0";
+        }            
+            
     }
     
     // If no paired channels, send empty strings

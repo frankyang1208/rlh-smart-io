@@ -640,11 +640,11 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
                         
                         <!-- Navigation links -->
                         <div class="doc-nav-links">
-                            <a href="manual.php" class="back-to-doc">
-                                <i class="fa fa-arrow-left"></i> Back to Documentation Home
-                            </a>
                             <a href="overview.php" class="back-to-overview">
                                 <i class="fa fa-arrow-left"></i> Back to Overview Dashboard
+                            </a>
+                            <a href="manual.php" class="back-to-doc">
+                                <i class="fa fa-arrow-left"></i> Back to Documentation Home
                             </a>
                         </div>
 

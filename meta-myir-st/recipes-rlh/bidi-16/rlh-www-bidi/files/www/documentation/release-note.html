@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release Notes — Smart Output Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        RELEASE NOTES
+        ============================================================ -->
+        <section class="chapter" id="chapter-release-notes">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Release Notes</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This document outlines the features, improvements, and known issues for the 
+                <strong>Smart Output Series Web Interface</strong>. This is the initial release
+                of the web‑based management platform for relay output control and monitoring.
+            </p>
+
+            <!-- ============================================================
+            VERSION 1.0.0
+            ============================================================ -->
+            <div class="release-version">
+                <h4>Version 1.0.0 <span class="release-date">- July 24, 2024</span></h4>
+                <span class="release-badge badge-success">First Release</span>
+            </div>
+
+            <div class="release-note-box">
+                <p>
+                    <i class="fas fa-rocket" style="color: #2c7da0;"></i>
+                    <strong>Welcome to the Smart Output Series Web Interface!</strong>
+                    This is the initial release of the web‑based management platform for the Smart Output Series devices.
+                    The interface provides comprehensive configuration, monitoring, and control capabilities
+                    for up to 8 relay output channels through an intuitive and secure web interface.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            CORE FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-check-circle" style="color: #5a6c7d;"></i> Core Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Device Configuration</strong> — Complete configuration management for all device settings</li>
+                    <li><strong>Relay Outputs 1-8</strong> — Individual configuration for each relay channel (name, description, control method)</li>
+                    <li><strong>Deterministic Control Methods</strong> — Manual ON/OFF, REST API, Modbus TCP, SNMP Set, DNPv3 TCP, Trap Receiver, Mapping to Input, Conditional Logic Engine, and schedule control.</li>
+                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel (client/server), MQTT (subscriber & broker), DDS, OPC UA, Modbus TCP, DNPv3 TCP</li>
+                    <li><strong>Network Configuration</strong> — Ethernet port settings (Fiber and Copper)</li>
+                    <li><strong>Web Security</strong> — HTTP/HTTPS, Access Control, Local User authentication</li>
+                    <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration, trap notifications and trap receiver</li>
+                    <li><strong>System Tools</strong> — Backup & Export, Certificate management, Firmware upgrade</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Web-based Terminal</strong> — Execute Linux commands directly from your browser</li>
+                    <li><strong>Stop/Kill Functionality</strong> — Interrupt running commands with Ctrl+C or Stop button</li>
+                    <li><strong>Network Diagnostics</strong> — ping, netstat, ss, nslookup, dig, host, traceroute</li>
+                    <li><strong>IP Configuration Viewer</strong> — View network settings (ip addr, ip route, ifconfig)</li>
+                    <li><strong>Command Auto-completion</strong> — Tab-based completion for commands and paths</li>
+                    <li><strong>Command History</strong> — Last 10 commands with click-to-reuse</li>
+                    <li><strong>Security Controls</strong> — Blocked access to /var/www and system directories</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SECURITY FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Authentication</strong> — Secure login with session management</li>
+                    <li><strong>Role-Based Access</strong> — Admin and Guest user roles</li>
+                    <li><strong>Input Validation</strong> — Strict validation of all user inputs</li>
+                    <li><strong>Command Whitelist</strong> — Only approved commands can be executed</li>
+                    <li><strong>Path Restrictions</strong> — Blocked access to sensitive directories</li>
+                    <li><strong>Service Whitelist</strong> — Limited systemctl commands to approved services</li>
+                    <li><strong>Audit Logging</strong> — Complete event logging for all actions</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            DOCUMENTATION
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-book" style="color: #5a6c7d;"></i> Documentation
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Complete User Manual</strong> — Comprehensive guide covering all features</li>
+                    <li><strong>Quick Reference</strong> — Essential commands and keyboard shortcuts</li>
+                    <li><strong>Troubleshooting Guide</strong> — Common issues and solutions</li>
+                    <li><strong>Service Status Guide</strong> — Essential service monitoring commands</li>
+                    <li><strong>Network Configuration</strong> — IP and network setup instructions</li>
+                    <li><strong>Security Guidelines</strong> — Best practices for secure operation</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SUPPORTED FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i> Supported Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Device Management</strong> — Overview dashboard with system status and relay states</li>
+                    <li><strong>Relay Control</strong> — Manual override, deterministic control, alert configuration (email + SNMP traps)</li>
+                    <li><strong>Event Logging</strong> — Complete audit trail of all actions and relay state changes</li>
+                    <li><strong>Monitoring</strong> — Connection Alarm and Protocol Status</li>
+                    <li><strong>Network Services</strong> — Web server, SSH, SNMP</li>
+                    <li><strong>Protocol Services</strong> — Modbus TCP, DNPv3 TCP, MQTT Broker, TCP/TLS Tunnel</li>
+                    <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup</li>
+                    <li><strong>User Management</strong> — Local user accounts and Radius authentication</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM REQUIREMENTS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> System Requirements
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Web Browser</strong> — Chrome 80+, Firefox 75+, Edge 80+, Safari 13+</li>
+                    <li><strong>Screen Resolution</strong> — 1024x768 or higher recommended</li>
+                    <li><strong>Network</strong> — Stable network connection to the device</li>
+                    <li><strong>JavaScript</strong> — Enabled in browser</li>
+                    <li><strong>Cookies</strong> — Enabled for session management</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div class="release-footer">
+                <div class="release-meta">
+                    <span><strong>Release Date:</strong> July 28, 2026</span>
+                    <span><strong>Version:</strong> 1.0.0</span>
+                    <span><strong>Build:</strong> 20260728.1</span>
+                    <span><strong>Status:</strong> <span class="text-success">Production Ready ✓</span></span>
+                </div>
+            </div>
+            
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=overview.html">Overview</a>
+				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
+            </div>
+        </section>
+
+    </div>
+
+    <style>
+    /* Release Notes Styles (unchanged) */
+    .release-version {
+        background: #f0f7ff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #2c7da0;
+    }
+
+    .release-version h4 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #1a1a2e;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .release-date {
+        font-weight: normal;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .release-badge {
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .release-note-box {
+        background: #e8f4f8;
+        border-left: 4px solid #2c7da0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .release-note-box p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #1a2a3a;
+    }
+
+    .release-note-box i {
+        margin-right: 8px;
+    }
+
+    .release-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .release-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+
+    .release-meta span {
+        padding: 4px 0;
+    }
+
+    .release-meta strong {
+        color: #a0a0b8;
+        margin-right: 4px;
+    }
+
+    .release-meta .text-success {
+        color: #8bc34a !important;
+    }
+
+    .quick-nav-chapter {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 32px;
+        border: 1px solid #e9ecef;
+    }
+
+    .quick-nav-chapter h4 {
+        font-size: 1rem;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: #2c7da0;
+        text-decoration: none;
+        border: 1px solid #e9ecef;
+        transition: all 0.2s;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a:hover {
+        background: #2c7da0;
+        color: white;
+        border-color: #2c7da0;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a i {
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+        .release-version h4 {
+            font-size: 1rem;
+        }
+        
+        .release-meta {
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .quick-nav-chapter .nav-links-chapter a {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+
+</body>
+</html>

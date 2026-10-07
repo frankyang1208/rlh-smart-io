@@ -535,22 +535,6 @@ else if ($page == '/manual.php') {
                             </a>
                         </li>
                         
-                        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
-                            <?php
-                                if ($current_page == 55) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';}
-                            ?>
-                            </a>
-                        </li>
-                
-                        <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device
-                            <?php
-                                if ($current_page == 46) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                        
                         <li><a href="upgrade-firmware.php"><i class="fa fa-upload"></i> Upgrade Firmware
                             <?php
                                 if ($current_page == 47) {
@@ -558,15 +542,6 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                        
-                        <li>
-                            <a href="manual.php">
-                                <i class="fa fa-fw fa-book"></i> User Manual
-                                <?php if ($current_page == 57): ?>
-                                    <i class="fa fa-fw fa-check"></i>
-                                <?php endif; ?>
-                            </a>
-                        </li>
                     </ul>
                 </li>
             </ul>
@@ -575,6 +550,11 @@ else if ($page == '/manual.php') {
         <!-- LOGS -->
         <!-- ============================================ -->
         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
+        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console</a></li>
+        <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device</a></li>
+        <li><a href="manual.php"><i class="fa fa-fw fa-book"></i> User Manual</a></li>
+        <li><a href="manual.php?page=faq.html"><i class="fa fa-question-circle"></i> FAQ</a></li>
+        
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>

@@ -82,7 +82,12 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
 
         <div class="content p-4">
             
-            <h2 class="mb-4">Input <?= $channel_display ?> Configuration</h2>
+            <h2 class="mb-4">Input <?= $channel_display ?> Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=configuration.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div id="error_message_input" class="error_message">
                 <p>
@@ -142,9 +147,10 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
                                 <div class="col-sm-2"></div>
                                 <div class="col-sm-10" style="max-width: 600px;">
                                     <!-- Protocol-specific messages -->
-                                    <div><a href="tunnel-system-pairing.php" target="_blank">🔌 Click here for TCP/TLS Configuration →</a></div>
-                                    <div><a href="mqtt-pub.php" target="_blank">📡 Click here for MQTT Publisher Configuration →</a></div>
-                                    <div><a href="dds-config.php" target="_blank">🚀 Click here for DDS Publisher Configuration →</a> </div>
+                                    <div><a href="tunnel-config.php"> Click here for TCP/TLS Configuration →</a></div>
+                                    <div><a href="mqtt-pub.php"> Click here for MQTT Publisher Configuration →</a></div>
+                                    <div><a href="dds-input-config.php"> Click here for DDS Publisher Configuration →</a> </div>
+                                    <div><a href="opcua-server-config.php"> Click here for OPCUA Server Configuration →</a> </div>
                                 </div>
                             </div> 
                         </div>

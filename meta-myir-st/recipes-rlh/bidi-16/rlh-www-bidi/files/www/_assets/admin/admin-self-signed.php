@@ -6,78 +6,97 @@ session_start();
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
-	// If there is an error with the connection, stop the script and display the error.
-	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
+    die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 ?>
 
 <?php
 header('Content-Type: application/json');
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-//if (isset($_POST['selfgenerate'])) { // the form was actually submitted
-    $http   = isset($_POST['https_server']) ? 1 : 0;
-    $input  = isset($_POST['input_tls_client']) ? 1 : 0;
-    $dnp    = isset($_POST['dnp_tls_server']) ? 1 : 0;
-    $radius = isset($_POST['radius_auth_client']) ? 1 : 0;
-    $wpa = isset($_POST['wpa_supplicant']) ? 1 : 0;
-    $mqtt = isset($_POST['mqtt']) ? 1 : 0;
-    $broker = isset($_POST['broker']) ? 1 : 0;
-    
-    // DDS options
-    $dds_pub = isset($_POST['dds_pub']) ? 1 : 0;
-    //$dds_sub = isset($_POST['dds_sub']) ? 1 : 0;
-    
-    if ($http==0 && $input==0 && $dnp ==0 && $radius==0 && $wpa==0 && $mqtt==0 && $broker==0 && $dds_pub==0 && $dds_sub==0) {
+    $http         = isset($_POST['https_server'])        ? 1 : 0;
+    $input        = isset($_POST['input_tls_client'])    ? 1 : 0;
+    $dnp          = isset($_POST['dnp_tls_server'])      ? 1 : 0;
+    $radius       = isset($_POST['radius_auth_client'])  ? 1 : 0;
+    $wpa          = isset($_POST['wpa_supplicant'])      ? 1 : 0;
+
+    $mqtt_pub     = isset($_POST['mqtt_pub'])            ? 1 : 0;
+    $mqtt_sub     = isset($_POST['mqtt_sub'])            ? 1 : 0;
+    $broker       = isset($_POST['broker'])              ? 1 : 0;
+
+    $dds_pub      = isset($_POST['dds_pub'])             ? 1 : 0;
+    $dds_sub      = isset($_POST['dds_sub'])             ? 1 : 0;
+
+    $opcua_client = isset($_POST['opcua_client'])        ? 1 : 0;
+    $opcua_server = isset($_POST['opcua_server'])        ? 1 : 0;
+
+    $anySelected = ($http || $input || $dnp || $radius || $wpa ||
+                    $mqtt_pub || $mqtt_sub || $broker ||
+                    $dds_pub || $dds_sub ||
+                    $opcua_client || $opcua_server);
+
+    if (!$anySelected) {
         echo json_encode(["message" => "No selection made; no certificates will be created!"]);
+        exit;
     }
-    else {
-        // Update the certificate table with all selections including DDS
-        $sql  = "UPDATE certificate SET 
-                http = $http, 
-                input = $input, 
-                dnp = $dnp, 
-                radius = $radius, 
-                wpa = $wpa, 
-                mqtt = $mqtt, 
-                broker = $broker,
-                dds_pub = $dds_pub"; 
-        
-        $sql2 = "UPDATE updated SET cert_self=1;";
-        
-        if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
-            // Success - database updated
-            $message = "Request to create self-signed certificates successfully! ";
-            
-            // Build list of requested certificates
-            $requested = array();
-            if ($http) $requested[] = "HTTPS Server";
-            if ($input) $requested[] = "Pairing TLS";
-            if ($dnp) $requested[] = "DNP TLS";
-            if ($radius) $requested[] = "Radius Client";
-            if ($wpa) $requested[] = "802.1x Supplicant";
-            if ($mqtt) $requested[] = "MQTT Publisher";
-            if ($broker) $requested[] = "MQTT Broker";
-            if ($dds_pub) $requested[] = "DDS Publisher & Subscriber";
-            //if ($dds_sub) $requested[] = "DDS Subscriber";
-            
-            if (!empty($requested)) {
-                $message .= "Requested: " . implode(", ", $requested) . ". ";
-            }
-            
-            $message .= "Please wait a moment and check it.";
-            
-            echo json_encode(["message" => $message]);
-            $_SESSION['success_message_self'] = 'Your self-generated certificate request was successful. Please wait a moment, then refresh the page to view the certificates.';
-        }
-        else {
-            echo json_encode(["message" => "ERROR: Was not able to update the database. " . mysqli_error($con)]);
-        }
+
+    $sql = "UPDATE certificate SET
+                http         = ?,
+                input        = ?,
+                dnp          = ?,
+                radius       = ?,
+                wpa          = ?,
+                mqtt_pub     = ?,
+                mqtt_sub     = ?,
+                broker       = ?,
+                dds_pub      = ?,
+                dds_sub      = ?,
+                opcua_client = ?,
+                opcua_server = ?
+            ";
+
+    // Single-row flag table -> no WHERE clause
+    $sql2 = "UPDATE updated SET cert_self = 1;";
+
+    $stmt = $con->prepare($sql);
+    if (!$stmt) {
+        error_log("Prepare failed: " . $con->error);
+        echo json_encode(["message" => "Database error (prepare)."]);
+        exit;
     }
-} 
+
+    $stmt->bind_param(
+        "iiiiiiiiiiii",
+        $http, $input, $dnp, $radius, $wpa,
+        $mqtt_pub, $mqtt_sub, $broker,
+        $dds_pub, $dds_sub, $opcua_client, $opcua_server
+    );
+
+    if (!$stmt->execute()) {
+        error_log("Execute failed: " . $stmt->error);
+        $stmt->close();
+        echo json_encode(["message" => "Database error (execute)."]);
+        exit;
+    }
+    $stmt->close();
+
+    if (!mysqli_query($con, $sql2)) {
+        error_log("Query failed: $sql2 - " . mysqli_error($con));
+        echo json_encode(["message" => "Database error (execute #2)."]);
+        exit;
+    }
+
+    $_SESSION['success_message_self'] =
+        'Your self-generated certificate request was successful. '
+      . 'Please wait a moment, then refresh the page to view the certificates.';
+
+    echo json_encode([
+        "message" => "Request to create self-signed certificates successfully! "
+                   . "Please wait a moment and check it."
+    ]);
+}
 else {
     echo json_encode(["message" => "Invalid request method."]);
 }
 
 mysqli_close($con);
-
 ?>

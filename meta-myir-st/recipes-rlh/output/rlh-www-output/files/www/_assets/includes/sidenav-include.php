@@ -587,9 +587,10 @@ else if ($page == '/manual.php') {
             </ul>
         </li>
         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
-        <li><a href="manual.php"><i class="fa fa-fw fa-book"></i> User Manual</a></li>
         <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console</a></li>
         <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device</a></li>
+        <li><a href="manual.php"><i class="fa fa-fw fa-book"></i> User Manual</a></li>
+        <li><a href="manual.php?page=faq.html"><i class="fa fa-question-circle"></i> FAQ</a></li>
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>

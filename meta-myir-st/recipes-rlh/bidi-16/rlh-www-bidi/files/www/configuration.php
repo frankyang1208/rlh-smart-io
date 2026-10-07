@@ -36,7 +36,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 ?>
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>Configuration</title>
+<title>Backup and Export</title>
 <style>
 /* Progress bar animations */
 .progress {
@@ -172,7 +172,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Configuration</h2>
+            <h2 class="mb-4">Backup and Export</h2>
             <div class="error_message">
                 <p>
                     <?php 

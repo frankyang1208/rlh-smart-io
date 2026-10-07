@@ -117,11 +117,22 @@ int         is_app_running(const char *app_name);
 void        restore_factory_settings(void);
 void        settings_by_upload(void);
 void        config_mqtt_broker(void);
+void        config_mqtt_publisher(void);
+void        config_mqtt_subscriber(void);
+void        config_dds_pub(void);
+void        config_dds_sub(void);
+void        config_opcua_client(void);
+void        config_opcua_server(void);
 void        thread_check_database_table_crash(void);
 void        thread_mysql_monitor(void);
 void        thread_check_rreset_button(void);
 void        thread_app_led_blink(void);
-
+void        get_eth_ips(char ips[][20], int *count);
+void        get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size);
+void        get_opcua_client_application_uri(MYSQL *mysql, char *uri, size_t uri_size);
+void        get_opcua_server_application_uri(MYSQL *mysql, char *uri, size_t uri_size);
+void        generate_opcua_client_certificates(MYSQL *mysql);
+void        generate_opcua_server_certificates(MYSQL *mysql);
 
 
 /**
@@ -518,13 +529,13 @@ void config_snmp_trap(void)
     char server2valid = 1;
        
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         printf("Fail to connect mysql\n");
         fprintf(stderr, " %s\n", mysql_error(&mysql));
         return;
     }
-    mysql_query(&mysql, "use smart_db;"); 
+
     if (mysql_query(&mysql, "select * from snmp;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query snmp!\n");
@@ -1040,13 +1051,10 @@ void config_trap_receiver(void)
     const char *priv[2] = {"DES", "AES"};
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        printf("Fail to connect mysql\n");
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
+    } 
     if (mysql_query(&mysql, "select * from trap_alarm;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query snmp!\n");
@@ -1226,13 +1234,10 @@ int is_app_running(const char *app_name)
         return;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        printf("Fail to connect mysql\n");
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
+    } 
     if (mysql_query(&mysql, "select * from snmp;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query snmp!\n");
@@ -1477,11 +1482,10 @@ void config_email(void)
     int enable_email = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;"); 
     if (mysql_query(&mysql, "select email from email_cnf;") != 0)  //sucess return 0
     {
         return;
@@ -1516,52 +1520,24 @@ typedef struct
 
 t_pairio pairio;
 
-bool config_pairing(void)
+void config_pairing(void)
 {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    bool changed = false;
+    MYSQL *conn = mysql_init(nullptr);
+    if (!conn) return;
 
-    // Backup the current values
-    t_pairio old = pairio;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-        mysql_close(&mysql);
-        return false;
+    if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
+        mysql_close(conn);
+        return;
     }
 
-    if (mysql_query(&mysql, "SELECT * FROM pair_io") == 0)
-    {
-        res = mysql_store_result(&mysql);
-        if (res != NULL)
-        {
-            row = mysql_fetch_row(res);
-            if (row)
-            {
-                pairio.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
-                pairio.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
-                strcpy(pairio.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
-                pairio.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
-                pairio.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
-                pairio.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
-                // Check if any value has changed
-                if (pairio.pair        != old.pair ||
-                    pairio.type        != old.type ||
-                    pairio.crypto      != old.crypto ||
-                    strcmp(pairio.remoteip, old.remoteip) != 0 ||
-                    pairio.tcpport     != old.tcpport)
-                {
-                    changed = true;
-                }
-            }
-            mysql_free_result(res);
-        }
+    // Delete all entries from the table
+    if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
+        //dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
+    } else {
+        //dbg_printf("Deleted all connectors from database\n");
     }
-
-    mysql_close(&mysql);
-    return changed;
+    
+    mysql_close(conn);
 }
 
 /**
@@ -1590,11 +1566,11 @@ void config_modbus(void)
     int enable_modbus = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;"); 
+    
     if (mysql_query(&mysql, "SELECT modbus FROM modbus_conf") != 0)  //sucess return 0
     {
         mysql_close(&mysql);  //close mysql connection
@@ -1645,11 +1621,10 @@ void config_dnp(void)
     int enable_dnp = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
+    } 
     if (mysql_query(&mysql, "select link from dnp;") != 0)  //sucess return 0
     {
         return;
@@ -1712,11 +1687,10 @@ void config_mqtt_broker(void)
     char password[250];
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
+    } 
     if (mysql_query(&mysql, "select * from mqtt_broker;") != 0)  //sucess return 0
     {
         return;
@@ -1782,9 +1756,9 @@ void config_mqtt_broker(void)
         
         if (tls == 1) {
             fprintf(file, "protocol mqtt\n");  
-            fprintf(file, "cafile /etc/ssl/mqtt/certs/ca.crt\n");
-            fprintf(file, "certfile /etc/ssl/mqtt/certs/broker-server.crt\n"); 
-            fprintf(file, "keyfile /etc/ssl/mqtt/certs/server.key\n"); 
+            fprintf(file, "cafile /etc/ssl/mqtt/certs/broker/ca.crt\n");
+            fprintf(file, "certfile /etc/ssl/mqtt/certs/broker/broker-server.crt\n"); 
+            fprintf(file, "keyfile /etc/ssl/mqtt/certs/broker/server.key\n"); 
             fprintf(file, "require_certificate false\n");            
         }
         
@@ -1797,9 +1771,72 @@ void config_mqtt_broker(void)
 }
 
 /**
- * @brief Enable or disable the MQTT subscriber/publisher service based on database configuration.
+ * @brief Enable or disable the MQTT publisher service based on database configuration.
  *
- * This function reads the MQTT subscriber/publisher enable flag from the MySQL
+ * This function reads the MQTT publisher enable flag from the MySQL
+ * database (table: mqtt_sub_conf) and controls the corresponding
+ * systemd service accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and retrieves the
+ *     `enable` field from the mqtt_sub_conf table.
+ *   - Restarts the MQTT publisher service if the feature is enabled.
+ *   - Stops the MQTT publisher service if the feature is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires
+ *        administrative privileges. Errors during database access
+ *        or service control are handled on a best-effort basis.
+ */
+void config_mqtt_publisher(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_mqtt_pub = 0;
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    if (mysql_query(&mysql, "select enable from mqtt_pub_conf;") != 0)  //sucess return 0
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    if (row[0] != NULL)
+       enable_mqtt_pub = atoi(row[0]);
+    else 
+       enable_mqtt_pub = 0;
+    mysql_free_result(res);
+    
+    if (mysql_query(&mysql,
+                    "UPDATE connection_status "
+                    "SET mqtt_bitmask = mqtt_bitmask & 0x0F "
+                    "WHERE id = 1") != 0)
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    mysql_close(&mysql);  //close mysql connection
+    if (enable_mqtt_pub == 1) {
+        exe_shell_cmd("systemctl restart rlh-mqtt-publisher.service"); 
+    }
+    else {
+        exe_shell_cmd("systemctl stop rlh-mqtt-publisher.service");     
+    }
+}
+
+/**
+ * @brief Enable or disable the MQTT subscriber service based on database configuration.
+ *
+ * This function reads the MQTT subscriber enable flag from the MySQL
  * database (table: mqtt_sub_conf) and controls the corresponding
  * systemd service accordingly.
  *
@@ -1814,20 +1851,423 @@ void config_mqtt_broker(void)
  *        administrative privileges. Errors during database access
  *        or service control are handled on a best-effort basis.
  */
-void config_mqtt_pub_sub(void)
+void config_mqtt_subscriber(void)
 {
     MYSQL     mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
     
-    int enable_mqtt = 0;
+    int enable_mqtt_sub = 0;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    if (mysql_query(&mysql, "select enable from mqtt_sub_conf;") != 0)  //sucess return 0
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    if (row[0] != NULL)
+       enable_mqtt_sub = atoi(row[0]);
+    else 
+       enable_mqtt_sub = 0;
+    mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    if (mysql_query(&mysql,
+                    "UPDATE connection_status "
+                    "SET mqtt_bitmask = mqtt_bitmask & 0xF0 "
+                    "WHERE id = 1") != 0)
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    mysql_close(&mysql);  //close mysql connection
+    if (enable_mqtt_sub == 1) {
+        exe_shell_cmd("systemctl restart rlh-mqtt-subscriber.service");    
+    }
+    else {
+        exe_shell_cmd("systemctl stop rlh-mqtt-subscriber.service");     
+    }
+}
+
+/**
+ * @brief Configure DDS (Data Distribution Service) based on database enable flag
+ * 
+ * This function reads DDS configuration from the MySQL database table 'dds_config',
+ * which contains the 'enable' flag. Based on this value, it stops all running DDS 
+ * services and restarts them if DDS is enabled.
+ * 
+ * @details
+ * **Database Schema Expected:**
+ * - Table: dds_config
+ * - Fields: enable (INT)
+ * - Value meaning: 0 = disabled, 1 = enabled
+ * 
+ * **Service Management:**
+ * The function manages two systemd services:
+ * - rlh-dds-publisher.service
+ * 
+ * **Execution Flow:**
+ * 1. Connects to MySQL database 'smart_db' on localhost
+ * 2. Queries the 'enable' field from 'dds_config' table
+ * 3. Parses the retrieved value (uses default if query fails or no data)
+ * 4. Stops both DDS services to ensure a clean state
+ * 5. If DDS is enabled (enable = 1):
+ *    - Restarts both subscriber and publisher services
+ * 6. If DDS is disabled (enable = 0), no services are started
+ * 
+ * **Default Behavior:**
+ * - enable_dds defaults to 0 (disabled) if no configuration is found
+ * 
+ * **Return Value:**
+ * - None (void function)
+ * - Exits early without modifying services if database connection or query fails
+ * 
+ * **Error Handling:**
+ * - Returns immediately if MySQL connection fails
+ * - Returns immediately if SQL query fails
+ * - Returns immediately if result set is NULL
+ * - Uses default value (disabled) if row is NULL or enable field is NULL
+ * 
+ * **Notes:**
+ * - All service commands use 'systemctl stop/restart'
+ * - Services are unconditionally stopped before starting new ones
+ * - Transport type is no longer configurable via database (uses default/system configuration)
+ * 
+ * @warning Database credentials are hardcoded (root/rlh@admin) - consider using config file
+ * @warning Assumes MySQL server is running on localhost:3306
+ * 
+ * @see exe_shell_cmd() External function that executes system commands
+ */
+void config_dds_pub(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_dds = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enable FROM dds_pub_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_dds = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_dds = 0;
+    }
+    
+    mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+
+    mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = dds_bitmask & 0x0F;");
+    
+    mysql_close(&mysql);
+    
+    // Stop all DDS services first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-dds-publisher.service");
+    
+    // Start appropriate services based on configuration
+    if (enable_dds == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-dds-publisher.service");
+    }
+}
+
+/**
+ * @brief Configure DDS (Data Distribution Service) based on database enable flag
+ * 
+ * This function reads DDS configuration from the MySQL database table 'dds_config',
+ * which contains the 'enable' flag. Based on this value, it stops all running DDS 
+ * services and restarts them if DDS is enabled.
+ * 
+ * @details
+ * **Database Schema Expected:**
+ * - Table: dds_config
+ * - Fields: enable (INT)
+ * - Value meaning: 0 = disabled, 1 = enabled
+ * 
+ * **Service Management:**
+ * The function manages two systemd services:
+ * - rlh-dds-subscriber.service
+ * - rlh-dds-publisher.service
+ * 
+ * **Execution Flow:**
+ * 1. Connects to MySQL database 'smart_db' on localhost
+ * 2. Queries the 'enable' field from 'dds_config' table
+ * 3. Parses the retrieved value (uses default if query fails or no data)
+ * 4. Stops both DDS services to ensure a clean state
+ * 5. If DDS is enabled (enable = 1):
+ *    - Restarts both subscriber and publisher services
+ * 6. If DDS is disabled (enable = 0), no services are started
+ * 
+ * **Default Behavior:**
+ * - enable_dds defaults to 0 (disabled) if no configuration is found
+ * 
+ * **Return Value:**
+ * - None (void function)
+ * - Exits early without modifying services if database connection or query fails
+ * 
+ * **Error Handling:**
+ * - Returns immediately if MySQL connection fails
+ * - Returns immediately if SQL query fails
+ * - Returns immediately if result set is NULL
+ * - Uses default value (disabled) if row is NULL or enable field is NULL
+ * 
+ * **Notes:**
+ * - All service commands use 'systemctl stop/restart'
+ * - Services are unconditionally stopped before starting new ones
+ * - Transport type is no longer configurable via database (uses default/system configuration)
+ * 
+ * @warning Database credentials are hardcoded (root/rlh@admin) - consider using config file
+ * @warning Assumes MySQL server is running on localhost:3306
+ * 
+ * @see exe_shell_cmd() External function that executes system commands
+ */
+void config_dds_sub(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_dds = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enable FROM dds_sub_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_dds = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_dds = 0;
+    }
+    
+    mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = dds_bitmask & 0xF0;");
+    
+    mysql_close(&mysql);
+    
+    // Stop all DDS services first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-dds-subscriber.service"); 
+    
+    // Start appropriate services based on configuration
+    if (enable_dds == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-dds-subscriber.service"); 
+    }
+}
+
+
+/**
+ * =============================================================================
+ * config_opcua_server - Configure and control OPC UA server service
+ * =============================================================================
+ * 
+ * This function reads the OPC UA server enable/disable setting from the
+ * database and controls the systemd service accordingly. It ensures the
+ * OPC UA server service is in the correct state based on the configuration.
+ * 
+ * Function Flow:
+ * 
+ *     1. Connect to MySQL database
+ *     2. Query the 'enabled' field from opcua_server_config table
+ *     3. Parse the value (0 = disabled, 1 = enabled)
+ *     4. Stop the OPC UA server service (to ensure clean state)
+ *     5. If enabled, restart the OPC UA server service
+ *     6. If disabled, leave the service stopped
+ * 
+ * Database Operations:
+ * 
+ *     - Table: opcua_server_config
+ *     - Query: SELECT enabled FROM opcua_server_config
+ *     - Expected: Single row with 'enabled' field (0 or 1)
+ * 
+ * Service Management:
+ * 
+ *     - Service name: rlh-opcua-server.service
+ *     - Uses systemctl commands to control the service
+ *     - Always stops the service first to ensure clean state
+ *     - Only restarts if enabled in configuration
+ * 
+ * Error Handling:
+ * 
+ *     - On database connection failure: Returns without action
+ *     - On query failure: Returns without action
+ *     - On no result set: Defaults to disabled (0)
+ *     - On empty row: Defaults to disabled (0)
+ * 
+ * Thread Safety:
+ * 
+ *     - This function is not thread-safe
+ *     - Should be called from a single thread or with proper synchronization
+ *     - MySQL operations are blocking
+ * 
+ * @note
+ *     This function uses exe_shell_cmd() which executes system commands.
+ *     The caller must have appropriate permissions to manage systemd services.
+ * 
+ * @warning
+ *     This function stops the OPC UA service before restarting. This may
+ *     cause temporary disconnection of OPC UA clients.
+ * 
+ * Example:
+ *     // Called from main initialization or configuration change
+ *     config_opcua_server();
+ * 
+ * Dependencies:
+ *     - MySQL client library (libmysqlclient)
+ *     - systemd (systemctl command)
+ *     - rlh-opcua-server.service (systemd service file)
+ * 
+ * =============================================================================
+ */
+void config_opcua_server(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_opcua_server = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enabled FROM opcua_server_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_opcua_server = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_opcua_server = 0;
+    }
+    
+    mysql_free_result(res);
+    //mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    mysql_query(&mysql, "UPDATE connection_status SET opcua_bitmask = opcua_bitmask & 0x0F;");
+    mysql_close(&mysql);
+    
+    // Stop the OPC UA service first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-opcua-server.service");
+    
+    // Start appropriate services based on configuration
+    if (enable_opcua_server == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-opcua-server.service");
+    }
+}
+
+
+/**
+ * @brief Configure and control OPC UA client service based on database settings
+ * 
+ * This function reads the OPC UA client configuration from the database and 
+ * starts or stops the OPC UA client service accordingly. It checks the 
+ * 'enabled' flag in the 'opcua_config' table and controls the systemd service
+ * 'rlh-opcua-client.service'.
+ * 
+ * @details The function performs the following steps:
+ *          1. Connects to the MySQL database
+ *          2. Selects the 'smart_db' database
+ *          3. Queries the 'enabled' field from 'opcua_config' table
+ *          4. If enabled=1, restarts the OPC UA client service
+ *          5. If enabled=0, stops the OPC UA client service
+ *          6. Cleans up database connection
+ * 
+ * @note The function uses 'exe_shell_cmd()' to execute systemctl commands
+ * @note Database credentials are hardcoded (localhost, root, rlh@admin)
+ * @note No return value - exits silently on database connection failures
+ * 
+ * @warning Make sure MySQL server is running before calling this function
+ * @warning The OPC UA client service must be properly installed as a systemd service
+ * 
+ * @see exe_shell_cmd() - Function used to execute system commands
+ * @see opcua_config - Database table containing OPC UA configuration
+ */
+void config_opcua_client(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_opcua_client = 0;
+    
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
         return;
     }
     mysql_query(&mysql, "use smart_db;"); 
-    if (mysql_query(&mysql, "select enable from mqtt_conf;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select enabled from opcua_config;") != 0)  //sucess return 0
     {
         return;
     }
@@ -1835,18 +2275,23 @@ void config_mqtt_pub_sub(void)
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     if (row[0] != NULL)
-       enable_mqtt = atoi(row[0]);
+       enable_opcua_client = atoi(row[0]);
     else 
-       enable_mqtt = 0;
+       enable_opcua_client = 0;
     mysql_free_result(res);
+    
+    // mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    mysql_query(&mysql, "UPDATE connection_status SET opcua_bitmask = opcua_bitmask & 0xF0;");
+    
     mysql_close(&mysql);  //close mysql connection
-    if (enable_mqtt == 1) {
-        exe_shell_cmd("systemctl restart rlh-mqtt-subcriber-publisher.service"); 
+    if (enable_opcua_client == 1) {
+        exe_shell_cmd("systemctl restart rlh-opcua-client.service");    
     }
     else {
-        exe_shell_cmd("systemctl stop rlh-mqtt-subcriber-publisher.service");     
+        exe_shell_cmd("systemctl stop rlh-opcua-client.service");     
     }
 }
+
 
 /**
  * @brief Configure the HTTP/HTTPS web server using database settings.
@@ -1900,6 +2345,7 @@ void config_httpd(void)
     // Initialize and connect to the MySQL database
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
 
@@ -2975,13 +3421,10 @@ static void fetch_dhcp_result(const char *interface)
     int port;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        printf("Fail to connect mysql\n");
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
+    } 
     
     // Fetch IP and Netmask
     get_ip_and_netmask(interface, ip, netmask);
@@ -3195,12 +3638,10 @@ bool config_network_eth0(int time_run)
     static WPAAuthState wpa_currentState = STATE_GENERATE_CONFIG_FILE;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return false;
     }
-    mysql_query(&mysql, "USE smart_db;");
 
     if (mysql_query(&mysql, "SELECT * FROM network WHERE id=1;") != 0)  //sucess return 0
     {
@@ -3580,12 +4021,10 @@ bool config_network_eth1(int time_run)
     static WPAAuthState wpa_currentState = STATE_GENERATE_CONFIG_FILE;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return false;
     }
-    mysql_query(&mysql, "USE smart_db;");
 
     if (mysql_query(&mysql, "SELECT * FROM network WHERE id=2;") != 0)  //sucess return 0
     {
@@ -3935,14 +4374,10 @@ void config_hostname(void)
     char       ip_eth1[20];
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
-
-    
     
     if (mysql_query(&mysql, "SELECT ip FROM network;") != 0)  //sucess return 0
     {
@@ -4058,11 +4493,10 @@ void config_mac_address(void)
     char s_port[10] = "eth0";
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql, "localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
     
     get_mac(szMac, sizeof(szMac), s_port);
     snprintf(s, sizeof(s), "UPDATE network SET mac='%s' WHERE id=1;", szMac);
@@ -4080,6 +4514,1029 @@ void config_mac_address(void)
     
     mysql_close(&mysql);  //close mysql connection
 }
+
+// Function to get IPv4 addresses from eth0 and eth1 only
+void get_eth_ips(char ips[][20], int *count) {
+    struct ifaddrs *ifaddr, *ifa;
+    int n = 0;
+    
+    *count = 0;
+    
+    // Always include localhost
+    strcpy(ips[0], "127.0.0.1");
+    (*count)++;
+    
+    if (getifaddrs(&ifaddr) == -1) {
+        return;
+    }
+    
+    for (ifa = ifaddr; ifa != NULL && n < 10; ifa = ifa->ifa_next) {
+        if (ifa->ifa_addr == NULL) continue;
+        
+        // Only process eth0 and eth1 interfaces
+        if (strcmp(ifa->ifa_name, "eth0") != 0 && 
+            strcmp(ifa->ifa_name, "eth1") != 0) {
+            continue;
+        }
+        
+        // Skip loopback interface
+        if (strcmp(ifa->ifa_name, "lo") == 0) continue;
+        
+        // Only IPv4 addresses
+        if (ifa->ifa_addr->sa_family == AF_INET) {
+            struct sockaddr_in *addr = (struct sockaddr_in *)ifa->ifa_addr;
+            inet_ntop(AF_INET, &addr->sin_addr, ips[n], INET_ADDRSTRLEN);
+            n++;
+            (*count)++;
+        }
+    }
+    
+    freeifaddrs(ifaddr);
+}
+
+// Function to get hostname from database
+void get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size) {
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    // Initialize with default
+    strncpy(hostname, "CLIENT", size - 1);
+    hostname[size - 1] = '\0';
+    
+    if (mysql_query(mysql, "SELECT name FROM device_hosts;") != 0) {
+        fprintf(stderr, "fail to query device_hosts!\n");
+        return;
+    }
+    
+    res = mysql_store_result(mysql);
+    if (res == NULL) {
+        return;
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL && row[0] != NULL) {
+        strncpy(hostname, row[0], size - 1);
+        hostname[size - 1] = '\0';
+    }
+    
+    mysql_free_result(res);
+}
+
+
+// Helper to get the Application URI from opcua_client_config
+void get_opcua_client_application_uri(MYSQL *mysql, char *uri, size_t uri_size) {
+    const char *default_uri = "urn:opcua:server";
+    char query[256];
+    snprintf(query, sizeof(query), "SELECT client_url FROM opcua_client_config WHERE id = 1");
+    
+    if (mysql_query(mysql, query) != 0) {
+        dbg_printf("Failed to query server_url: %s\n", mysql_error(mysql));
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_RES *res = mysql_store_result(mysql);
+    if (res == NULL) {
+        dbg_printf("No result for server_url\n");
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_ROW row = mysql_fetch_row(res);
+    if (row && row[0] != NULL && strlen(row[0]) > 0) {
+        strncpy(uri, row[0], uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Application URI from database: %s\n", uri);
+    } else {
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Using default Application URI: %s\n", uri);
+    }
+    mysql_free_result(res);
+}
+
+// Helper to get the Application URI from opcua_server_config
+void get_opcua_server_application_uri(MYSQL *mysql, char *uri, size_t uri_size) {
+    const char *default_uri = "urn:opcua:server";
+    char query[256];
+    snprintf(query, sizeof(query), "SELECT server_url FROM opcua_server_config WHERE id = 1");
+    
+    if (mysql_query(mysql, query) != 0) {
+        dbg_printf("Failed to query server_url: %s\n", mysql_error(mysql));
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_RES *res = mysql_store_result(mysql);
+    if (res == NULL) {
+        dbg_printf("No result for server_url\n");
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_ROW row = mysql_fetch_row(res);
+    if (row && row[0] != NULL && strlen(row[0]) > 0) {
+        strncpy(uri, row[0], uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Application URI from database: %s\n", uri);
+    } else {
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Using default Application URI: %s\n", uri);
+    }
+    mysql_free_result(res);
+}
+
+/**
+ * Generate OPC UA client certificates.
+ *
+ * This function copies the existing client certificate and private key from
+ * /etc/ssl/certs/ (client.crt and client.key) to the OPC UA directory, then:
+ *   - Creates a new CSR using the client key.
+ *   - Signs the CSR with the CA (ca.crt / ca.key) to produce a signed client certificate.
+ *   - Converts both the certificate and key to DER format.
+ *   - Also converts the CA certificate to DER (ca_cert.der) for the client trust store.
+ *
+ * The resulting DER files (client_cert.der, client_key.der, ca_cert.der) are placed
+ * in /etc/ssl/opcua/certs/ and are ready for use by the OPC UA client.
+ *
+ * The Subject Alternative Name (SAN) is populated with:
+ *   - DNS: localhost, GatewayClient, and the hostname from device_hosts.
+ *   - URI: the client application URI (client_url from opcua_config).
+ *   - IP: 127.0.0.1 (as a fallback).
+ *
+ * This ensures the certificate matches the client's identity and can be used
+ * with security policies (Sign, SignAndEncrypt).
+ */
+
+// Function to generate OPCUA server certificates (EXACTLY like the Python script)
+void generate_opcua_client_certificates(MYSQL *mysql) {
+    char hostname[256] = {0};
+    char app_uri[512] = {0};
+    char cmd[4096] = {0};
+    char ipaddress1[20] = "127.0.0.1";
+    char ipaddress2[20] = "127.0.0.1";
+    
+    dbg_printf("=== Starting OPCUA Certificate Generation ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get the Application URI from the database (or use default)
+    get_opcua_client_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Get IPv4 addresses from eth0 and eth1
+    char ips[20][20];
+    int ip_count = 0;
+    char sanitized_ips[20][20] = {0};
+    int valid_ip_count = 0;
+    
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {
+            is_valid = false;
+        } else {
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Set IP addresses matching Python script logic
+    if (valid_ip_count > 0) {
+        strncpy(ipaddress1, sanitized_ips[0], sizeof(ipaddress1) - 1);
+        ipaddress1[sizeof(ipaddress1) - 1] = '\0';
+    }
+    
+    if (valid_ip_count > 1) {
+        strncpy(ipaddress2, sanitized_ips[1], sizeof(ipaddress2) - 1);
+        ipaddress2[sizeof(ipaddress2) - 1] = '\0';
+    }
+    
+    dbg_printf("IPADDRESS1 = %s, IPADDRESS2 = %s\n", ipaddress1, ipaddress2);
+    
+    // Create OPCUA certificate directory
+    dbg_printf("Creating OPCUA certificate directory: /etc/ssl/opcua/\n");
+    exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/");
+    
+    // Create the OpenSSL config file EXACTLY like localhost.cnf
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/localhost.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/localhost.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        // EXACT COPY of localhost.cnf from the Python script
+        config_file << "#\n";
+        config_file << "# OpenSSL example configuration file.\n";
+        config_file << "# This is mostly being used for generation of certificate requests.\n";
+        config_file << "#\n\n";
+        
+        config_file << "# This definition stops the following lines choking if HOME isn't\n";
+        config_file << "# defined.\n";
+        config_file << "HOME\t\t\t= .\n";
+        config_file << "#RANDFILE\t\t= $ENV::HOME/.rnd\n\n";
+        
+        config_file << "# Extra OBJECT IDENTIFIER info:\n";
+        config_file << "#oid_file\t\t= $ENV::HOME/.oid\n";
+        config_file << "oid_section\t\t= new_oids\n\n";
+        
+        config_file << "hostname = " << hostname << "\n";
+        config_file << "ipaddress1 = " << ipaddress1 << "\n";
+        config_file << "ipaddress2 = " << ipaddress2 << "\n";
+        config_file << "uri1 = " << app_uri << "\n\n";
+        
+        config_file << "# To use this configuration file with the \"-extfile\" option of the\n";
+        config_file << "# \"openssl x509\" utility, name here the section containing the\n";
+        config_file << "# X.509v3 extensions to use:\n";
+        config_file << "# extensions\t\t= \n";
+        config_file << "# (Alternatively, use a configuration file that has only\n";
+        config_file << "# X.509v3 extensions in its main [= default] section.)\n\n";
+        
+        config_file << "[ new_oids ]\n\n";
+        config_file << "# We can add new OIDs in here for use by 'ca', 'req' and 'ts'.\n";
+        config_file << "# Add a simple OID like this:\n";
+        config_file << "# testoid1=1.2.3.4\n";
+        config_file << "# Or use config file substitution like this:\n";
+        config_file << "# testoid2=${testoid1}.5.6\n\n";
+        
+        config_file << "# Policies used by the TSA examples.\n";
+        config_file << "tsa_policy1 = 1.2.3.4.1\n";
+        config_file << "tsa_policy2 = 1.2.3.4.5.6\n";
+        config_file << "tsa_policy3 = 1.2.3.4.5.7\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ ca ]\n";
+        config_file << "default_ca\t= CA_default\t\t# The default ca section\n\n";
+        config_file << "####################################################################\n";
+        config_file << "[ CA_default ]\n\n";
+        config_file << "dir\t\t= ./ca/\t\t\t# Where everything is kept\n";
+        config_file << "certs\t\t= $dir/certs\t\t# Where the issued certs are kept\n";
+        config_file << "crl_dir\t\t= $dir/crl\t\t# Where the issued crl are kept\n";
+        config_file << "database\t= $dir/database.txt\t# database index file.\n";
+        config_file << "#unique_subject\t= no\t\t\t# Set to 'no' to allow creation of\n";
+        config_file << "\t\t\t\t\t# several ctificates with same subject.\n";
+        config_file << "new_certs_dir\t= $dir/newcerts\t\t# default place for new certs.\n\n";
+        config_file << "certificate\t= $dir/ca.crt \t\t# The CA certificate\n";
+        config_file << "serial\t\t= $dir/serial \t\t# The current serial number\n";
+        config_file << "crlnumber\t= $dir/crlnumber\t# the current crl number\n";
+        config_file << "\t\t\t\t\t# must be commented out to leave a V1 CRL\n";
+        config_file << "crl\t\t= $dir/crl.pem \t\t# The current CRL\n";
+        config_file << "private_key\t= $dir/ca.key \t\t# The private key\n";
+        config_file << "#RANDFILE\t= $dir/.rand\t\t# private random number file\n\n";
+        config_file << "x509_extensions\t= usr_cert\t\t# The extensions to add to the cert\n\n";
+        config_file << "# Comment out the following two lines for the \"traditional\"\n";
+        config_file << "# (and highly broken) format.\n";
+        config_file << "name_opt \t= ca_default\t\t# Subject Name options\n";
+        config_file << "cert_opt \t= ca_default\t\t# Certificate field options\n\n";
+        config_file << "# Extension copying option: use with caution.\n";
+        config_file << "# copy_extensions = copy\n\n";
+        config_file << "# Extensions to add to a CRL. Note: Netscape communicator chokes on V2 CRLs\n";
+        config_file << "# so this is commented out by default to leave a V1 CRL.\n";
+        config_file << "# crlnumber must also be commented out to leave a V1 CRL.\n";
+        config_file << "crl_extensions\t= crl_ext\n\n";
+        config_file << "default_days\t= 365\t\t\t# how long to certify for\n";
+        config_file << "default_crl_days= 30\t\t\t# how long before next CRL\n";
+        config_file << "default_md\t= default\t\t# use public key default MD\n";
+        config_file << "preserve\t= no\t\t\t# keep passed DN ordering\n\n";
+        config_file << "# A few difference way of specifying how similar the request should look\n";
+        config_file << "# For type CA, the listed attributes must be the same, and the optional\n";
+        config_file << "# and supplied fields are just that :-)\n";
+        config_file << "policy\t\t= policy_match\n\n";
+        config_file << "# For the CA policy\n";
+        config_file << "[ policy_match ]\n";
+        config_file << "countryName\t\t= match\n";
+        config_file << "stateOrProvinceName\t= match\n";
+        config_file << "organizationName\t= match\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        config_file << "# For the 'anything' policy\n";
+        config_file << "# At this point in time, you must list all acceptable 'object'\n";
+        config_file << "# types.\n";
+        config_file << "[ policy_anything ]\n";
+        config_file << "countryName\t\t= optional\n";
+        config_file << "stateOrProvinceName\t= optional\n";
+        config_file << "localityName\t\t= optional\n";
+        config_file << "organizationName\t= optional\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ req ]\n";
+        config_file << "default_bits\t\t= 2048\n";
+        config_file << "default_keyfile \t= privkey.pem\n";
+        config_file << "distinguished_name\t= req_distinguished_name\n";
+        config_file << "attributes\t\t= req_attributes\n";
+        config_file << "x509_extensions\t= v3_ca\t# The extensions to add to the self signed cert\n\n";
+        config_file << "# Passwords for private keys if not present they will be prompted for\n";
+        config_file << "# input_password = secret\n";
+        config_file << "# output_password = secret\n\n";
+        config_file << "# This sets a mask for permitted string types. There are several options. \n";
+        config_file << "# default: PrintableString, T61String, BMPString.\n";
+        config_file << "# pkix\t : PrintableString, BMPString (PKIX recommendation before 2004)\n";
+        config_file << "# utf8only: only UTF8Strings (PKIX recommendation after 2004).\n";
+        config_file << "# nombstr : PrintableString, T61String (no BMPStrings or UTF8Strings).\n";
+        config_file << "# MASK:XXXX a literal mask value.\n";
+        config_file << "# WARNING: ancient versions of Netscape crash on BMPStrings or UTF8Strings.\n";
+        config_file << "string_mask = utf8only\n\n";
+        config_file << "req_extensions = v3_req # The extensions to add to a certificate request\n\n";
+        
+        config_file << "[ req_distinguished_name ]\n";
+        config_file << "countryName\t\t\t= Country Name (2 letter code)\n";
+        config_file << "countryName_default\t\t= AU\n";
+        config_file << "countryName_min\t\t\t= 2\n";
+        config_file << "countryName_max\t\t\t= 2\n\n";
+        config_file << "stateOrProvinceName\t\t= State or Province Name (full name)\n";
+        config_file << "stateOrProvinceName_default\t= Some-State\n\n";
+        config_file << "localityName\t\t\t= Locality Name (eg, city)\n\n";
+        config_file << "0.organizationName\t\t= Organization Name (eg, company)\n";
+        config_file << "0.organizationName_default\t= Internet Widgits Pty Ltd\n\n";
+        config_file << "# we can do this but it is not needed normally :-)\n";
+        config_file << "#1.organizationName\t\t= Second Organization Name (eg, company)\n";
+        config_file << "#1.organizationName_default\t= World Wide Web Pty Ltd\n\n";
+        config_file << "organizationalUnitName\t\t= Organizational Unit Name (eg, section)\n";
+        config_file << "#organizationalUnitName_default\t=\n\n";
+        config_file << "commonName\t\t\t= Common Name (e.g. server FQDN or YOUR name)\n";
+        config_file << "commonName_max\t\t\t= 64\n\n";
+        config_file << "emailAddress\t\t\t= Email Address\n";
+        config_file << "emailAddress_max\t\t= 64\n\n";
+        config_file << "# SET-ex3\t\t\t= SET extension number 3\n\n";
+        
+        config_file << "[ req_attributes ]\n";
+        config_file << "challengePassword\t\t= A challenge password\n";
+        config_file << "challengePassword_min\t\t= 4\n";
+        config_file << "challengePassword_max\t\t= 20\n\n";
+        config_file << "unstructuredName\t\t= An optional company name\n\n";
+        
+        config_file << "[ usr_cert ]\n\n";
+        config_file << "# These extensions are added when 'ca' signs a request.\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This is required for TSA certificates.\n";
+        config_file << "extendedKeyUsage = critical,timeStamping\n\n";
+        
+        config_file << "[ v3_req ]\n\n";
+        config_file << "# Extensions to add to a certificate request\n\n";
+        config_file << "basicConstraints = CA:FALSE\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[ alt_names ]\n";
+        config_file << "DNS.1 = " << hostname << "\n";
+        config_file << "DNS.2 = " << hostname << "\n";
+        config_file << "IP.1 = " << ipaddress1 << "\n";
+        config_file << "IP.2 = " << ipaddress2 << "\n";
+        config_file << "URI.1 = " << app_uri << "\n\n";
+        
+        config_file << "[ v3_ca ]\n\n";
+        config_file << "# Extensions for a typical CA\n\n";
+        config_file << "# PKIX recommendation.\n\n";
+        config_file << "subjectKeyIdentifier=hash\n\n";
+        config_file << "authorityKeyIdentifier=keyid:always,issuer\n\n";
+        config_file << "# This is what PKIX recommends but some broken software chokes on critical\n";
+        config_file << "# extensions.\n";
+        config_file << "#basicConstraints = critical,CA:true\n";
+        config_file << "# So we do this instead.\n";
+        config_file << "basicConstraints = CA:false\n\n";
+        config_file << "# Key usage: this is typical for a CA certificate. However since it will\n";
+        config_file << "# prevent it being used as an test self-signed certificate it is best\n";
+        config_file << "# left out by default.\n";
+        config_file << "# keyUsage = cRLSign, keyCertSign\n\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment, dataEncipherment, keyCertSign\n";
+        config_file << "extendedKeyUsage = TLS Web Server Authentication, TLS Web Client Authentication\n\n";
+        config_file << "# Some might want this also\n";
+        config_file << "# nsCertType = sslCA, emailCA\n\n";
+        config_file << "# Include email address in subject alt name: another PKIX recommendation\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# Copy issuer details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "# DER hex encoding of an extension: beware experts only!\n";
+        config_file << "# obj=DER:02:03\n";
+        config_file << "# Where 'obj' is a standard or added object\n";
+        config_file << "# You can even override a supported extension:\n";
+        config_file << "# basicConstraints= critical, DER:30:03:01:01:FF\n\n";
+        config_file << "subjectAltName         = @alt_names\n\n";
+        
+        config_file << "[ crl_ext ]\n\n";
+        config_file << "# CRL extensions.\n";
+        config_file << "# Only issuerAltName and authorityKeyIdentifier make any sense in a CRL.\n\n";
+        config_file << "# issuerAltName=issuer:copy\n";
+        config_file << "authorityKeyIdentifier=keyid:always\n\n";
+        
+        config_file << "[ proxy_cert_ext ]\n";
+        config_file << "# These extensions should be added when creating a proxy certificate\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This really needs to be in place for it to be a proxy certificate.\n";
+        config_file << "proxyCertInfo=critical,language:id-ppl-anyLanguage,pathlen:3,policy:foo\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ tsa ]\n\n";
+        config_file << "default_tsa = tsa_config1\t# the default TSA section\n\n";
+        config_file << "[ tsa_config1 ]\n\n";
+        config_file << "# These are used by the TSA reply generation only.\n";
+        config_file << "dir\t\t= ./demoCA\t\t# TSA root directory\n";
+        config_file << "serial\t\t= $dir/tsaserial\t# The current serial number (mandatory)\n";
+        config_file << "crypto_device\t= builtin\t\t# OpenSSL engine to use for signing\n";
+        config_file << "signer_cert\t= $dir/tsacert.pem \t# The TSA signing certificate\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "certs\t\t= $dir/cacert.pem\t# Certificate chain to include in reply\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "signer_key\t= $dir/private/tsakey.pem # The TSA private key (optional)\n\n";
+        config_file << "default_policy\t= tsa_policy1\t\t# Policy if request did not specify it\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "other_policies\t= tsa_policy2, tsa_policy3\t# acceptable policies (optional)\n";
+        config_file << "digests\t\t= md5, sha1\t\t# Acceptable message digests (mandatory)\n";
+        config_file << "accuracy\t= secs:1, millisecs:500, microsecs:100\t# (optional)\n";
+        config_file << "clock_precision_digits  = 0\t# number of digits after dot. (optional)\n";
+        config_file << "ordering\t\t= yes\t# Is ordering defined for timestamps?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "tsa_name\t\t= yes\t# Must the TSA name be included in the reply?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "ess_cert_id_chain\t= no\t# Must the ESS cert id chain be included?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // Verify config file was created
+    if (access("/etc/ssl/opcua/localhost.cnf", F_OK) == 0) {
+        dbg_printf("Config file verified: /etc/ssl/opcua/localhost.cnf exists\n");
+    } else {
+        dbg_printf("ERROR: Config file NOT found!\n");
+        return;
+    }
+    
+    // Change to output directory (like os.chdir in Python)
+    // exe_shell_cmd("cd /etc/ssl/opcua/certs");
+    
+    // Generate the certificate EXACTLY like the Python script
+    dbg_printf("Generating certificate with OpenSSL (exactly matching Python script)...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl req \\\n"
+             "     -config /etc/ssl/opcua/localhost.cnf \\\n"
+             "     -new \\\n"
+             "     -nodes \\\n"
+             "     -x509 -sha256 \\\n"
+             "     -newkey rsa:2048 \\\n"
+             "     -keyout /etc/ssl/opcua/localhost.key \\\n"
+             "     -days 365 \\\n"
+             "     -subj \"/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com\" \\\n"
+             "     -out /etc/ssl/opcua/localhost.crt");
+    exe_shell_cmd(cmd);
+    
+    // Convert certificate to DER format (matching Python script)
+    dbg_printf("Converting certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/localhost.crt -outform DER -out /etc/ssl/opcua/client_cert.der");
+    
+    // Convert private key to DER format (matching Python script)
+    dbg_printf("Converting private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -inform PEM -in /etc/ssl/opcua/localhost.key -outform DER -out /etc/ssl/opcua/client_key.der");
+    
+    // Clean up intermediate files (matching Python script)
+    dbg_printf("Cleaning up intermediate files...\n");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.key");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.crt");
+    
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_cert.der /etc/ssl/opcua/certs/client");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_key.der /etc/ssl/opcua/certs/client");
+    
+    // Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client/client_cert.der");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client/client_key.der");
+}
+
+// Function to generate OPCUA server certificates (EXACTLY like the Python script)
+void generate_opcua_server_certificates(MYSQL *mysql) {
+    char hostname[256] = {0};
+    char app_uri[512] = {0};
+    char cmd[4096] = {0};
+    char ipaddress1[20] = "127.0.0.1";
+    char ipaddress2[20] = "127.0.0.1";
+    
+    dbg_printf("=== Starting OPCUA Certificate Generation ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get the Application URI from the database (or use default)
+    get_opcua_server_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Get IPv4 addresses from eth0 and eth1
+    char ips[20][20];
+    int ip_count = 0;
+    char sanitized_ips[20][20] = {0};
+    int valid_ip_count = 0;
+    
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {
+            is_valid = false;
+        } else {
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Set IP addresses matching Python script logic
+    if (valid_ip_count > 0) {
+        strncpy(ipaddress1, sanitized_ips[0], sizeof(ipaddress1) - 1);
+        ipaddress1[sizeof(ipaddress1) - 1] = '\0';
+    }
+    
+    if (valid_ip_count > 1) {
+        strncpy(ipaddress2, sanitized_ips[1], sizeof(ipaddress2) - 1);
+        ipaddress2[sizeof(ipaddress2) - 1] = '\0';
+    }
+    
+    dbg_printf("IPADDRESS1 = %s, IPADDRESS2 = %s\n", ipaddress1, ipaddress2);
+    
+    // Create OPCUA certificate directory
+    // dbg_printf("Creating OPCUA certificate directory: /etc/ssl/opcua/\n");
+    // exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/");
+    
+    // Create the OpenSSL config file EXACTLY like localhost.cnf
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/localhost.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/localhost.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        // EXACT COPY of localhost.cnf from the Python script
+        config_file << "#\n";
+        config_file << "# OpenSSL example configuration file.\n";
+        config_file << "# This is mostly being used for generation of certificate requests.\n";
+        config_file << "#\n\n";
+        
+        config_file << "# This definition stops the following lines choking if HOME isn't\n";
+        config_file << "# defined.\n";
+        config_file << "HOME\t\t\t= .\n";
+        config_file << "#RANDFILE\t\t= $ENV::HOME/.rnd\n\n";
+        
+        config_file << "# Extra OBJECT IDENTIFIER info:\n";
+        config_file << "#oid_file\t\t= $ENV::HOME/.oid\n";
+        config_file << "oid_section\t\t= new_oids\n\n";
+        
+        config_file << "hostname = " << hostname << "\n";
+        config_file << "ipaddress1 = " << ipaddress1 << "\n";
+        config_file << "ipaddress2 = " << ipaddress2 << "\n";
+        config_file << "uri1 = " << app_uri << "\n\n";
+        
+        config_file << "# To use this configuration file with the \"-extfile\" option of the\n";
+        config_file << "# \"openssl x509\" utility, name here the section containing the\n";
+        config_file << "# X.509v3 extensions to use:\n";
+        config_file << "# extensions\t\t= \n";
+        config_file << "# (Alternatively, use a configuration file that has only\n";
+        config_file << "# X.509v3 extensions in its main [= default] section.)\n\n";
+        
+        config_file << "[ new_oids ]\n\n";
+        config_file << "# We can add new OIDs in here for use by 'ca', 'req' and 'ts'.\n";
+        config_file << "# Add a simple OID like this:\n";
+        config_file << "# testoid1=1.2.3.4\n";
+        config_file << "# Or use config file substitution like this:\n";
+        config_file << "# testoid2=${testoid1}.5.6\n\n";
+        
+        config_file << "# Policies used by the TSA examples.\n";
+        config_file << "tsa_policy1 = 1.2.3.4.1\n";
+        config_file << "tsa_policy2 = 1.2.3.4.5.6\n";
+        config_file << "tsa_policy3 = 1.2.3.4.5.7\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ ca ]\n";
+        config_file << "default_ca\t= CA_default\t\t# The default ca section\n\n";
+        config_file << "####################################################################\n";
+        config_file << "[ CA_default ]\n\n";
+        config_file << "dir\t\t= ./ca/\t\t\t# Where everything is kept\n";
+        config_file << "certs\t\t= $dir/certs\t\t# Where the issued certs are kept\n";
+        config_file << "crl_dir\t\t= $dir/crl\t\t# Where the issued crl are kept\n";
+        config_file << "database\t= $dir/database.txt\t# database index file.\n";
+        config_file << "#unique_subject\t= no\t\t\t# Set to 'no' to allow creation of\n";
+        config_file << "\t\t\t\t\t# several ctificates with same subject.\n";
+        config_file << "new_certs_dir\t= $dir/newcerts\t\t# default place for new certs.\n\n";
+        config_file << "certificate\t= $dir/ca.crt \t\t# The CA certificate\n";
+        config_file << "serial\t\t= $dir/serial \t\t# The current serial number\n";
+        config_file << "crlnumber\t= $dir/crlnumber\t# the current crl number\n";
+        config_file << "\t\t\t\t\t# must be commented out to leave a V1 CRL\n";
+        config_file << "crl\t\t= $dir/crl.pem \t\t# The current CRL\n";
+        config_file << "private_key\t= $dir/ca.key \t\t# The private key\n";
+        config_file << "#RANDFILE\t= $dir/.rand\t\t# private random number file\n\n";
+        config_file << "x509_extensions\t= usr_cert\t\t# The extensions to add to the cert\n\n";
+        config_file << "# Comment out the following two lines for the \"traditional\"\n";
+        config_file << "# (and highly broken) format.\n";
+        config_file << "name_opt \t= ca_default\t\t# Subject Name options\n";
+        config_file << "cert_opt \t= ca_default\t\t# Certificate field options\n\n";
+        config_file << "# Extension copying option: use with caution.\n";
+        config_file << "# copy_extensions = copy\n\n";
+        config_file << "# Extensions to add to a CRL. Note: Netscape communicator chokes on V2 CRLs\n";
+        config_file << "# so this is commented out by default to leave a V1 CRL.\n";
+        config_file << "# crlnumber must also be commented out to leave a V1 CRL.\n";
+        config_file << "crl_extensions\t= crl_ext\n\n";
+        config_file << "default_days\t= 365\t\t\t# how long to certify for\n";
+        config_file << "default_crl_days= 30\t\t\t# how long before next CRL\n";
+        config_file << "default_md\t= default\t\t# use public key default MD\n";
+        config_file << "preserve\t= no\t\t\t# keep passed DN ordering\n\n";
+        config_file << "# A few difference way of specifying how similar the request should look\n";
+        config_file << "# For type CA, the listed attributes must be the same, and the optional\n";
+        config_file << "# and supplied fields are just that :-)\n";
+        config_file << "policy\t\t= policy_match\n\n";
+        config_file << "# For the CA policy\n";
+        config_file << "[ policy_match ]\n";
+        config_file << "countryName\t\t= match\n";
+        config_file << "stateOrProvinceName\t= match\n";
+        config_file << "organizationName\t= match\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        config_file << "# For the 'anything' policy\n";
+        config_file << "# At this point in time, you must list all acceptable 'object'\n";
+        config_file << "# types.\n";
+        config_file << "[ policy_anything ]\n";
+        config_file << "countryName\t\t= optional\n";
+        config_file << "stateOrProvinceName\t= optional\n";
+        config_file << "localityName\t\t= optional\n";
+        config_file << "organizationName\t= optional\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ req ]\n";
+        config_file << "default_bits\t\t= 2048\n";
+        config_file << "default_keyfile \t= privkey.pem\n";
+        config_file << "distinguished_name\t= req_distinguished_name\n";
+        config_file << "attributes\t\t= req_attributes\n";
+        config_file << "x509_extensions\t= v3_ca\t# The extensions to add to the self signed cert\n\n";
+        config_file << "# Passwords for private keys if not present they will be prompted for\n";
+        config_file << "# input_password = secret\n";
+        config_file << "# output_password = secret\n\n";
+        config_file << "# This sets a mask for permitted string types. There are several options. \n";
+        config_file << "# default: PrintableString, T61String, BMPString.\n";
+        config_file << "# pkix\t : PrintableString, BMPString (PKIX recommendation before 2004)\n";
+        config_file << "# utf8only: only UTF8Strings (PKIX recommendation after 2004).\n";
+        config_file << "# nombstr : PrintableString, T61String (no BMPStrings or UTF8Strings).\n";
+        config_file << "# MASK:XXXX a literal mask value.\n";
+        config_file << "# WARNING: ancient versions of Netscape crash on BMPStrings or UTF8Strings.\n";
+        config_file << "string_mask = utf8only\n\n";
+        config_file << "req_extensions = v3_req # The extensions to add to a certificate request\n\n";
+        
+        config_file << "[ req_distinguished_name ]\n";
+        config_file << "countryName\t\t\t= Country Name (2 letter code)\n";
+        config_file << "countryName_default\t\t= AU\n";
+        config_file << "countryName_min\t\t\t= 2\n";
+        config_file << "countryName_max\t\t\t= 2\n\n";
+        config_file << "stateOrProvinceName\t\t= State or Province Name (full name)\n";
+        config_file << "stateOrProvinceName_default\t= Some-State\n\n";
+        config_file << "localityName\t\t\t= Locality Name (eg, city)\n\n";
+        config_file << "0.organizationName\t\t= Organization Name (eg, company)\n";
+        config_file << "0.organizationName_default\t= Internet Widgits Pty Ltd\n\n";
+        config_file << "# we can do this but it is not needed normally :-)\n";
+        config_file << "#1.organizationName\t\t= Second Organization Name (eg, company)\n";
+        config_file << "#1.organizationName_default\t= World Wide Web Pty Ltd\n\n";
+        config_file << "organizationalUnitName\t\t= Organizational Unit Name (eg, section)\n";
+        config_file << "#organizationalUnitName_default\t=\n\n";
+        config_file << "commonName\t\t\t= Common Name (e.g. server FQDN or YOUR name)\n";
+        config_file << "commonName_max\t\t\t= 64\n\n";
+        config_file << "emailAddress\t\t\t= Email Address\n";
+        config_file << "emailAddress_max\t\t= 64\n\n";
+        config_file << "# SET-ex3\t\t\t= SET extension number 3\n\n";
+        
+        config_file << "[ req_attributes ]\n";
+        config_file << "challengePassword\t\t= A challenge password\n";
+        config_file << "challengePassword_min\t\t= 4\n";
+        config_file << "challengePassword_max\t\t= 20\n\n";
+        config_file << "unstructuredName\t\t= An optional company name\n\n";
+        
+        config_file << "[ usr_cert ]\n\n";
+        config_file << "# These extensions are added when 'ca' signs a request.\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This is required for TSA certificates.\n";
+        config_file << "extendedKeyUsage = critical,timeStamping\n\n";
+        
+        config_file << "[ v3_req ]\n\n";
+        config_file << "# Extensions to add to a certificate request\n\n";
+        config_file << "basicConstraints = CA:FALSE\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[ alt_names ]\n";
+        config_file << "DNS.1 = " << hostname << "\n";
+        config_file << "DNS.2 = " << hostname << "\n";
+        config_file << "IP.1 = " << ipaddress1 << "\n";
+        config_file << "IP.2 = " << ipaddress2 << "\n";
+        config_file << "URI.1 = " << app_uri << "\n\n";
+        
+        config_file << "[ v3_ca ]\n\n";
+        config_file << "# Extensions for a typical CA\n\n";
+        config_file << "# PKIX recommendation.\n\n";
+        config_file << "subjectKeyIdentifier=hash\n\n";
+        config_file << "authorityKeyIdentifier=keyid:always,issuer\n\n";
+        config_file << "# This is what PKIX recommends but some broken software chokes on critical\n";
+        config_file << "# extensions.\n";
+        config_file << "#basicConstraints = critical,CA:true\n";
+        config_file << "# So we do this instead.\n";
+        config_file << "basicConstraints = CA:false\n\n";
+        config_file << "# Key usage: this is typical for a CA certificate. However since it will\n";
+        config_file << "# prevent it being used as an test self-signed certificate it is best\n";
+        config_file << "# left out by default.\n";
+        config_file << "# keyUsage = cRLSign, keyCertSign\n\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment, dataEncipherment, keyCertSign\n";
+        config_file << "extendedKeyUsage = TLS Web Server Authentication, TLS Web Client Authentication\n\n";
+        config_file << "# Some might want this also\n";
+        config_file << "# nsCertType = sslCA, emailCA\n\n";
+        config_file << "# Include email address in subject alt name: another PKIX recommendation\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# Copy issuer details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "# DER hex encoding of an extension: beware experts only!\n";
+        config_file << "# obj=DER:02:03\n";
+        config_file << "# Where 'obj' is a standard or added object\n";
+        config_file << "# You can even override a supported extension:\n";
+        config_file << "# basicConstraints= critical, DER:30:03:01:01:FF\n\n";
+        config_file << "subjectAltName         = @alt_names\n\n";
+        
+        config_file << "[ crl_ext ]\n\n";
+        config_file << "# CRL extensions.\n";
+        config_file << "# Only issuerAltName and authorityKeyIdentifier make any sense in a CRL.\n\n";
+        config_file << "# issuerAltName=issuer:copy\n";
+        config_file << "authorityKeyIdentifier=keyid:always\n\n";
+        
+        config_file << "[ proxy_cert_ext ]\n";
+        config_file << "# These extensions should be added when creating a proxy certificate\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This really needs to be in place for it to be a proxy certificate.\n";
+        config_file << "proxyCertInfo=critical,language:id-ppl-anyLanguage,pathlen:3,policy:foo\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ tsa ]\n\n";
+        config_file << "default_tsa = tsa_config1\t# the default TSA section\n\n";
+        config_file << "[ tsa_config1 ]\n\n";
+        config_file << "# These are used by the TSA reply generation only.\n";
+        config_file << "dir\t\t= ./demoCA\t\t# TSA root directory\n";
+        config_file << "serial\t\t= $dir/tsaserial\t# The current serial number (mandatory)\n";
+        config_file << "crypto_device\t= builtin\t\t# OpenSSL engine to use for signing\n";
+        config_file << "signer_cert\t= $dir/tsacert.pem \t# The TSA signing certificate\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "certs\t\t= $dir/cacert.pem\t# Certificate chain to include in reply\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "signer_key\t= $dir/private/tsakey.pem # The TSA private key (optional)\n\n";
+        config_file << "default_policy\t= tsa_policy1\t\t# Policy if request did not specify it\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "other_policies\t= tsa_policy2, tsa_policy3\t# acceptable policies (optional)\n";
+        config_file << "digests\t\t= md5, sha1\t\t# Acceptable message digests (mandatory)\n";
+        config_file << "accuracy\t= secs:1, millisecs:500, microsecs:100\t# (optional)\n";
+        config_file << "clock_precision_digits  = 0\t# number of digits after dot. (optional)\n";
+        config_file << "ordering\t\t= yes\t# Is ordering defined for timestamps?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "tsa_name\t\t= yes\t# Must the TSA name be included in the reply?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "ess_cert_id_chain\t= no\t# Must the ESS cert id chain be included?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // Verify config file was created
+    if (access("/etc/ssl/opcua/localhost.cnf", F_OK) == 0) {
+        dbg_printf("Config file verified: /etc/ssl/opcua/localhost.cnf exists\n");
+    } else {
+        dbg_printf("ERROR: Config file NOT found!\n");
+        return;
+    }
+    
+    // Generate the certificate EXACTLY like the Python script
+    dbg_printf("Generating certificate with OpenSSL (exactly matching Python script)...\n");
+    snprintf(cmd, sizeof(cmd), 
+         "sudo -n /usr/bin/openssl req \\\n"
+         "     -config /etc/ssl/opcua/localhost.cnf \\\n"
+         "     -new \\\n"
+         "     -nodes \\\n"
+         "     -x509 -sha256 \\\n"
+         "     -newkey rsa:2048 \\\n"
+         "     -keyout /etc/ssl/opcua/localhost.key \\\n"
+         "     -days 365 \\\n"
+         "     -subj \"/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com\" \\\n"
+         "     -out /etc/ssl/opcua/localhost.crt");
+    exe_shell_cmd(cmd);
+    
+    // Convert certificate to DER format (matching Python script)
+    dbg_printf("Converting certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/localhost.crt -outform DER -out /etc/ssl/opcua/server_cert.der");
+    
+    // Convert private key to DER format (matching Python script)
+    dbg_printf("Converting private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -inform PEM -in /etc/ssl/opcua/localhost.key -outform DER -out /etc/ssl/opcua/server_key.der");
+    
+    // Clean up intermediate files (matching Python script)
+    dbg_printf("Cleaning up intermediate files...\n");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.key");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.crt");
+    
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_cert.der /etc/ssl/opcua/certs/server/");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_key.der  /etc/ssl/opcua/certs/server/");
+    
+    // Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/server/server_cert.der");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/server/server_key.der");
+}
+
+
 
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.
@@ -4119,52 +5576,45 @@ void config_self_certs(void)
     MYSQL_RES  *res;
     MYSQL_ROW  row;
     char       s[250];
+        
+    char       pub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
+    char       sub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
+    int        domain_id = 0;
+    
     char       ip[2][20];
-    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0;
+    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt_pub=0, mqtt_sub=0, broker=0, dds_pub=0, dds_sub=0, opcua_client=0, opcua_server=0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
 
-    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql,
+            "SELECT http, input, dnp, radius, wpa, mqtt_pub, mqtt_sub, broker, "
+            "dds_pub, dds_sub, opcua_client, opcua_server "
+            "FROM certificate;") != 0)   // mysql_query returns 0 on success
     {
-        fprintf(stderr, "fail to query network!\n");
+        mysql_close(&mysql);
         return;
     }
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     
-    http   = (row[0] != NULL) ? atoi(row[0]) : 0;
-    input  = (row[1] != NULL) ? atoi(row[1]) : 0;
-    dnp    = (row[2] != NULL) ? atoi(row[2]) : 0;
-    radius = (row[3] != NULL) ? atoi(row[3]) : 0;
-    wpa    = (row[4] != NULL) ? atoi(row[4]) : 0;
-    mqtt   = (row[5] != NULL) ? atoi(row[5]) : 0;
-    broker = (row[6] != NULL) ? atoi(row[6]) : 0;
+    http           = (row[0] != NULL) ? atoi(row[0]) : 0;
+    input          = (row[1] != NULL) ? atoi(row[1]) : 0;
+    dnp            = (row[2] != NULL) ? atoi(row[2]) : 0;
+    radius         = (row[3] != NULL) ? atoi(row[3]) : 0;
+    wpa            = (row[4] != NULL) ? atoi(row[4]) : 0;
+    mqtt_pub       = (row[5] != NULL) ? atoi(row[5]) : 0;
+    mqtt_sub       = (row[6] != NULL) ? atoi(row[6]) : 0;
+    broker         = (row[7] != NULL) ? atoi(row[7]) : 0;
+    dds_pub        = (row[8] != NULL) ? atoi(row[8]) : 0;
+    dds_sub        = (row[9] != NULL) ? atoi(row[9]) : 0;
+    opcua_client   = (row[10] != NULL) ? atoi(row[10]) : 0;
+    opcua_server   = (row[11] != NULL) ? atoi(row[11]) : 0;
     
     mysql_free_result(res);
-    
-    if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
-    {
-        fprintf(stderr, "fail to query network!\n");
-        return;
-    }
-    res = mysql_store_result(&mysql);
-    
-    int i = 0;
-    while ((row = mysql_fetch_row(res)) && i < 2) {
-        if (row[0]) {
-            strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
-            ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
-            i++;
-        }
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection
     
     //生成CA 证书
     //openssl genrsa -out ca.key 2048
@@ -4194,6 +5644,23 @@ void config_self_certs(void)
     //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA /etc/ssl/certs/ca.crt -CAkey /etc/ssl/certs/ca.key -CAserial /etc/ssl/certs/ca.srl -CAcreateserial -in /etc/ssl/certs/client.csr -out /etc/ssl/certs/client.crt");
     
     if (broker == 1) {
+        if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
+        {
+            fprintf(stderr, "fail to query network!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        
+        int i = 0;
+        while ((row = mysql_fetch_row(res)) && i < 2) {
+            if (row[0]) {
+                strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
+                ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
+                i++;
+            }
+        }
+        mysql_free_result(res);
         snprintf(s, sizeof(s), "CN = %s", ip[1]);
         modify_line_in_file("/etc/mosquitto/broker-server.cnf", 14, s);
         
@@ -4214,7 +5681,8 @@ void config_self_certs(void)
                      "-out /etc/ssl/certs/broker-server.crt "
                      "-extensions req_ext -extfile /etc/mosquitto/broker-server.cnf");
         
-        exe_shell_cmd("cp /etc/ssl/certs/broker-server.crt /etc/ssl/certs/server.key /etc/ssl/mqtt/certs/");
+        exe_shell_cmd("cp /etc/ssl/certs/broker-server.crt /etc/ssl/certs/server.key /etc/ssl/mqtt/certs/broker/");
+        exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/broker/"); 
     }
     
     if (http == 1) {
@@ -4238,9 +5706,111 @@ void config_self_certs(void)
         exe_shell_cmd("cp /etc/ssl/certs/client.* /etc/ssl/certs/ca.* /etc/ssl/supplicant/certs/");    
     }
     
-    if (mqtt == 1 || broker == 1) {
-        exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/");    
+    if (mqtt_pub == 1) {
+        exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/pub/");    
     }
+    
+    if (mqtt_sub == 1) {
+        exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/sub/");    
+    }
+    
+    // ========== DDS Security Certificate Generation ==========
+    if (dds_pub == 1) {
+        if (mysql_query(&mysql, "select domain_id, pub_participant from dds_pub_config;") != 0)  //sucess return 0
+        {
+            //fprintf(stderr, "fail to query dds_config!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        if (res == NULL) {
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Get first row
+        if ((row = mysql_fetch_row(res)) != NULL) {
+            if (row[0] != NULL) domain_id = atoi(row[0]);
+            // ✅ Fixed: Copy strings to allocated buffers
+            if (row[1] != NULL) {
+                strncpy(pub_participant, row[1], sizeof(pub_participant) - 1);
+                pub_participant[sizeof(pub_participant) - 1] = '\0';
+            }
+        }
+        
+        // Validate participant names
+        if (strlen(pub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Publisher participant name is missing in dds_config\n");
+            mysql_free_result(res);
+            mysql_close(&mysql);
+            return;
+        }
+        
+        mysql_free_result(res);
+        res = NULL;
+        
+        // Build and execute DDS certificate generation command
+        snprintf(s, sizeof(s), 
+                 "cd /usr/bin/rlh-opendds-publisher-io && ./build_default_dds_certs.sh -d %d --pub-name %s",
+                 domain_id, pub_participant);
+                 
+        exe_shell_cmd(s);   
+    }
+    
+    // ========== DDS Security Certificate Generation ==========
+    if (dds_sub == 1) {
+        if (mysql_query(&mysql, "select domain_id, sub_participant from dds_sub_config;") != 0)  //sucess return 0
+        {
+            //fprintf(stderr, "fail to query dds_config!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        if (res == NULL) {
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Get first row
+        if ((row = mysql_fetch_row(res)) != NULL) {
+            if (row[0] != NULL) domain_id = atoi(row[0]);
+            // ✅ Fixed: Copy strings to allocated buffers
+            if (row[1] != NULL) {
+                strncpy(sub_participant, row[1], sizeof(sub_participant) - 1);
+                sub_participant[sizeof(sub_participant) - 1] = '\0';
+            }
+        }
+        
+        if (strlen(sub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Subscriber participant name is missing in dds_config\n");
+            mysql_free_result(res);
+            mysql_close(&mysql);
+            return;
+        }
+        
+        mysql_free_result(res);
+        res = NULL;
+        
+        // Build and execute DDS certificate generation command
+        snprintf(s, sizeof(s), 
+                 "cd /usr/bin/rlh-opendds-subscriber-io && ./build_default_dds_certs.sh -d %d --sub-name %s",
+                 domain_id, sub_participant);
+                 
+        exe_shell_cmd(s);   
+    }
+    
+    // ========== Generate OPCUA Certificates ==========
+    if (opcua_client == 1) {
+        generate_opcua_client_certificates(&mysql);
+    }
+    
+    if (opcua_server == 1) {
+        generate_opcua_server_certificates(&mysql);
+    }
+    
+    mysql_close(&mysql);
 } 
 
 /**
@@ -4260,219 +5830,411 @@ void config_self_certs(void)
  *       - wpa1: WPA supplicant SSL
  *       - mqtt1: MQTT client SSL
  *       - broker1: MQTT broker SSL
- *   - For each enabled service, checks for matching certificate files using glob patterns:
- *       - `server.*` for server certificates
- *       - `client.*` for client certificates
- *       - `ca.*` for CA certificates
- *   - Copies the files to their respective target directories if they exist.
- *       - Example: `/etc/nginx/certs/` for HTTP server certificates.
+ *       - dds_pub1: DDS Publisher SSL
+ *       - dds_sub1: DDS Subscriber SSL
+ *   - For each enabled service, checks for matching certificate files:
+ *       - server.pem for server certificates
+ *       - client.pem for client certificates
+ *       - ca.pem for CA certificates
+ *   - Extracts certificates and keys from PEM files and copies them to respective directories
  *
  * @note Requires root permissions to copy files into system directories.
  * @note Uses `exe_shell_cmd()` to execute system copy commands.
- * @note The function uses `glob()` to detect files matching patterns before copying.
  */
 void config_upload_certs(void)
 {
     MYSQL      mysql;
-    MYSQL_RES  *res = NULL;
+    MYSQL_RES  *res;
     MYSQL_ROW  row;
-    char       s[250];
-    int        http1=0, input1=0, dnp1=0, radius1=0, wpa1=0, mqtt1=0, broker1=0;
+    int        http1 = 0;
+    int        input1 = 0;
+    int        dnp1 = 0;
+    int        radius1 = 0;
+    int        wpa1 = 0;
+    int        mqtt_pub1 = 0;
+    int        mqtt_sub1 = 0;
+    int        broker1 = 0;
+    int        dds_pub1 = 0;
+    int        dds_sub1 = 0;
+    int        opcua_client1 = 0;
+    int        opcua_server1 = 0;
     
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
-        fprintf(stderr, "MySQL connection failed: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
-        return;
-    }
-    
-    if (mysql_query(&mysql, "USE smart_db;") != 0)
-    {
-        fprintf(stderr, "Failed to select database: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
         return;
     }
 
-    if (mysql_query(&mysql, "SELECT http1, input1, dnp1, radius1, wpa1, mqtt1, broker1 FROM certificate;") != 0)
+    if (mysql_query(&mysql,
+            "SELECT http1, input1, dnp1, radius1, wpa1, mqtt_pub1, mqtt_sub1, broker1, "
+            "dds_pub1, dds_sub1, opcua_client1, opcua_server1 "
+            "FROM certificate;") != 0)   // mysql_query returns 0 on success
     {
-        fprintf(stderr, "Failed to query certificate table: %s\n", mysql_error(&mysql));
         mysql_close(&mysql);
         return;
     }
-    
     res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        fprintf(stderr, "mysql_store_result returned NULL: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
-        return;
-    }
-    
     row = mysql_fetch_row(res);
-    if (row == NULL) {
-        fprintf(stderr, "No rows returned from query!\n");
-        mysql_free_result(res);
-        mysql_close(&mysql);
-        return;
-    }
     
-    http1   = (row[0] != NULL) ? atoi(row[0]) : 0;
-    input1  = (row[1] != NULL) ? atoi(row[1]) : 0;
-    dnp1    = (row[2] != NULL) ? atoi(row[2]) : 0;
-    radius1 = (row[3] != NULL) ? atoi(row[3]) : 0;
-    wpa1    = (row[4] != NULL) ? atoi(row[4]) : 0;
-    mqtt1   = (row[5] != NULL) ? atoi(row[5]) : 0;
-    broker1 = (row[6] != NULL) ? atoi(row[6]) : 0;
+    http1           = (row[0] != NULL) ? atoi(row[0]) : 0;
+    input1          = (row[1] != NULL) ? atoi(row[1]) : 0;
+    dnp1            = (row[2] != NULL) ? atoi(row[2]) : 0;
+    radius1         = (row[3] != NULL) ? atoi(row[3]) : 0;
+    wpa1            = (row[4] != NULL) ? atoi(row[4]) : 0;
+    mqtt_pub1       = (row[5] != NULL) ? atoi(row[5]) : 0;
+    mqtt_sub1       = (row[6] != NULL) ? atoi(row[6]) : 0;
+    broker1         = (row[7] != NULL) ? atoi(row[7]) : 0;
+    dds_pub1        = (row[8] != NULL) ? atoi(row[8]) : 0;
+    dds_sub1        = (row[9] != NULL) ? atoi(row[9]) : 0;
+    opcua_client1   = (row[10] != NULL) ? atoi(row[10]) : 0;
+    opcua_server1   = (row[11] != NULL) ? atoi(row[11]) : 0;
     
     mysql_free_result(res);
-    mysql_close(&mysql);
+    mysql_close(&mysql);  //close mysql connection
     
-    const char *pattern_server = "/var/www/upload/server.*";
-    const char *pattern_client = "/var/www/upload/client.*";
-    const char *pattern_ca     = "/var/www/upload/ca.*";
+    // Check if any PEM files exist
+    int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
+    int has_client_cert_der =0, has_server_cert_der = 0, has_server_key_der = 0, has_client_key_der = 0; 
     
-    // Initialize glob_result to prevent crash if glob() is never called
-    glob_t glob_result;
-    memset(&glob_result, 0, sizeof(glob_t));
+    char check_cmd[256];
     
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server.pem");
+    has_server_pem = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client.pem");
+    has_client_pem = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca.pem");
+    has_ca_pem = (system(check_cmd) == 0);
+    
+    // Check if ANY client_*.der files exist in /var/www/upload/
+    snprintf(check_cmd, sizeof(check_cmd), "ls /var/www/upload/client_*.der 2>/dev/null | head -1 | grep -q .");
+    has_client_cert_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_cert.der");
+    has_server_cert_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_key.der");
+    has_server_key_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client_key.der");
+    has_client_key_der = (system(check_cmd) == 0);
+    
+        // Extract certificates and keys from PEM files
+    // Handle server.pem
+    if (has_server_pem) {
+        // Extract certificate from server.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/server.pem -out /var/www/upload/server.crt 2>/dev/null && echo 'Extracted server certificate' || echo 'No certificate in server.pem'");
+        
+        // Extract private key from server.pem (handles both RSA and EC)
+        exe_shell_cmd("openssl rsa -in /var/www/upload/server.pem -out /var/www/upload/server.key 2>/dev/null || openssl ec -in /var/www/upload/server.pem -out /var/www/upload/server.key 2>/dev/null && echo 'Extracted server key' || echo 'No private key in server.pem'");
+        exe_shell_cmd("rm /var/www/upload/server.pem");        
+    }
+    
+    // Handle client.pem
+    if (has_client_pem) {
+        // Extract certificate from client.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/client.pem -out /var/www/upload/client.crt 2>/dev/null && echo 'Extracted client certificate' || echo 'No certificate in client.pem'");
+        
+        // Extract private key from client.pem
+        exe_shell_cmd("openssl rsa -in /var/www/upload/client.pem -out /var/www/upload/client.key 2>/dev/null || openssl ec -in /var/www/upload/client.pem -out /var/www/upload/client.key 2>/dev/null && echo 'Extracted client key' || echo 'No private key in client.pem'");
+        exe_shell_cmd("rm /var/www/upload/client.pem");         
+    }
+    
+    // Handle ca.pem
+    if (has_ca_pem) {
+        // Extract certificate from ca.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/ca.pem -out /var/www/upload/ca.crt 2>/dev/null && echo 'Extracted CA certificate' || echo 'No certificate in ca.pem'");
+        
+        // Extract private key from ca.pem (if present - CA may not have private key)
+        exe_shell_cmd("openssl rsa -in /var/www/upload/ca.pem -out /var/www/upload/ca.key 2>/dev/null || openssl ec -in /var/www/upload/ca.pem -out /var/www/upload/ca.key 2>/dev/null && echo 'Extracted CA key' || echo 'No private key in ca.pem'");
+        exe_shell_cmd("rm /var/www/upload/ca.pem"); 
+    }
+    
+    // Handle HTTP server (nginx)
     if (http1 == 1) {
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/server.* /etc/nginx/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_server_pem) {
+            // Copy extracted server.crt and server.key
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/nginx/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/nginx/certs/ 2>/dev/null");
+        } else {
+            // Fallback to original behavior
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/nginx/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/nginx/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/nginx/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/nginx/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/nginx/certs/ 2>/dev/null");
         }
     }
     
+    // Handle Input/Output module
     if (input1 == 1) {
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/input/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_client_pem) {
+            // Client certificates for input
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/input/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/input/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/output/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_server_pem) {
+            // Server certificates for output
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/output/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/output/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/output/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/input/certs/");
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/output/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/output/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/output/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/output/certs/ 2>/dev/null");
         }
     }
     
+    // Handle DNP3 module
     if (dnp1 == 1) {
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/dnp/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_server_pem) {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/dnp/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/dnp/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/dnp/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/dnp/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/dnp/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/dnp/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/dnp/certs/ 2>/dev/null");
         }
     }
     
+    // Handle RADIUS module
     if (radius1 == 1) {
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/radius/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/radius/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/radius/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/radius/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/radius/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/radius/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/radius/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/radius/certs/ 2>/dev/null");
         }
     }
     
+    // Handle WPA supplicant
     if (wpa1 == 1) {
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/supplicant/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/supplicant/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/supplicant/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/supplicant/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/supplicant/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/supplicant/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/supplicant/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/supplicant/certs/ 2>/dev/null");
         }
     }
     
-    if (mqtt1 == 1) {
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+    // Handle MQTT client
+    if (mqtt_pub1 == 1) {
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
         }
+        config_mqtt_publisher();
     }
     
+    // Handle MQTT client
+    if (mqtt_sub1 == 1) {
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        }
+        
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        }
+        config_mqtt_subscriber();
+    }
+    
+    // Handle MQTT broker
     if (broker1 == 1) {
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker-server.crt");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_server_pem) {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker/broker-server.crt 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/mqtt/certs/broker/broker-server.key 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker/broker-server.crt 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            }
-            globfree(&glob_result);
-            memset(&glob_result, 0, sizeof(glob_t));
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/broker/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/broker/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/broker/ 2>/dev/null");
         }
+        config_mqtt_broker();
     }
     
-    // Final cleanup - safe because glob_result was initialized
-    globfree(&glob_result);
+    // Handle DDS Publisher certificates (specific files)
+    if (dds_pub1 == 1) {
+        exe_shell_cmd("cp /var/www/upload/*.*  /etc/ssl/dds/certs/pub/ 2>/dev/null");
+        exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
+        config_dds_pub();
+    }
+    
+    // Handle DDS subscriber certificates (specific files)
+    if (dds_sub1 == 1) {
+        exe_shell_cmd("cp /var/www/upload/*.*  /etc/ssl/dds/certs/sub/ 2>/dev/null");
+        exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
+        config_dds_sub();
+    }
+    
+    // ========== Handle OPCUA Server Certificates ==========
+    if (opcua_server1 == 1) {
+        // Create OPCUA directories if they don't exist
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/server");
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/server/trustlist/");
+        
+        // Check and copy server_cert.der
+        if (has_server_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/server/server_cert.der 2>/dev/null");
+            exe_shell_cmd("chmod 644 /etc/ssl/opcua/certs/server/server_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
+        } 
+        
+        // Check and copy server_key.der
+        if (has_server_key_der) {
+            exe_shell_cmd("cp /var/www/upload/server_key.der /etc/ssl/opcua/certs/server/server_key.der 2>/dev/null");
+            exe_shell_cmd("chmod 600 /etc/ssl/opcua/certs/server/server_key.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_key.der 2>/dev/null");
+        }
+        
+        // ========== LIMITATIONS FOR EMBEDDED PLATFORM ==========
+        // Define maximum number of client certificates allowed
+        #define MAX_CLIENT_CERTS 20  // Adjust based on embedded platform storage
+        
+        // Check current number of client certificates in trustlist
+        int current_count = 0;
+        snprintf(check_cmd, sizeof(check_cmd), 
+                 "ls /etc/ssl/opcua/certs/server/trustlist/client_*.der 2>/dev/null | wc -l");
+        FILE *fp = popen(check_cmd, "r");
+        if (fp != NULL) {
+            char buffer[32];
+            if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+                current_count = atoi(buffer);
+            }
+            pclose(fp);
+        }
+        
+        // Check how many new client certificates are in upload directory
+        int upload_count = 0;
+        snprintf(check_cmd, sizeof(check_cmd), 
+                 "ls /var/www/upload/client_*.der 2>/dev/null | wc -l");
+        fp = popen(check_cmd, "r");
+        if (fp != NULL) {
+            char buffer[32];
+            if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+                upload_count = atoi(buffer);
+            }
+            pclose(fp);
+        }
+        
+        // Calculate if we can accept new certificates
+        int total_after_upload = current_count + upload_count;
+        int can_accept = (total_after_upload <= MAX_CLIENT_CERTS);
+        
+        // Handle multiple client_*.der files for trustlist with limitations
+        if (has_client_cert_der) {
+            if (can_accept) {
+                // Copy all client_*.der files to trustlist directory
+                exe_shell_cmd(
+                    "echo 'Processing OPCUA client certificates...' && "
+                    "count=0 && "
+                    "for file in /var/www/upload/client_*.der; do "
+                    "if [ -f \"$file\" ]; then "
+                    "filename=$(basename \"$file\"); "
+                    "cp \"$file\" /etc/ssl/opcua/certs/server/trustlist/ 2>/dev/null && "
+                    "chmod 666 /etc/ssl/opcua/certs/server/trustlist/\"$filename\" 2>/dev/null && "
+                    "rm -f \"$file\" 2>/dev/null && "
+                    "count=$((count+1)) && "
+                    "echo \"Moved $filename to OPCUA trustlist ($count/$upload_count)\"; "
+                    "fi; "
+                    "done"
+                );
+            } else {
+                // Too many certificates - reject upload and clean up
+                int available_slots = MAX_CLIENT_CERTS - current_count;
+                exe_shell_cmd(
+                    "rm -f /var/www/upload/client_*.der 2>/dev/null"
+                );
+            }
+        }
+        config_opcua_server();
+    }
+    
+    // ========== Handle OPCUA client Certificates ==========
+    if (opcua_client1 == 1) {
+        // Create OPCUA directory if it doesn't exist
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/client/");
+        
+        // Check and copy client_cert.der
+        if (has_client_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/client_cert.der /etc/ssl/opcua/certs/client/client_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/client_cert.der 2>/dev/null");
+        } 
+        
+        // Check and copy client_key.der
+        if (has_client_key_der) {
+            exe_shell_cmd("cp /var/www/upload/client_key.der /etc/ssl/opcua/certs/client/client_key.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/client_key.der 2>/dev/null");
+        } 
+        
+        // Check and copy server_cert.der
+        if (has_server_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/client/trustlist/server_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
+        } 
+        config_opcua_client();
+    }
+    
+    // Clean up extracted certificate and key files
+    if (has_server_pem || has_client_pem || has_ca_pem) {
+        exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
+                      "/var/www/upload/client.crt /var/www/upload/client.key "
+                      "/var/www/upload/ca.crt /var/www/upload/ca.key 2>/dev/null");
+    }
 }
+
+
 /**
  * @brief Delete SSL/TLS certificates from system directories based on database flags.
  *
@@ -4504,31 +6266,48 @@ void config_delete_certs(void)
     MYSQL_RES  *res;
     MYSQL_ROW  row;
     char       s[250];
-    int        http2=0,input2=0,dnp2=0, radius2=0, wpa2=0, mqtt2=0, broker2=0;
+    int        http2 = 0;
+    int        input2 = 0;
+    int        dnp2 = 0;
+    int        radius2 = 0;
+    int        wpa2 = 0;
+    int        mqtt_pub2 = 0;
+    int        mqtt_sub2 = 0;
+    int        broker2 = 0;
+    int        dds_pub2 = 0;
+    int        dds_sub2 = 0;
+    int        opcua_client2 = 0;
+    int        opcua_server2 = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
 
-    if (mysql_query(&mysql, "select http2,input2,dnp2,radius2,wpa2,broker2 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql,
+            "SELECT http2, input2, dnp2, radius2, wpa2, mqtt_pub2, mqtt_sub2, broker2, "
+            "dds_pub2, dds_sub2, opcua_client2, opcua_server2 "
+            "FROM certificate;") != 0)   // mysql_query returns 0 on success
     {
-        fprintf(stderr, "fail to query network!\n");
+        mysql_close(&mysql);
         return;
     }
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     
-    http2   = (row[0] != NULL) ? atoi(row[0]) : 0;
-    input2  = (row[1] != NULL) ? atoi(row[1]) : 0;
-    dnp2    = (row[2] != NULL) ? atoi(row[2]) : 0;
-    radius2 = (row[3] != NULL) ? atoi(row[3]) : 0;
-    wpa2    = (row[4] != NULL) ? atoi(row[4]) : 0;
-    mqtt2   = (row[5] != NULL) ? atoi(row[5]) : 0;
-    broker2 = (row[6] != NULL) ? atoi(row[6]) : 0;
+    http2           = (row[0] != NULL) ? atoi(row[0]) : 0;
+    input2          = (row[1] != NULL) ? atoi(row[1]) : 0;
+    dnp2            = (row[2] != NULL) ? atoi(row[2]) : 0;
+    radius2         = (row[3] != NULL) ? atoi(row[3]) : 0;
+    wpa2            = (row[4] != NULL) ? atoi(row[4]) : 0;
+    mqtt_pub2       = (row[5] != NULL) ? atoi(row[5]) : 0;
+    mqtt_sub2       = (row[6] != NULL) ? atoi(row[6]) : 0;
+    broker2         = (row[7] != NULL) ? atoi(row[7]) : 0;
+    dds_pub2        = (row[8] != NULL) ? atoi(row[8]) : 0;
+    dds_sub2        = (row[9] != NULL) ? atoi(row[9]) : 0;
+    opcua_client2   = (row[10] != NULL) ? atoi(row[10]) : 0;
+    opcua_server2   = (row[11] != NULL) ? atoi(row[11]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
@@ -4554,8 +6333,34 @@ void config_delete_certs(void)
         exe_shell_cmd("rm -f /etc/ssl/supplicant/certs/*.*");    
     }
     
-    if (mqtt2 == 1) {
-        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/*.*");    
+    if (mqtt_pub2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/pub/*.*");    
+    }
+    
+    if (mqtt_sub2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/sub/*.*");    
+    }
+    
+    if (broker2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/broker/*.*");    
+    }
+    
+    if (dds_pub2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/dds/certs/pub/*.*");    
+    }
+    
+    if (dds_sub2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/dds/certs/sub/*.*");    
+    }
+    
+    if (opcua_client2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/client/*.*"); 
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/client/trustlist/*");         
+    }
+    
+    if (opcua_server2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/server/*.*"); 
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/server/trustlist/*");        
     }
 }  
 
@@ -4583,15 +6388,15 @@ void restore_factory_settings(void)
     MYSQL_RES  *res;
     MYSQL_ROW  row; 
     //if (access("/etc/smart_db.sql", F_OK) == 0) { // F_OK checks for existence  ==0 exist    
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-            return;
-        mysql_query(&mysql, "USE smart_db;");
-        mysql_query(&mysql, "DELETE FROM email_cnf;"); // Ensure deletion of all entries in email_cnf to prevent the script from hanging during the source operation.
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
         mysql_close(&mysql);
-        exe_shell_cmd("mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql");
-        exe_shell_cmd("reboot --force");
-    //}    
+        return;
+    }
+    mysql_query(&mysql, "DELETE FROM email_cnf;"); // Ensure deletion of all entries in email_cnf to prevent the script from hanging during the source operation.
+    mysql_close(&mysql);
+    exe_shell_cmd("mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql");
+    exe_shell_cmd("reboot --force");
 }
 
 /**
@@ -4617,9 +6422,10 @@ void settings_by_upload(void)
     
     if (access("/var/www/upload/smart_db.sql", F_OK) == 0) { // F_OK checks for existence  ==0 exist
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            mysql_close(&mysql);
             return;
-        mysql_query(&mysql, "USE smart_db;");
+        }
         mysql_query(&mysql, "DELETE FROM email_cnf;"); // Ensure deletion of all entries in email_cnf to prevent the script from hanging during the source operation.
         mysql_close(&mysql);
         // The source command is a MySQL client command, not a SQL query, and is not recognized by mysql_query.
@@ -4776,6 +6582,39 @@ void thread_check_database_table_crash(void) {
  * @note Some functions (e.g., certificate handling, hostname) may execute system commands
  *       that require root permissions.
  */
+/************************* 
+        network_eth0: 0   -- [ 0]
+                 web: 0   -- [ 1]
+                snmp: 0   -- [ 2]
+                trap: 0   -- [ 3]
+                 ntp: 0   -- [ 4]
+           email_cnf: 0   -- [ 5]
+               email: 0   -- [ 6]
+              modbus: 0   -- [ 7]
+                 dnp: 0   -- [ 8]
+               input: 1   -- [ 9]
+              output: 1   -- [10]
+              pair_i: 1   -- [11]
+              pair_o: 0   -- [12]
+             pair_io: 1   -- [13]
+              status: 1   -- [14]
+     database_backup: 0   -- [15]
+           cert_self: 1   -- [16]
+         cert_upload: 0   -- [17]
+         cert_delete: 0   -- [18]
+        network_eth1: 0   -- [19]
+            hostname: 0   -- [20]
+     restore_factory: 0   -- [21]
+            set_file: 0   -- [22]
+       trap_receiver: 0   -- [23]
+         mqtt_broker: 0   -- [24]
+            mqtt_pub: 0   -- [25]
+            mqtt_sub: 0   -- [26]
+             dds_pub: 0   -- [27]
+             dds_sub: 0   -- [28]
+        opcua_client: 0   -- [29]
+        opcua_server: 0   -- [30] 
+***************/        
 void thread_mysql_monitor(void) {
     MYSQL      mysql;
     MYSQL_RES  *res;
@@ -4799,15 +6638,16 @@ void thread_mysql_monitor(void) {
     config_trap_receiver();
     config_email();
     config_mqtt_broker();
-    config_mqtt_pub_sub();
+    config_mqtt_publisher();
+    config_mqtt_subscriber();
+    config_dds_pub();
+    config_dds_sub();
+    config_opcua_client();
+    config_opcua_server();
     config_modbus();
     config_dnp();
     config_hostname();
     
-    
-    std::this_thread::sleep_for(std::chrono::seconds(5));
-    exe_shell_cmd("sudo systemctl restart mysqld");
-    //config_pairing();
     while (1)
     {
         // The following code handles a cable change event, transitioning from unplugged to plugged, 
@@ -4918,18 +6758,18 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                //if (row[13] != NULL) { 
-                //    if (atoi(row[13]) == 1) { //paring config
-                //        if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
-                //            if (config_pairing()) {
-                //                exe_shell_cmd("systemctl restart rlh-pairing-io.service");
-                //            }
-                //        }
-                //    }
-                //}
+                // if (row[13] != NULL) { 
+                //     if (atoi(row[13]) == 1) { //paring config
+                //         if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
+                //             if (config_pairing()) {
+                //                 exe_shell_cmd("systemctl restart rlh-pairing-io.service");
+                //             }
+                //         }
+                //     }
+                // }
                 
-                if (row[17] != NULL) {  //cert_self
-                    if (atoi(row[17]) == 1) { 
+                if (row[16] != NULL) {  //cert_self
+                    if (atoi(row[16]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET cert_self=0;") == 0) { //sucess return 0
                             //Release Control of the Interface from wpa_supplicant, before killing it.
                             //This way, the interface will stay up even after wpa_supplicant is killed.
@@ -4938,8 +6778,8 @@ void thread_mysql_monitor(void) {
                     }
                 } 
 
-                if (row[18] != NULL) {  //cert_upload
-                    if (atoi(row[18]) == 1) { 
+                if (row[17] != NULL) {  //cert_upload
+                    if (atoi(row[17]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET cert_upload=0;") == 0) { //sucess return 0
                             //Release Control of the Interface from wpa_supplicant, before killing it.
                             //This way, the interface will stay up even after wpa_supplicant is killed.
@@ -4948,8 +6788,8 @@ void thread_mysql_monitor(void) {
                     }
                 }  
 
-                if (row[19] != NULL) {  //cert_delete
-                    if (atoi(row[19]) == 1) { 
+                if (row[18] != NULL) {  //cert_delete
+                    if (atoi(row[18]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET cert_delete=0;") == 0) { //sucess return 0
                             //Release Control of the Interface from wpa_supplicant, before killing it.
                             //This way, the interface will stay up even after wpa_supplicant is killed.
@@ -4958,8 +6798,8 @@ void thread_mysql_monitor(void) {
                     }
                 } 
 
-                if (row[20] != NULL) { 
-                    if (atoi(row[20]) == 1) { //network for eth1 port
+                if (row[19] != NULL) { 
+                    if (atoi(row[19]) == 1) { //network for eth1 port
                         if (config_network_eth1(1)) //Return true if the network configuration is complete; otherwise, continue waiting.
                         {
                             mysql_query(&mysql,"UPDATE updated SET network_eth1=0;");
@@ -4968,50 +6808,90 @@ void thread_mysql_monitor(void) {
                     }
                 } 
 
-                if (row[21] != NULL) { 
-                    if (atoi(row[21]) == 1) { //hostname
+                if (row[20] != NULL) { 
+                    if (atoi(row[20]) == 1) { //hostname
                         if (mysql_query(&mysql,"UPDATE updated SET hostname=0;") == 0) { //sucess return 0
                             config_hostname();
                         }
                     }
                 } 
                 
-                if (row[22] != NULL) {  //restore factory settings
-                    if (atoi(row[22]) == 1) { 
+                if (row[21] != NULL) {  //restore factory settings
+                    if (atoi(row[21]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET restore_factory=0") == 0) { //sucess return 0
                             restore_factory_settings();
                         }
                     }
                 }
                 
-                if (row[23] != NULL) {  //restore settings by a upload file
-                    if (atoi(row[23]) == 1) { 
+                if (row[22] != NULL) {  //restore settings by a upload file
+                    if (atoi(row[22]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET set_file=0") == 0) { //sucess return 0
                             settings_by_upload();
                         }
                     }
                 }
                 
-                if (row[24] != NULL) {  //trap receiver
-                    if (atoi(row[24]) == 1) { 
+                if (row[23] != NULL) {  //trap receiver
+                    if (atoi(row[23]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET trap_receiver=0") == 0) { //sucess return 0
                             config_trap_receiver();
                         }
                     }
                 }
                 
-                if (row[25] != NULL) {  //MQTT broker
-                    if (strcmp(row[25], "1") == 0) { 
+                if (row[24] != NULL) {  //MQTT broker
+                    if (strcmp(row[24], "1") == 0) { 
                         if (mysql_query(&mysql,"UPDATE updated SET mqtt_broker=0") == 0) { //sucess return 0
                             config_mqtt_broker();
                         }
                     }
                 }
                 
-                if (row[26] != NULL) {  //MQTT
+                if (row[25] != NULL) {  //MQTT PUB
+                    if (atoi(row[25]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET mqtt_pub=0") == 0) { //sucess return 0
+                            config_mqtt_publisher();
+                        }
+                    }
+                }
+                
+                if (row[26] != NULL) {  //MQTT SUB
                     if (atoi(row[26]) == 1) { 
-                        if (mysql_query(&mysql,"UPDATE updated SET mqtt=0") == 0) { //sucess return 0
-                            config_mqtt_pub_sub();
+                        if (mysql_query(&mysql,"UPDATE updated SET mqtt_sub=0") == 0) { //sucess return 0
+                            config_mqtt_subscriber();
+                        }
+                    }
+                }
+                
+                if (row[27] != NULL) {  //DDS PUB
+                    if (atoi(row[27]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET dds_pub=0") == 0) { //sucess return 0
+                            config_dds_pub();
+                        }
+                    }
+                }
+                
+                if (row[28] != NULL) {  //DDS SUB
+                    if (atoi(row[28]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET dds_sub=0") == 0) { //sucess return 0
+                            config_dds_sub();
+                        }
+                    }
+                }
+                
+                if (row[29] != NULL) {  //OPCUA CLIENT
+                    if (atoi(row[29]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET opcua_client=0") == 0) { //sucess return 0
+                            config_opcua_client();
+                        }
+                    }
+                }
+                
+                if (row[30] != NULL) {  //DDS SUB
+                    if (atoi(row[30]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET opcua_server=0") == 0) { //sucess return 0
+                            config_opcua_server();
                         }
                     }
                 }
@@ -5080,10 +6960,9 @@ void thread_check_rreset_button(void)
                 // Held LOW for at least 3 seconds → factory reset
                 MYSQL mysql;
                 mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-                if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+                if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0)) {
                     return;
                 }
-                mysql_query(&mysql, "USE smart_db;");
                 mysql_query(&mysql,"UPDATE updated SET restore_factory=1");
                 mysql_close(&mysql);
                 

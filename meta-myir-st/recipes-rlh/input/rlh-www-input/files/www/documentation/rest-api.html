@@ -1,388 +1,350 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REST API — Smart Input Series</title>
-    
-    <!-- Main Styles -->
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-
-    <!-- ============================================================
-    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
-    ============================================================ -->
-    <div class="doc-content-wrapper">
-
-        <!-- ============================================================
-        REST API
-        ============================================================ -->
-        <section class="chapter" id="chapter-rest-api">
-            <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 16</span>
-                <h2> REST API</h2>
-            </div>
-
-            <!-- ============================================================
-            OVERVIEW (combined)
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Overview</h3>
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
-                    The <strong>REST API</strong> allows external applications to read the status of the 8 digital input
-                    channels. All requests must be authenticated with a Bearer token and return JSON responses.
-                    The API is read-only — you can retrieve input status but cannot modify it. It is designed for
-                    integration with SCADA systems, custom applications, and automation platforms, supporting GET
-                    requests for retrieving input status and returning JSON-formatted responses.
-                </p>
-            </div>
-
-            <!-- ============================================================
-            REST API ARCHITECTURE (now a sub-section)
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>REST API Architecture</h3>
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
-                    The diagram below illustrates the REST API architecture. External applications authenticate
-                    using a Bearer token and make read-only GET requests to access the 8 digital input states.
-                    The API is designed for integration with SCADA systems, custom applications, and automation platforms.
-                </p>
-
-                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
-                    <img src="/documentation/assets/images/rest-api-architecture.png"
-                         alt="REST API Architecture"
-                         style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
-                        <strong>Figure:</strong> REST API Architecture — Read-Only Access to 8 Digital Inputs
-                    </p>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            AUTHENTICATION (now a sub-section)
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Authentication</h3>
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 8px;">
-                    Include the token in the <strong>Authorization</strong> header, obtain it from the system administrator or generate it via the Web Configuration page.
-                </p>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 12px 0;">
-                    Authorization: Bearer &lt;your-api-token&gt;
-                </div>
-            </div>
-
-            <!-- ============================================================
-            ACCESSING THE PAGE (kept as inline styled div)
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Enabling the REST API
-                </h4>
-                <ol class="step-list" style="margin-bottom: 0;">
-                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
-                    <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Web</strong>.</li>
-                    <li>Click <strong>HTTP/HTTPS</strong>.</li>
-                    <li>Check <strong>Enable External API Access</strong>.</li>
-                    <li>Note or generate the <strong>Key Token</strong> for API authentication.</li>
-                    <li>Click <strong>Save</strong> to apply the changes.</li>
-                </ol>
-                <div class="note-box warning">
-                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
-                    <p>If the REST API is disabled, all API requests will return a <code>403 Forbidden</code> error.</p>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            ENDPOINTS
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Endpoints</h3>
-
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                    All endpoints support GET requests only (read-only access).
-                </p>
-
-                <table class="config-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 15%;">Method</th>
-                            <th style="width: 30%;">Endpoint</th>
-                            <th style="width: 35%;">Description</th>
-                            <th style="width: 20%;">Response</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs?help</code></td>
-                            <td>Get help information</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/status?help</code></td>
-                            <td>Get help information</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs/1?help</code></td>
-                            <td>Get help information</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs</code></td>
-                            <td>Get status of all 8 inputs</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs/{id}</code></td>
-                            <td>Get status of a specific input (1–8)</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/status</code></td>
-                            <td>Get device status with all input values</td>
-                            <td>JSON</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ============================================================
-            EXAMPLES
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Examples</h3>
-
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                    All examples assume the token is <code>your-token</code> and the device IP is <code>192.168.1.201</code>.
-                </p>
-
-                <h4>1. Get Help</h4>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs?help"
-                </div>
-                <p style="font-size: 0.85rem; color: #6c757d; margin-top: 4px; font-style: italic;">
-                    You can also use <code>/status?help</code> or <code>/inputs/1?help</code> to get the same help information.
-                </p>
-
-                <h4>2. Get All Inputs</h4>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs"
-                </div>
-
-                <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
-                    {<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: [<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">2</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-2"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"OFF"</span>},<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">3</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-3"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;...<br>
-                    &nbsp;&nbsp;]<br>
-                    }
-                </div>
-
-                <h4>3. Get a Single Input</h4>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs/1"
-                </div>
-
-                <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
-                    {<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span><br>
-                    }
-                </div>
-                <div class="note-box">
-                    <h4><i class="fas fa-info-circle"></i> Note</h4>
-                    <p><code>id</code> must be between <strong>1</strong> and <strong>8</strong>.</p>
-                </div>
-
-                <h4>4. Get Device Status</h4>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/status"
-                </div>
-
-                <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
-                <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
-                    {<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"device"</span>: <span style="color: #e6db74;">"RLH Smart Input Sensor"</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: {<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-1"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-2"</span>: <span style="color: #e6db74;">"OFF"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-3"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;...<br>
-                    &nbsp;&nbsp;},<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-07-23T10:33:22-07:00"</span><br>
-                    }
-                </div>
-            </div>
-
-            <!-- ============================================================
-            ERROR RESPONSES
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Error Responses</h3>
-
-                <table class="config-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 15%;">Status Code</th>
-                            <th style="width: 30%;">Meaning</th>
-                            <th style="width: 55%;">Example Response</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>200</strong></td>
-                            <td>OK (success)</td>
-                            <td><code>{"data": ...}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>400</strong></td>
-                            <td>Bad Request</td>
-                            <td><code>{"error": "Invalid input ID. Must be between 1-8"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>401</strong></td>
-                            <td>Unauthorized</td>
-                            <td><code>{"error": "Unauthorized"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>403</strong></td>
-                            <td>REST API disabled</td>
-                            <td><code>{"error": "REST API is disabled"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>404</strong></td>
-                            <td>Endpoint not found</td>
-                            <td><code>{"error": "Endpoint not found", "available_endpoints": [...]}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>405</strong></td>
-                            <td>Method not allowed</td>
-                            <td><code>{"error": "Method not allowed"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>500</strong></td>
-                            <td>Internal server error</td>
-                            <td><code>{"error": "Database connection failed"}</code></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ============================================================
-            TROUBLESHOOTING
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Troubleshooting</h3>
-
-                <table class="config-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 30%;">Issue</th>
-                            <th style="width: 70%;">Solution</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>401 Unauthorized</strong></td>
-                            <td>Check your Bearer token. It must match exactly the value in the <code>web.key_token</code> table.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>403 Forbidden</strong></td>
-                            <td>The REST API is disabled. Enable it via <strong>Admin</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong>.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>400 Bad Request</strong></td>
-                            <td>Ensure the input ID is between 1 and 8. Check the request format.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>404 Not Found</strong></td>
-                            <td>Verify the endpoint path. Use <code>/inputs</code>, <code>/inputs/{id}</code>, or <code>/status</code>.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>405 Method Not Allowed</strong></td>
-                            <td>The API only supports GET requests. POST, PUT, and DELETE are not supported.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>No Response</strong></td>
-                            <td>Check if the device is reachable and the web server is running. Verify PHP is processing correctly.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>/?help or /help not working</strong></td>
-                            <td>Use <code>/inputs?help</code>, <code>/status?help</code>, or <code>/inputs/1?help</code> instead to get help information.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ============================================================
-            QUICK REFERENCE
-            ============================================================ -->
-            <div class="sub-section">
-                <h3>Quick Reference</h3>
-
-                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Authentication</h4>
-                    <ul class="step-list" style="margin-bottom: 12px;">
-                        <li><strong>Header:</strong> <code>Authorization: Bearer &lt;token&gt;</code></li>
-                        <li><strong>Token Source:</strong> <code>web.key_token</code> (Web Configuration page)</li>
-                    </ul>
-
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
-                    <table class="config-table" style="margin: 0 0 12px 0;">
-                        <tbody>
-                            <tr><td style="width: 30%;"><strong>GET /inputs?help</strong></td><td>Get help information</td></tr>
-                            <tr><td><strong>GET /status?help</strong></td><td>Get help information</td></tr>
-                            <tr><td><strong>GET /inputs</strong></td><td>Get all inputs (1-8)</td></tr>
-                            <tr><td><strong>GET /inputs/{id}</strong></td><td>Get specific input (1-8)</td></tr>
-                            <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
-                        </tbody>
-                    </table>
-
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Input Specifications</h4>
-                    <ul class="step-list" style="margin-bottom: 12px;">
-                        <li><strong>Available Inputs:</strong> Input-1 through Input-8 (8 total)</li>
-                        <li><strong>Status Values:</strong> "ON" or "OFF"</li>
-                        <li><strong>Access:</strong> Read-only (GET only)</li>
-                    </ul>
-
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
-                    <ul class="step-list" style="margin-bottom: 0;">
-                        <li><strong>Path:</strong> <code>Admin</code> → <code>Web</code> → <code>HTTP/HTTPS</code></li>
-                        <li><strong>Setting:</strong> <code>Enable External API Access</code></li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            NEXT STEPS
-            ============================================================ -->
-            <div class="quick-nav">
-                <h4>Related Topics</h4>
-                <a href="manual.php?page=getting-started.html"> Web Setup</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Input Configuration</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=modbus.html">Modbus TCP</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
-            </div>
-        </section>
-
+<!-- ============================================================
+REST API
+============================================================ -->
+<section class="chapter" id="chapter-rest-api">
+    <div class="chapter-header">
+        <span class="chapter-number-badge">Chapter 16</span>
+        <h2> REST API</h2>
     </div>
 
-</body>
-</html>
+    <!-- ============================================================
+    OVERVIEW (combined)
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Overview</h3>
+        <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+            The <strong>REST API</strong> allows external applications to read the status of the 8 digital input
+            channels. All requests must be authenticated with a Bearer token and return JSON responses.
+            The API is read-only — you can retrieve input status but cannot modify it. It is designed for
+            integration with SCADA systems, custom applications, and automation platforms, supporting GET
+            requests for retrieving input status and returning JSON-formatted responses.
+        </p>
+    </div>
+
+    <!-- ============================================================
+    REST API ARCHITECTURE (now a sub-section)
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>REST API Architecture</h3>
+        <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+            The diagram below illustrates the REST API architecture. External applications authenticate
+            using a Bearer token and make read-only GET requests to access the 8 digital input states.
+            The API is designed for integration with SCADA systems, custom applications, and automation platforms.
+        </p>
+
+        <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
+            <img src="/documentation/assets/images/rest-api-architecture.png"
+                 alt="REST API Architecture"
+                 style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+            <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
+                <strong>Figure:</strong> REST API Architecture — Read-Only Access to 8 Digital Inputs
+            </p>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    AUTHENTICATION (now a sub-section)
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Authentication</h3>
+        <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 8px;">
+            Include the token in the <strong>Authorization</strong> header, obtain it from the system administrator or generate it via the Web Configuration page.
+        </p>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 12px 0;">
+            Authorization: Bearer &lt;your-api-token&gt;
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ACCESSING THE PAGE (kept as inline styled div)
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+        <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+            <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Enabling the REST API
+        </h4>
+        <ol class="step-list" style="margin-bottom: 0;">
+            <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+            <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Web</strong>.</li>
+            <li>Click <strong>HTTP/HTTPS</strong>.</li>
+            <li>Check <strong>Enable External API Access</strong>.</li>
+            <li>Note or generate the <strong>Key Token</strong> for API authentication.</li>
+            <li>Click <strong>Save</strong> to apply the changes.</li>
+        </ol>
+        <div class="note-box warning">
+            <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+            <p>If the REST API is disabled, all API requests will return a <code>403 Forbidden</code> error.</p>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ENDPOINTS
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Endpoints</h3>
+
+        <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+            All endpoints support GET requests only (read-only access).
+        </p>
+
+        <table class="config-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Method</th>
+                    <th style="width: 30%;">Endpoint</th>
+                    <th style="width: 35%;">Description</th>
+                    <th style="width: 20%;">Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+                    <td><code>/help</code></td>
+                    <td>Get API help information</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+                    <td><code>/inputs</code></td>
+                    <td>Get status of all 8 inputs</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+                    <td><code>/inputs/{id}</code></td>
+                    <td>Get status of a specific input (1–8)</td>
+                    <td>JSON</td>
+                </tr>
+                <tr>
+                    <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+                    <td><code>/status</code></td>
+                    <td>Get device status with all input values</td>
+                    <td>JSON</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================
+    EXAMPLES
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Examples</h3>
+
+        <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+            All examples assume the token is <code>your-token</code> and the device IP is <code>192.168.1.201</code>.
+        </p>
+
+        <h4>1. Get Help</h4>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+            curl -H "Authorization: Bearer your-token" "http://192.168.1.201/help"
+        </div>
+
+        <h4>2. Get All Inputs</h4>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+            curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs"
+        </div>
+
+        <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+            {<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: [<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">2</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-2"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"OFF"</span>},<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">3</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-3"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;...<br>
+            &nbsp;&nbsp;]<br>
+            }
+        </div>
+
+        <h4>3. Get a Single Input</h4>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+            curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs/1"
+        </div>
+
+        <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+            {<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>,<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span><br>
+            }
+        </div>
+        <div class="note-box">
+            <h4><i class="fas fa-info-circle"></i> Note</h4>
+            <p><code>id</code> must be between <strong>1</strong> and <strong>8</strong>.</p>
+        </div>
+
+        <h4>4. Get Device Status</h4>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+            curl -H "Authorization: Bearer your-token" "http://192.168.1.201/status"
+        </div>
+
+        <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+        <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+            {<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"device"</span>: <span style="color: #e6db74;">"RLH Smart Input Sensor"</span>,<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-1"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-2"</span>: <span style="color: #e6db74;">"OFF"</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-3"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;...<br>
+            &nbsp;&nbsp;},<br>
+            &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-07-23T10:33:22-07:00"</span><br>
+            }
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ERROR RESPONSES
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Error Responses</h3>
+
+        <table class="config-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Status Code</th>
+                    <th style="width: 30%;">Meaning</th>
+                    <th style="width: 55%;">Example Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>200</strong></td>
+                    <td>OK (success)</td>
+                    <td><code>{"data": ...}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>400</strong></td>
+                    <td>Bad Request</td>
+                    <td><code>{"error": "Invalid input ID. Must be between 1-8"}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>401</strong></td>
+                    <td>Unauthorized</td>
+                    <td><code>{"error": "Unauthorized"}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>403</strong></td>
+                    <td>REST API disabled</td>
+                    <td><code>{"error": "REST API is disabled"}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>404</strong></td>
+                    <td>Endpoint not found</td>
+                    <td><code>{"error": "Endpoint not found", "available_endpoints": {...}}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>405</strong></td>
+                    <td>Method not allowed</td>
+                    <td><code>{"error": "Method not allowed"}</code></td>
+                </tr>
+                <tr>
+                    <td><strong>500</strong></td>
+                    <td>Internal server error</td>
+                    <td><code>{"error": "Database connection failed"}</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================
+    TROUBLESHOOTING
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Troubleshooting</h3>
+
+        <table class="config-table">
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Issue</th>
+                    <th style="width: 70%;">Solution</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>401 Unauthorized</strong></td>
+                    <td>Check your Bearer token. It must match exactly the value in the <code>web.key_token</code> table.</td>
+                </tr>
+                <tr>
+                    <td><strong>403 Forbidden</strong></td>
+                    <td>The REST API is disabled. Enable it via <strong>Admin</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong>.</td>
+                </tr>
+                <tr>
+                    <td><strong>400 Bad Request</strong></td>
+                    <td>Ensure the input ID is between 1 and 8. Check the request format.</td>
+                </tr>
+                <tr>
+                    <td><strong>404 Not Found</strong></td>
+                    <td>Verify the endpoint path. Use <code>/help</code>, <code>/inputs</code>, <code>/inputs/{id}</code>, or <code>/status</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>405 Method Not Allowed</strong></td>
+                    <td>The API only supports GET requests. POST, PUT, and DELETE are not supported.</td>
+                </tr>
+                <tr>
+                    <td><strong>No Response</strong></td>
+                    <td>Check if the device is reachable and the web server is running. Verify PHP is processing correctly.</td>
+                </tr>
+                <tr>
+                    <td><strong>Help not working</strong></td>
+                    <td>Use <code>/help</code>, <code>/?help</code>, <code>/inputs?help</code>, <code>/status?help</code>, or <code>/inputs/1?help</code> to get help information.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================
+    QUICK REFERENCE
+    ============================================================ -->
+    <div class="sub-section">
+        <h3>Quick Reference</h3>
+
+        <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Authentication</h4>
+            <ul class="step-list" style="margin-bottom: 12px;">
+                <li><strong>Header:</strong> <code>Authorization: Bearer &lt;token&gt;</code></li>
+                <li><strong>Token Source:</strong> <code>web.key_token</code> (Web Configuration page)</li>
+            </ul>
+
+            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
+            <table class="config-table" style="margin: 0 0 12px 0;">
+                <tbody>
+                    <tr><td style="width: 30%;"><strong>GET /help</strong></td><td>Get help information</td></tr>
+                    <tr><td><strong>GET /inputs</strong></td><td>Get all inputs (1-8)</td></tr>
+                    <tr><td><strong>GET /inputs/{id}</strong></td><td>Get specific input (1-8)</td></tr>
+                    <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
+                </tbody>
+            </table>
+
+            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Input Specifications</h4>
+            <ul class="step-list" style="margin-bottom: 12px;">
+                <li><strong>Available Inputs:</strong> Input-1 through Input-8 (8 total)</li>
+                <li><strong>Status Values:</strong> "ON" or "OFF"</li>
+                <li><strong>Access:</strong> Read-only (GET only)</li>
+            </ul>
+
+            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
+            <ul class="step-list" style="margin-bottom: 0;">
+                <li><strong>Path:</strong> <code>Admin</code> → <code>Web</code> → <code>HTTP/HTTPS</code></li>
+                <li><strong>Setting:</strong> <code>Enable External API Access</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    NEXT STEPS
+    ============================================================ -->
+    <div class="quick-nav">
+        <h4>Related Topics</h4>
+        <a href="manual.php?page=getting-started.html"> Web Setup</a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="manual.php?page=configuration.html">Input Configuration</a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="manual.php?page=modbus.html">Modbus TCP</a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+    </div>
+</section>

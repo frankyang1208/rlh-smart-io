@@ -31,6 +31,11 @@ SRC_URI = " \
        file://passwd \
        file://my.cnf \
        file://gpio_write.sh \
+       file://create_self-signed.py \
+       file://localhost.cnf \
+       file://opcua_ca.crt \
+       file://opcua_ca.key \
+       file://opcua_ca_cert.der \
        "
 
          
@@ -53,6 +58,10 @@ do_install (){
         install -m 0644 ${S}/client.key ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.crt ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.key ${D}/etc/ssl/certs/ 
+        
+        install -m 0644 ${S}/opcua_ca.crt ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca.key ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca_cert.der ${D}/etc/ssl/certs/
         
         install -d ${D}/etc
         install -m 0644 ${S}/php-fpm.conf ${D}/etc/
@@ -106,15 +115,30 @@ do_install (){
         install -m 0644 ${S}/client.key ${D}/etc/ssl/radius/certs/ 
         install -m 0644 ${S}/ca.crt ${D}/etc/ssl/radius/certs/
         
-        install -d ${D}/etc/ssl/mqtt/certs
-        install -m 0644 ${S}/broker-server.crt ${D}/etc/ssl/mqtt/certs/
-        install -m 0644 ${S}/server.key ${D}/etc/ssl/mqtt/certs/ 
-        install -m 0644 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/
+        install -d ${D}/etc/ssl/mqtt/certs/broker
+        install -d ${D}/etc/ssl/mqtt/certs/pub
+        install -d ${D}/etc/ssl/mqtt/certs/sub
+        install -m 0644 ${S}/broker-server.crt ${D}/etc/ssl/mqtt/certs/broker/
+        install -m 0644 ${S}/server.key ${D}/etc/ssl/mqtt/certs/broker/
+        
+        install -m 0644 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/broker/
+        install -m 0644 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/pub/
+        install -m 0644 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/sub/
         
         install -d ${D}/etc/mosquitto
         install -m 0644 ${S}/mosquitto.conf ${D}/etc/mosquitto/
         install -m 0644 ${S}/broker-server.cnf ${D}/etc/mosquitto/ 
         install -m 0644 ${S}/passwd ${D}/etc/mosquitto/
+        
+        install -d ${D}/etc/ssl/opcua/certs/client
+        install -d ${D}/etc/ssl/opcua/certs/server
+        install -d -m 0777 ${D}/etc/ssl/opcua/certs/server/trustlist
+        install -d -m 0777 ${D}/etc/ssl/opcua/certs/client/trustlist
+        install -d ${D}/etc/ssl/opcua/certs/tool 
+        
+        install -m 0644 ${S}/create_self-signed.py ${D}/etc/ssl/opcua/certs/tool/
+        install -m 0644 ${S}/localhost.cnf ${D}/etc/ssl/opcua/certs/tool/
+        
         
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
@@ -134,6 +158,12 @@ do_install (){
           
         chmod 0755 ${D}/usr/local/update
         chmod 0755 ${D}/usr/local/update/tmp_chunks
+        
+        # PHP session directory
+        install -d -m 0700 ${D}/var/lib/php/sessions
+        
+        install -d -m 0755 ${D}/etc/ssl/mqtt/certs/aws
+        install -d -m 0755 ${D}/etc/ssl/mqtt/certs/azure
 }
 
 FILES:${PN} += " \
@@ -152,28 +182,64 @@ FILES:${PN} += " \
              /etc/ssl/dnp/certs/* \
              /etc/ssl/radius/certs/* \
              /etc/ssl/supplicant/certs/* \
+             /etc/ssl/opcua/certs/tool/* \   
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
-             /etc/ssl/mqtt/certs/* \
+             /etc/ssl/mqtt/certs/broker/* \
+             /etc/ssl/mqtt/certs/pub/* \
+             /etc/ssl/mqtt/certs/sub/* \
+             /etc/ssl/mqtt/certs/aws \
+             /etc/ssl/mqtt/certs/azure \
              /etc/mosquitto/mosquitto.conf \
              /etc/mosquitto/passwd \
              /etc/mosquitto/broker-server.cnf \
              ${bindir}/gpio_write.sh \
              /usr/local/update \
-             /usr/local/update/tmp_chunks \             
+             /usr/local/update/tmp_chunks \
+             /var/lib/php/sessions \
+             /etc/ssl/opcua/certs/tool/* \
              "              
 
 RDEPENDS:${PN} = " "
 
 pkg_postinst_ontarget:${PN}() {
+
+    # Safety check for runtime installation
     mkdir -p /usr/local/update/tmp_chunks
     chown -R www-data:www-data /usr/local/update
     chmod 0777 /usr/local/update
-    chmod 0777 /usr/local/update/tmp_chunks 
-    chown -R www-data:www-data /var/www/
-    chmod -R 0777 /var/www/upload/
+    chmod 0777 /usr/local/update/tmp_chunks
+
+    chown -R www-data:www-data /var/www
+
+    if [ -d /var/www/upload ]; then
+        chmod 0777 /var/www/upload
+    fi
+
     chmod 0755 /var/www/reboot.php
+
     mkdir -p /var/lib/php/sessions
     chown www-data:www-data /var/lib/php/sessions
-    chmod 700 /var/lib/php/sessions
+    chmod 0700 /var/lib/php/sessions
+    
+    # ----- NEW: Set permissions for AWS certificates directory -----
+    # Create directory if it doesn't exist
+    mkdir -p /etc/ssl/mqtt/certs/aws
+    # Set ownership to www-data:www-data
+    chown -R www-data:www-data /etc/ssl/mqtt/certs/aws
+    # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
+    chmod 775 /etc/ssl/mqtt/certs/aws
+    
+    mkdir -p /etc/ssl/mqtt/certs/azure
+    # Set ownership to www-data:www-data
+    chown -R www-data:www-data /etc/ssl/mqtt/certs/azure
+    # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
+    chmod 775 /etc/ssl/mqtt/certs/azure
+    
+    # Also ensure parent directories have proper permissions for traversal
+    chmod 755 /etc/ssl/mqtt
+    chmod 755 /etc/ssl/mqtt/certs
+    chmod 755 /etc/ssl/mqtt/certs/pub
+    chmod 755 /etc/ssl/mqtt/certs/sub
 }
+

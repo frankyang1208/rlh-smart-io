@@ -59,14 +59,14 @@ function handleAutocomplete() {
             'ps aux', 'top', 'uptime', 'whoami', 'systemctl status', 'systemctl restart',
             'systemctl stop', 'systemctl start', 'clear', 'history', 'help',
             'ip addr', 'ip route', 'ifconfig', 'netstat', 'ss', 'ping',
-            'less', 'more', 'nl', 'od', 'hexdump', 'strings', 'journalctl'
+            'less', 'more', 'nl', 'od', 'hexdump', 'strings'
         ];
         foreach ($common_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0) {
                 $suggestions[] = $cmd;
             }
         }
-        $allowed_commands = ['ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df', 'du', 'free', 'ps', 'top', 'journalctl', 'uptime', 'whoami', 'systemctl', 'ip', 'ifconfig', 'netstat', 'ss', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'route', 'less', 'more', 'nl', 'od', 'hexdump', 'strings'];
+        $allowed_commands = ['ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df', 'du', 'free', 'ps', 'top', 'uptime', 'whoami', 'systemctl', 'ip', 'ifconfig', 'netstat', 'ss', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'route', 'less', 'more', 'nl', 'od', 'hexdump', 'strings'];
         foreach ($allowed_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0 && !in_array($cmd, $suggestions)) {
                 $suggestions[] = $cmd;
@@ -142,7 +142,7 @@ $allowed_commands = [
     'ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 
     'df', 'du', 'free', 'ps', 'top', 'uptime', 'whoami', 'date', 'cal',
     'less', 'more', 'nl', 'od', 'hexdump', 'strings', 'wc', 'sort', 'uniq',
-    'cut', 'awk', 'sed', 'tr', 'diff', 'comm', 'cmp', 'journalctl',
+    'cut', 'awk', 'sed', 'tr', 'diff', 'comm', 'cmp',
     
     // Systemctl - all commands allowed (but we'll filter dangerous ones)
     'systemctl',
@@ -190,7 +190,7 @@ $modification_patterns = [
     '/\bopenssl\s+(enc|genrsa|req|ca|pkcs12|x509)/i', '/\bgpg\s+--encrypt/i', '/\bgpg\s+--sign/i',
     
     // Network configuration (modify)
-    '/\bip\s+(add\b|del\b|set\b|change\b|replace\b|flush\b|save\b|restore\b)/i',
+    '/\bip\s+(add|del|set|change|replace|flush|save|restore)/i',
     '/\bifconfig\s+\w+\s+(up|down|add|del|mtu|netmask|broadcast|pointopoint)/i',
     '/\broute\s+(add|del|flush)/i',
     '/\biptables\s+-[AID]/i', '/\biptables\s+--append/i', '/\biptables\s+--delete/i', '/\biptables\s+--insert/i',
