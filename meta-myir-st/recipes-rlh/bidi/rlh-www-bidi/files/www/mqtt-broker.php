@@ -69,9 +69,9 @@ $checked3 = ($tls == 1) ? 'checked="checked"' : '';
         }
     }
     
-    $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/ca.crt', 'CA certificate');
-    $server_certs_presence = statusMessage('/etc/ssl/mqtt/certs/broker-server.crt', 'server certificate');
-    $server_key_presence = statusMessage('/etc/ssl/mqtt/certs/server.key', 'server key');
+    $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/broker/ca.crt', 'CA certificate');
+    $server_certs_presence = statusMessage('/etc/ssl/mqtt/certs/broker/broker-server.crt', 'server certificate');
+    $server_key_presence = statusMessage('/etc/ssl/mqtt/certs/broker/server.key', 'server key');
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>

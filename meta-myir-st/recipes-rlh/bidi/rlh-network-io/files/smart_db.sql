@@ -152,7 +152,7 @@ CREATE TABLE `cle_conditions` (
   PRIMARY KEY (`id`),
   KEY `idx_rule_id` (`rule_id`),
   KEY `idx_protocol_field` (`protocol`,`field_path`(100))
-) ENGINE=MyISAM AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
+) ENGINE=MyISAM AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -161,6 +161,10 @@ CREATE TABLE `cle_conditions` (
 
 LOCK TABLES `cle_conditions` WRITE;
 /*!40000 ALTER TABLE `cle_conditions` DISABLE KEYS */;
+INSERT INTO `cle_conditions` VALUES
+(37,35,'rest-api','Relay-1','==','ON','string'),
+(43,36,'rest-api','temp','<','60','number'),
+(42,36,'rest-api','pressure','<','800','number');
 /*!40000 ALTER TABLE `cle_conditions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -181,7 +185,7 @@ CREATE TABLE `cle_incoming_messages` (
   KEY `idx_protocol_processed` (`protocol`,`processed`,`received_at`),
   KEY `idx_processed_received` (`processed`,`received_at`),
   KEY `idx_received_at` (`received_at`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COMMENT='All incoming messages from MQTT/DDS/OPC-UA subscribers';
+) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 COMMENT='All incoming messages from MQTT/DDS/OPC-UA subscribers';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -190,6 +194,10 @@ CREATE TABLE `cle_incoming_messages` (
 
 LOCK TABLES `cle_incoming_messages` WRITE;
 /*!40000 ALTER TABLE `cle_incoming_messages` DISABLE KEYS */;
+INSERT INTO `cle_incoming_messages` VALUES
+(1,'rest-api','{\"Relay-1\":\"ON\",\"Relay-2\":\"OFF\",\"Relay-3\":\"ON\"}',1,'2026-10-01 17:58:34'),
+(2,'rest-api','{\"temp\":\"25\",\"pressure\":\"750\",\"Relay-3\":\"ON\"}',1,'2026-10-01 18:00:41'),
+(3,'rest-api','{\"temp\":25,\"pressure\":750,\"Relay-3\":\"ON\"}',1,'2026-10-01 18:29:21');
 /*!40000 ALTER TABLE `cle_incoming_messages` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -216,7 +224,7 @@ CREATE TABLE `cle_rules` (
   KEY `idx_enabled` (`is_enabled`),
   KEY `idx_priority` (`priority`),
   KEY `idx_protocol` (`source_protocol`)
-) ENGINE=MyISAM AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
+) ENGINE=MyISAM AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -225,6 +233,9 @@ CREATE TABLE `cle_rules` (
 
 LOCK TABLES `cle_rules` WRITE;
 /*!40000 ALTER TABLE `cle_rules` DISABLE KEYS */;
+INSERT INTO `cle_rules` VALUES
+(35,1,'rest-api','AND','pulse_on','5',1,1,0,'2026-10-01 17:58:34'),
+(36,2,'rest-api','AND','toggle','5',1,1,0,'2026-10-01 18:29:21');
 /*!40000 ALTER TABLE `cle_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -286,7 +297,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,255,0,'2026-09-28 16:35:06');
+(1,0,0,0,0,0,'2026-10-07 18:28:44');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -349,7 +360,7 @@ CREATE TABLE `dds_pub_config` (
 LOCK TABLES `dds_pub_config` WRITE;
 /*!40000 ALTER TABLE `dds_pub_config` DISABLE KEYS */;
 INSERT INTO `dds_pub_config` VALUES
-(1,1,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher123','Subscriber1','1237',1,'RTPS_UDP',0);
+(1,0,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher_name','Subscriber_name','1000',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_pub_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -424,7 +435,7 @@ CREATE TABLE `dds_sub_config` (
 LOCK TABLES `dds_sub_config` WRITE;
 /*!40000 ALTER TABLE `dds_sub_config` DISABLE KEYS */;
 INSERT INTO `dds_sub_config` VALUES
-(1,0,42,'device/relay/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_UDP',0);
+(1,0,42,'device/relay/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher_name','Subscriber_name','1237',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_sub_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -627,45 +638,8 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-09-28 19:46:53','System: The event log was cleared');
+(1,'2026-10-07 18:29:40','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `events`
---
-
-DROP TABLE IF EXISTS `events`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `events` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `log_text` text NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `events`
---
-
-LOCK TABLES `events` WRITE;
-/*!40000 ALTER TABLE `events` DISABLE KEYS */;
-INSERT INTO `events` VALUES
-(1,'UPS: On battery power in response to an input power problem'),
-(2,'UPS: Input power restored'),
-(3,'UPS: The load exceeds 100% of rated capacity'),
-(4,'UPS: The load power has been turned off'),
-(5,'UPS: The load power has been restored'),
-(6,'UPS: Turned off for a defined period of time in response to a user selection'),
-(7,'UPS: Battery fault exists'),
-(8,'UPS: Battery fault cleared'),
-(9,'UPS: Started a self-test'),
-(10,'UPS: Self-test complete'),
-(11,'System: Configuration change submitted from web interface'),
-(12,'System: Detected an unauthorized user attempting to access the web interface'),
-(13,'System: User web interface login');
-/*!40000 ALTER TABLE `events` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -696,9 +670,9 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
-(1,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
-(2,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(0,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(1,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(2,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (3,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
 (4,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (5,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
@@ -754,8 +728,38 @@ CREATE TABLE `input_server_listen_ips` (
 LOCK TABLES `input_server_listen_ips` WRITE;
 /*!40000 ALTER TABLE `input_server_listen_ips` DISABLE KEYS */;
 INSERT INTO `input_server_listen_ips` VALUES
-(17,'0.0.0.0','2026-09-22 18:52:27');
+(1,'0.0.0.0','2026-09-22 18:52:27');
 /*!40000 ALTER TABLE `input_server_listen_ips` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `input_tcp_connector_status`
+--
+
+DROP TABLE IF EXISTS `input_tcp_connector_status`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `input_tcp_connector_status` (
+  `id` int(11) NOT NULL DEFAULT 0,
+  `connector_ip` varchar(45) NOT NULL,
+  `connector_port` int(11) NOT NULL,
+  `role` enum('server','client') NOT NULL,
+  `connection_type` enum('TCP','TLS') NOT NULL,
+  `status` enum('online','offline','stale','connecting','failed') DEFAULT 'offline',
+  `first_seen` datetime NOT NULL,
+  `last_seen` datetime NOT NULL,
+  `last_status_bin` varchar(32) DEFAULT NULL,
+  `last_mapping_mask_bin` varchar(32) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `input_tcp_connector_status`
+--
+
+LOCK TABLES `input_tcp_connector_status` WRITE;
+/*!40000 ALTER TABLE `input_tcp_connector_status` DISABLE KEYS */;
+/*!40000 ALTER TABLE `input_tcp_connector_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -805,7 +809,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-09-28 12:46:49');
+(1,0,'2026-10-07 11:28:50');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1016,7 +1020,7 @@ CREATE TABLE `mqtt_pub_conf` (
 LOCK TABLES `mqtt_pub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_pub_conf` VALUES
-(1,NULL,8883,'publisher',0,'myuser','ykhmail',0,0,'input/status',0,0,'general','a1b2c3d4e5f6-ats.iot.us-east-1.amazonaws.com','us-east-1','ssssiiii','/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt',NULL,NULL,NULL,NULL,NULL,'/etc/ssl/mqtt/certs/azure/client.crt','/etc/ssl/mqtt/certs/azure/client.key','/etc/ssl/mqtt/certs/azure/root-CA.crt');
+(0,NULL,8883,'publisher',0,'myuser','ykhmail',0,0,'input/status',0,0,'general','a1b2c3d4e5f6-ats.iot.us-east-1.amazonaws.com','us-east-1','ssssiiii','/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt',NULL,NULL,NULL,NULL,NULL,'/etc/ssl/mqtt/certs/azure/client.crt','/etc/ssl/mqtt/certs/azure/client.key','/etc/ssl/mqtt/certs/azure/root-CA.crt');
 /*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1143,7 +1147,7 @@ LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
 (1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15',NULL,6,'TLS','CHAP','testing','leapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15',NULL,5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:33:1D:BB',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1394,7 +1398,7 @@ CREATE TABLE `opcua_server_channel_history` (
   PRIMARY KEY (`id`),
   KEY `idx_channel_number` (`channel_number`),
   KEY `idx_changed_at` (`changed_at`)
-) ENGINE=MyISAM AUTO_INCREMENT=131 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=133 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1409,7 +1413,9 @@ INSERT INTO `opcua_server_channel_history` VALUES
 (127,1,1,0,'system','2026-09-25 22:14:46'),
 (128,2,1,0,'system','2026-09-25 22:14:46'),
 (129,3,0,1,'system','2026-09-25 22:14:46'),
-(130,4,0,1,'system','2026-09-25 22:14:46');
+(130,4,0,1,'system','2026-09-25 22:14:46'),
+(131,3,1,0,'system','2026-09-30 22:42:09'),
+(132,4,1,0,'system','2026-09-30 22:42:09');
 /*!40000 ALTER TABLE `opcua_server_channel_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1447,8 +1453,8 @@ LOCK TABLES `opcua_server_channels` WRITE;
 INSERT INTO `opcua_server_channels` VALUES
 (1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,0,'Digital Input Channel 1','2026-06-13 02:16:01','2026-09-25 22:14:46'),
 (2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,0,'Digital Input Channel 2','2026-06-13 02:16:01','2026-09-25 22:14:46'),
-(3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,1,'Digital Input Channel 3','2026-06-13 02:16:01','2026-09-25 22:14:46'),
-(4,4,'Channel 4','ns=2;s=Channel4','Boolean',0,1,'Digital Input Channel 4','2026-06-13 02:16:01','2026-09-25 22:14:46'),
+(3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,0,'Digital Input Channel 3','2026-06-13 02:16:01','2026-09-30 22:42:09'),
+(4,4,'Channel 4','ns=2;s=Channel4','Boolean',0,0,'Digital Input Channel 4','2026-06-13 02:16:01','2026-09-30 22:42:09'),
 (5,5,'Channel 5','ns=2;s=Channel5','Boolean',0,0,'Digital Input Channel 5','2026-06-13 02:16:01','2026-06-13 02:16:01'),
 (6,6,'Channel 6','ns=2;s=Channel6','Boolean',0,0,'Digital Input Channel 6','2026-06-13 02:16:01','2026-06-13 02:16:01'),
 (7,7,'Channel 7','ns=2;s=Channel7','Boolean',0,0,'Digital Input Channel 7','2026-06-13 02:16:01','2026-06-13 02:16:01'),
@@ -1557,7 +1563,7 @@ CREATE TABLE `opcua_server_config` (
 LOCK TABLES `opcua_server_config` WRITE;
 /*!40000 ALTER TABLE `opcua_server_config` DISABLE KEYS */;
 INSERT INTO `opcua_server_config` VALUES
-(1,1,'opc.tcp://0.0.0.0:4840','OPC UA Server','urn:opcua:server','None','None','Anonymous','','',10000,1000,'2026-06-13 02:16:01','2026-09-25 22:14:43','publisher',1,'http://opcfoundation.org/UA-Profile/Transport/pubsub-udp-uadp','0.0.0.0','224.0.0.22',4840,2234,1000,'None','None','');
+(1,0,'opc.tcp://0.0.0.0:4840','OPC UA Server','urn:opcua:server','None','None','Anonymous','','',10000,1000,'2026-06-13 02:16:01','2026-09-30 23:21:55','publisher',1,'http://opcfoundation.org/UA-Profile/Transport/pubsub-udp-uadp','0.0.0.0','224.0.0.22',4840,2234,1000,'None','None','');
 /*!40000 ALTER TABLE `opcua_server_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1627,10 +1633,10 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,7,'','',0,0,'2026-09-16 22:02:24',1,1,'0.0.0.0',0,NULL,0),
-(1,0,0,7,'','',0,0,'2026-09-16 22:02:24',1,1,'0.0.0.0',0,NULL,0),
-(2,0,0,7,'','',0,0,'2026-09-15 18:12:50',2,1,'0.0.0.0',0,NULL,0),
-(3,0,0,7,'','',1,0,'2026-09-16 22:02:35',3,1,'0.0.0.0',0,NULL,0),
+(0,0,0,7,'','',0,0,'2026-10-07 18:29:14',0,1,'0.0.0.0',0,'[{\"time\":\"08:56\",\"value\":0,\"days\":\"weekdays\"},{\"time\":\"08:57\",\"value\":1,\"days\":\"weekdays\"},{\"time\":\"08:58\",\"value\":0,\"days\":\"weekdays\"},{\"time\":\"08:59\",\"value\":1,\"days\":\"weekdays\"},{\"time\":\"09:00\",\"value\":0,\"days\":\"weekdays\"},{\"time\":\"09:01\",\"value\":1,\"days\":\"weekdays\"},{\"time\":\"09:02\",\"value\":0,\"days\":\"weekdays\"}]',0),
+(1,0,0,7,'','',0,0,'2026-10-07 18:29:20',1,1,'0.0.0.0',0,'[{\"time\":\"18:00\",\"value\":1,\"days\":\"daily\"},{\"time\":\"19:00\",\"value\":0,\"days\":\"daily\"},{\"time\":\"20:00\",\"value\":1,\"days\":\"daily\"},{\"time\":\"21:10\",\"value\":0,\"days\":\"daily\"},{\"time\":\"22:00\",\"value\":1,\"days\":\"daily\"},{\"time\":\"23:00\",\"value\":0,\"days\":\"daily\"},{\"time\":\"00:00\",\"value\":1,\"days\":\"daily\"},{\"time\":\"08:00\",\"value\":0,\"days\":\"daily\"}]',0),
+(2,0,0,7,'','',0,0,'2026-10-07 18:29:26',2,1,'0.0.0.0',0,'[{\"time\":\"00:33\",\"value\":1,\"days\":\"hourly\"},{\"time\":\"00:36\",\"value\":0,\"days\":\"hourly\"},{\"time\":\"00:38\",\"value\":1,\"days\":\"hourly\"},{\"time\":\"00:42\",\"value\":0,\"days\":\"hourly\"}]',0),
+(3,0,0,7,'','',0,0,'2026-10-07 18:29:34',3,1,'0.0.0.0',0,'[{\"time\":\"08:38\",\"value\":1,\"days\":\"daily\"},{\"time\":\"08:40\",\"value\":0,\"days\":\"daily\"},{\"time\":\"08:41\",\"value\":1,\"days\":\"daily\"},{\"time\":\"08:42\",\"value\":0,\"days\":\"daily\"},{\"time\":\"08:43\",\"value\":1,\"days\":\"daily\"},{\"time\":\"08:46\",\"value\":0,\"days\":\"daily\"}]',0),
 (4,0,0,7,'','',1,0,'2026-09-16 22:29:08',4,1,'0.0.0.0',0,NULL,0),
 (5,0,0,7,'','',0,0,'2026-05-01 03:01:25',5,1,'0.0.0.0',0,NULL,0),
 (6,0,0,7,'','',0,0,'2026-05-01 03:01:25',6,1,'0.0.0.0',0,NULL,0),
@@ -1675,7 +1681,7 @@ CREATE TABLE `output_server_listen_ips` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_ip_address` (`ip_address`)
-) ENGINE=MyISAM AUTO_INCREMENT=12 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1685,37 +1691,40 @@ CREATE TABLE `output_server_listen_ips` (
 LOCK TABLES `output_server_listen_ips` WRITE;
 /*!40000 ALTER TABLE `output_server_listen_ips` DISABLE KEYS */;
 INSERT INTO `output_server_listen_ips` VALUES
-(11,'0.0.0.0','2026-05-15 16:39:16');
+(1,'0.0.0.0','2026-10-05 21:28:44');
 /*!40000 ALTER TABLE `output_server_listen_ips` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
--- Table structure for table `overview`
+-- Table structure for table `output_tcp_connector_status`
 --
 
-DROP TABLE IF EXISTS `overview`;
+DROP TABLE IF EXISTS `output_tcp_connector_status`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `overview` (
-  `loadv` smallint(6) DEFAULT NULL,
-  `charge_state` smallint(6) DEFAULT NULL,
-  `running_time` bigint(20) DEFAULT NULL,
-  `dc1` varchar(30) DEFAULT NULL,
-  `dc2` varchar(30) DEFAULT NULL,
-  `load_current` float DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+CREATE TABLE `output_tcp_connector_status` (
+  `id` int(11) NOT NULL DEFAULT 0,
+  `connector_ip` varchar(45) NOT NULL,
+  `connector_port` int(11) NOT NULL,
+  `role` enum('server','client') NOT NULL,
+  `connection_type` enum('TCP','TLS') NOT NULL,
+  `status` enum('online','offline','stale','connecting','failed') DEFAULT 'offline',
+  `first_seen` datetime NOT NULL,
+  `last_seen` datetime NOT NULL,
+  `last_status_bin` varchar(32) DEFAULT NULL,
+  `last_mapping_mask_bin` varchar(32) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `overview`
+-- Dumping data for table `output_tcp_connector_status`
 --
 
-LOCK TABLES `overview` WRITE;
-/*!40000 ALTER TABLE `overview` DISABLE KEYS */;
-INSERT INTO `overview` VALUES
-(0,0,0,'Input power Fault Exists.','Battery Fault Exists.',0);
-/*!40000 ALTER TABLE `overview` ENABLE KEYS */;
+LOCK TABLES `output_tcp_connector_status` WRITE;
+/*!40000 ALTER TABLE `output_tcp_connector_status` DISABLE KEYS */;
+/*!40000 ALTER TABLE `output_tcp_connector_status` ENABLE KEYS */;
 UNLOCK TABLES;
+
 
 --
 -- Table structure for table `pair_i`
@@ -1742,7 +1751,7 @@ CREATE TABLE `pair_i` (
 LOCK TABLES `pair_i` WRITE;
 /*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
 INSERT INTO `pair_i` VALUES
-(1,1,'',6402,1,0,0);
+(0,0,'192.168.1.203',6402,1,0,0);
 /*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1772,7 +1781,7 @@ CREATE TABLE `pair_io` (
 LOCK TABLES `pair_io` WRITE;
 /*!40000 ALTER TABLE `pair_io` DISABLE KEYS */;
 INSERT INTO `pair_io` VALUES
-(0,0,1,'192.168.2.203',1,1,0,0);
+(0,1,1,'192.168.1.203',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1801,7 +1810,7 @@ CREATE TABLE `pair_o` (
 LOCK TABLES `pair_o` WRITE;
 /*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
 INSERT INTO `pair_o` VALUES
-(1,1,'',6402,1,0,0);
+(0,1,'',6402,1,0,0);
 /*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2144,41 +2153,6 @@ INSERT INTO `system_alarm_status` VALUES
 UNLOCK TABLES;
 
 --
--- Table structure for table `tcp_connector_status`
---
-
-DROP TABLE IF EXISTS `tcp_connector_status`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `tcp_connector_status` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `connector_ip` varchar(45) NOT NULL,
-  `connector_port` int(11) NOT NULL,
-  `role` enum('server','client') NOT NULL,
-  `connection_type` enum('TCP','TLS') NOT NULL,
-  `status` enum('online','offline','stale','connecting','failed') DEFAULT 'offline',
-  `first_seen` datetime NOT NULL,
-  `last_seen` datetime NOT NULL,
-  `last_status_bin` varchar(32) DEFAULT NULL,
-  `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_connector` (`connector_ip`,`connector_port`,`role`),
-  KEY `idx_status` (`status`),
-  KEY `idx_last_seen` (`last_seen`),
-  KEY `idx_role` (`role`)
-) ENGINE=MyISAM AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `tcp_connector_status`
---
-
-LOCK TABLES `tcp_connector_status` WRITE;
-/*!40000 ALTER TABLE `tcp_connector_status` DISABLE KEYS */;
-/*!40000 ALTER TABLE `tcp_connector_status` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `trap`
 --
 
@@ -2434,7 +2408,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2504,4 +2478,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-09-28 12:47:07
+-- Dump completed on 2026-10-07 11:29:57

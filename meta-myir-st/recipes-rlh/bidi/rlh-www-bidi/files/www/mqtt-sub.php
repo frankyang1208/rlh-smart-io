@@ -100,7 +100,7 @@ function statusMessage($file, $name) {
     }
 }
 
-$ca_crt_path = '/etc/ssl/mqtt/certs/ca.crt';
+$ca_crt_path = '/etc/ssl/mqtt/certs/sub/ca.crt';
 $ca_crt_exists = file_exists($ca_crt_path);
 
 // AWS certificate checks

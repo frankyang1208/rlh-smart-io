@@ -637,7 +637,7 @@ public:
             if (row) {
                 dbg_printf("fetchMQTTConfig: row fetched, parsing fields...\n");
                 
-                // Index mapping (0‑16 for original + AWS, 17‑24 for Azure)
+                // Index mapping (0~16 for original + AWS, 17~24 for Azure)
                 mqtt_conf.enable          = row[0]  ? atoi(row[0]) : 0;
                 mqtt_conf.broker          = row[1]  ? row[1] : "localhost";
                 mqtt_conf.port            = row[2]  ? atoi(row[2]) : 1883;
@@ -656,7 +656,7 @@ public:
                 mqtt_conf.aws_private_key = row[15] ? row[15] : "";
                 mqtt_conf.aws_ca_cert     = row[16] ? row[16] : "";   // FIXED: was incorrectly using row[17]
                 
-                // Azure fields (indices 17‑24)
+                // Azure fields (indices 17~24)
                 mqtt_conf.azure_iot_hostname           = row[17] ? row[17] : "";
                 mqtt_conf.azure_device_id              = row[18] ? row[18] : "";
                 mqtt_conf.azure_sas_token              = row[19] ? row[19] : "";

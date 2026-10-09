@@ -81,24 +81,198 @@ if (!$dds_sub_stats) {
 }
 
 // ============================================================
-// TCP/TLS TUNNEL STATUS
+// TCP/TLS TUNNEL STATUS — flat endpoint table (both sides)
+// Gate:
+//   (1) pair_io.mode == 1 -> suppress whole TCP/TLS section
+//   (2) pair_i.link == 1  -> show INPUT block
+//   (3) pair_o.link == 1  -> show OUTPUT block
+//   (4) input_tcp_connector_status  -> INPUT rows  (NO bitmasks)
+//   (5) output_tcp_connector_status -> OUTPUT rows (WITH bitmasks)
 // ============================================================
-$tcp_query = "SELECT connector_ip, connector_port, role, connection_type, status,
-              first_seen, last_seen, last_status_bin, last_mapping_mask_bin
-              FROM tcp_connector_status 
-              WHERE status = 'online'
-              ORDER BY last_seen DESC";
-$tcp_result = mysqli_query($con, $tcp_query);
 
-$tcp_stats_query = "SELECT 
-                       COUNT(*) as total,
-                       SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online
-                   FROM tcp_connector_status
-                   WHERE status = 'online'";
-$tcp_stats_result = mysqli_query($con, $tcp_stats_query);
-$tcp_stats = mysqli_fetch_assoc($tcp_stats_result);
-if (!$tcp_stats) {
-    $tcp_stats = ['total' => 0, 'online' => 0];
+$tcp_show_input     = false;
+$tcp_show_output    = false;
+$tcp_input_rows     = [];   // all rows (server and client) for INPUT
+$tcp_output_rows    = [];   // all rows (server and client) for OUTPUT
+
+// --- (1) pair_io.mode gate -----------------------------------
+$mode_row  = mysqli_fetch_assoc(mysqli_query($con, "SELECT mode FROM pair_io LIMIT 1"));
+$pair_mode = $mode_row ? (int)$mode_row['mode'] : 0;
+
+if ($pair_mode !== 1) {
+
+    // --- (2) INPUT side gate ---------------------------------
+    $pair_i = mysqli_fetch_assoc(mysqli_query($con, "SELECT link, type FROM pair_i LIMIT 1"));
+    if ($pair_i && (int)$pair_i['link'] === 1) {
+        $tcp_show_input = true;
+
+        // INPUT side: NO bitmask columns
+        $q = "SELECT id, connector_ip, connector_port, role, connection_type, status,
+                     first_seen, last_seen
+              FROM input_tcp_connector_status
+              WHERE status IN ('online','stale')
+              ORDER BY FIELD(role,'server','client'),
+                       FIELD(status,'online','stale'),
+                       last_seen DESC";
+        $r = mysqli_query($con, $q);
+        if ($r) {
+            while ($row = mysqli_fetch_assoc($r)) {
+                $tcp_input_rows[] = $row;
+            }
+        }
+    }
+
+    // --- (3) OUTPUT side gate --------------------------------
+    $pair_o = mysqli_fetch_assoc(mysqli_query($con, "SELECT link, type FROM pair_o LIMIT 1"));
+    if ($pair_o && (int)$pair_o['link'] === 1) {
+        $tcp_show_output = true;
+
+        // OUTPUT side: keep bitmask columns
+        $q = "SELECT id, connector_ip, connector_port, role, connection_type, status,
+                     first_seen, last_seen, last_status_bin, last_mapping_mask_bin
+              FROM output_tcp_connector_status
+              WHERE status IN ('online','stale')
+              ORDER BY FIELD(role,'server','client'),
+                       FIELD(status,'online','stale'),
+                       last_seen DESC";
+        $r = mysqli_query($con, $q);
+        if ($r) {
+            while ($row = mysqli_fetch_assoc($r)) {
+                $tcp_output_rows[] = $row;
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// Helper: render a flat endpoint table (server and/or client rows)
+//   $title         = section title
+//   $accent        = CSS color
+//   $rows          = array of endpoint rows
+//   $show_channels = true to render ACTIVE CHANNELS column
+// ------------------------------------------------------------
+function render_tcp_client_table($title, $accent, $rows, $show_channels = true) {
+    ?>
+    <div class="tcp-server-card" style="border-left: 4px solid <?php echo $accent; ?>;">
+        <div class="tcp-server-header">
+            <span class="tcp-server-title" style="color: <?php echo $accent; ?>;">
+                <?php echo $title; ?>
+            </span>
+            <span class="tcp-server-sub">
+                <?php echo count($rows); ?> endpoint<?php echo count($rows) === 1 ? '' : 's'; ?>
+            </span>
+        </div>
+
+        <table class="industrial-table tcp-client-table">
+            <thead>
+                <tr>
+                    <th>IP</th>
+                    <th>PORT</th>
+                    <th>ROLE</th>
+                    <th>TYPE</th>
+                    <th>STATUS</th>
+                    <?php if ($show_channels): ?><th>ACTIVE CHANNELS</th><?php endif; ?>
+                    <th>LAST SEEN</th>
+                    <th>FIRST SEEN</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if (empty($rows)): ?>
+                <tr>
+                    <td colspan="<?php echo $show_channels ? 8 : 7; ?>"
+                        style="text-align:center; padding:30px; color:var(--industrial-text-dim);">
+                        No endpoints reported
+                    </td>
+                </tr>
+            <?php else: foreach ($rows as $c):
+
+                $active_inputs = [];
+                $active_count  = 0;
+                $mapped_count  = 0;
+                $pct           = 0;
+
+                if ($show_channels) {
+                    // Reverse bit order to match channel numbering (bit 0 = channel 1)
+                    $status_bin = strrev($c['last_status_bin'] ?? '');
+                    $mask_bin   = strrev($c['last_mapping_mask_bin'] ?? '');
+                    $ch_count   = max(strlen($status_bin), strlen($mask_bin));
+                    for ($i = 0; $i < $ch_count; $i++) {
+                        $m = $mask_bin[$i]   ?? '0';
+                        $s = $status_bin[$i] ?? '0';
+                        if ($m === '1') {
+                            $mapped_count++;
+                            if ($s === '1') $active_count++;
+                            $active_inputs[] = ['num' => $i + 1, 'value' => $s];
+                        }
+                    }
+                    $pct = $mapped_count > 0 ? round(($active_count / $mapped_count) * 100) : 0;
+                }
+
+                $role_class = ($c['role'] === 'server') ? 'connector-server' : 'connector-client';
+                $role_icon  = ($c['role'] === 'server') ? '🖥️' : '💻';
+                $type_class = ($c['connection_type'] === 'TLS') ? 'conn-tls' : 'conn-tcp';
+                $type_icon  = ($c['connection_type'] === 'TLS') ? '🔒' : '🔓';
+            ?>
+                <tr>
+                    <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($c['connector_ip']); ?></strong></td>
+                    <td style="font-family: monospace;"><?php echo (int)$c['connector_port']; ?></td>
+                    <td>
+                        <span class="connector-type <?php echo $role_class; ?>">
+                            <?php echo $role_icon; ?> <?php echo strtoupper($c['role']); ?>
+                        </span>
+                    </td>
+                    <td>
+                        <span class="connection-type <?php echo $type_class; ?>">
+                            <?php echo $type_icon; ?> <?php echo htmlspecialchars($c['connection_type']); ?>
+                        </span>
+                    </td>
+                    <td>
+                        <div class="status-badge status-<?php echo $c['status']; ?>">
+                            <span class="led led-<?php echo $c['status']; ?>"></span><?php echo strtoupper($c['status']); ?>
+                        </div>
+                    </td>
+                    <?php if ($show_channels): ?>
+                    <td>
+                        <div class="channel-details">
+                            <?php if (!empty($active_inputs)): ?>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                <?php foreach ($active_inputs as $inp): ?>
+                                    <div class="tcp-dot">
+                                        <div style="font-size: 18px; line-height: 1;">
+                                            <?php echo ($inp['value'] === '1')
+                                                ? '<span style="color: var(--industrial-success);">●</span>'
+                                                : '<span style="color: var(--industrial-danger); opacity:.6;">●</span>'; ?>
+                                        </div>
+                                        <span class="tcp-dot-label"><?php echo str_pad($inp['num'], 2, '0', STR_PAD_LEFT); ?></span>
+                                    </div>
+                                <?php endforeach; ?>
+                                </div>
+                                <div class="channel-progress" style="width:60px;">
+                                    <div class="channel-fill" style="width: <?php echo $pct; ?>%;"></div>
+                                </div>
+                                <span style="font-size: 10px; color: var(--industrial-text-dim);">
+                                    <?php echo $active_count; ?>/<?php echo $mapped_count; ?>
+                                </span>
+                            <?php else: ?>
+                                <span style="color: var(--industrial-text-dim);">—</span>
+                            <?php endif; ?>
+                        </div>
+                    </td>
+                    <?php endif; ?>
+                    <td class="timestamp">
+                        <?php echo date('H:i:s', strtotime($c['last_seen'])); ?><br>
+                        <small><?php echo date('Y-m-d', strtotime($c['last_seen'])); ?></small>
+                    </td>
+                    <td class="timestamp">
+                        <?php echo date('H:i:s', strtotime($c['first_seen'])); ?><br>
+                        <small><?php echo date('Y-m-d', strtotime($c['first_seen'])); ?></small>
+                    </td>
+                </tr>
+            <?php endforeach; endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
 }
 
 // ============================================================
@@ -494,6 +668,65 @@ if (!$opcua_stats) {
         font-size: 12px;
         color: var(--industrial-text-dim);
     }
+    
+    /* ---- TCP endpoint tables ---- */
+    .tcp-server-card {
+        background: var(--industrial-card);
+        border: 1px solid var(--industrial-border);
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    
+    .tcp-server-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 20px;
+        background: rgba(15, 52, 96, 0.35);
+        border-bottom: 1px solid var(--industrial-border);
+    }
+    
+    .tcp-server-title {
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .tcp-server-sub {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--industrial-text-dim);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .tcp-client-table {
+        margin: 0;
+    }
+    
+    .tcp-client-table th {
+        background: transparent;
+        border-bottom: 1px solid var(--industrial-border);
+    }
+    
+    .tcp-client-table td {
+        border-bottom: 1px solid rgba(15, 52, 96, 0.35);
+    }
+    
+    .tcp-dot {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .tcp-dot-label {
+        font-family: 'Courier New', monospace;
+        font-size: 8px;
+        color: var(--industrial-text-dim);
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -688,108 +921,62 @@ if (!$opcua_stats) {
         
         <!-- ============================================ -->
         <!-- TCP/TLS TUNNEL SECTION                        -->
+        <!-- Flat endpoint table on both sides             -->
+        <!-- INPUT:  no ACTIVE CHANNELS column             -->
+        <!-- OUTPUT: with ACTIVE CHANNELS column           -->
         <!-- ============================================ -->
-        <div class="protocol-section">
+        <?php if ($tcp_show_input || $tcp_show_output): ?>
+        <div class="protocol-section" id="tcpSection">
             <div class="protocol-header tcp-header">
                 <i class="fa fa-fw fa-network-wired"></i>
-                <div class="protocol-title">TCP/TLS Tunnel</div>
+                <div class="protocol-title">TCP/TLS Tunnels</div>
                 <div class="protocol-stats">
-                    <div class="protocol-stat"><span>🔌 Connected:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOnline"><?php echo $tcp_stats['online']; ?></span></div>
+                    <?php if ($tcp_show_input): ?>
+                    <div class="protocol-stat">
+                        <span>⬅ INPUT Endpoints:</span>
+                        <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpInputCount">
+                            <?php echo count($tcp_input_rows); ?>
+                        </span>
+                    </div>
+                    <?php endif; ?>
+                    <?php if ($tcp_show_output): ?>
+                    <div class="protocol-stat">
+                        <span>➡ OUTPUT Endpoints:</span>
+                        <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOutputCount">
+                            <?php echo count($tcp_output_rows); ?>
+                        </span>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead>
-                        <tr>
-                            <th>IP ADDRESS</th>
-                            <th>PORT</th>
-                            <th>ROLE</th>
-                            <th>TYPE</th>
-                            <th>STATUS</th>
-                            <th>CHANNELS</th>
-                            <th>ACTIVE INPUTS</th>
-                            <th>LAST SEEN</th>
-                            <th>FIRST SEEN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tcpTableBody">
-                        <?php 
-                        if (isset($tcp_result) && mysqli_num_rows($tcp_result) > 0):
-                            while ($row = mysqli_fetch_assoc($tcp_result)): 
-                                $status_bin = $row['last_status_bin'] ?? '';
-                                $mask_bin = $row['last_mapping_mask_bin'] ?? '';
-                                
-                                $status_bin_reversed = strrev($status_bin);
-                                $mask_bin_reversed = strrev($mask_bin);
-                                
-                                $role_class = ($row['role'] == 'server') ? 'connector-server' : 'connector-client';
-                                $role_icon = ($row['role'] == 'server') ? '🖥️' : '💻';
-                                $type_class = ($row['connection_type'] == 'TLS') ? 'conn-tls' : 'conn-tcp';
-                                $type_icon = ($row['connection_type'] == 'TLS') ? '🔒' : '🔓';
-                                
-                                $channel_count = 0;
-                                $active_count = 0;
-                                $active_inputs = [];
-                                
-                                if (!empty($mask_bin_reversed) && !empty($status_bin_reversed)) {
-                                    $bits_to_show = min(strlen($mask_bin_reversed), strlen($status_bin_reversed));
-                                    for ($i = 0; $i < $bits_to_show; $i++) {
-                                        if ($mask_bin_reversed[$i] == '1') {
-                                            $channel_count++;
-                                            if ($status_bin_reversed[$i] == '1') {
-                                                $active_count++;
-                                            }
-                                            $active_inputs[] = ['num' => $i + 1, 'value' => $status_bin_reversed[$i]];
-                                        }
-                                    }
-                                }
-                                
-                                $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['connector_ip']); ?></strong></td>
-                            <td style="font-family: monospace;"><?php echo $row['connector_port']; ?></td>
-                            <td><span class="connector-type <?php echo $role_class; ?>"><?php echo $role_icon; ?> <?php echo strtoupper($row['role']); ?></span></td>
-                            <td><span class="connection-type <?php echo $type_class; ?>"><?php echo $type_icon; ?> <?php echo $row['connection_type']; ?></span></td>
-                            <td><div class="status-badge status-online"><span class="led led-online"></span>ONLINE</div></td>
-                            <td>
-                                <div class="channel-details">
-                                    <span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span>
-                                    <?php if ($channel_count > 0): ?>
-                                        <div class="channel-progress">
-                                            <div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div>
-                                        </div>
-                                        <span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                            <td>
-                                <?php if (empty($active_inputs)): ?>
-                                    <span style="color: var(--industrial-text-dim);">—</span>
-                                <?php else: ?>
-                                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                                        <?php foreach ($active_inputs as $input): ?>
-                                            <div style="display: inline-flex; flex-direction: column; align-items: center;">
-                                                <div style="font-size: 20px;">
-                                                    <?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?>
-                                                </div>
-                                                <span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                <?php endif; ?>
-                            </td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="9" style="text-align: center; padding: 40px;"> No TCP/TLS tunnels connected<br><small>Waiting for tunnels to connect...</small></td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+
+            <?php if ($tcp_show_input): ?>
+                <div id="tcpInputBlock">
+                    <?php
+                    render_tcp_client_table(
+                        '⬅ INPUT ENDPOINTS',
+                        'var(--industrial-mqtt)',
+                        $tcp_input_rows,
+                        false   // INPUT side: no ACTIVE CHANNELS column
+                    );
+                    ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($tcp_show_output): ?>
+                <div id="tcpOutputBlock">
+                    <?php
+                    render_tcp_client_table(
+                        '➡ OUTPUT ENDPOINTS',
+                        'var(--industrial-dds)',
+                        $tcp_output_rows,
+                        true    // OUTPUT side: show ACTIVE CHANNELS column
+                    );
+                    ?>
+                </div>
+            <?php endif; ?>
         </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- OPC UA CLIENTS SECTION                        -->
@@ -894,14 +1081,17 @@ function refreshData() {
                 if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
             });
             
-            // ---- TCP/TLS ----
-            const newTcpBody = doc.querySelector('#tcpTableBody');
-            const oldTcpBody = document.querySelector('#tcpTableBody');
-            if (newTcpBody && oldTcpBody) oldTcpBody.innerHTML = newTcpBody.innerHTML;
-            
-            const newTcpOnline = doc.querySelector('#tcpOnline');
-            const oldTcpOnline = document.querySelector('#tcpOnline');
-            if (newTcpOnline && oldTcpOnline) oldTcpOnline.innerHTML = newTcpOnline.innerHTML;
+            // ---- TCP/TLS (flat endpoint tables) ----
+            const oldTcpSection = document.querySelector('#tcpSection');
+            const newTcpSection = doc.querySelector('#tcpSection');
+
+            if (oldTcpSection && newTcpSection) {
+                oldTcpSection.innerHTML = newTcpSection.innerHTML;
+            } else if (!oldTcpSection && newTcpSection) {
+                location.reload();
+            } else if (oldTcpSection && !newTcpSection) {
+                oldTcpSection.remove();
+            }
             
             // ---- OPC UA ----
             const newOpcuaBody = doc.querySelector('#opcuaTableBody');

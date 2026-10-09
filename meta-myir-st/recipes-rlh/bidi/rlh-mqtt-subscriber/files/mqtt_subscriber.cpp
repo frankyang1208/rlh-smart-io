@@ -754,9 +754,56 @@ public:
     
     /**
      * @brief Update MQTT output bitmask in connection_status table
-     * @param outputBitmask 8-bit value for output connection status
+     * @param outputBitmask 4-bit value for output connection status
      * @return true on success, false on failure
      */
+    bool update_mqtt_connection_bitmask(uint32_t outputBitmask) {
+        MYSQL* conn = connect();
+        if (!conn) return false;
+        
+        // Only use lower 4 bits for 4 relays
+        outputBitmask &= 0x0F;
+        
+        // Read current MQTT bitmask
+        uint32_t mqtt_bitmask = 0;
+        
+        const char* read_query = "SELECT mqtt_bitmask FROM connection_status WHERE id = 1";
+        
+        if (mysql_query(conn, read_query) != 0) {
+            err_printf("Failed to read TCP/DDS bitmasks: %s\n", mysql_error(conn));
+        } else {
+            MYSQL_RES* result = mysql_store_result(conn);
+            if (result) {
+                MYSQL_ROW row = mysql_fetch_row(result);
+                if (row) {
+                    if (row[0]) mqtt_bitmask = (uint32_t)atoi(row[0]);
+                }
+                mysql_free_result(result);
+            }
+        }
+        
+        // Preserve upper bits of mqtt_bitmask, only update low 4 bits
+        uint32_t new_mqtt_bitmask = (mqtt_bitmask & ~0x0F) | outputBitmask;
+        
+        // Update the database
+        char update_query[512];
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE connection_status SET mqtt_bitmask = %u WHERE id = 1",
+                 new_mqtt_bitmask);
+        
+        if (mysql_query(conn, update_query) != 0) {
+            err_printf("Failed to update mqtt_bitmask: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return false;
+        }
+        
+        dbg_printf("MQTT bitmask updated: output bits 0x%02X\n", new_mqtt_bitmask);
+        
+        mysql_close(conn);
+        return true;
+    }
+    
+#if 0
     bool update_mqtt_connection_bitmask(uint32_t outputBitmask) {
         MYSQL* conn = connect();
         if (!conn) return false;
@@ -811,7 +858,7 @@ public:
         mysql_close(conn);
         return true;
     }
-    
+#endif    
     /**
      * @brief Update or insert publisher status in database
      * @param publisherName Name/IP of the publisher
@@ -1756,7 +1803,7 @@ int main() {
         else {
             // General MQTT TLS or Azure IoT Hub
             // Use the same CA file (or a dedicated one)
-            const char* MQTT_TLS_CA = "/etc/ssl/mqtt/certs/broker/ca.crt";
+            const char* MQTT_TLS_CA = "/etc/ssl/mqtt/certs/sub/ca.crt";
             if (file_exists(MQTT_TLS_CA)) {
                 ssl_opts.set_trust_store(MQTT_TLS_CA);
                 dbg_printf("  Using general CA certificate: %s\n", MQTT_TLS_CA);

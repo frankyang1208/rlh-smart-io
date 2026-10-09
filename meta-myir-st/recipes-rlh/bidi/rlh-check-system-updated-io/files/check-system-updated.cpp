@@ -6052,16 +6052,16 @@ void config_upload_certs(void)
     
     // Handle MQTT client
     if (mqtt_pub1 == 1) {
-        if (has_client_pem) {
-            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
-            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
-        } else {
-            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
-        }
+        // if (has_client_pem) {
+        //     //exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+        //     //exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+        // } else {
+        //     exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+        // }
         
         if (has_ca_pem) {
             exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
-            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
+            // exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/pub/ 2>/dev/null");
         }
@@ -6070,16 +6070,16 @@ void config_upload_certs(void)
     
     // Handle MQTT client
     if (mqtt_sub1 == 1) {
-        if (has_client_pem) {
-            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
-            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
-        } else {
-            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
-        }
+        // if (has_client_pem) {
+        //     exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        //     exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        // } else {
+        //     exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+        // }
         
         if (has_ca_pem) {
             exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
-            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
+            //exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/sub/ 2>/dev/null");
         }

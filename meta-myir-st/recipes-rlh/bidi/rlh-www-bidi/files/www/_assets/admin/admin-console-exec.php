@@ -1,7 +1,7 @@
 <?php
 // _assets/admin/admin-console-exec.php
 // Enhanced security: Full read-only access including /etc, systemctl, network tools
-// Block all modifications
+// Block all modifications AND block all .php file access
 
 require '../includes/db-connection-include.php';
 
@@ -43,6 +43,9 @@ function handleAutocomplete() {
             $files = scandir($search_dir);
             foreach ($files as $file) {
                 if ($file === '.' || $file === '..') continue;
+                // NEW: do not suggest .php files
+                if (preg_match('/\.php$/i', $file)) continue;
+                if (preg_match('/\.py$/i', $file)) continue;
                 if ($base === '' || strpos($file, $base) === 0) {
                     $full_path = ($dir === '.' ? '' : $dir . '/') . $file;
                     if (is_dir($search_dir . '/' . $file)) {
@@ -136,6 +139,40 @@ foreach ($chaining_patterns as $pat) {
     }
 }
 
+// ============================================================
+// NEW: BLOCK ALL .php FILE ACCESS
+// Any attempt to open/read/search-in a .php file is rejected.
+// This applies to ALL commands, including find/grep/strings.
+// ============================================================
+if (preg_match('/\.php(\s|$|\/|\*|\?|"|\')/i', $raw_command) ||
+    preg_match('/\.php\b/i', $raw_command)) {
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => false,
+        'error' => 'Access to PHP source files is not allowed.',
+        'stderr' => 'Blocked: .php file access',
+        'cwd' => $_SESSION['console_cwd']
+    ]);
+    exit();
+}
+
+// ============================================================
+// NEW: BLOCK ALL .py FILE ACCESS
+// Any attempt to open/read/search-in a .py file is rejected.
+// This applies to ALL commands, including find/grep/strings.
+// ============================================================
+if (preg_match('/\.py(\s|$|\/|\*|\?|"|\')/i', $raw_command) ||
+    preg_match('/\.py\b/i', $raw_command)) {
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => false,
+        'error' => 'Access to Python source files is not allowed.',
+        'stderr' => 'Blocked: .py file access',
+        'cwd' => $_SESSION['console_cwd']
+    ]);
+    exit();
+}
+
 // 2. ALLOWED COMMANDS - READ-ONLY AND NETWORK TOOLS
 $allowed_commands = [
     // System info (read-only)
@@ -166,6 +203,54 @@ if (!in_array($base_command, $allowed_commands)) {
         'cwd' => $_SESSION['console_cwd']
     ]);
     exit();
+}
+
+// ============================================================
+// NEW: RESOLVE ARGUMENTS AND BLOCK .php PATH TARGETS
+// Even if the raw string escapes the regex above (e.g. via
+// globs or shell expansion), we resolve each argument that
+// looks like a path and reject it if it resolves to a .php file.
+// ============================================================
+foreach ($cmd_parts as $arg) {
+    $arg = trim($arg, "\"'");
+    if ($arg === '' || $arg[0] === '-') continue;
+
+    // Only check args that look like file paths
+    if (strpos($arg, '/') === false && strpos($arg, '.') === false && !is_file($arg)) {
+        continue;
+    }
+
+    // Build absolute path
+    if ($arg[0] === '/') {
+        $abs = $arg;
+    } else {
+        $abs = rtrim($_SESSION['console_cwd'], '/') . '/' . $arg;
+    }
+
+    // Block if the argument itself ends in .php
+    if (preg_match('/\.php$/i', $abs)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Access to PHP source files is not allowed.',
+            'stderr' => 'Blocked: .php file access',
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
+    }
+
+    // If it exists as a real path, use realpath to defeat ../ tricks
+    $real = @realpath($abs);
+    if ($real !== false && preg_match('/\.php$/i', $real)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Access to PHP source files is not allowed.',
+            'stderr' => 'Blocked: .php file access',
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
+    }
 }
 
 // 3. BLOCK MODIFICATION COMMANDS - More specific patterns
@@ -310,9 +395,10 @@ if ($base_command === 'systemctl') {
                 'network-manager', 'systemd-journald', 'systemd-logind', 
                 'systemd-timesyncd', 'ssh', 'sshd',
                 'rlh-pairing-analog-input', 'rlh-pairing-analog-output', 'rlh-pairing-io',
-                'rlh-pairing-input', 'rlh-pairing-output', 'opendnp3-outstation',
+                'rlh-pairing-input', 'rlh-pairing-output', 'opendnp3-outstation', 
                 'modbus', 'rlh-dds-publisher', 'rlh-dds-subscriber',
-                'rlh-mqtt-subscriber', 'rlh-mqtt-publisher', 'check-system-updated'
+                'rlh-mqtt-subscriber', 'rlh-mqtt-publisher', 'check-system-updated',
+                'rlh-opcua-server', 'rlh-opcua-client'
             ];
             
             if (!in_array($service, $allowed_services)) {

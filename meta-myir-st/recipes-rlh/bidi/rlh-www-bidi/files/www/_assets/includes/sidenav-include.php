@@ -267,13 +267,13 @@ $system_open = (
                     <ul id="monitoring_config" class="list-unstyled collapse <?php echo in_array($current_page, $monitoring_pages) ? 'show' : ''; ?>">
                         <li>
                             <a href="connection-alarm-config.php">
-                                <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                                <i class="fa fa-fw fa-bell"></i> Alarm Setup
                                 <?php if ($current_page == 56) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
                             </a>
                         </li>
                         <li>
                             <a href="protocol-status.php">
-                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                                <i class="fa fa-fw fa-heartbeat"></i> Connected Devices
                                 <?php if ($current_page == 57) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
                             </a>
                         </li>

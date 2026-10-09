@@ -320,24 +320,30 @@ bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
     static unsigned char pre_connection_status = 0xFF;  // Initialize to different value
     uint32_t output_bits = 0;  // Bits 3-0 for outputs
     uint32_t input_bits = 0;   // Bits 7-4 for inputs
+    uint32_t new_tcp_bitmask = 0;
     
-    if (pairio.mode != PAIRING_LEGACY) {
-         return false;    
-    }
+    // Read current MQTT and DDS bitmasks to calculate overall_bitmask
+    uint32_t current_tcp_bitmask = 0;
+    uint32_t current_mqtt_bitmask = 0;
+    uint32_t current_dds_bitmask = 0;
+    uint32_t current_opcua_bitmask = 0;
+    uint32_t overall_bitmask = 0;
+    
+    char update_query[512];
     
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
     
     // Check if connection state has changed
-    if (pre_connection_status == connection_state)
-    {
-        dbg_printf("TCP bitmask: No change in connection state (%d), skipping update\n", connection_state);
-        return true;  // No change, return success without updating
-    }
+    // if (pre_connection_status == connection_state)
+    // {
+    //     dbg_printf("TCP bitmask: No change in connection state (%d), skipping update\n", connection_state);
+    //     return true;  // No change, return success without updating
+    // }
     
-    dbg_printf("TCP bitmask: Connection state changed from %d to %d, updating...\n", 
-               pre_connection_status, connection_state);
+    //dbg_printf("TCP bitmask: Connection state changed from %d to %d, updating...\n", 
+    //           pre_connection_status, connection_state);
     
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
@@ -347,68 +353,7 @@ bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
         return false;
     }
     
-    // Handle INPUT channels (bits 4-7)
-    // Check input table for pair=1 (paired inputs that need connection)
-    if (mysql_query(&mysql, "SELECT id FROM input WHERE pair=1 AND id BETWEEN 0 AND 3;") == 0)
-    {
-        res = mysql_store_result(&mysql);
-        if (res)
-        {
-            while ((row = mysql_fetch_row(res)))
-            {
-                int input_id = row[0] ? atoi(row[0]) : -1;
-                if (input_id >= 0 && input_id < 4)  // Input channels 0-11 map to bits 0-11
-                {
-                    
-                    int bit_position = input_id + 4;  // Input channels start at bit 4
-                    if (connection_state)
-                    {
-                        input_bits |= (1UL << bit_position);
-                    }
-                    dbg_printf("TCP INPUT channel %d (bit %d): connection=%d\n", 
-                               input_id, input_id, connection_state);
-                }
-            }
-            mysql_free_result(res);
-        }
-    }
-    
-    // Handle OUTPUT channels (bits 0-3)
-    // Check output table for control=7 AND mapping_protocol=1 (TCP protocol mapping)
-    if (mysql_query(&mysql, "SELECT id FROM output WHERE control=7 AND mapping_protocol=1 AND id BETWEEN 0 AND 3;") == 0)
-    {
-        res = mysql_store_result(&mysql);
-        if (res)
-        {
-            while ((row = mysql_fetch_row(res)))
-            {
-                int output_id = row[0] ? atoi(row[0]) : -1;
-                if (output_id >= 0 && output_id < 4)  // Output channels 1-3 map to bits 0-3
-                {
-                    int bit_position = output_id;  // Output channels start at bit 0
-                    if (connection_state)
-                    {
-                        output_bits |= (1UL << bit_position);
-                    }
-                    dbg_printf("TCP OUTPUT channel %d (bit %d): connection=%d\n", 
-                               output_id, bit_position, connection_state);
-                }
-            }
-            mysql_free_result(res);
-        }
-    }
-    
-    // Build new TCP bitmask (input bits | output bits )
-    uint32_t new_tcp_bitmask = input_bits | output_bits;
-    
-    dbg_printf("New_tcp_bitmask is 0x%02x\n", new_tcp_bitmask);
-    
-    // Read current MQTT and DDS bitmasks to calculate overall_bitmask
-    uint32_t current_mqtt_bitmask = 0;
-    uint32_t current_dds_bitmask = 0;
-    uint32_t current_opcua_bitmask = 0;
-    
-    if (mysql_query(&mysql, "SELECT mqtt_bitmask, dds_bitmask, opcua_bitmask FROM connection_status WHERE id = 1") == 0)
+    if (mysql_query(&mysql, "SELECT tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask FROM connection_status WHERE id = 1") == 0)
     {
         res = mysql_store_result(&mysql);
         if (res)
@@ -416,22 +361,80 @@ bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
             row = mysql_fetch_row(res);
             if (row)
             {
-                if (row[0]) current_mqtt_bitmask = (uint32_t)atoi(row[0]);
-                if (row[1]) current_dds_bitmask = (uint32_t)atoi(row[1]);
-                if (row[2]) current_opcua_bitmask = (uint32_t)atoi(row[2]);
+                if (row[0]) current_tcp_bitmask = (uint32_t)atoi(row[0]);
+                if (row[1]) current_mqtt_bitmask = (uint32_t)atoi(row[1]);
+                if (row[2]) current_dds_bitmask = (uint32_t)atoi(row[2]);
+                if (row[3]) current_opcua_bitmask = (uint32_t)atoi(row[3]);
             }
             mysql_free_result(res);
         }
     }
     
-    // Calculate overall_bitmask as OR of tcp, mqtt, and dds bitmasks
-    uint32_t overall_bitmask = new_tcp_bitmask | current_mqtt_bitmask | current_dds_bitmask | current_opcua_bitmask;
-    
-    // Update the database with tcp_bitmask and overall_bitmask
-    char update_query[512];
-    snprintf(update_query, sizeof(update_query), 
-             "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1",
-             new_tcp_bitmask, overall_bitmask);
+    if (pairio.mode == PAIRING_LEGACY) {
+        // Handle INPUT channels (bits 4-7)
+        // Check input table for pair=1 (paired inputs that need connection)
+        if (mysql_query(&mysql, "SELECT id FROM input WHERE pair=1 AND id BETWEEN 0 AND 3;") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res)
+            {
+                while ((row = mysql_fetch_row(res)))
+                {
+                    int input_id = row[0] ? atoi(row[0]) : -1;
+                    if (input_id >= 0 && input_id < 4)  // Input channels 0-11 map to bits 0-11
+                    {
+                        
+                        int bit_position = input_id + 4;  // Input channels start at bit 4
+                        if (connection_state)
+                        {
+                            input_bits |= (1UL << bit_position);
+                        }
+                        dbg_printf("TCP INPUT channel %d (bit %d): connection=%d\n", 
+                                   input_id, input_id, connection_state);
+                    }
+                }
+                mysql_free_result(res);
+            }
+        }
+        
+        // Handle OUTPUT channels (bits 0-3)
+        // Check output table for control=7 AND mapping_protocol=1 (TCP protocol mapping)
+        if (mysql_query(&mysql, "SELECT id FROM output WHERE control=7 AND mapping_protocol=1 AND id BETWEEN 0 AND 3;") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res)
+            {
+                while ((row = mysql_fetch_row(res)))
+                {
+                    int output_id = row[0] ? atoi(row[0]) : -1;
+                    if (output_id >= 0 && output_id < 4)  // Output channels 1-3 map to bits 0-3
+                    {
+                        int bit_position = output_id;  // Output channels start at bit 0
+                        if (connection_state)
+                        {
+                            output_bits |= (1UL << bit_position);
+                        }
+                        dbg_printf("TCP OUTPUT channel %d (bit %d): connection=%d\n", 
+                                   output_id, bit_position, connection_state);
+                    }
+                }
+                mysql_free_result(res);
+            }
+        }
+        
+        // Build new TCP bitmask (input bits | output bits )
+        new_tcp_bitmask = input_bits | output_bits;
+        overall_bitmask = new_tcp_bitmask | current_mqtt_bitmask | current_dds_bitmask | current_opcua_bitmask;
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1",
+                 new_tcp_bitmask, overall_bitmask);
+        
+    }
+    else {
+        overall_bitmask = current_tcp_bitmask | current_mqtt_bitmask | current_dds_bitmask | current_opcua_bitmask;
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE connection_status SET overall_bitmask = %u WHERE id = 1", overall_bitmask);    
+    }
     
     if (mysql_query(&mysql, update_query) != 0)
     {
@@ -440,17 +443,90 @@ bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
         return false;
     }
     
-    dbg_printf("TCP bitmask updated: input bits 0x%02X, output bits 0x%02X, tcp_bitmask=0x%04X\n",
-               (new_tcp_bitmask >> 4) & 0xFF, new_tcp_bitmask & 0xFF, new_tcp_bitmask);
-    dbg_printf("Overall bitmask = TCP(0x%048X) | MQTT(0x%04X) | DDS(0x%04X) = 0x%04X\n",
-               new_tcp_bitmask, current_mqtt_bitmask, current_dds_bitmask, overall_bitmask);
+    // dbg_printf("TCP bitmask updated: input bits 0x%02X, output bits 0x%02X, tcp_bitmask=0x%04X\n",
+    //            (new_tcp_bitmask >> 4) & 0xFF, new_tcp_bitmask & 0xFF, new_tcp_bitmask);
+    // dbg_printf("Overall bitmask = TCP(0x%048X) | MQTT(0x%04X) | DDS(0x%04X) = 0x%04X\n",
+    //            new_tcp_bitmask, current_mqtt_bitmask, current_dds_bitmask, overall_bitmask);
     
     mysql_close(&mysql);
     
-    // Update the static variable only after successful update
-    pre_connection_status = connection_state;
-    
     return true;
+}
+
+/**
+ * @brief Resets the TCP bitmask to zero and recalculates the overall bitmask.
+ *
+ * This function is typically invoked when a mode change occurs that invalidates
+ * the current TCP connection status. It performs the following steps:
+ *   1. Connects to the local MySQL database (smart_db).
+ *   2. Reads the current MQTT, DDS, and OPCUA bitmasks from the
+ *      connection_status table (row id = 1).
+ *   3. Recalculates overall_bitmask as the bitwise OR of the new (zeroed)
+ *      TCP bitmask and the existing MQTT, DDS, and OPCUA bitmasks.
+ *   4. Persists the new tcp_bitmask and overall_bitmask back to the database.
+ *
+ * @note The TCP bitmask is always written as 0 by this function.
+ * @note Uses a hardcoded database connection (localhost/smart_db).
+ *
+ * @return true  if the database update completed successfully.
+ * @return false if the connection, SELECT, or UPDATE failed.
+ */
+void reset_tcp_bitmask_and_recalculate_overall()
+{
+    MYSQL mysql;
+    MYSQL_RES *res = nullptr;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        dbg_printf("Failed to connect to database for TCP bitmask update\n");
+        mysql_close(&mysql);
+        return;
+    }
+
+    // TCP bitmask is being reset to 0
+    const uint32_t new_tcp_bitmask = 0;
+
+    // Read current MQTT, DDS, and OPCUA bitmasks to recalculate overall_bitmask
+    uint32_t current_mqtt_bitmask  = 0;
+    uint32_t current_dds_bitmask   = 0;
+    uint32_t current_opcua_bitmask = 0;
+
+    if (mysql_query(&mysql, "SELECT mqtt_bitmask, dds_bitmask, opcua_bitmask "
+                            "FROM connection_status WHERE id = 1") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            if (row)
+            {
+                if (row[0]) current_mqtt_bitmask  = static_cast<uint32_t>(atoi(row[0]));
+                if (row[1]) current_dds_bitmask   = static_cast<uint32_t>(atoi(row[1]));
+                if (row[2]) current_opcua_bitmask = static_cast<uint32_t>(atoi(row[2]));
+            }
+            mysql_free_result(res);
+        }
+    }
+
+    // Recalculate overall_bitmask as OR of all protocol bitmasks
+    const uint32_t overall_bitmask =
+        new_tcp_bitmask | current_mqtt_bitmask | current_dds_bitmask | current_opcua_bitmask;
+
+    // Update the database with the new tcp_bitmask and overall_bitmask
+    char update_query[512];
+    snprintf(update_query, sizeof(update_query),
+             "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1",
+             new_tcp_bitmask, overall_bitmask);
+
+    if (mysql_query(&mysql, update_query) != 0)
+    {
+        dbg_printf("Failed to update tcp_bitmask: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    mysql_close(&mysql);
 }
 
 /**
@@ -1208,8 +1284,7 @@ void init_app(void)
     }
     recent_input_status.currentvalue = current_input_value;
     mysql_query(&mysql, "UPDATE pairio SET connection = 0;");
-    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0 WHERE id = 1;");
-    // mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
+    reset_tcp_bitmask_and_recalculate_overall();
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -1434,6 +1509,7 @@ void server_2_remote_unit_by_tcp(void)
         if (server_tcp_listen_fd != -1) {
             close(server_tcp_listen_fd);
             server_tcp_listen_fd = -1;
+            reset_tcp_bitmask_and_recalculate_overall();
             dbg_printf("Closed server listen fd\n");
         }
         
@@ -1453,6 +1529,7 @@ void server_2_remote_unit_by_tcp(void)
     if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         dbg_printf("Didn't get message from peer on time\n");
         tcpstate = SM_CLOSE_SOCK;
+        reset_tcp_bitmask_and_recalculate_overall();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -1509,6 +1586,7 @@ void server_2_remote_unit_by_tcp(void)
             checktime = time(NULL);
             tcpstate = SM_LISTEN;
             dbg_printf("SM_BIND\n");
+            reset_tcp_bitmask_and_recalculate_overall();
             break;
         case SM_LISTEN:
             //if (listen(server_tcp_listen_fd, FD_SETSIZE) < -1)  //backlog=8
@@ -1788,6 +1866,7 @@ void server_2_remote_unit_by_ssl(void)
         if (server_ssl_fd != -1) {
             close(server_ssl_fd);
             server_ssl_fd = -1;
+            reset_tcp_bitmask_and_recalculate_overall();
             dbg_printf("Closed server ssl listen fd\n");
         }
         
@@ -1818,6 +1897,7 @@ void server_2_remote_unit_by_ssl(void)
     
     if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
+        reset_tcp_bitmask_and_recalculate_overall();
     }
     
     //dbg_printf("sslstate = %d \n", sslstate);
@@ -1918,6 +1998,7 @@ void server_2_remote_unit_by_ssl(void)
             }
             sslstate = SM_SSL_LISTEN;
             checktime = time(NULL);
+            reset_tcp_bitmask_and_recalculate_overall();
             dbg_printf("SM_SSL_BIND done\n"); 
             break;
          
@@ -2226,6 +2307,7 @@ void client_2_remote_unit_by_tcp(void)
         if (client_tcp_fd != -1) {
             close(client_tcp_fd);
             client_tcp_fd = -1;
+            reset_tcp_bitmask_and_recalculate_overall();
             dbg_printf("Closed global socket fd\n");
         }
         return;        
@@ -2236,6 +2318,7 @@ void client_2_remote_unit_by_tcp(void)
     if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         dbg_printf("Didn't get message from peer on time\n");
         tcpstate = SM_CLOSE_SOCK;
+        reset_tcp_bitmask_and_recalculate_overall();
     }
     dbg_printf("It is here in client_tcp, tcpstate=%d \n", tcpstate);
     switch (tcpstate)
@@ -2281,6 +2364,7 @@ void client_2_remote_unit_by_tcp(void)
             FD_ZERO(&write_fd_set);
             FD_SET(client_tcp_fd, &active_fd_set);
             tcpstate = SM_RECEIVE_SEND_DATA;
+            reset_tcp_bitmask_and_recalculate_overall();
             break;     
        case SM_RECEIVE_SEND_DATA:
             timeout.tv_sec = 1;  //every loop, we need assign timeout again
@@ -2508,6 +2592,7 @@ void client_2_remote_unit_by_ssl(void)
         if (client_ssl_fd != -1) {
             close(client_ssl_fd);
             client_ssl_fd = -1;
+            reset_tcp_bitmask_and_recalculate_overall();
         }
         
         if (ssl != NULL) {
@@ -2531,6 +2616,7 @@ void client_2_remote_unit_by_ssl(void)
     
     if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+        reset_tcp_bitmask_and_recalculate_overall();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -2632,6 +2718,7 @@ void client_2_remote_unit_by_ssl(void)
                 break;
             }
             ssl_tcp_state = SM_CONNECT;
+            reset_tcp_bitmask_and_recalculate_overall();
             //fcntl(client_ssl_fd, F_SETFL, fcntl(client_ssl_fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
             //break;                                
 
@@ -3545,7 +3632,7 @@ void check_update_thread()
         // generate_relay_email();
         alarm_log_email_retain_connection();
         scan_and_update_speeds();
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(800));
     }
 }
 

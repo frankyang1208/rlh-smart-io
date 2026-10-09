@@ -104,7 +104,7 @@ if (isset($_POST['submit'])) {
         // General MQTT: only handle CA if TLS is enabled
         $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? (int)$_POST['mqtt_tls_enable'] : 0;
         if ($mqtt_tls_enable) {
-            $general_ca_path = '/etc/ssl/mqtt/certs/ca.crt';
+            $general_ca_path = '/etc/ssl/mqtt/certs/pub/ca.crt';
             if (!file_exists($general_ca_path) && 
                 (!isset($_FILES['general_ca_cert_file']) || $_FILES['general_ca_cert_file']['error'] === UPLOAD_ERR_NO_FILE)) {
                 $_SESSION['error_message'] = "CA certificate is required when TLS is enabled for General MQTT.";
@@ -115,7 +115,13 @@ if (isset($_POST['submit'])) {
                 }
             }
         }
-    } elseif ($broker_type === 'aws') {
+    }
+    //if ($broker_type === 'general' && $mqtt_tls_enable) {
+    //    if (!file_exists('/etc/ssl/mqtt/certs/pub/ca.crt')) {
+    //        $_SESSION['error_message'] = "CA certificate is required when TLS is enabled for General MQTT.";
+    //        $upload_ok = false;
+    //    }
+    elseif ($broker_type === 'aws') {
         // AWS: require client.crt, client.key, root-CA.crt
         $aws_dir = '/etc/ssl/mqtt/certs/aws/';
         $required_files = [
@@ -138,7 +144,7 @@ if (isset($_POST['submit'])) {
         }
     } elseif ($broker_type === 'azure_iot') {
         // Azure IoT Hub: uses the same CA certificate as general (TLS always on)
-        $general_ca_path = '/etc/ssl/mqtt/certs/ca.crt';
+        $general_ca_path = '/etc/ssl/mqtt/certs/azure/ca.crt';
         if (!file_exists($general_ca_path) && 
             (!isset($_FILES['general_ca_cert_file']) || $_FILES['general_ca_cert_file']['error'] === UPLOAD_ERR_NO_FILE)) {
             $_SESSION['error_message'] = "CA certificate is required for Azure IoT Hub (TLS).";
@@ -247,51 +253,6 @@ if (isset($_POST['submit'])) {
 
     $success = mysqli_query($con, $sql);
     $affected = mysqli_affected_rows($con);
-
-    // If no row was updated (table is empty), insert a new row
-    // if ($affected == 0) {
-    //     $insert_sql = "INSERT INTO mqtt_pub_conf (
-    //         enable, broker_type, broker, port, client_id, login, username, password,
-    //         tls, qos, topic, aws_endpoint, aws_region, aws_thing_name,
-    //         aws_client_cert, aws_private_key, aws_ca_cert,
-    //         azure_iot_hostname, azure_device_id, azure_sas_token,
-    //         azure_eventgrid_namespace, azure_eventgrid_client_id,
-    //         azure_eventgrid_client_cert, azure_eventgrid_private_key,
-    //         azure_eventgrid_ca_cert
-    //     ) VALUES (
-    //         $enable,
-    //         " . quote_or_null($broker_type) . ",
-    //         " . quote_or_null($broker) . ",
-    //         $mqtt_pub_port,
-    //         " . quote_or_null($client) . ",
-    //         $login,
-    //         " . quote_or_null($login_username) . ",
-    //         " . quote_or_null($login_password) . ",
-    //         $mqtt_tls_enable,
-    //         $qos_level,
-    //         " . quote_or_null($mqtt_topic) . ",
-    //         " . quote_or_null($aws_endpoint) . ",
-    //         " . quote_or_null($aws_region) . ",
-    //         " . quote_or_null($aws_thing_name) . ",
-    //         " . quote_or_null($aws_client_cert) . ",
-    //         " . quote_or_null($aws_private_key) . ",
-    //         " . quote_or_null($aws_ca_cert) . ",
-    //         " . quote_or_null($azure_iot_hostname) . ",
-    //         " . quote_or_null($azure_device_id) . ",
-    //         " . quote_or_null($azure_sas_token) . ",
-    //         " . quote_or_null($azure_eventgrid_namespace) . ",
-    //         " . quote_or_null($azure_eventgrid_client_id) . ",
-    //         " . quote_or_null($azure_eventgrid_client_cert) . ",
-    //         " . quote_or_null($azure_eventgrid_private_key) . ",
-    //         " . quote_or_null($azure_eventgrid_ca_cert) . "
-    //     )";
-    //     $success = mysqli_query($con, $insert_sql);
-    //     if (!$success) {
-    //         $_SESSION['error_message'] = "Insert failed: " . mysqli_error($con);
-    //     }
-    // } elseif (!$success) {
-    //     $_SESSION['error_message'] = "Update failed: " . mysqli_error($con);
-    // }
 
     // If success, update the 'updated' table
     if ($success) {

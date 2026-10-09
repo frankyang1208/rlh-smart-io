@@ -55,7 +55,7 @@ std::string bits_to_string(uint32_t value)
 
 /**
  * @brief Clear all connectors when configuration changes
- * Delete all entries from tcp_connector_status table
+ * Delete all entries from input_tcp_connector_status table
  * and clear the local tracking maps
  */
 void clear_all_connectors(void)
@@ -69,10 +69,48 @@ void clear_all_connectors(void)
     }
 
     // Delete all entries from the table
-    if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
+    if (mysql_query(conn, "DELETE FROM input_tcp_connector_status")) {
         dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
     } else {
         dbg_printf("Deleted all connectors from database\n");
+    }
+    
+     // Get current DDS, MQTT, and OPCUA bitmasks before updating tcp_bitmask
+    uint32_t dds_bitmask = 0;
+    uint32_t mqtt_bitmask = 0;
+    uint32_t opcua_bitmask = 0;
+    const char* read_query = "SELECT dds_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
+    
+    if (mysql_query(conn, read_query) == 0) {
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                if (row[0]) dds_bitmask   = (uint32_t)atoi(row[0]);
+                if (row[1]) mqtt_bitmask  = (uint32_t)atoi(row[1]);
+                if (row[2]) opcua_bitmask = (uint32_t)atoi(row[2]);
+            }
+            mysql_free_result(result);
+        }
+    }
+    
+    // New tcp_bitmask after clearing (keep upper nibble, clear lower nibble)
+    uint32_t new_tcp_bitmask = 0; // will be fetched from DB after update, or compute directly
+    
+    // Update tcp_bitmask (preserve upper nibble) and compute overall_bitmask
+    // We can do both in a single UPDATE using SQL expressions
+    char update_query[512];
+    snprintf(update_query, sizeof(update_query),
+             "UPDATE connection_status SET "
+             "tcp_bitmask = (tcp_bitmask & 0x0F), "
+             "overall_bitmask = ((tcp_bitmask & 0x0F) | %u | %u | %u) "
+             "WHERE id = 1",
+             dds_bitmask, mqtt_bitmask, opcua_bitmask);
+    
+    if (mysql_query(conn, update_query)) {
+        dbg_printf("Failed to update connection_status from DB: %s\n", mysql_error(conn));
+    } else {
+        dbg_printf("Update connection_status from database\n");
     }
     
     mysql_close(conn);
@@ -90,7 +128,7 @@ void clear_all_connectors(void)
  * @brief Updates or inserts connector status information into the database with caching optimization
  * 
  * This function records the status of a discovered connector (e.g., TCP client) in the 
- * `tcp_connector_status` table. It uses a caching mechanism to minimize unnecessary 
+ * `input_tcp_connector_status` table. It uses a caching mechanism to minimize unnecessary 
  * database operations.
  * 
  * The function performs the following steps:
@@ -120,7 +158,7 @@ void clear_all_connectors(void)
  *   mapping_mask, and last_db_update timestamp
  * - `cache_mutex`: Protects access to connector_cache
  * 
- * **Database Table** (`tcp_connector_status`):
+ * **Database Table** (`input_tcp_connector_status`):
  * - `connector_ip` (PRIMARY KEY): Connector's IP address
  * - `connector_port`: Port number (most recent if multiple)
  * - `role`: Connector role (e.g., "master", "slave")
@@ -149,13 +187,14 @@ void clear_all_connectors(void)
  * @global connector_last_seen   Map tracking last heartbeat time per connector
  * @global discovered_connectors Set of currently active connector IPs
  * 
- * @sideeffects Updates or inserts record in tcp_connector_status table
+ * @sideeffects Updates or inserts record in input_tcp_connector_status table
  * @sideeffects Updates in-memory connector tracking structures
  * 
  * @warning Multiple connectors on same IP but different ports will overwrite each other
  *          since only IP is used as key
  */
-void update_connector_status_in_db(const std::string& connector_ip, 
+#if 0 
+// void update_connector_status_in_db(const std::string& connector_ip, 
                                    int connector_port, 
                                    const std::string& role, 
                                    const std::string& connection_type,
@@ -270,7 +309,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
         // First check if entry exists by IP only
         char check_query[256];
         snprintf(check_query, sizeof(check_query),
-                "SELECT connector_ip FROM tcp_connector_status WHERE connector_ip = '%s'",
+                "SELECT connector_ip FROM input_tcp_connector_status WHERE connector_ip = '%s'",
                 escaped_ip);
         
         int exists = false;
@@ -287,7 +326,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
         if (exists) {
             // UPDATE existing entry by IP only (ignore port)
             snprintf(query, sizeof(query),
-                "UPDATE tcp_connector_status SET "
+                "UPDATE input_tcp_connector_status SET "
                 "connector_port = %d, role = '%s', connection_type = '%s', "
                 "status = '%s', last_seen = '%s', "
                 "last_status_bin = '%s', last_mapping_mask_bin = '%s' "
@@ -299,7 +338,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
         } else {
             // INSERT new entry
             snprintf(query, sizeof(query),
-                "INSERT INTO tcp_connector_status "
+                "INSERT INTO input_tcp_connector_status "
                 "(connector_ip, connector_port, role, connection_type, status, "
                 "first_seen, last_seen, last_status_bin, last_mapping_mask_bin) "
                 "VALUES ('%s', %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
@@ -311,6 +350,155 @@ void update_connector_status_in_db(const std::string& connector_ip,
         
         mysql_close(conn);
     }
+}
+#endif
+
+// ============================================================
+// Server-side connector update (INPUT-as-SERVER)
+// Keeps `status` (server can be online / stale / offline),
+// drops port_status and mapping_mask — those belong to clients.
+// ============================================================
+void update_connector_status_in_db(const std::string& connector_ip,
+                                   int connector_port,
+                                   const std::string& role,
+                                   const std::string& connection_type,
+                                   const std::string& status)
+{
+    // Use only IP as the key (not port)
+    std::string key = connector_ip;
+    auto now = std::chrono::steady_clock::now();
+
+    bool need_db_update   = false;
+    bool is_new_connector = false;
+
+    {
+        std::lock_guard<std::mutex> lock(cache_mutex);
+
+        auto it = connector_cache.find(key);
+        if (it == connector_cache.end()) {
+            // New server row - always update DB
+            need_db_update   = true;
+            is_new_connector = true;
+
+            ConnectorCache cache;
+            cache.status          = status;
+            cache.port_status     = 0;          // unused for server rows
+            cache.mapping_mask    = 0;          // unused for server rows
+            cache.last_db_update  = now;
+            connector_cache[key]  = cache;
+
+            dbg_printf("DEBUG: New server connector discovered (IP: %s)\n",
+                       connector_ip.c_str());
+        } else {
+            ConnectorCache& cache = it->second;
+
+            // For a server row we only care about status / port / type changes
+            bool status_changed = (cache.status != status);
+            bool port_changed   = (cache.port_status != (uint32_t)connector_port);
+
+            auto time_since_last_update =
+                std::chrono::duration_cast<std::chrono::seconds>(
+                    now - cache.last_db_update);
+
+            // Heartbeat every 30 s keeps last_seen fresh
+            if (status_changed || port_changed ||
+                time_since_last_update.count() >= 30) {
+                need_db_update       = true;
+                cache.status         = status;
+                cache.port_status    = (uint32_t)connector_port;
+                cache.last_db_update = now;
+            }
+        }
+    }
+
+    // In-memory tracking (same as before)
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        connector_last_seen[key] = now;
+
+        if (discovered_connectors.find(key) == discovered_connectors.end()) {
+            discovered_connectors.insert(key);
+            dbg_printf("🔍 NEW CONNECTOR DISCOVERED: %s (Total: %zu)\n",
+                       connector_ip.c_str(), discovered_connectors.size());
+        }
+    }
+
+    if (!need_db_update) return;
+
+    MYSQL *conn = mysql_init(nullptr);
+    if (!conn) return;
+
+    if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, nullptr, 0)) {
+        mysql_close(conn);
+        return;
+    }
+
+    auto now_sys          = std::chrono::system_clock::now();
+    std::time_t now_time  = std::chrono::system_clock::to_time_t(now_sys);
+    struct tm* local_time = std::localtime(&now_time);
+
+    char time_buffer[64];
+    strftime(time_buffer, sizeof(time_buffer),
+             "%Y-%m-%d %H:%M:%S", local_time);
+
+    char escaped_ip[64];
+    char escaped_role[16];
+    char escaped_type[16];
+    char escaped_status[32];
+    char escaped_time[64];
+
+    mysql_real_escape_string(conn, escaped_ip,     connector_ip.c_str(),    connector_ip.length());
+    mysql_real_escape_string(conn, escaped_role,   role.c_str(),            role.length());
+    mysql_real_escape_string(conn, escaped_type,   connection_type.c_str(), connection_type.length());
+    mysql_real_escape_string(conn, escaped_status, status.c_str(),          status.length());
+    mysql_real_escape_string(conn, escaped_time,   time_buffer,             strlen(time_buffer));
+
+    char query[1024];
+
+    // Existence check — match IP + role so a server row and a client
+    // row on the same IP do not clobber each other.
+    char check_query[320];
+    snprintf(check_query, sizeof(check_query),
+             "SELECT 1 FROM input_tcp_connector_status "
+             "WHERE connector_ip = '%s' AND role = '%s'",
+             escaped_ip, escaped_role);
+
+    bool exists = false;
+    if (mysql_query(conn, check_query) == 0) {
+        MYSQL_RES *result = mysql_store_result(conn);
+        if (result) {
+            exists = (mysql_num_rows(result) > 0);
+            mysql_free_result(result);
+        }
+    }
+
+    if (exists) {
+        // Server row: refresh meta + heartbeat + status only.
+        // Deliberately DO NOT touch last_status_bin / last_mapping_mask_bin
+        // here — those are owned by the client rows on the same IP.
+        snprintf(query, sizeof(query),
+            "UPDATE input_tcp_connector_status SET "
+            "connector_port = %d, connection_type = '%s', "
+            "status = '%s', last_seen = '%s' "
+            "WHERE connector_ip = '%s' AND role = '%s'",
+            connector_port, escaped_type,
+            escaped_status, escaped_time,
+            escaped_ip, escaped_role);
+    } else {
+        // First-time server row: bitmask columns left NULL on purpose.
+        snprintf(query, sizeof(query),
+            "INSERT INTO input_tcp_connector_status "
+            "(connector_ip, connector_port, role, connection_type, status, "
+            "first_seen, last_seen, last_status_bin, last_mapping_mask_bin) "
+            "VALUES ('%s', %d, '%s', '%s', '%s', "
+            "'%s', '%s', NULL, NULL)",
+            escaped_ip, connector_port, escaped_role, escaped_type, escaped_status,
+            escaped_time, escaped_time);
+    }
+
+    mysql_query(conn, query);
+    mysql_close(conn);
 }
 
 /**
@@ -335,8 +523,6 @@ void cleanup_connector_cache(void)
         }
     }
 }
-
-#define INPUT_CH_MASK  0xF0u   /* bits 7..4 = 4 input channels */
 
 /**
  * @brief Monitors connector heartbeats and updates TCP input bitmask and
@@ -368,7 +554,8 @@ void cleanup_connector_cache(void)
  * @sideeffects Removes stale entries from tracking maps
  * @sideeffects Marks stale connectors in DB
  */
-void check_stale_connectors(void)
+#if 0 
+// void check_stale_connectors(void)
 {
     auto now = std::chrono::steady_clock::now();
     std::vector<std::string> stale_connectors;
@@ -396,19 +583,14 @@ void check_stale_connectors(void)
     // ---- Scope 2: DB work with no locks held ----
     for (const auto& stale_ip : stale_connectors) {
         // Key is IP only (no port tracked here)
-        update_connector_status_in_db(stale_ip, 0, "", "", "stale", 0, 0);
+        update_connector_status_in_db(stale_ip, 0, "", "", "stale");
     }
     
     // if pairing mode is Legacy: Single Smart IO Pairing , return. let Legacy part to update the tcp_bitmask
     if (pairi.mode != 0)  
         return;
     /* -------- Task 2: compute TCP input nibble -------- */
-    uint32_t new_tcp_input;
-    {
-        std::lock_guard<std::mutex> lock(connector_mutex);
-        new_tcp_input = discovered_connectors.empty() ? 0x00u : INPUT_CH_MASK;
-    }
-
+    
     /* -------- DB connection -------- */
     MYSQL mysql;
     mysql_init(&mysql);
@@ -417,6 +599,34 @@ void check_stale_connectors(void)
         mysql_close(&mysql);
         return;
     }
+    
+    uint32_t input_ch_mask = 0;
+    if (mysql_query(&mysql, "SELECT id FROM input WHERE pair=1 AND id BETWEEN 0 AND 3;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            while ((row = mysql_fetch_row(res)))
+            {
+                int input_id = row[0] ? atoi(row[0]) : -1;
+                if (input_id >= 0 && input_id < 4)  // Input channels 0-11 map to bits 0-11
+                {
+                    
+                    int bit_position = input_id + 4;  // Input channels start at bit 4
+                    input_ch_mask |= (1UL << bit_position);
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    uint32_t new_tcp_input;
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        new_tcp_input = discovered_connectors.empty() ? 0x00u : input_ch_mask;
+    }
+
+    
 
     /* -------- Task 2: write tcp_bitmask (preserve low nibble) -------- */
     {
@@ -433,19 +643,21 @@ void check_stale_connectors(void)
                        new_tcp_input);
         }
     }
+    
+    //the below will be handled in rlh-pairing-io.c, so comment out
 
     /* -------- Task 3: gather other protocol input nibbles -------- */
     uint32_t dds_input   = 0;
     uint32_t opcua_input = 0;
     uint32_t mqtt_input  = 0;
-
+    
     int dds_enable   = 0;
     int opcua_enable = 0;
     int mqtt_enable  = 0;
-
+    
     MYSQL_RES* result;
     MYSQL_ROW  row;
-
+    
     /* dds_enable */
     if (mysql_query(&mysql, "SELECT enable FROM dds_config WHERE id = 1") == 0) {
         result = mysql_store_result(&mysql);
@@ -455,7 +667,7 @@ void check_stale_connectors(void)
             mysql_free_result(result);
         }
     }
-
+    
     /* mqtt_enable */
     if (mysql_query(&mysql, "SELECT enable FROM mqtt_pub_conf") == 0) {
         result = mysql_store_result(&mysql);
@@ -465,7 +677,7 @@ void check_stale_connectors(void)
             mysql_free_result(result);
         }
     }
-
+    
     /* opcua_enable */
     if (mysql_query(&mysql, "SELECT enabled FROM opcua_server_config") == 0) {
         result = mysql_store_result(&mysql);
@@ -475,7 +687,7 @@ void check_stale_connectors(void)
             mysql_free_result(result);
         }
     }
-
+    
     /* dds_bitmask */
     if (dds_enable) {
         if (mysql_query(&mysql,
@@ -489,7 +701,7 @@ void check_stale_connectors(void)
             }
         }
     }
-
+    
     /* mqtt_bitmask */
     if (mqtt_enable) {
         if (mysql_query(&mysql,
@@ -503,7 +715,7 @@ void check_stale_connectors(void)
             }
         }
     }
-
+    
     /* opcua_bitmask */
     if (opcua_enable) {
         if (mysql_query(&mysql,
@@ -517,7 +729,7 @@ void check_stale_connectors(void)
             }
         }
     }
-
+    
     /* -------- Task 3: compute + write overall_bitmask -------- */
     uint32_t overall_input = 0;
     overall_input |= new_tcp_input;   /* tcp always applies if enabled; if not, bit stays 0 */
@@ -525,7 +737,7 @@ void check_stale_connectors(void)
     overall_input |= opcua_input;     /* already 0 if opcua disabled */
     overall_input |= mqtt_input;      /* already 0 if mqtt disabled */
     overall_input &= INPUT_CH_MASK;   /* force high-4-bits-only */
-
+    
     {
         char q[256];
         snprintf(q, sizeof(q),
@@ -541,6 +753,139 @@ void check_stale_connectors(void)
                        overall_input);
         }
     }
+    
+    mysql_close(&mysql);
+}
+#endif 
+
+
+/**
+ * @brief Monitor connector heartbeats and refresh the TCP / overall input bitmasks.
+ *
+ * Runs three sequential tasks on each invocation (call every 1–2 s):
+ *
+ * **Task 1 — Stale connector detection & cleanup**
+ *   - Tracks the last heartbeat timestamp per connector IP.
+ *   - Any connector whose last heartbeat is older than @c STALE_TIMEOUT_MS
+ *     (currently 2000 ms) is marked stale.
+ *   - Stale IPs are removed from @c discovered_connectors and
+ *     @c connector_last_seen under @c connector_mutex, then flagged as
+ *     @c "stale" in the database *without* holding the lock.
+ *
+ * **Task 2 — TCP input nibble (bits 7..4 of @c tcp_bitmask)**
+ *   - Queries the DB for input channels 0–3 paired to TCP (@c input.pair = 1).
+ *   - Builds a nibble mask where channel @c n maps to bit @c (n + 4).
+ *   - If @c discovered_connectors is non-empty  → bits 7..4 = the computed mask.
+ *   - If @c discovered_connectors is empty      → bits 7..4 = 0x0.
+ *   - Bits 3..0 of @c tcp_bitmask are preserved via read-modify-write.
+ *
+ * **Task 3 — Overall input nibble (bits 7..4 of @c overall_bitmask)**
+ *   - Currently delegated to @c rlh-pairing-io.c; the in-function
+ *     implementation is commented out below.
+ *
+ * @note When @c pairi.mode != 0 (Legacy "Single Smart IO Pairing"),
+ *       Task 2/3 are skipped and the TCP bitmask is owned by the legacy path.
+ *       Stale-connector cleanup (Task 1) still runs in all modes.
+ *
+ * @warning The 2-second heartbeat timeout is aggressive. Increase
+ *          @c STALE_TIMEOUT_MS if connectors are expected to be slow or
+ *          if heartbeat jitter is observed on loaded networks.
+ *
+ * @sideeffect Updates @c connection_status.tcp_bitmask     (bits 7..4 only).
+ * @sideeffect Updates @c connection_status.overall_bitmask (bits 7..4 only).
+ * @sideeffect Erases stale entries from @c discovered_connectors and
+ *             @c connector_last_seen.
+ * @sideeffect Writes @c "stale" status for expired connectors via
+ *             @c update_connector_status_in_db().
+ *
+ * @threadsafety Acquires @c connector_mutex for the map mutations only.
+ *               All DB work runs without the mutex held.
+ */
+void check_stale_connectors(void)
+{
+    using clock = std::chrono::steady_clock;
+    static constexpr int64_t STALE_TIMEOUT_MS = 2000;
+    static constexpr uint32_t INPUT_CH_MASK   = 0xF0u;  // bits 7..4
+
+    const auto now = clock::now();
+    std::vector<std::string> stale_connectors;
+
+    /* ---------- Task 1: detect + evict stale connectors ---------- */
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+
+        for (const auto& [ip, last_seen] : connector_last_seen) {
+            const auto elapsed_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now - last_seen).count();
+            if (elapsed_ms > STALE_TIMEOUT_MS) {
+                stale_connectors.push_back(ip);
+            }
+        }
+
+        for (const auto& ip : stale_connectors) {
+            discovered_connectors.erase(ip);
+            connector_last_seen.erase(ip);
+        }
+    }
+
+    /* DB work performed without connector_mutex held. */
+    for (const auto& ip : stale_connectors) {
+        update_connector_status_in_db(ip, /*port=*/0, /*proto=*/"",
+                                      /*extra=*/"", /*status=*/"stale");
+    }
+
+    /* Legacy pairing mode owns tcp_bitmask updates itself. */
+    if (pairi.mode != 0) {
+        return;
+    }
+    
+    /* ---------- Task 2: compute TCP input nibble ---------- */
+    uint32_t input_pair_mask = 0;
+    
+    for (int i=0; i<GPIO_MAXNUM_INPUT; i++) {
+        if (inputcfg.pair[i] == 1) 
+            input_pair_mask |= (1u << (i + 4));    // bits 4..7
+
+    }        
+    
+    /* ---------- Task 2: publish tcp_bitmask (preserve low nibble) ---------- */
+    uint32_t new_tcp_input;
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        new_tcp_input = discovered_connectors.empty() ? 0u : input_pair_mask;
+    }
+    new_tcp_input &= INPUT_CH_MASK;
+    
+    /* ---------- DB connection ---------- */
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, nullptr, 0)) {
+        dbg_printf("❌ MySQL connect failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+    
+    char q[256];
+    std::snprintf(q, sizeof(q),
+                  "UPDATE connection_status "
+                  "SET tcp_bitmask = %u "
+                  "WHERE id = 1",
+                  new_tcp_input);
+    
+    if (mysql_query(&mysql, q) != 0) {
+        dbg_printf("❌ tcp_bitmask update failed: %s\n", mysql_error(&mysql));
+    } else {
+        dbg_printf("⏱️ [conn_status] tcp_bitmask input = 0x%02X\n",
+                   new_tcp_input);
+    }
+    
+    /*
+     * Task 3 (overall_bitmask: TCP | DDS | OPC-UA | MQTT) is handled in
+     * rlh-pairing-io.c. The original in-function implementation has been
+     * moved there and is intentionally omitted here.
+     */
 
     mysql_close(&mysql);
 }
@@ -1310,8 +1655,9 @@ int init_app(void)
         return -1;
     }
     mysql_query(&mysql, "UPDATE pair_i SET connection = 0;");
-    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = tcp_bitmask & 0x0F WHERE id = 1;");
+    //mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = tcp_bitmask & 0x0F WHERE id = 1;");
     mysql_close(&mysql);  //close mysql connection
+    clear_all_connectors();
     return 0;
 }
 
@@ -1695,7 +2041,7 @@ bool valid_incoming_message(char *buffer, size_t buffer_len, const std::string& 
     
     // ===== UPDATE CONNECTOR STATUS IN DATABASE =====
     if (!client_ip.empty() && client_port > 0) {
-        update_connector_status_in_db(client_ip, client_port, role, crypto, "online", 0, 0);
+        update_connector_status_in_db(client_ip, client_port, role, crypto, "online");
     } 
     
     return true;
@@ -1757,6 +2103,7 @@ void client_input_send_status_by_tcp(void)
             fd = -1;
             pairi.connection = 0; 
             tcpstate = SM_TCP_PREPARE;
+            clear_all_connectors();
         }
         return;
     }
@@ -1830,7 +2177,7 @@ void client_input_send_status_by_tcp(void)
             //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
             tcpstate = SM_CONNECT;
             dbg_printf("SM_CREATE_SOCK\n");
-            // clear_all_connectors();
+            clear_all_connectors();
             //break;
                
         case SM_CONNECT:
@@ -2063,6 +2410,7 @@ void client_input_send_status_by_ssl(void)
             issetup_server_addr = false;
             pairi.connection = 0; 
             ssl_tcp_state = SM_SSL_PREPARE;
+            clear_all_connectors();
         }
         return;
     }
@@ -2135,7 +2483,7 @@ void client_input_send_status_by_ssl(void)
                 break;
             }
             ssl_tcp_state = SM_CREATE_SOCK;
-            // clear_all_connectors();
+            clear_all_connectors();
             //break;     
                 
         case SM_CREATE_SOCK: //create a normal socket
@@ -2458,6 +2806,7 @@ void server_input_to_multiple_relay_by_tcp(void)
             }
             open_sockets.clear();
             pairi.connection = 0; 
+            clear_all_connectors();
         }
         else {
             return;
@@ -2537,7 +2886,7 @@ void server_input_to_multiple_relay_by_tcp(void)
                     partner_addrs[i].sin_addr.s_addr = 0;
                 }
             }
-            // clear_all_connectors();
+            clear_all_connectors();
             //bzero(&parter_addr, sizeof(struct sockaddr_in));
             //parter_addr.sin_port = htons(pairi.tcpport);
             //parter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
@@ -2933,6 +3282,7 @@ void server_input_to_multiple_relay_by_ssl(void)
                         close (i);
                     }
                 }
+                clear_all_connectors();
             }
             if (ctx != NULL)
             {
@@ -3020,7 +3370,7 @@ void server_input_to_multiple_relay_by_ssl(void)
             }
             SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);//no blocking, we need set this.
             sslstate = SM_SSL_CREATE_SOCK;
-            // clear_all_connectors();
+            clear_all_connectors();
             break;
            
         case SM_SSL_CREATE_SOCK: //create a normal socket

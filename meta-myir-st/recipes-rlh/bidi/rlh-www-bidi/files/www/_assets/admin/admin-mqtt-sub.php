@@ -90,7 +90,7 @@ if (isset($_POST['submit'])) {
     if ($broker_type === 'general') {
         $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? (int)$_POST['mqtt_tls_enable'] : 0;
         if ($mqtt_tls_enable) {
-            $general_ca_path = '/etc/ssl/mqtt/certs/ca.crt';
+            $general_ca_path = '/etc/ssl/mqtt/certs/pub/ca.crt';
             if (!file_exists($general_ca_path) && 
                 (!isset($_FILES['general_ca_cert_file']) || $_FILES['general_ca_cert_file']['error'] === UPLOAD_ERR_NO_FILE)) {
                 $_SESSION['error_message'] = "CA certificate is required when TLS is enabled for General MQTT.";
@@ -174,7 +174,7 @@ if (isset($_POST['submit'])) {
     }
 
     $stmt->bind_param(
-        "issiisssiisssssss",
+        "issisissiisssssss",
         $enable,
         $broker_type,
         $broker,

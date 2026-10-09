@@ -38,7 +38,7 @@ std::string bits_to_string(uint32_t value)
 
 /**
  * @brief Clear all connectors when configuration changes
- * Delete all entries from tcp_connector_status table
+ * Delete all entries from output_tcp_connector_status table
  * and clear the local tracking maps
  */
 void clear_all_connectors(void)
@@ -52,10 +52,48 @@ void clear_all_connectors(void)
     }
 
     // Delete all entries from the table
-    if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
+    if (mysql_query(conn, "DELETE FROM output_tcp_connector_status")) {
         //dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
     } else {
         //dbg_printf("Deleted all connectors from database\n");
+    }
+    
+    // Get current DDS, MQTT, and OPCUA bitmasks before updating tcp_bitmask
+    uint32_t dds_bitmask = 0;
+    uint32_t mqtt_bitmask = 0;
+    uint32_t opcua_bitmask = 0;
+    const char* read_query = "SELECT dds_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
+    
+    if (mysql_query(conn, read_query) == 0) {
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                if (row[0]) dds_bitmask   = (uint32_t)atoi(row[0]);
+                if (row[1]) mqtt_bitmask  = (uint32_t)atoi(row[1]);
+                if (row[2]) opcua_bitmask = (uint32_t)atoi(row[2]);
+            }
+            mysql_free_result(result);
+        }
+    }
+    
+    // New tcp_bitmask after clearing (keep upper nibble, clear lower nibble)
+    uint32_t new_tcp_bitmask = 0; // will be fetched from DB after update, or compute directly
+    
+    // Update tcp_bitmask (preserve upper nibble) and compute overall_bitmask
+    // We can do both in a single UPDATE using SQL expressions
+    char update_query[512];
+    snprintf(update_query, sizeof(update_query),
+             "UPDATE connection_status SET "
+             "tcp_bitmask = (tcp_bitmask & 0xF0), "
+             "overall_bitmask = ((tcp_bitmask & 0xF0) | %u | %u | %u) "
+             "WHERE id = 1",
+             dds_bitmask, mqtt_bitmask, opcua_bitmask);
+    
+    if (mysql_query(conn, update_query)) {
+        dbg_printf("Failed to update connection_status from DB: %s\n", mysql_error(conn));
+    } else {
+        dbg_printf("Update connection_status from database\n");
     }
     
     mysql_close(conn);
@@ -73,7 +111,7 @@ void clear_all_connectors(void)
  * @brief Updates or inserts connector status information into the database with caching optimization
  * 
  * This function records the status of a discovered connector (e.g., TCP client) in the 
- * `tcp_connector_status` table. It uses a caching mechanism to minimize unnecessary 
+ * `output_tcp_connector_status` table. It uses a caching mechanism to minimize unnecessary 
  * database operations.
  * 
  * The function performs the following steps:
@@ -103,7 +141,7 @@ void clear_all_connectors(void)
  *   mapping_mask, and last_db_update timestamp
  * - `cache_mutex`: Protects access to connector_cache
  * 
- * **Database Table** (`tcp_connector_status`):
+ * **Database Table** (`output_tcp_connector_status`):
  * - `connector_ip` (PRIMARY KEY): Connector's IP address
  * - `connector_port`: Port number (most recent if multiple)
  * - `role`: Connector role (e.g., "master", "slave")
@@ -132,7 +170,7 @@ void clear_all_connectors(void)
  * @global connector_last_seen   Map tracking last heartbeat time per connector
  * @global discovered_connectors Set of currently active connector IPs
  * 
- * @sideeffects Updates or inserts record in tcp_connector_status table
+ * @sideeffects Updates or inserts record in output_tcp_connector_status table
  * @sideeffects Updates in-memory connector tracking structures
  * 
  * @warning Multiple connectors on same IP but different ports will overwrite each other
@@ -250,7 +288,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
         
         char check_query[256];
         snprintf(check_query, sizeof(check_query),
-                "SELECT connector_ip FROM tcp_connector_status WHERE connector_ip = '%s'",
+                "SELECT connector_ip FROM output_tcp_connector_status WHERE connector_ip = '%s'",
                 escaped_ip);
         
         int exists = 0;
@@ -282,7 +320,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
         
         if (exists) {
             snprintf(query, sizeof(query),
-                "UPDATE tcp_connector_status SET "
+                "UPDATE output_tcp_connector_status SET "
                 "connector_port = %d, role = '%s', connection_type = '%s', "
                 "status = '%s', last_seen = '%s', "
                 "last_status_bin = '%s', last_mapping_mask_bin = '%s' "
@@ -292,7 +330,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
                 escaped_ip);
         } else {
             snprintf(query, sizeof(query),
-                "INSERT INTO tcp_connector_status "
+                "INSERT INTO output_tcp_connector_status "
                 "(connector_ip, connector_port, role, connection_type, status, "
                 " first_seen, last_seen, last_status_bin, last_mapping_mask_bin) "
                 "VALUES ('%s', %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
@@ -364,6 +402,7 @@ void cleanup_connector_cache(void)
  * @sideeffects May update connection_status table in database
  * @sideeffects Removes stale entries from discovered_connectors and connector_last_seen
  */
+#if 0
 #define OUTPUT_CH_MASK  0x0Fu   /* bits 3..0 = 4 output channels */ 
 void check_stale_connectors(void)
 {
@@ -548,8 +587,198 @@ void check_stale_connectors(void)
         }
     } 
 }
+#endif
 
+/**
+ * @brief Detect stale connectors, then refresh the low nibble of
+ *        @c connection_status.tcp_bitmask to reflect which TCP-mapped
+ *        outputs are currently active.
+ *
+ * Runs two independent tasks on each invocation. Call periodically
+ * (every 1 s is typical).
+ *
+ * **Task 1 — Stale connector detection & cleanup**
+ *   - Iterates @c connector_last_seen and flags any connector whose last
+ *     heartbeat is older than @c STALE_TIMEOUT_MS (currently 2000 ms).
+ *   - Stale IPs are erased from both @c discovered_connectors and
+ *     @c connector_last_seen under @c connector_mutex, in a single
+ *     critical section.
+ *   - Each stale IP is then written to the database as @c "stale" via
+ *     @c update_connector_status_in_db(), with the mutex released.
+ *
+ * **Task 2 — TCP output low nibble (bits 3..0 of @c tcp_bitmask)**
+ *   - For each GPIO output channel @c i mapped via TCP/TLS
+ *     (@c control[i] == METHOD_MAPPING &&
+ *      @c mapping_protocol[i] == METHOD_MAPPING_TCP), decide whether the
+ *     channel should be reported active:
+ *       - Wildcard mapping (empty string or @c "0.0.0.0"):
+ *         active iff any connector is present.
+ *       - Specific-IP mapping:
+ *         active iff that IP is present in @c connector_last_seen.
+ *   - Channel @c i sets bit @c i (0..3) of the mask.
+ *   - The desired low nibble is published to @c connection_status using a
+ *     read-modify-write:
+ *         @c "UPDATE ... SET tcp_bitmask = (tcp_bitmask & 0xF0) | <new>"
+ *     so bits 7..4 are preserved and bits 3..0 are fully replaced
+ *     (set *and* cleared).
+ *   - The UPDATE is skipped when the computed value already matches the
+ *     DB.
+ *
+ * @note Task 2 is skipped entirely when @c pairo.mode != 0; in that mode
+ *       the low nibble is owned by the legacy pairing path. Task 1 always
+ *       runs, regardless of pairing mode.
+ *
+ * @warning The 2000 ms heartbeat timeout is aggressive. Increase
+ *          @c STALE_TIMEOUT_MS if connectors are expected to be slow or if
+ *          heartbeat jitter is observed on loaded networks.
+ *
+ * @sideeffect Erases stale entries from @c discovered_connectors and
+ *             @c connector_last_seen.
+ * @sideeffect Writes @c "stale" status for expired connectors via
+ *             @c update_connector_status_in_db().
+ * @sideeffect Updates @c connection_status.tcp_bitmask bits 3..0 only.
+ *
+ * @threadsafety Acquires @c connector_mutex in two short critical
+ *               sections: (1) stale detection + eviction, and (2) the
+ *               Task 2 mapping loop. All DB work runs with the mutex
+ *               released. At the 1 Hz call cadence the Task 2 section
+ *               holds the mutex for only a few microseconds, so the
+ *               heartbeat path never meaningfully contends.
+ *
+ * @see update_connector_status_in_db
+ */
+void check_stale_connectors(void)
+{
+    static constexpr int64_t  STALE_TIMEOUT_MS = 2000;
+    static constexpr uint32_t OUTPUT_CH_MASK   = 0x0Fu;  // bits 3..0 (4 outputs)
 
+    /* ===================== Task 1: stale cleanup ===================== */
+
+    const auto now = std::chrono::steady_clock::now();
+    std::vector<std::string> stale_connectors;
+
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+
+        for (const auto& [ip, last_seen] : connector_last_seen) {
+            const auto elapsed_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now - last_seen).count();
+            if (elapsed_ms > STALE_TIMEOUT_MS) {
+                stale_connectors.push_back(ip);
+            }
+        }
+
+        for (const auto& ip : stale_connectors) {
+            discovered_connectors.erase(ip);
+            connector_last_seen.erase(ip);
+        }
+    }
+
+    for (const auto& ip : stale_connectors) {
+        update_connector_status_in_db(ip, /*port=*/0, /*proto=*/"",
+                                      /*extra=*/"", /*status=*/"stale",
+                                      /*a=*/0, /*b=*/0);
+    }
+
+    /* Legacy pairing mode owns the low nibble. */
+    if (pairo.mode != 0) {
+        return;
+    }
+
+    /* ===================== Task 2: TCP output nibble ================= */
+
+    /* Build the desired low nibble. The mapping loop holds the mutex for
+     * its whole duration (a few microseconds at this cadence) so it can
+     * read discovered_connectors / connector_last_seen directly, without
+     * copying them into a snapshot. */
+    uint32_t bits_to_set = 0;
+
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+
+        const bool any_connector_active = !discovered_connectors.empty();
+
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; ++i) {
+            if (!(relaycfg.control[i] == METHOD_MAPPING &&
+                  relaycfg.mapping_protocol[i] == METHOD_MAPPING_TCP)) {
+                continue;
+            }
+
+            const std::string& mapping_device = relaycfg.mapping_device[i];
+            const bool is_wildcard =
+                mapping_device.empty() || mapping_device == "0.0.0.0";
+
+            const bool active = is_wildcard
+                ? any_connector_active
+                : (connector_last_seen.find(mapping_device) !=
+                   connector_last_seen.end());
+
+            if (active && i < 32) {
+                bits_to_set |= (1u << i);
+            }
+        }
+    }
+
+    /* Desired low nibble: channel i -> bit i (0..3). Bits 7..4 untouched. */
+    const uint32_t new_output_bits = bits_to_set & OUTPUT_CH_MASK;
+
+    /* ---------- DB connection ---------- */
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, nullptr, 0)) {
+        dbg_printf("❌ MySQL connect failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    /* The connection_status singleton row (id = 1) always exists with a
+     * non-NULL tcp_bitmask, so a failed SELECT is treated as a transient
+     * error and the current value falls back to 0. */
+    uint32_t current_tcp_bitmask = 0;
+
+    if (mysql_query(&mysql,
+            "SELECT tcp_bitmask FROM connection_status WHERE id = 1") == 0) {
+        MYSQL_RES* res = mysql_store_result(&mysql);
+        if (res) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            if (row && row[0]) {
+                current_tcp_bitmask =
+                    static_cast<uint32_t>(std::strtoul(row[0], nullptr, 10));
+            }
+            mysql_free_result(res);
+        }
+    } else {
+        dbg_printf("❌ tcp_bitmask read failed: %s\n", mysql_error(&mysql));
+    }
+
+    /* Read-modify-write: replace low nibble, preserve high nibble. */
+    const uint32_t new_tcp_bitmask =
+        (current_tcp_bitmask & ~OUTPUT_CH_MASK) | new_output_bits;
+
+    if (new_tcp_bitmask == current_tcp_bitmask) {
+        mysql_close(&mysql);
+        return;   // truly nothing changed
+    }
+
+    char update_query[256];
+    std::snprintf(update_query, sizeof(update_query),
+                  "UPDATE connection_status "
+                  "SET tcp_bitmask = (tcp_bitmask & 0xF0) | %u "
+                  "WHERE id = 1",
+                  new_output_bits);
+
+    if (mysql_query(&mysql, update_query) != 0) {
+        dbg_printf("❌ tcp_bitmask update failed: %s\n", mysql_error(&mysql));
+    } else {
+        dbg_printf("⏱️ [conn_status] tcp_bitmask low nibble = 0x%02X "
+                   "(was 0x%02X)\n",
+                   new_output_bits, current_tcp_bitmask & OUTPUT_CH_MASK);
+    }
+
+    mysql_close(&mysql);
+}
 
 /**
  * @brief Monitor connection status and trigger alarms, LED updates, and output clearing
@@ -1287,8 +1516,9 @@ void init_app(void)
     }
 
     mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
-    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask & 0xF0 WHERE id = 1;");
+    // mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask & 0xF0 WHERE id = 1;");
     mysql_close(&mysql);
+    clear_all_connectors();
 }
 
 
@@ -1403,6 +1633,7 @@ void server_output_recv_status_by_tcp(void)
     if (!(pairo.pair==1 && pairo.type == SERVER && pairo.crypto == 0)) {
         if (fd != -1) {
             tcpstate = SM_CLOSE_SOCK;
+            clear_all_connectors();
         }
         else { 
             return;
@@ -1431,7 +1662,7 @@ void server_output_recv_status_by_tcp(void)
     
     if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         //dbg_printf("Didn't get message from peer on time\n");
-        // clear_all_connectors();
+        clear_all_connectors();
         tcpstate = SM_CLOSE_SOCK;
     }
 
@@ -1478,7 +1709,7 @@ void server_output_recv_status_by_tcp(void)
                     partner_addrs[i].sin_addr.s_addr = 0;
                 }
             }
-            // clear_all_connectors();
+            clear_all_connectors();
             checktime = time(NULL);
             tcpstate = SM_BIND;
             break;
@@ -1893,6 +2124,7 @@ void server_output_recv_status_by_ssl(void)
             open_sockets.clear();
             pairo.connection = 0;
             sslstate = SM_SSL_PREPARE;
+            clear_all_connectors();
         }
         return;
     } 
@@ -1926,7 +2158,7 @@ void server_output_recv_status_by_ssl(void)
     
     if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
-        // clear_all_connectors();
+        clear_all_connectors();
     }
   
   // dbg_printf("pairo.crypto = %d!\n", pairo.crypto);
@@ -1962,7 +2194,7 @@ void server_output_recv_status_by_ssl(void)
             SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);
             sslstate = SM_SSL_CREATE_SOCK;
             check_timeout = 0;
-            // clear_all_connectors();
+            clear_all_connectors();
             break;
           
        case SM_SSL_CREATE_SOCK: //create a normal socket
@@ -2445,7 +2677,7 @@ void client_output_recv_status_by_tcp(void)
     
     if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         tcpstate = SM_CLOSE_SOCK;
-        // clear_all_connectors();
+        clear_all_connectors();
     }
     
     switch (tcpstate)
@@ -2490,7 +2722,7 @@ void client_output_recv_status_by_tcp(void)
             //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
             tcpstate = SM_CONNECT;
             checktime = time(NULL);
-            // clear_all_connectors();
+            clear_all_connectors();
             break;
             
         case SM_CONNECT:
@@ -2797,6 +3029,7 @@ void client_output_recv_status_by_ssl(void)
            close(fd);
            fd = -1;
            pairo.connection = 0;
+           clear_all_connectors();
         }
         sslstate = SM_SSL_PREPARE;
         return;
@@ -2828,7 +3061,7 @@ void client_output_recv_status_by_ssl(void)
     
     if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
-        // clear_all_connectors();
+        clear_all_connectors();
     }
     
     switch (sslstate)
@@ -2905,7 +3138,7 @@ void client_output_recv_status_by_ssl(void)
            server_addr.sin_port = htons(pairo.tcpport);
            server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
            sslstate = SM_SSL_CREATE_SOCK;
-           // clear_all_connectors();
+           clear_all_connectors();
            break;
             
        case SM_SSL_CREATE_SOCK:
