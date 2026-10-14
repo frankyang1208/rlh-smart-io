@@ -96,7 +96,7 @@ if (mysqli_connect_errno()) {
 // Fixed certificate paths - only check server certificates and trustlist
 $cert_path = '/etc/ssl/opcua/certs/server/server_cert.der';
 $key_path = '/etc/ssl/opcua/certs/server/server_key.der';
-$trustlist_dir = '/etc/ssl/opcua/server/certs/trustlist/';
+$trustlist_dir = '/etc/ssl/opcua/certs/server/trustlist/';
 
 // Check if server certificate files exist on disk
 $cert_available = (file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;

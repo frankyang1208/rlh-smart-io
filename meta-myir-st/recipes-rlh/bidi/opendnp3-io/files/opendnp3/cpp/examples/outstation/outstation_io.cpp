@@ -106,6 +106,8 @@ using namespace opendnp3;
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
+#define METHOD_DNP   5
+
 const char *gpio_io_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S};
 const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
 
@@ -514,6 +516,7 @@ public:
                           OperateType opType) override
     {
         MYSQL  mysql;
+        MYSQL_RES *res;
         
         if (index >= binary_outputs.size())
         {
@@ -524,15 +527,32 @@ public:
         std::lock_guard<std::mutex> lock(mutex);
         
         mysql_init(&mysql); 
-	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL, 0))
 	    {
 	       mysql_close(&mysql);  //close mysql connection
            return CommandStatus::NOT_SUPPORTED; // Unsupported command
 	    }
-         
-	    mysql_query(&mysql, "use smart_db;"); 
         
-        char query[200];
+        char query[256];  
+        unsigned int output_control = -1;
+        snprintf(query, sizeof(query), "SELECT control FROM output WHERE id = %d;", index); 
+        
+        if (mysql_query(&mysql, query) == 0) {
+            res = mysql_store_result(&mysql);
+            if (res) {
+                MYSQL_ROW row = mysql_fetch_row(res);
+                if (row) {
+                    output_control = (row[0] != NULL) ? atoi(row[0]) : 0;
+                }
+                mysql_free_result(res);
+            }
+        }
+        
+        if (output_control != METHOD_DNP)
+        {
+            mysql_close(&mysql);
+            return CommandStatus::NOT_SUPPORTED;
+        }
         
         // Handle commands
         if (command.opType ==  OperationType::LATCH_ON)

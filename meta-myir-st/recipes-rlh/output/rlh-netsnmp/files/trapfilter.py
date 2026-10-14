@@ -206,7 +206,7 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int, control_values):
     allowed_mask = 0
     for i, control in enumerate(control_values):
         if i < 8:  # Only consider first 4 channels (indices 0-3)
-            if control == 1:
+            if control == 6:
                 allowed_mask = set_bit(allowed_mask, i)
                 print(f"Index {i} is allowed for control (control=1)")
             else:
@@ -269,13 +269,13 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int, control_values):
                             log_text = f"Trap Received: Triggered Relay {i+1} to On"
                             cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
                             # Update output table where id = i+1 (since index starts at 0, id starts at 1)
-                            cursor.execute(f"UPDATE output SET status=1 WHERE id={i+1} AND control=1;")
+                            cursor.execute(f"UPDATE output SET status=1 WHERE id={i};")
                             print(f"Updated output {i+1} status to 1")
                     if turn_off_bit & (1 << i): 
                         if cur_bit_state[i] != 0:  # Only log if it's not already 0                 
                             log_text = f"Trap Received: Triggered Relay {i+1} to Off"
                             cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
-                            cursor.execute(f"UPDATE output SET status=0 WHERE id={i+1} AND control=1;")
+                            cursor.execute(f"UPDATE output SET status=0 WHERE id={i};")
                             print(f"Updated output {i+1} status to 0")
                 else:
                     if original_on_bit & (1 << i) or original_off_bit & (1 << i):
@@ -463,7 +463,9 @@ def main():
     # Print the results as binary values
     print(f"Turn On Bit: {bin(turn_on_bit)}")
     print(f"Turn Off Bit: {bin(turn_off_bit)}")
-    set_gpio_log(turn_on_bit, turn_off_bit);
+    
+    control_values = fetch_output_control() 
+    set_gpio_log(turn_on_bit, turn_off_bit, control_values);
 
 # Run the main function if the script is executed directly
 if __name__ == "__main__":

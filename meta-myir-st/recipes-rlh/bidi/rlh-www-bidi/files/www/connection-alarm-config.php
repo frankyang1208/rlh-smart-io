@@ -60,8 +60,8 @@ $monitor_mqtt = $config['monitor_mqtt'] ?? 1;
 $monitor_dds = $config['monitor_dds'] ?? 1;
 $monitor_opcua = $config['monitor_opcua'] ?? 1;
 $email_notifications = $config['email_notifications'] ?? 0;
-$snmp_notifications = $config['snmp_trap_notifications'] ?? 0;
-$alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
+// $snmp_notifications = $config['snmp_trap_notifications'] ?? 0;
+// $alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
 
 $alarm_active = $status['alarm_active'] ?? 0;
 $triggered_protocols = $status['triggered_protocols'] ?? '';
@@ -73,7 +73,7 @@ $checked_mqtt = $monitor_mqtt ? 'checked="checked"' : '';
 $checked_dds = $monitor_dds ? 'checked="checked"' : '';
 $checked_opcua = $monitor_opcua ? 'checked="checked"' : '';
 $checked_email = $email_notifications ? 'checked="checked"' : '';
-$checked_snmp = $snmp_notifications ? 'checked="checked"' : '';
+// $checked_snmp = $snmp_notifications ? 'checked="checked"' : '';
 
 require '_assets/includes/head-include.php'; 
 ?>
@@ -599,18 +599,21 @@ function updateBitmaskSection(containerId, configuredChannels, bitmask, isOutput
     const container = document.getElementById(containerId);
     if (!container) return;
     
+    // "Not configured" wins — nothing to monitor regardless of the toggle
+    if (!configuredChannels || configuredChannels.length === 0) {
+        container.innerHTML = '<span class="text-muted small">Not configured</span>';
+        return;
+    }
+
     // If not monitored, show disabled state
+     // Configured but monitoring is off → greyed bits
     if (!isMonitored) {
-        if (!configuredChannels || configuredChannels.length === 0) {
-            container.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
-        } else {
-            let html = '';
-            const sortedChannels = [...configuredChannels].sort((a, b) => a - b);
-            for (const channel of sortedChannels) {
-                html += `<div class="bit bit-disabled">CH${channel}</div>`;
-            }
-            container.innerHTML = html;
+        let html = '';
+        const sortedChannels = [...configuredChannels].sort((a, b) => a - b);
+        for (const channel of sortedChannels) {
+            html += `<div class="bit bit-disabled">CH${channel}</div>`;
         }
+        container.innerHTML = html;
         return;
     }
     

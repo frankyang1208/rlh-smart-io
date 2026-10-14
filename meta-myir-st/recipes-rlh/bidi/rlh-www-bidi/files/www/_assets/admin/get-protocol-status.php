@@ -24,20 +24,86 @@ if (mysqli_connect_errno()) {
     exit();
 }
 
-// Helper function to check if a channel is connected
-// For outputs: channel_id from 0-3, bit position is channel_id (bits 0-3)
-// For inputs: channel_id from 0-3, bit position is channel_id (bits 4-7)
+// ---------------------------------------------------------------------------
+// Helper functions
+//   Output bits live in positions 0..3  (channel_id 0..3 -> bit 0..3)
+//   Input  bits live in positions 4..7  (channel_id 0..3 -> bit 4..7)
+// ---------------------------------------------------------------------------
 function isOutputChannelConnected($bitmask, $channel_id) {
-    return ($bitmask >> ($channel_id)) & 1;
+    return ($bitmask >> $channel_id) & 1;
 }
 
 function isInputChannelConnected($bitmask, $channel_id) {
     return ($bitmask >> ($channel_id + 4)) & 1;
 }
 
-// Get all configured outputs (control == 7 means enabled output channel)
-// id is from 0 to 11
-$outputs_query = "SELECT id, mapping_protocol FROM output WHERE control = 7 AND id BETWEEN 0 AND 3 ORDER BY id";
+// ---------------------------------------------------------------------------
+// Per-protocol INPUT enable flags
+//
+//   MQTT  : mqtt_pub_conf.enable
+//   DDS   : dds_pub_config.enable
+//   OPCUA : opcua_server_config.enabled   (note: "enabled", not "enable")
+//
+// TCP INPUT is gated by the pairing logic in connection-alarm-config.php,
+// so it is not gated here.
+// ---------------------------------------------------------------------------
+
+// ---- Per-protocol INPUT enable flags ----
+$mqtt_input_enabled  = false;
+$dds_input_enabled   = false;
+$opcua_input_enabled = false;
+
+// ---- TCP / tunnel input link flags ----
+$tcp_bidi_link     = false;
+$tcp_input_link    = false;
+$tunnel_input_link = false;
+
+// Read pairing flags
+if ($r = mysqli_query($con, "SELECT link FROM pair_io")) {
+    if ($row = mysqli_fetch_assoc($r)) {
+        $tcp_bidi_link = ((int)$row['link']) === 1;
+    }
+}
+
+if ($r = mysqli_query($con, "SELECT link FROM pair_i")) {
+    if ($row = mysqli_fetch_assoc($r)) {
+        $tcp_input_link = ((int)$row['link']) === 1;
+    }
+}
+
+// TCP INPUT is enabled if either pairing mode is active
+if ($tcp_input_link === true || $tcp_bidi_link === true) {
+    $tunnel_input_link = true;
+}
+
+// Read per-protocol INPUT enable flags
+if ($r = mysqli_query($con, "SELECT enable FROM mqtt_pub_conf")) {
+    if ($row = mysqli_fetch_assoc($r)) {
+        $mqtt_input_enabled = ((int)$row['enable']) === 1;
+    }
+}
+
+if ($r = mysqli_query($con, "SELECT enable FROM dds_pub_config WHERE id = 1")) {
+    if ($row = mysqli_fetch_assoc($r)) {
+        $dds_input_enabled = ((int)$row['enable']) === 1;
+    }
+}
+
+if ($r = mysqli_query($con, "SELECT enabled FROM opcua_server_config WHERE id = 1")) {
+    if ($row = mysqli_fetch_assoc($r)) {
+        $opcua_input_enabled = ((int)$row['enabled']) === 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// OUTPUT channels (control == 7 means enabled output channel; id 0..3)
+// mapped by mapping_protocol:
+//   1 = TCP, 2 = MQTT, 3 = DDS, 4 = OPCUA
+// ---------------------------------------------------------------------------
+$outputs_query = "SELECT id, mapping_protocol
+                  FROM output
+                  WHERE control = 7 AND id BETWEEN 0 AND 3
+                  ORDER BY id";
 $outputs_result = mysqli_query($con, $outputs_query);
 
 if (!$outputs_result) {
@@ -45,31 +111,30 @@ if (!$outputs_result) {
     exit();
 }
 
-$tcp_outputs = [];
-$mqtt_outputs = [];
-$dds_outputs = [];
+$tcp_outputs   = [];
+$mqtt_outputs  = [];
+$dds_outputs   = [];
 $opcua_outputs = [];
 
-// Process outputs only (inputs don't have protocol mapping)
 while ($row = mysqli_fetch_assoc($outputs_result)) {
-    $channel_id = $row['id'];  // 0 to 11
-    $protocol = $row['mapping_protocol'];
-    $channel_number = $channel_id + 1; // Human-readable channel number (1-12)
-    
-    if ($protocol == 1) {
-        $tcp_outputs[] = $channel_number;
-    } elseif ($protocol == 2) {
-        $mqtt_outputs[] = $channel_number;
-    } elseif ($protocol == 3) {
-        $dds_outputs[] = $channel_number;
-    } elseif ($protocol == 4) {
-        $opcua_outputs[] = $channel_number;
+    $channel_number = ((int)$row['id']) + 1;
+    switch ((int)$row['mapping_protocol']) {
+        case 1: $tcp_outputs[]   = $channel_number; break;
+        case 2: $mqtt_outputs[]  = $channel_number; break;
+        case 3: $dds_outputs[]   = $channel_number; break;
+        case 4: $opcua_outputs[] = $channel_number; break;
     }
 }
 
-// Get all enabled inputs (pair = 1 means input channel is enabled to send status)
-// id is from 0 to 3
-$inputs_query = "SELECT id FROM input WHERE pair = 1 AND id BETWEEN 0 AND 3 ORDER BY id";
+// ---------------------------------------------------------------------------
+// INPUT channels (pair == 1 means enabled input channel; id 0..3)
+// All protocols share the same paired channel set; per-protocol gating is
+// applied below using the enable flags read earlier.
+// ---------------------------------------------------------------------------
+$inputs_query = "SELECT id
+                 FROM input
+                 WHERE pair = 1 AND id BETWEEN 0 AND 3
+                 ORDER BY id";
 $inputs_result = mysqli_query($con, $inputs_query);
 
 if (!$inputs_result) {
@@ -77,119 +142,139 @@ if (!$inputs_result) {
     exit();
 }
 
-$enabled_inputs = [];
+$paired_inputs = [];
 while ($row = mysqli_fetch_assoc($inputs_result)) {
-    $channel_id = $row['id'];
-    $channel_number = $channel_id + 1;
-    $enabled_inputs[] = $channel_number;
+    $paired_inputs[] = ((int)$row['id']) + 1;
 }
 
-// Get current connection status from connection_status table
-$status_query = "SELECT tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask, last_update FROM connection_status WHERE id = 1";
+// TCP INPUT: unchanged — driven by pairing gate elsewhere.
+// $tcp_inputs = $paired_inputs;
+
+// MQTT / DDS / OPCUA INPUT: expose channels only when the protocol is
+// enabled. When disabled, an empty array makes the UI render
+// "Not configured".
+$tunnel_inputs  = $tunnel_input_link  ? $paired_inputs : [];
+$mqtt_inputs    = $mqtt_input_enabled  ? $paired_inputs : [];
+$dds_inputs     = $dds_input_enabled   ? $paired_inputs : [];
+$opcua_inputs   = $opcua_input_enabled ? $paired_inputs : [];
+
+// ---------------------------------------------------------------------------
+// Current connection status (bitmasks)
+// ---------------------------------------------------------------------------
+$status_query = "SELECT tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask, last_update
+                 FROM connection_status WHERE id = 1";
 $status_result = mysqli_query($con, $status_query);
 
 if (!$status_result || mysqli_num_rows($status_result) == 0) {
     // Initialize default
-    $insert = "INSERT INTO connection_status (id, tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask) VALUES (1, 0, 0, 0, 0)";
+    $insert = "INSERT INTO connection_status
+               (id, tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask)
+               VALUES (1, 0, 0, 0, 0)";
     mysqli_query($con, $insert);
-    $tcp_mask = 0;
-    $mqtt_mask = 0;
-    $dds_mask = 0;
+    $tcp_mask   = 0;
+    $mqtt_mask  = 0;
+    $dds_mask   = 0;
     $opcua_mask = 0;
     $last_update = date('Y-m-d H:i:s');
 } else {
     $row = mysqli_fetch_assoc($status_result);
-    $tcp_mask = (int)$row['tcp_bitmask'];
-    $mqtt_mask = (int)$row['mqtt_bitmask'];
-    $dds_mask = (int)$row['dds_bitmask'];
-    $opcua_mask = (int)$row['opcua_bitmask'];
+    $tcp_mask    = (int)$row['tcp_bitmask'];
+    $mqtt_mask   = (int)$row['mqtt_bitmask'];
+    $dds_mask    = (int)$row['dds_bitmask'];
+    $opcua_mask  = (int)$row['opcua_bitmask'];
     $last_update = $row['last_update'];
 }
 
-// Get system alarm status
-$alarm_query = "SELECT alarm_active, triggered_protocols, last_trigger_time FROM system_alarm_status WHERE id = 1";
+// ---------------------------------------------------------------------------
+// System alarm status
+// ---------------------------------------------------------------------------
+$alarm_query  = "SELECT alarm_active, triggered_protocols, last_trigger_time
+                 FROM system_alarm_status WHERE id = 1";
 $alarm_result = mysqli_query($con, $alarm_query);
-$alarm = mysqli_fetch_assoc($alarm_result);
+$alarm        = mysqli_fetch_assoc($alarm_result);
 
+// ---------------------------------------------------------------------------
 // Build response
+// ---------------------------------------------------------------------------
 $response = [
-    'last_update' => $last_update,
+    'last_update'  => $last_update,
     'max_channels' => 12,
     'alarm' => [
-        'active' => isset($alarm['alarm_active']) ? (bool)$alarm['alarm_active'] : false,
+        'active'              => isset($alarm['alarm_active']) ? (bool)$alarm['alarm_active'] : false,
         'triggered_protocols' => isset($alarm['triggered_protocols']) ? $alarm['triggered_protocols'] : '',
-        'last_trigger_time' => $alarm['last_trigger_time'] ?? null
+        'last_trigger_time'   => $alarm['last_trigger_time'] ?? null
     ],
     'protocols' => [
         'tcp' => [
-            'name' => 'TCP/TLS',
-            'bitmask' => $tcp_mask,
+            'name'      => 'TCP/TLS',
+            'bitmask'   => $tcp_mask,
             'connected' => ($tcp_mask > 0),
             'outputs' => [
-                'configured_channels' => $tcp_outputs,
-                'connected_channels' => [],
+                'configured_channels'   => $tcp_outputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ],
             'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
+                'configured_channels'   => $tunnel_inputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ]
         ],
         'mqtt' => [
-            'name' => 'MQTT',
-            'bitmask' => $mqtt_mask,
+            'name'      => 'MQTT',
+            'bitmask'   => $mqtt_mask,
             'connected' => ($mqtt_mask > 0),
             'outputs' => [
-                'configured_channels' => $mqtt_outputs,
-                'connected_channels' => [],
+                'configured_channels'   => $mqtt_outputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ],
             'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
+                'configured_channels'   => $mqtt_inputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ]
         ],
         'dds' => [
-            'name' => 'DDS',
-            'bitmask' => $dds_mask,
+            'name'      => 'DDS',
+            'bitmask'   => $dds_mask,
             'connected' => ($dds_mask > 0),
             'outputs' => [
-                'configured_channels' => $dds_outputs,
-                'connected_channels' => [],
+                'configured_channels'   => $dds_outputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ],
             'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
+                'configured_channels'   => $dds_inputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ]
         ],
-        
         'opcua' => [
-            'name' => 'OPCUA',
-            'bitmask' => $opcua_mask,
+            'name'      => 'OPCUA',
+            'bitmask'   => $opcua_mask,
             'connected' => ($opcua_mask > 0),
             'outputs' => [
-                'configured_channels' => $opcua_outputs,
-                'connected_channels' => [],
+                'configured_channels'   => $opcua_outputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ],
             'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
+                'configured_channels'   => $opcua_inputs,
+                'connected_channels'    => [],
                 'disconnected_channels' => []
             ]
         ]
     ]
 ];
 
-// Calculate connected/disconnected channels for each protocol (Outputs)
+// ---------------------------------------------------------------------------
+// Populate connected / disconnected channels — OUTPUTS
+// ---------------------------------------------------------------------------
 foreach ($tcp_outputs as $channel_number) {
     $channel_id = $channel_number - 1;
     if (isOutputChannelConnected($tcp_mask, $channel_id)) {
-        $response['protocols']['tcp']['outputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['tcp']['outputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['tcp']['outputs']['disconnected_channels'][] = $channel_number;
     }
@@ -198,7 +283,7 @@ foreach ($tcp_outputs as $channel_number) {
 foreach ($mqtt_outputs as $channel_number) {
     $channel_id = $channel_number - 1;
     if (isOutputChannelConnected($mqtt_mask, $channel_id)) {
-        $response['protocols']['mqtt']['outputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['mqtt']['outputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['mqtt']['outputs']['disconnected_channels'][] = $channel_number;
     }
@@ -207,7 +292,7 @@ foreach ($mqtt_outputs as $channel_number) {
 foreach ($dds_outputs as $channel_number) {
     $channel_id = $channel_number - 1;
     if (isOutputChannelConnected($dds_mask, $channel_id)) {
-        $response['protocols']['dds']['outputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['dds']['outputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['dds']['outputs']['disconnected_channels'][] = $channel_number;
     }
@@ -216,41 +301,49 @@ foreach ($dds_outputs as $channel_number) {
 foreach ($opcua_outputs as $channel_number) {
     $channel_id = $channel_number - 1;
     if (isOutputChannelConnected($opcua_mask, $channel_id)) {
-        $response['protocols']['opcua']['outputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['opcua']['outputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['opcua']['outputs']['disconnected_channels'][] = $channel_number;
     }
 }
 
-// Calculate connected/disconnected channels for inputs (only enabled channels)
-// Input bits are in positions 0-11
-foreach ($enabled_inputs as $channel_number) {
+// ---------------------------------------------------------------------------
+// Populate connected / disconnected channels — INPUTS
+// Each protocol iterates only over its OWN configured list. When a protocol
+// is disabled, its list is empty, so both connected/disconnected stay empty
+// and the UI shows "Not configured".
+// ---------------------------------------------------------------------------
+foreach ($tunnel_inputs as $channel_number) {
     $channel_id = $channel_number - 1;
-    
-    // TCP inputs
     if (isInputChannelConnected($tcp_mask, $channel_id)) {
-        $response['protocols']['tcp']['inputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['tcp']['inputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['tcp']['inputs']['disconnected_channels'][] = $channel_number;
     }
-    
-    // MQTT inputs
+}
+
+foreach ($mqtt_inputs as $channel_number) {
+    $channel_id = $channel_number - 1;
     if (isInputChannelConnected($mqtt_mask, $channel_id)) {
-        $response['protocols']['mqtt']['inputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['mqtt']['inputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['mqtt']['inputs']['disconnected_channels'][] = $channel_number;
     }
-    
-    // DDS inputs
+}
+
+foreach ($dds_inputs as $channel_number) {
+    $channel_id = $channel_number - 1;
     if (isInputChannelConnected($dds_mask, $channel_id)) {
-        $response['protocols']['dds']['inputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['dds']['inputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['dds']['inputs']['disconnected_channels'][] = $channel_number;
     }
-    
-    // OPCUA inputs
+}
+
+foreach ($opcua_inputs as $channel_number) {
+    $channel_id = $channel_number - 1;
     if (isInputChannelConnected($opcua_mask, $channel_id)) {
-        $response['protocols']['opcua']['inputs']['connected_channels'][] = $channel_number;
+        $response['protocols']['opcua']['inputs']['connected_channels'][]    = $channel_number;
     } else {
         $response['protocols']['opcua']['inputs']['disconnected_channels'][] = $channel_number;
     }

@@ -482,7 +482,7 @@ public:
         
         char query[256];  
         unsigned int output_control = -1;
-        snprintf(query, sizeof(query), "SELECT control FROM output WHERE id = %d;", index + 1); 
+        snprintf(query, sizeof(query), "SELECT control FROM output WHERE id = %d;", index); 
         
         if (mysql_query(&mysql, query) == 0) {
             res = mysql_store_result(&mysql);

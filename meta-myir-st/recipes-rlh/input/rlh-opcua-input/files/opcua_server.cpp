@@ -2187,6 +2187,7 @@ static void sessionClosed(UA_Server *server, UA_AccessControl *ac,
             
             if (appName) {
                 update_client_offline(appName);
+                dbg_printf("❌ Client disconnected: %s\n", appName ? appName : "unknown");
                 UA_free(appName);
             }
             
@@ -2194,7 +2195,7 @@ static void sessionClosed(UA_Server *server, UA_AccessControl *ac,
             g_clients[i].is_active = 0;
             g_clients[i].health_check_failures = 0;
             
-            dbg_printf("❌ Client disconnected: %s\n", appName ? appName : "unknown");
+            
             break;
         }
     }
@@ -2208,9 +2209,9 @@ static void sessionClosed(UA_Server *server, UA_AccessControl *ac,
     
     if (sessionContext) {
         session_context_t *ctx = (session_context_t*)sessionContext;
-        if (ctx->client_application) {
-            UA_free(ctx->client_application);
-        }
+        // if (ctx->client_application) {
+        //     UA_free(ctx->client_application);
+        // }
         UA_free(ctx);
     }
 }
@@ -2441,7 +2442,8 @@ static UA_StatusCode sessionActivated(UA_Server *server, UA_AccessControl *ac,
     
     session_context_t *ctx = (session_context_t*)UA_malloc(sizeof(session_context_t));
     if (ctx) {
-        ctx->client_application = g_clients[slot].client_application;
+        //ctx->client_application = g_clients[slot].client_application;
+        ctx->client_application = NULL;
         ctx->session_id = NULL;
         ctx->username = NULL;
         *sessionContext = ctx;

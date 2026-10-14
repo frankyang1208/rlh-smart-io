@@ -90,9 +90,11 @@ $monitoring_pages    = [56, 57];
 $config_open = (
     in_array($current_page, $input_group_pages)    ||
     in_array($current_page, $output_group_pages)   ||
-    in_array($current_page, $mapping_pages)        ||
-    in_array($current_page, $monitoring_pages)
+    in_array($current_page, $mapping_pages)  ||
+    in_array($current_page, [60])    
 );
+
+// in_array($current_page, $monitoring_pages)
 
 $network_pages   = [27, 28, 29, 30];
 $web_pages       = [31, 32, 33, 34];
@@ -254,9 +256,10 @@ $system_open = (
                         <?php if ($current_page == 60) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
                     </a>
                 </li>
-                
+                <!--
                 <li><hr class="sidebar-divider"></li>
-                <!-- Monitoring -->
+                -->
+                <!-- Monitoring
                 <li>
                     <a href="#monitoring_config" data-toggle="collapse"
                        class="<?php echo in_array($current_page, $monitoring_pages) ? '' : 'collapsed'; ?>"
@@ -267,17 +270,42 @@ $system_open = (
                     <ul id="monitoring_config" class="list-unstyled collapse <?php echo in_array($current_page, $monitoring_pages) ? 'show' : ''; ?>">
                         <li>
                             <a href="connection-alarm-config.php">
-                                <i class="fa fa-fw fa-bell"></i> Alarm Setup
+                                <i class="fa fa-fw fa-bell"></i> Connection Alarm
                                 <?php if ($current_page == 56) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
                             </a>
                         </li>
                         <li>
                             <a href="protocol-status.php">
-                                <i class="fa fa-fw fa-heartbeat"></i> Connected Devices
+                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
                                 <?php if ($current_page == 57) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
                             </a>
                         </li>
                     </ul>
+                </li>
+                -->
+            </ul>
+        </li>
+        
+        <!-- Monitoring -->
+        <li>
+            <a href="#monitoring_config" data-toggle="collapse"
+               class="<?php echo in_array($current_page, $monitoring_pages) ? '' : 'collapsed'; ?>"
+               aria-expanded="<?php echo in_array($current_page, $monitoring_pages) ? 'true' : 'false'; ?>"
+               aria-controls="monitoring_config">
+                <i class="fa fa-fw fa-chart-line"></i> Connection Monitoring
+            </a>
+            <ul id="monitoring_config" class="list-unstyled collapse <?php echo in_array($current_page, $monitoring_pages) ? 'show' : ''; ?>">
+                <li>
+                    <a href="connection-alarm-config.php">
+                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                        <?php if ($current_page == 56) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
+                    </a>
+                </li>
+                <li>
+                    <a href="protocol-status.php">
+                        <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                        <?php if ($current_page == 57) echo ' <i class="fa fa-fw fa-check"></i>'; ?>
+                    </a>
                 </li>
             </ul>
         </li>

@@ -2267,7 +2267,7 @@ void config_opcua_client(void)
         return;
     }
     mysql_query(&mysql, "use smart_db;"); 
-    if (mysql_query(&mysql, "select enabled from opcua_config;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select enabled from opcua_client_config;") != 0)  //sucess return 0
     {
         return;
     }

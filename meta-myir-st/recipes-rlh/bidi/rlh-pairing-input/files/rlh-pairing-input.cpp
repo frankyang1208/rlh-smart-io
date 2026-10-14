@@ -76,23 +76,23 @@ void clear_all_connectors(void)
     }
     
      // Get current DDS, MQTT, and OPCUA bitmasks before updating tcp_bitmask
-    uint32_t dds_bitmask = 0;
-    uint32_t mqtt_bitmask = 0;
-    uint32_t opcua_bitmask = 0;
-    const char* read_query = "SELECT dds_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
-    
-    if (mysql_query(conn, read_query) == 0) {
-        MYSQL_RES* result = mysql_store_result(conn);
-        if (result) {
-            MYSQL_ROW row = mysql_fetch_row(result);
-            if (row) {
-                if (row[0]) dds_bitmask   = (uint32_t)atoi(row[0]);
-                if (row[1]) mqtt_bitmask  = (uint32_t)atoi(row[1]);
-                if (row[2]) opcua_bitmask = (uint32_t)atoi(row[2]);
-            }
-            mysql_free_result(result);
-        }
-    }
+   // uint32_t dds_bitmask = 0;
+   // uint32_t mqtt_bitmask = 0;
+   // uint32_t opcua_bitmask = 0;
+   // const char* read_query = "SELECT dds_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
+   // 
+   // if (mysql_query(conn, read_query) == 0) {
+   //     MYSQL_RES* result = mysql_store_result(conn);
+   //     if (result) {
+   //         MYSQL_ROW row = mysql_fetch_row(result);
+   //         if (row) {
+   //             if (row[0]) dds_bitmask   = (uint32_t)atoi(row[0]);
+   //             if (row[1]) mqtt_bitmask  = (uint32_t)atoi(row[1]);
+   //             if (row[2]) opcua_bitmask = (uint32_t)atoi(row[2]);
+   //         }
+   //         mysql_free_result(result);
+   //     }
+   // }
     
     // New tcp_bitmask after clearing (keep upper nibble, clear lower nibble)
     uint32_t new_tcp_bitmask = 0; // will be fetched from DB after update, or compute directly
@@ -101,11 +101,8 @@ void clear_all_connectors(void)
     // We can do both in a single UPDATE using SQL expressions
     char update_query[512];
     snprintf(update_query, sizeof(update_query),
-             "UPDATE connection_status SET "
-             "tcp_bitmask = (tcp_bitmask & 0x0F), "
-             "overall_bitmask = ((tcp_bitmask & 0x0F) | %u | %u | %u) "
-             "WHERE id = 1",
-             dds_bitmask, mqtt_bitmask, opcua_bitmask);
+             "UPDATE connection_status SET tcp_bitmask = (tcp_bitmask & 0x0F) WHERE id = 1"
+             );
     
     if (mysql_query(conn, update_query)) {
         dbg_printf("Failed to update connection_status from DB: %s\n", mysql_error(conn));
@@ -116,9 +113,11 @@ void clear_all_connectors(void)
     mysql_close(conn);
     
     // Clear local tracking
-    std::lock_guard<std::mutex> lock(connector_mutex);
-    discovered_connectors.clear();
-    connector_last_seen.clear();
+    {
+       std::lock_guard<std::mutex> lock(connector_mutex);
+       discovered_connectors.clear();
+       connector_last_seen.clear();
+    }
     
     dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
 }
@@ -869,10 +868,10 @@ void check_stale_connectors(void)
     
     char q[256];
     std::snprintf(q, sizeof(q),
-                  "UPDATE connection_status "
-                  "SET tcp_bitmask = %u "
-                  "WHERE id = 1",
-                  new_tcp_input);
+              "UPDATE connection_status "
+              "SET tcp_bitmask = (tcp_bitmask & 0x0F) | %u "
+              "WHERE id = 1",
+              new_tcp_input);
     
     if (mysql_query(&mysql, q) != 0) {
         dbg_printf("❌ tcp_bitmask update failed: %s\n", mysql_error(&mysql));

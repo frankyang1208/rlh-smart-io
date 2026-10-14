@@ -9,7 +9,7 @@ if (file_exists('/var/version')) {
     $version_content = file_get_contents('/var/version');
     if ($version_content !== false) {
         $full_version = trim($version_content);
-        
+
         // Extract YYYYMMDDHHMM timestamp from the version string
         if (preg_match('/(\d{12})/', $full_version, $matches)) {
             $firmware_version = $matches[1]; // Get just the timestamp
@@ -143,42 +143,50 @@ else if ($page == '/connection-alarm-config.php') {
     $current_page = 53;
 }
 else if ($page == '/protocol-status.php') {
-    $current_page = 54;   
+    $current_page = 54;
 }
 else if ($page == '/opcua-configuration.php') {
-    $current_page = 55;   
+    $current_page = 55;
 }
 else if ($page == '/conditional-logic-engine-config.php') {
-    $current_page = 56;   
+    $current_page = 56;
 }
 else if ($page == '/web-console.php') {
-    $current_page = 57;   
+    $current_page = 57;
 }
 else if ($page == '/manual.php') {
-    $current_page = 58;   
+    $current_page = 58;
 }
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
     <ul class="list-unstyled">
         <li><a href="overview.php"><i class="fa fa-fw fa-tachometer-alt"></i> Overview</a></li>
-        
+
         <?php if ( $current_user == 1 ): // we only want this block to show for the admin ?>
-        
+
         <!-- Configuration Section with Grouped Relays/Outputs (8 Relays) -->
         <li>
             <a href="#rlh_config" data-toggle="collapse">
                 <i class="fa fa-fw fa-cog"></i> Configuration
             </a>
-            <ul id="rlh_config" class="list-unstyled collapse show" data-parent="#accordion" style="padding-left: 10px;">
-                
+            <ul id="rlh_config" class="list-unstyled collapse
+                <?php
+                    // Open Configuration only on its own pages:
+                    //   relays 13..20, mapping protocols (25, 50, 52, 55), logic engine (56)
+                    $in_config = ($current_page >= 13 && $current_page <= 20)
+                              || in_array($current_page, [25, 50, 52, 55, 56]);
+                    echo $in_config ? 'show' : '';
+                ?>"
+                style="padding-left: 10px;">
+
                 <!-- Relay Group 1: 1-4 -->
                 <li>
                     <a href="#relay_group_1" data-toggle="collapse">
                         <i class="fa fa-fw fa-layer-group"></i> Relays 1-4
                     </a>
                     <ul id="relay_group_1" class="list-unstyled collapse <?php echo ($current_page >= 13 && $current_page <= 16) ? 'show' : ''; ?>" style="padding-left: 20px;">
-                        <?php for ($i = 1; $i <= 4; $i++): 
+                        <?php for ($i = 1; $i <= 4; $i++):
                             $relay_page = $i + 12; // Relay 1 = page 13, Relay 2 = page 14, etc.
                         ?>
                         <li>
@@ -192,14 +200,14 @@ else if ($page == '/manual.php') {
                         <?php endfor; ?>
                     </ul>
                 </li>
-                
+
                 <!-- Relay Group 2: 5-8 -->
                 <li>
                     <a href="#relay_group_2" data-toggle="collapse">
                         <i class="fa fa-fw fa-layer-group"></i> Relays 5-8
                     </a>
                     <ul id="relay_group_2" class="list-unstyled collapse <?php echo ($current_page >= 17 && $current_page <= 20) ? 'show' : ''; ?>" style="padding-left: 20px;">
-                        <?php for ($i = 5; $i <= 8; $i++): 
+                        <?php for ($i = 5; $i <= 8; $i++):
                             $relay_page = $i + 12; // Relay 5 = page 17, Relay 6 = page 18, etc.
                         ?>
                         <li>
@@ -213,14 +221,14 @@ else if ($page == '/manual.php') {
                         <?php endfor; ?>
                     </ul>
                 </li>
-                
+
                 <!-- Separator line -->
                 <li><hr style="margin: 8px 0; border-color: #444;"></li>
-                
-                <!-- Mapping Input(s) Section -->
+
+                <!-- Mapping Protocols -->
                 <li>
                     <a href="#mapping_config" data-toggle="collapse">
-                        <i class="fa fa-fw fa-link"></i> Mapping Input(s)
+                        <i class="fa fa-fw fa-link"></i> Mapping Protocols
                     </a>
                     <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52, 55])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                         <li>
@@ -257,7 +265,7 @@ else if ($page == '/manual.php') {
                         </li>
                     </ul>
                 </li>
-                
+
                 <li>
                     <a href="conditional-logic-engine-config.php">
                         <i class="fa fa-fw fa-share-alt"></i> Logic Engine
@@ -266,30 +274,29 @@ else if ($page == '/manual.php') {
                         <?php endif; ?>
                     </a>
                 </li>
-                
-                <!-- Monitoring -->
+            </ul>
+        </li>
+
+        <li>
+            <a href="#monitoring_config" data-toggle="collapse">
+                <i class="fa fa-fw fa-chart-line"></i> Connection Monitoring
+            </a>
+            <ul id="monitoring_config" class="list-unstyled collapse <?php echo (in_array($current_page, [53, 54])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                 <li>
-                    <a href="#monitoring_config" data-toggle="collapse">
-                        <i class="fa fa-fw fa-chart-line"></i> Monitoring
+                    <a href="connection-alarm-config.php">
+                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                        <?php if ($current_page == 53): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
                     </a>
-                    <ul id="monitoring_config" class="list-unstyled collapse <?php echo (in_array($current_page, [53, 54])) ? 'show' : ''; ?>" style="padding-left: 20px;">
-                        <li>
-                            <a href="connection-alarm-config.php">
-                                <i class="fa fa-fw fa-bell"></i> Conn Alarm
-                                <?php if ($current_page == 53): ?>
-                                    <i class="fa fa-fw fa-check"></i>
-                                <?php endif; ?>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="protocol-status.php">
-                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
-                                <?php if ($current_page == 54): ?>
-                                    <i class="fa fa-fw fa-check"></i>
-                                <?php endif; ?>
-                            </a>
-                        </li>
-                    </ul>
+                </li>
+                <li>
+                    <a href="protocol-status.php">
+                        <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                        <?php if ($current_page == 54): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
                 </li>
             </ul>
         </li>
@@ -301,12 +308,11 @@ else if ($page == '/manual.php') {
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
                                             // Keep Admin open for all pages > 24
-                                            if ($current_page > 24 && $current_page != 25 && $current_page != 50 && $current_page != 52 && $current_page != 53) {
+                                            if ($current_page > 24 && $current_page != 25 && $current_page != 50 && $current_page != 52 && $current_page != 53 && $current_page != 54) {
                                                 echo 'show';
                                             }
                                        ?>
-                                      " data-parent="#accordion">
-                
+                                      ">
                 <li>
                     <a href="#network_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-network-wired"></i> Network
@@ -318,23 +324,23 @@ else if ($page == '/manual.php') {
                             }
                         ?>
                     " data-parent="#rlh_admin">
-                    
-                        <li><a href="network-details.php"><i class="fa fa-fw fa-caret-right"></i> Details 
+
+                        <li><a href="network-details.php"><i class="fa fa-fw fa-caret-right"></i> Details
                             <?php
                                 if ($current_page == 28) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                    
-                        <li><a href="network-hostname.php"><i class="fa fa-fw fa-caret-right"></i> Hostname 
+
+                        <li><a href="network-hostname.php"><i class="fa fa-fw fa-caret-right"></i> Hostname
                             <?php
                                 if ($current_page == 29) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                    
+
                         <li><a href="network-eth0.php"><i class="fa fa-fw fa-caret-right"></i> Fiber Port
                             <?php
                                 if ($current_page == 26) {
@@ -342,15 +348,15 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                    
-                        <li><a href="network-eth1.php"><i class="fa fa-fw fa-caret-right"></i> Copper Port 
+
+                        <li><a href="network-eth1.php"><i class="fa fa-fw fa-caret-right"></i> Copper Port
                             <?php
                                 if ($current_page == 27) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                    
+
                     </ul>
                 </li>
 
@@ -372,7 +378,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                
+
                         <li><a href="access-control.php"><i class="fa fa-fw fa-caret-right"></i> Access Method
                             <?php
                                 if ($current_page == 31) {
@@ -387,7 +393,7 @@ else if ($page == '/manual.php') {
                             ?>
                             </a>
                         </li>
-                        
+
                         <li><a href="radius.php"><i class="fa fa-fw fa-caret-right"></i> Radius Centralized
                             <?php
                                 if ($current_page == 33) {
@@ -397,7 +403,7 @@ else if ($page == '/manual.php') {
                         </li>
                     </ul>
                 </li>
-                
+
                 <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i> Date &amp; Time
                     <?php
                         if ($current_page == 34) {
@@ -405,7 +411,7 @@ else if ($page == '/manual.php') {
                     ?>
                     </a>
                 </li>
-                
+
                 <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i> Email Notifications
                     <?php
                         if ($current_page == 35) {
@@ -413,7 +419,7 @@ else if ($page == '/manual.php') {
                     ?>
                     </a>
                 </li>
-                
+
                 <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i> Modbus TCP
                     <?php
                         if ($current_page == 36) {
@@ -428,7 +434,7 @@ else if ($page == '/manual.php') {
                     ?>
                     </a>
                 </li>
-                
+
                 <!-- MQTT Collapsible Section Start -->
                 <li>
                     <a href="#mqtt_config" data-toggle="collapse">
@@ -448,7 +454,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                        
+
                         <li><a href="mqtt-sub.php"><i class="fa fa-fw fa-caret-right"></i> Subscriber
                             <?php
                                 if ($current_page == 52) {
@@ -458,7 +464,7 @@ else if ($page == '/manual.php') {
                         </a></li>
                     </ul>
                 </li>
-                
+
                 <li><a href="opcua-configuration.php"><i class="fa fa-fw fa-industry"></i> OPCUA Client
                     <?php
                         if ($current_page == 55) {
@@ -466,7 +472,7 @@ else if ($page == '/manual.php') {
                     ?>
                     </a>
                 </li>
-                
+
                 <li>
                     <a href="dds-config.php">
                         <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Sub
@@ -475,7 +481,7 @@ else if ($page == '/manual.php') {
                         <?php endif; ?>
                     </a>
                 </li>
-                
+
                 <li>
                     <a href="conditional-logic-engine-config.php">
                         <i class="fa fa-fw fa-share-alt"></i> Logic Engine
@@ -484,7 +490,7 @@ else if ($page == '/manual.php') {
                         <?php endif; ?>
                     </a>
                 </li>
-                
+
                 <li>
                     <a href="#snmp_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-bug"></i> SNMP
@@ -496,7 +502,7 @@ else if ($page == '/manual.php') {
                             }
                         ?>
                     " data-parent="#rlh_admin">
-                
+
                         <li><a href="snmp-port.php"><i class="fa fa-fw fa-caret-right"></i> SNMP Enable
                             <?php
                                 if ($current_page == 38) {
@@ -504,7 +510,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                
+
                         <li><a href="snmp-view-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMP View Config
                             <?php
                                 if ($current_page == 39) {
@@ -512,7 +518,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                
+
                         <li><a href="snmp-v2-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMPv1/v2c Config
                             <?php
                                 if ($current_page == 40) {
@@ -520,7 +526,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                
+
                         <li><a href="snmp-v3-user-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMPv3 User Config
                             <?php
                                 if ($current_page == 41) {
@@ -528,7 +534,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                
+
                         <li><a href="snmp-traps.php"><i class="fa fa-fw fa-caret-right"></i> Trap Notifications
                             <?php
                                 if ($current_page == 42) {
@@ -536,7 +542,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                        
+
                         <li><a href="snmp-traps-receiver.php"><i class="fa fa-fw fa-caret-right"></i> Traps Receiver
                             <?php
                                 if ($current_page == 43) {
@@ -565,7 +571,7 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                        
+
                         <li><a href="certificates.php"><i class="fa fa-fw fa-caret-right"></i> Certificates
                             <?php
                                 if ($current_page == 44) {
@@ -573,7 +579,7 @@ else if ($page == '/manual.php') {
                             ?>
                             </a>
                         </li>
-                        
+
                         <li><a href="upgrade-firmware.php"><i class="fa fa-fw fa-caret-right"></i> Upgrade Firmware
                             <?php
                                 if ($current_page == 47) {
@@ -583,7 +589,7 @@ else if ($page == '/manual.php') {
                         </a></li>
                     </ul>
                 </li>
-                
+
             </ul>
         </li>
         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
@@ -592,10 +598,10 @@ else if ($page == '/manual.php') {
         <li><a href="manual.php"><i class="fa fa-fw fa-book"></i> User Manual</a></li>
         <li><a href="manual.php?page=faq.html"><i class="fa fa-question-circle"></i> FAQ</a></li>
         <?php endif; ?>
-        
+
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
         <li class="text_in_sidenav grouped extra_indent">Version: <?php echo htmlspecialchars($firmware_version); ?></li>
-        
+
     </ul>
 </div>
 

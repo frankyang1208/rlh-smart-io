@@ -30,6 +30,8 @@
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
 
+#define CONTROL_MODBUS 3
+
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
 //A   B  C   D   E   F   G   H    I
@@ -95,6 +97,7 @@ typedef struct
     int func_3_address;
     int func_4_address;
     int invert[4];
+    int control[4];
 } t_modbus;
 
 t_modbus modbus, pre_modbus;
@@ -212,17 +215,19 @@ void update_output_states() {
     }
     
     for (int i = 4; i < 8; i++) {
-        if (ut_bits_tab[i] != ut_bits_tab_pre[i]) {
-            ut_bits_tab_pre[i] = ut_bits_tab[i];
-            gpio_set_level(gpio_ports[i], ut_bits_tab[i]);
-            gpio_set_level(led_ports[i], ut_bits_tab[i]);
-            
-            char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i-4);
-            mysql_query(&mysql, sql);
+        if (modbus.control[i-4] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            if (ut_bits_tab[i] != ut_bits_tab_pre[i]) {
+                ut_bits_tab_pre[i] = ut_bits_tab[i];
+                gpio_set_level(gpio_ports[i], ut_bits_tab[i]);
+                gpio_set_level(led_ports[i], ut_bits_tab[i]);
+                
+                char sql[150];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i-4);
+                mysql_query(&mysql, sql);
+            }
         }
     }
     mysql_close(&mysql);
@@ -243,17 +248,19 @@ void update_register_output_states() {
     }
     
     for (int i = 4; i < 8; i++) {
-        if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
-            ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
-            gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
-            gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
-            char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            //mysql_query(&mysql, "UPDATE updated SET status=1");
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i-4);
-            mysql_query(&mysql, sql);
+        if (modbus.control[i-4] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
+                ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
+                gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
+                gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
+                char sql[150];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                //mysql_query(&mysql, "UPDATE updated SET status=1");
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i-4);
+                mysql_query(&mysql, sql);
+            }
         }
     }
     mysql_close(&mysql);
@@ -316,7 +323,7 @@ void get_modbus_parameters(void)
 }
 
 
-void get_input_config(void)
+void get_io_config(void)
 {
     MYSQL mysql;
     MYSQL_RES *res;
@@ -324,12 +331,11 @@ void get_input_config(void)
     int i;
   
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         mysql_close(&mysql);  //close mysql connection
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
 
     if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 4;") == 0) { // Success
         res = mysql_store_result(&mysql);
@@ -343,9 +349,23 @@ void get_input_config(void)
             mysql_free_result(res);
         }
     } 
+    
+    
+    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 4;") == 0) { // Success
+        res = mysql_store_result(&mysql);
+        if (res) {
+            int i=0;
+            while ((row = mysql_fetch_row(res))) { 
+                modbus.control[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                i++;
+                if (i>4) break;
+            }
+            mysql_free_result(res);
+        }
+    } 
+    
     mysql_close(&mysql);  //close mysql connection
 }
-
 
 //******************************************************************************
 //  Function:       void get_io_status(void)
@@ -680,11 +700,11 @@ void modbus_server_thread()
     }
 }
 
-void get_input_config_thread()
+void get_io_config_thread()
 {
     while (running)
     {
-        get_input_config();
+        get_io_config();
         sleep(3);
     }
 }
@@ -695,7 +715,7 @@ int main(void)
 {
     get_modbus_parameters();
     std::thread t1(modbus_server_thread);
-    std::thread t2(get_input_config_thread);
+    std::thread t2(get_io_config_thread);
 
     t1.join();
     t2.join();

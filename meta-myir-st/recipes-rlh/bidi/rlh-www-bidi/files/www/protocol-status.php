@@ -293,6 +293,25 @@ $opcua_stats = mysqli_fetch_assoc($opcua_stats_result);
 if (!$opcua_stats) {
     $opcua_stats = ['total' => 0, 'online' => 0, 'offline' => 0];
 }
+
+// ============================================================
+// DETERMINE WHICH SECTIONS TO SHOW
+// ============================================================
+$mqtt_row_count     = ($mqtt_result)     ? mysqli_num_rows($mqtt_result)     : 0;
+$dds_row_count      = ($dds_result)      ? mysqli_num_rows($dds_result)      : 0;
+$dds_sub_row_count  = ($dds_sub_result)  ? mysqli_num_rows($dds_sub_result)  : 0;
+$opcua_row_count    = ($opcua_result)    ? mysqli_num_rows($opcua_result)    : 0;
+
+$show_mqtt_section      = $mqtt_row_count > 0;
+$show_dds_section       = $dds_row_count > 0;
+$show_dds_sub_section   = $dds_sub_row_count > 0;
+$show_tcp_section       = ($tcp_show_input && !empty($tcp_input_rows)) 
+                          || ($tcp_show_output && !empty($tcp_output_rows));
+$show_opcua_section     = $opcua_row_count > 0;
+
+// Show a global "no data" message if absolutely nothing is available
+$show_any_section = $show_mqtt_section || $show_dds_section || $show_dds_sub_section 
+                    || $show_tcp_section || $show_opcua_section;
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -727,6 +746,34 @@ if (!$opcua_stats) {
         font-size: 8px;
         color: var(--industrial-text-dim);
     }
+
+    .empty-state-card {
+        background: var(--industrial-card);
+        border: 1px dashed var(--industrial-border);
+        border-radius: 8px;
+        padding: 60px 20px;
+        text-align: center;
+        color: var(--industrial-text-dim);
+    }
+    
+    .empty-state-card .empty-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .empty-state-card .empty-title {
+        font-size: 18px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+        color: var(--industrial-text);
+    }
+    
+    .empty-state-card .empty-sub {
+        font-size: 13px;
+        font-family: 'Courier New', monospace;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -752,10 +799,22 @@ if (!$opcua_stats) {
                 <button onclick="refreshData()" class="refresh-btn">⟳ Refresh</button>
             </div>
         </div>
+
+        <?php if (!$show_any_section): ?>
+            <div class="empty-state-card">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No Protocol Activity Detected</div>
+                <div class="empty-sub">
+                    Waiting for MQTT, DDS, TCP/TLS, or OPC UA connections...<br>
+                    This page will automatically refresh when data becomes available.
+                </div>
+            </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- MQTT PUBLISHERS SECTION                       -->
         <!-- ============================================ -->
+        <?php if ($show_mqtt_section): ?>
         <div class="protocol-section">
             <div class="protocol-header mqtt-header">
                 <i class="fa fa-fw fa-project-diagram"></i>
@@ -772,48 +831,48 @@ if (!$opcua_stats) {
                     <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
                     <tbody id="mqttTableBody">
                         <?php 
-                        if (mysqli_num_rows($mqtt_result) > 0):
-                            while ($row = mysqli_fetch_assoc($mqtt_result)): 
-                                $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
-                                $port_bin = $row['last_port_status_bin'] ?? '';
-                                $mask_bin = $row['last_mapping_mask_bin'] ?? '';
-                                
-                                $active_inputs = [];
-                                if ($channel_count > 0 && !empty($mask_bin) && !empty($port_bin)) {
-                                    $bits_to_show = min($channel_count, strlen($mask_bin), strlen($port_bin));
-                                    for ($i = 0; $i < $bits_to_show; $i++) {
-                                        if ($mask_bin[$i] == '1') {
-                                            $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin[$i]];
-                                        }
+                        mysqli_data_seek($mqtt_result, 0);
+                        while ($row = mysqli_fetch_assoc($mqtt_result)): 
+                            $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
+                            $port_bin = $row['last_port_status_bin'] ?? '';
+                            $mask_bin = $row['last_mapping_mask_bin'] ?? '';
+                            
+                            $active_inputs = [];
+                            if ($channel_count > 0 && !empty($mask_bin) && !empty($port_bin)) {
+                                $bits_to_show = min($channel_count, strlen($mask_bin), strlen($port_bin));
+                                for ($i = 0; $i < $bits_to_show; $i++) {
+                                    if ($mask_bin[$i] == '1') {
+                                        $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin[$i]];
                                     }
                                 }
-                                
-                                $active_count = 0;
-                                foreach ($active_inputs as $input) {
-                                    if ($input['value'] == '1') $active_count++;
-                                }
-                                $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                            <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                            <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="7" style="text-align: center; padding: 40px;"> No active MQTT publishers discovered yet<br><small>Waiting for MQTT publishers to connect...</small></td></tr>
-                        <?php endif; ?>
+                            }
+                            
+                            $active_count = 0;
+                            foreach ($active_inputs as $input) {
+                                if ($input['value'] == '1') $active_count++;
+                            }
+                            $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
+                    ?>
+                    <tr>
+                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
+                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
+                        <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
+                        <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                    </tr>
+                    <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
         </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- DDS PUBLISHERS SECTION                       -->
         <!-- ============================================ -->
+        <?php if ($show_dds_section): ?>
         <div class="protocol-section">
             <div class="protocol-header dds-header">
                 <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
@@ -830,51 +889,51 @@ if (!$opcua_stats) {
                     <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>DOMAIN</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
                     <tbody id="ddsTableBody">
                         <?php 
-                        if (mysqli_num_rows($dds_result) > 0):
-                            while ($row = mysqli_fetch_assoc($dds_result)): 
-                                $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
-                                $port_bin = $row['last_port_status_bin'] ?? '';
-                                $mask_bin = $row['last_mapping_mask_bin'] ?? '';
-                                
-                                $port_bin_reversed = strrev($port_bin);
-                                $mask_bin_reversed = strrev($mask_bin);
-                                $active_inputs = [];
-                                if ($channel_count > 0 && !empty($mask_bin_reversed) && !empty($port_bin_reversed)) {
-                                    $bits_to_show = min($channel_count, strlen($mask_bin_reversed), strlen($port_bin_reversed));
-                                    for ($i = 0; $i < $bits_to_show; $i++) {
-                                        if ($mask_bin_reversed[$i] == '1') {
-                                            $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin_reversed[$i]];
-                                        }
+                        mysqli_data_seek($dds_result, 0);
+                        while ($row = mysqli_fetch_assoc($dds_result)): 
+                            $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
+                            $port_bin = $row['last_port_status_bin'] ?? '';
+                            $mask_bin = $row['last_mapping_mask_bin'] ?? '';
+                            
+                            $port_bin_reversed = strrev($port_bin);
+                            $mask_bin_reversed = strrev($mask_bin);
+                            $active_inputs = [];
+                            if ($channel_count > 0 && !empty($mask_bin_reversed) && !empty($port_bin_reversed)) {
+                                $bits_to_show = min($channel_count, strlen($mask_bin_reversed), strlen($port_bin_reversed));
+                                for ($i = 0; $i < $bits_to_show; $i++) {
+                                    if ($mask_bin_reversed[$i] == '1') {
+                                        $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin_reversed[$i]];
                                     }
                                 }
-                                
-                                $active_count = 0;
-                                foreach ($active_inputs as $input) {
-                                    if ($input['value'] == '1') $active_count++;
-                                }
-                                $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
-                            <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                            <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                            <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="8" style="text-align: center; padding: 40px;"> No active DDS publishers discovered yet<br><small>Waiting for DDS publishers to connect...</small></td></tr>
-                        <?php endif; ?>
+                            }
+                            
+                            $active_count = 0;
+                            foreach ($active_inputs as $input) {
+                                if ($input['value'] == '1') $active_count++;
+                            }
+                            $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
+                    ?>
+                    <tr>
+                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
+                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                        <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
+                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
+                        <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
+                        <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                    </tr>
+                    <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
         </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- DDS SUBSCRIBERS SECTION (from output file)    -->
         <!-- ============================================ -->
+        <?php if ($show_dds_sub_section): ?>
         <div class="protocol-section">
             <div class="protocol-header dds-header">
                 <div class="protocol-icon">📊</div>
@@ -900,24 +959,23 @@ if (!$opcua_stats) {
                     </thead>
                     <tbody id="ddsSubTableBody">
                         <?php 
-                        if (isset($dds_sub_result) && mysqli_num_rows($dds_sub_result) > 0):
-                            while ($row = mysqli_fetch_assoc($dds_sub_result)): 
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
-                            <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="6" style="text-align: center; padding: 40px;"> No active DDS subscribers discovered yet<br><small>Waiting for DDS subscribers to connect...</small></td></tr>
-                        <?php endif; ?>
+                        mysqli_data_seek($dds_sub_result, 0);
+                        while ($row = mysqli_fetch_assoc($dds_sub_result)): 
+                    ?>
+                    <tr>
+                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
+                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                        <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
+                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                    </tr>
+                    <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
         </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- TCP/TLS TUNNEL SECTION                        -->
@@ -925,13 +983,13 @@ if (!$opcua_stats) {
         <!-- INPUT:  no ACTIVE CHANNELS column             -->
         <!-- OUTPUT: with ACTIVE CHANNELS column           -->
         <!-- ============================================ -->
-        <?php if ($tcp_show_input || $tcp_show_output): ?>
+        <?php if ($show_tcp_section): ?>
         <div class="protocol-section" id="tcpSection">
             <div class="protocol-header tcp-header">
                 <i class="fa fa-fw fa-network-wired"></i>
                 <div class="protocol-title">TCP/TLS Tunnels</div>
                 <div class="protocol-stats">
-                    <?php if ($tcp_show_input): ?>
+                    <?php if ($tcp_show_input && !empty($tcp_input_rows)): ?>
                     <div class="protocol-stat">
                         <span>⬅ INPUT Endpoints:</span>
                         <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpInputCount">
@@ -939,7 +997,7 @@ if (!$opcua_stats) {
                         </span>
                     </div>
                     <?php endif; ?>
-                    <?php if ($tcp_show_output): ?>
+                    <?php if ($tcp_show_output && !empty($tcp_output_rows)): ?>
                     <div class="protocol-stat">
                         <span>➡ OUTPUT Endpoints:</span>
                         <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOutputCount">
@@ -950,7 +1008,7 @@ if (!$opcua_stats) {
                 </div>
             </div>
 
-            <?php if ($tcp_show_input): ?>
+            <?php if ($tcp_show_input && !empty($tcp_input_rows)): ?>
                 <div id="tcpInputBlock">
                     <?php
                     render_tcp_client_table(
@@ -963,7 +1021,7 @@ if (!$opcua_stats) {
                 </div>
             <?php endif; ?>
 
-            <?php if ($tcp_show_output): ?>
+            <?php if ($tcp_show_output && !empty($tcp_output_rows)): ?>
                 <div id="tcpOutputBlock">
                     <?php
                     render_tcp_client_table(
@@ -981,6 +1039,7 @@ if (!$opcua_stats) {
         <!-- ============================================ -->
         <!-- OPC UA CLIENTS SECTION                        -->
         <!-- ============================================ -->
+        <?php if ($show_opcua_section): ?>
         <div class="protocol-section">
             <div class="protocol-header opcua-header">
                 <i class="fa fa-fw fa-industry"></i>
@@ -1004,26 +1063,26 @@ if (!$opcua_stats) {
                     </thead>
                     <tbody id="opcuaTableBody">
                         <?php 
-                        if (isset($opcua_result) && mysqli_num_rows($opcua_result) > 0):
-                            while ($row = mysqli_fetch_assoc($opcua_result)): 
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['client_application']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="4" style="text-align: center; padding: 40px;"> No OPC UA clients connected yet<br><small>Waiting for OPC UA clients to connect...</small></td></tr>
-                        <?php endif; ?>
+                        mysqli_data_seek($opcua_result, 0);
+                        while ($row = mysqli_fetch_assoc($opcua_result)): 
+                    ?>
+                    <tr>
+                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['client_application']); ?></strong></td>
+                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                    </tr>
+                    <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
         </div>
+        <?php endif; ?>
         
         <!-- ============================================ -->
         <!-- STATUS LEGEND                                 -->
         <!-- ============================================ -->
+        <?php if ($show_any_section): ?>
         <div class="industrial-card">
             <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
                 <div><span class="led led-online" style="width: 12px; height: 12px;"></span> Online/Connected</div>
@@ -1033,6 +1092,7 @@ if (!$opcua_stats) {
                 <div><span style="color: var(--industrial-danger); font-size: 16px; opacity: 0.6;">●</span> Inactive/Low (0)</div>
             </div>
         </div>
+        <?php endif; ?>
         
     </div>
 </div>
@@ -1103,6 +1163,13 @@ function refreshData() {
                 const oldEl = document.querySelector('#' + id);
                 if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
             });
+
+            // If protocol sections appeared/disappeared, reload the page for a clean layout
+            const oldSections = document.querySelectorAll('.protocol-section').length;
+            const newSections = doc.querySelectorAll('.protocol-section').length;
+            if (oldSections !== newSections) {
+                location.reload();
+            }
         })
         .catch(error => console.error('Refresh error:', error));
 }

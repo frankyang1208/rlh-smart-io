@@ -1,4 +1,5 @@
 #include "rlh-pairing-output.h"
+#include <cinttypes>
 
 #define CLIENT 0
 #define SERVER 1
@@ -99,10 +100,11 @@ void clear_all_connectors(void)
     mysql_close(conn);
     
     // Clear local tracking
-    std::lock_guard<std::mutex> lock(connector_mutex);
-    discovered_connectors.clear();
-    connector_last_seen.clear();
-    
+    {
+       std::lock_guard<std::mutex> lock(connector_mutex);
+       discovered_connectors.clear();
+       connector_last_seen.clear();
+    }
     //dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
 }
 
@@ -647,6 +649,7 @@ void check_stale_connectors(void)
  *
  * @see update_connector_status_in_db
  */
+#if 0 
 void check_stale_connectors(void)
 {
     static constexpr int64_t  STALE_TIMEOUT_MS = 2000;
@@ -736,31 +739,31 @@ void check_stale_connectors(void)
     /* The connection_status singleton row (id = 1) always exists with a
      * non-NULL tcp_bitmask, so a failed SELECT is treated as a transient
      * error and the current value falls back to 0. */
-    uint32_t current_tcp_bitmask = 0;
-
-    if (mysql_query(&mysql,
-            "SELECT tcp_bitmask FROM connection_status WHERE id = 1") == 0) {
-        MYSQL_RES* res = mysql_store_result(&mysql);
-        if (res) {
-            MYSQL_ROW row = mysql_fetch_row(res);
-            if (row && row[0]) {
-                current_tcp_bitmask =
-                    static_cast<uint32_t>(std::strtoul(row[0], nullptr, 10));
-            }
-            mysql_free_result(res);
-        }
-    } else {
-        dbg_printf("❌ tcp_bitmask read failed: %s\n", mysql_error(&mysql));
-    }
+    // uint32_t current_tcp_bitmask = 0;
+    // 
+    // if (mysql_query(&mysql,
+    //         "SELECT tcp_bitmask FROM connection_status WHERE id = 1") == 0) {
+    //     MYSQL_RES* res = mysql_store_result(&mysql);
+    //     if (res) {
+    //         MYSQL_ROW row = mysql_fetch_row(res);
+    //         if (row && row[0]) {
+    //             current_tcp_bitmask =
+    //                 static_cast<uint32_t>(std::strtoul(row[0], nullptr, 10));
+    //         }
+    //         mysql_free_result(res);
+    //     }
+    // } else {
+    //     dbg_printf("❌ tcp_bitmask read failed: %s\n", mysql_error(&mysql));
+    // }
 
     /* Read-modify-write: replace low nibble, preserve high nibble. */
-    const uint32_t new_tcp_bitmask =
-        (current_tcp_bitmask & ~OUTPUT_CH_MASK) | new_output_bits;
-
-    if (new_tcp_bitmask == current_tcp_bitmask) {
-        mysql_close(&mysql);
-        return;   // truly nothing changed
-    }
+    // const uint32_t new_tcp_bitmask =
+    //     (current_tcp_bitmask & ~OUTPUT_CH_MASK) | new_output_bits;
+    // 
+    // if (new_tcp_bitmask == current_tcp_bitmask) {
+    //     mysql_close(&mysql);
+    //     return;   // truly nothing changed
+    // }
 
     char update_query[256];
     std::snprintf(update_query, sizeof(update_query),
@@ -779,6 +782,116 @@ void check_stale_connectors(void)
 
     mysql_close(&mysql);
 }
+#endif
+
+void check_stale_connectors(void)
+{
+    static constexpr int64_t  STALE_TIMEOUT_MS = 2000;
+    static constexpr uint32_t OUTPUT_CH_MASK   = 0x0000000Fu;  // bits 3..0 (4 outputs)
+
+    /* ===================== Task 1: stale cleanup ===================== */
+
+    const auto now = std::chrono::steady_clock::now();
+    std::vector<std::string> stale_connectors;
+
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+
+        for (const auto& [ip, last_seen] : connector_last_seen) {
+            const auto elapsed_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now - last_seen).count();
+            if (elapsed_ms > STALE_TIMEOUT_MS) {
+                stale_connectors.push_back(ip);
+            }
+        }
+
+        for (const auto& ip : stale_connectors) {
+            discovered_connectors.erase(ip);
+            connector_last_seen.erase(ip);
+        }
+    }
+
+    for (const auto& ip : stale_connectors) {
+        update_connector_status_in_db(ip, /*port=*/0, /*proto=*/"",
+                                      /*extra=*/"", /*status=*/"stale",
+                                      /*a=*/0, /*b=*/0);
+    }
+
+    /* Legacy pairing mode owns the low nibble. */
+    if (pairo.mode != 0) {
+        return;
+    }
+
+    /* ===================== Task 2: compute desired low nibble ===================== */
+
+    /* Build the desired low nibble directly. No need to fetch the DB value
+     * first — the UPDATE below is a masked read-modify-write inside MySQL,
+     * so the high bits are preserved without a SELECT. */
+    uint32_t desired_low_nibble = 0;
+
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+
+        const bool any_connector_active = !discovered_connectors.empty();
+
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT && i < 4; ++i) {   // only bits 0..3
+            if (!(relaycfg.control[i] == METHOD_MAPPING &&
+                  relaycfg.mapping_protocol[i] == METHOD_MAPPING_TCP)) {
+                continue;
+            }
+
+            const std::string& mapping_device = relaycfg.mapping_device[i];
+            const bool is_wildcard =
+                mapping_device.empty() || mapping_device == "0.0.0.0";
+
+            const bool active = is_wildcard
+                ? any_connector_active
+                : (connector_last_seen.find(mapping_device) !=
+                   connector_last_seen.end());
+
+            if (active) {
+                desired_low_nibble |= (1u << i);
+            }
+        }
+    }
+
+    desired_low_nibble &= OUTPUT_CH_MASK;   // safety mask
+
+    /* ===================== Task 3: atomic masked update ===================== */
+
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, nullptr, 0)) {
+        dbg_printf("❌ MySQL connect failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    /* Read-modify-write inside SQL:
+     *   - keep bits 31..4 untouched
+     *   - replace bits 3..0 with desired_low_nibble
+     * The WHERE clause skips the write if the low nibble already matches,
+     * which avoids redundant writes without a separate SELECT. */
+    char update_query[256];
+    std::snprintf(update_query, sizeof(update_query),
+                  "UPDATE connection_status "
+                  "SET tcp_bitmask = (tcp_bitmask & 0xFFFFFFF0) | %" PRIu32 " "
+                  "WHERE id = 1 "
+                  "  AND (tcp_bitmask & 0x0000000F) <> %" PRIu32,
+                  desired_low_nibble, desired_low_nibble);
+
+    if (mysql_query(&mysql, update_query) != 0) {
+        dbg_printf("❌ tcp_bitmask update failed: %s\n", mysql_error(&mysql));
+    } else if (mysql_affected_rows(&mysql) > 0) {
+        dbg_printf("⏱️ [conn_status] tcp_bitmask low nibble -> 0x%02" PRIX32 "\n",
+                   desired_low_nibble);
+    }
+
+    mysql_close(&mysql);
+}
+
 
 /**
  * @brief Monitor connection status and trigger alarms, LED updates, and output clearing
@@ -1807,46 +1920,6 @@ void server_output_recv_status_by_tcp(void)
             
                 // Check for incoming data (indicates connection is alive)
                 if (FD_ISSET(sockfd, &read_fd_set)) {
-#if 0                    
-                    wlen = recv(sockfd, rxbuff, sizeof(rxbuff), 0);
-            
-                    if (wlen > 0) {
-                        // Get client IP and port
-                        struct sockaddr_in peer_addr;
-                        socklen_t addr_len = sizeof(peer_addr);
-                        std::string client_ip = "";
-                        int client_port = 0;
-                        
-                        if (getpeername(sockfd, (struct sockaddr*)&peer_addr, &addr_len) == 0) {
-                            client_ip = inet_ntoa(peer_addr.sin_addr);
-                            client_port = ntohs(peer_addr.sin_port);
-                        }
-                        
-                        if (process_income_message(rxbuff, wlen, client_ip, client_port, "Client", "TCP")) {
-                            //dbg_printf("Set pairo.connection = 1 \n");
-                            pairo.connection = 1;
-                            last_rx_activity_time = now_ms;  // Update last activity time
-                        }
-                    } else if (wlen == 0) {
-                        // Connection closed by peer
-                        //dbg_printf("Socket %d closed by peer\n", sockfd);
-                        close(sockfd);
-                        FD_CLR(sockfd, &active_fd_set);
-                        it = open_sockets.erase(it);
-                        socket_closed = true;
-                    } else {
-                        // Error occurred
-                        if (errno != EAGAIN && errno != EWOULDBLOCK) {
-                            //dbg_printf("Error on socket %d: %s\n", sockfd, strerror(errno));
-                            close(sockfd);
-                            FD_CLR(sockfd, &read_fd_set);
-                            FD_CLR(sockfd, &write_fd_set);
-                            FD_CLR(sockfd, &active_fd_set);
-                            it = open_sockets.erase(it);
-                            socket_closed = true;
-                        }
-                    }
-#endif
                     // First read the minimum expected bytes (18)
                     wlen = recv(sockfd, rxbuff, 18, 0);
                     if (wlen > 0) {
@@ -3272,36 +3345,6 @@ void client_output_recv_status_by_ssl(void)
                 if (FD_ISSET (fd, &read_fd_set)) 
                 {
                     checktime = time(NULL);
-#if 0                    
-                    while (true) 
-                    {
-                        wlen = SSL_read(ssl2, buffer, 18);
-                        if (wlen > 0 || (time(NULL) - checktime > 3)) 
-                            break;
-                        usleep(10000); // Prevent CPU overuse
-                    }
-                    
-                    dbg_printf("SSL_read wlen = %d\n",wlen);
-                    if (wlen > 0) 
-                    {
-                        if (process_income_message(buffer, wlen, pairo.remoteip, pairo.tcpport, "Server", "TLS")) {
-                            #ifdef DEBUG      	   
-                            for (i=0;i<wlen;i++)
-                            {
-                               dbg_printf("%x ", buffer[i]);
-                               if (buffer[i] == 0x1c) dbg_printf("\n");
-                            }
-                            #endif	
-                            pairo.connection = 1;
-                            last_rx_activity_time = now_ms;
-                        }
-                    }
-                    else if (wlen <= 0)  
-                    {// ==0 the parter quit; if (length < 0) ,something is wrong
-                        sslstate = SM_SSL_CLOSE_SOCK;
-                        break;
-                    }
-#endif
                     while (true) 
                     {
                         // First read the minimum expected bytes (18)
@@ -5290,7 +5333,7 @@ void cle_processing_thread(void) {
     dbg_printf("CLE: Processing thread started\n");
     
     while (running) {
-        process_cle_messages();
+        //process_cle_messages();
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
     dbg_printf("CLE: Processing thread stopped\n");

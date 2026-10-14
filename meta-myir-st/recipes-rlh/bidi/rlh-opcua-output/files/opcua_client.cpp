@@ -218,7 +218,7 @@ MYSQL* get_db_connection() {
 /**
  * @brief Loads the OPC UA client configuration from the database.
  *
- * This function retrieves the client settings from the `opcua_config` table
+ * This function retrieves the client settings from the `opcua_client_config` table
  * (where id = 1) and populates the global `config` structure. The following
  * fields are fetched:
  *   - enabled: whether the client is active.
@@ -257,10 +257,10 @@ bool load_config_from_db() {
     std::lock_guard<std::mutex> lock(config_mutex);
     
     // Added client_url and certificate columns
-    const char *query = "SELECT enabled, client_endpoint, client_appname, client_url, "
+    const char *query = "SELECT enabled, server_endpoint, client_appname, client_url, "
                         "client_security, client_security_mode, client_auth_type, "
                         "client_username, client_password, client_timeout "
-                        "FROM opcua_config WHERE id = 1";
+                        "FROM opcua_client_config WHERE id = 1";
     
     if (mysql_query(conn, query) == 0) {
         MYSQL_RES *res = mysql_store_result(conn);
@@ -300,7 +300,7 @@ bool load_nodes_from_db() {
     const char *query = 
         "SELECT v.id, v.relay_number, v.node_id, v.data_type, v.on_value, v.off_value, v.description, "
         "       o.control, o.mapping_protocol "
-        "FROM opcua_variables v "
+        "FROM opcua_output_variables v "
         "LEFT JOIN output o ON o.id = v.relay_number - 1 "
         "ORDER BY v.relay_number ASC "
         "LIMIT 4";
@@ -1445,7 +1445,7 @@ void update_output_states(const t_opcua_node& node, const std::string value) {
         // --- LOG EVENT to database ---
         char log_msg[128];
         char sql_msg[256];
-        snprintf(log_msg, sizeof(log_msg), "Channel %d status changed to %s",  node.relay_number,  gpio_val ? "ON" : "OFF");
+        snprintf(log_msg, sizeof(log_msg), "Output %d status changed to %s",  node.relay_number,  gpio_val ? "ON" : "OFF");
         snprintf(sql_msg, sizeof(sql_msg), "INSERT INTO event_log (log_text) VALUES ('OPC UA: %s')", log_msg);
     
         mysql_query(&mysql, sql_msg);
@@ -1630,23 +1630,21 @@ void update_bitmask_connection_status(bool isconnected)
     
     opcua_bitmask_low &= 0x0F;  // only low 4 bits
     
-    uint32_t tcp_bitmask = 0;
-    uint32_t dds_bitmask = 0;
-    uint32_t mqtt_bitmask = 0;
+    // uint32_t tcp_bitmask = 0;
+    // uint32_t dds_bitmask = 0;
+    // uint32_t mqtt_bitmask = 0;
     uint32_t opcua_bitmask  = 0;
-    const char* read_query =
-        "SELECT tcp_bitmask, dds_bitmask, mqtt_bitmask, opcua_bitmask "
-        "FROM connection_status WHERE id = 1";
-        
+    // const char* read_query =
+    //     "SELECT tcp_bitmask, dds_bitmask, mqtt_bitmask, opcua_bitmask "
+    //     "FROM connection_status WHERE id = 1";
+    const char* read_query = "SELECT opcua_bitmask FROM connection_status WHERE id = 1";  
+    
     if (mysql_query(&mysql, read_query) == 0) {
         MYSQL_RES* result = mysql_store_result(&mysql);
         if (result) {
             MYSQL_ROW row = mysql_fetch_row(result);
             if (row) {
-                if (row[0]) tcp_bitmask = (uint32_t)atoi(row[0]);
-                if (row[1]) dds_bitmask = (uint32_t)atoi(row[1]);
-                if (row[2]) mqtt_bitmask = (uint32_t)atoi(row[2]);
-                if (row[3]) opcua_bitmask = (uint32_t)atoi(row[3]);
+                if (row[0]) opcua_bitmask = (uint32_t)atoi(row[0]);
             }
             mysql_free_result(result);
         }
@@ -1654,21 +1652,22 @@ void update_bitmask_connection_status(bool isconnected)
     
     // Preserve upper bits of opcua_bitmask, replace only the low 4 bits
     uint32_t new_opcua_bitmask = (opcua_bitmask & ~0x0Fu) | opcua_bitmask_low;
-        
+    dbg_printf("new_opcua_bitmask =  0x%02x\n", new_opcua_bitmask);    
     // Calculate overall_bitmask as OR of all three
-    uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | dds_bitmask | new_opcua_bitmask;
+    //uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | dds_bitmask | new_opcua_bitmask;
     
     // Update the database
     char update_query[512];
     snprintf(update_query, sizeof(update_query), 
-             "UPDATE connection_status SET opcua_bitmask = %u, overall_bitmask = %u WHERE id = 1",
-             new_opcua_bitmask, overall_bitmask);
+             "UPDATE connection_status SET opcua_bitmask = %u WHERE id = 1", new_opcua_bitmask);
     
     if (mysql_query(&mysql, update_query) != 0) {
         mysql_close(&mysql);
         return;
     }
     mysql_close(&mysql);
+    
+    dbg_printf("Update connection_status opcua_bitmask low 4 bits: 0x%02x\n", opcua_bitmask_low);
 }
     
 
@@ -1691,6 +1690,7 @@ void update_bitmask_connection_status_thread() {
         if (is_connected_current != is_connected_previous) {
             is_connected_previous = is_connected_current;
             update_bitmask_connection_status(is_connected_current); 
+            dbg_printf("Update connection_status opcua_bitmask low 4 bits is_connected_current = %s\n", is_connected_current == true ? "Yes" : "No");
         }
     }
 }

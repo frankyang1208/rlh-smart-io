@@ -19508,438 +19508,547 @@ int gpio_set_level(const char *port, int level)
     return 0;
 }
 
-int
-handle_relay1control(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
+int handle_relay1control(netsnmp_mib_handler *handler,
+                         netsnmp_handler_registration *reginfo,
+                         netsnmp_agent_request_info *reqinfo,
+                         netsnmp_request_info *requests)
 {
     int value;
-    static int pre_value = 0;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
+    int flag;
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR;
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-
-    const char *sql_r = "select control from output where id=0 ;";
     
+    int current_control_mode = -1;
+
+    const char *sql_r = "SELECT control FROM output WHERE id=0;";
+
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
     {
-         ret = SNMP_ERR_NOACCESS;
+        ret = SNMP_ERR_NOACCESS;
     }
-    
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
 
-        case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               value = atoi(row[0]);
-                               //mysql_free_result(res);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                                &value,
-                                                sizeof(value));
-                 }
-                  }
-                  mysql_free_result(res);
+    switch (reqinfo->mode)
+    {
+
+    case MODE_GET:
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
             break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 9) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            if (pre_value != value && value < 2) 
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
             {
-                if (value == 0) {
-                    gpio_set_level(gpio_io_s[4],0); 
-                    gpio_set_level(gpio_led_s[4],0);  
-                    mysql_query(&mysql,"UPDATE output set status=0 WHERE id=0;");                    
-                }
-                else if (value == 1) {
-                    gpio_set_level(gpio_io_s[4],1); 
-                    gpio_set_level(gpio_led_s[4],1); 
-                    mysql_query(&mysql,"UPDATE output set status=1 WHERE id=0;");                     
-                }
-                pre_value = value;
+                value = atoi(row[0]);
+                // mysql_free_result(res);
+                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                         &value,
+                                         sizeof(value));
             }
-            
-            sprintf(sql_w, "update output set control=%d where id=0;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
+        }
+        mysql_free_result(res);
+        break;
+
+    case MODE_SET_RESERVE1:
+        ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+        if (ret != SNMP_ERR_NOERROR)
+        {
+            netsnmp_set_request_error(reqinfo, requests, ret);
+        }
+        break;
+
+    case MODE_SET_RESERVE2:
+        break;
+
+    case MODE_SET_FREE:
+        break;
+
+    case MODE_SET_ACTION:
+        value = *(requests->requestvb->val.integer);
+
+        if (value < 0 || value > 7)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+            ret = SNMP_ERR_WRONGVALUE;
+            break;
+        }
+        
+        // Read current control mode again for ACTION phase
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+            break;
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
+            {
+                current_control_mode = atoi(row[0]);
             }
-            break;
+            mysql_free_result(res);
+        }
 
-        case MODE_SET_COMMIT:
-            break;
+        if (value < 2 && current_control_mode == 4)
+        {
+            if (value == 0)
+            {
+                gpio_set_level(gpio_io_s[4],0); 
+                gpio_set_level(gpio_led_s[4],0);
+                mysql_query(&mysql, "UPDATE output SET status=0 WHERE id=0;");
+            }
+            else if (value == 1)
+            {
+                gpio_set_level(gpio_io_s[4],1); 
+                gpio_set_level(gpio_led_s[4],1);
+                mysql_query(&mysql, "UPDATE output SET status=1 WHERE id=0;");
+            }
+            mysql_query(&mysql, "INSERT INTO event_log (log_text) VALUES ('SNMP SET: Relay 1 was changed!')");
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+        }
 
-        case MODE_SET_UNDO:
-            break;
+        sprintf(sql_w, "UPDATE output SET control=%d WHERE id=0;", value);
+        flag = mysql_query(&mysql, sql_w);
+        
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+        }
+        break;
 
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1control\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
+    case MODE_SET_COMMIT:
+        break;
+
+    case MODE_SET_UNDO:
+        break;
+
+    default:
+        // we should never get here, so this is a really bad error
+        snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1control\n", reqinfo->mode);
+        ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay2control(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
+int handle_relay2control(netsnmp_mib_handler *handler,
+                         netsnmp_handler_registration *reginfo,
+                         netsnmp_agent_request_info *reqinfo,
+                         netsnmp_request_info *requests)
 {
     int value;
-    static int pre_value = 0;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
+    int flag;
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR;
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-
-    const char *sql_r = "select control from output where id=1 ;";
     
+    int current_control_mode = -1;
+
+    const char *sql_r = "SELECT control FROM output WHERE id=1;";
+
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
     {
-         ret = SNMP_ERR_NOACCESS;
+        ret = SNMP_ERR_NOACCESS;
     }
-    
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
 
-        case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               value = atoi(row[0]);
-                               //mysql_free_result(res);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                                &value,
-                                                sizeof(value));
-                 }
-                  }
-                  mysql_free_result(res);
+    switch (reqinfo->mode)
+    {
+
+    case MODE_GET:
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
             break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 9) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            if (pre_value != value && value < 2) 
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
             {
-                if (value == 0) {
-                    gpio_set_level(gpio_io_s[5],0); 
-                    gpio_set_level(gpio_led_s[5],0);  
-                    mysql_query(&mysql,"UPDATE output set status=0 WHERE id=1;");                    
-                }
-                else if (value == 1) {
-                    gpio_set_level(gpio_io_s[5],1); 
-                    gpio_set_level(gpio_led_s[5],1); 
-                    mysql_query(&mysql,"UPDATE output set status=1 WHERE id=1;");                     
-                }
-                pre_value = value;
+                value = atoi(row[0]);
+                // mysql_free_result(res);
+                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                         &value,
+                                         sizeof(value));
             }
-            
-            sprintf(sql_w, "update output set control=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
+        }
+        mysql_free_result(res);
+        break;
+
+    case MODE_SET_RESERVE1:
+        ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+        if (ret != SNMP_ERR_NOERROR)
+        {
+            netsnmp_set_request_error(reqinfo, requests, ret);
+        }
+        break;
+
+    case MODE_SET_RESERVE2:
+        break;
+
+    case MODE_SET_FREE:
+        break;
+
+    case MODE_SET_ACTION:
+        value = *(requests->requestvb->val.integer);
+
+        if (value < 0 || value > 7)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+            ret = SNMP_ERR_WRONGVALUE;
+            break;
+        }
+        
+        // Read current control mode again for ACTION phase
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+            break;
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
+            {
+                current_control_mode = atoi(row[0]);
             }
-            break;
+            mysql_free_result(res);
+        }
 
-        case MODE_SET_COMMIT:
-            break;
+        if (value < 2 && current_control_mode == 4)
+        {
+            if (value == 0)
+            {
+                gpio_set_level(gpio_io_s[5],0); 
+                gpio_set_level(gpio_led_s[5],0);
+                mysql_query(&mysql, "UPDATE output SET status=0 WHERE id=1;");
+            }
+            else if (value == 1)
+            {
+                gpio_set_level(gpio_io_s[5],1); 
+                gpio_set_level(gpio_led_s[5],1);
+                mysql_query(&mysql, "UPDATE output SET status=1 WHERE id=1;");
+            }
+            mysql_query(&mysql, "INSERT INTO event_log (log_text) VALUES ('SNMP SET: Relay 2 was changed!')");
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+        }
 
-        case MODE_SET_UNDO:
-            break;
+        sprintf(sql_w, "UPDATE output SET control=%d WHERE id=0;", value);
+        flag = mysql_query(&mysql, sql_w);
+        
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+        }
+        break;
 
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2control\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
+    case MODE_SET_COMMIT:
+        break;
+
+    case MODE_SET_UNDO:
+        break;
+
+    default:
+        // we should never get here, so this is a really bad error
+        snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2control\n", reqinfo->mode);
+        ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay3control(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
+int handle_relay3control(netsnmp_mib_handler *handler,
+                         netsnmp_handler_registration *reginfo,
+                         netsnmp_agent_request_info *reqinfo,
+                         netsnmp_request_info *requests)
 {
     int value;
-    static int pre_value = 0;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
+    int flag;
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR;
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-
-    const char *sql_r = "select control from output where id=2 ;";
     
+    int current_control_mode = -1;
+
+    const char *sql_r = "SELECT control FROM output WHERE id=2;";
+
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
     {
-         ret = SNMP_ERR_NOACCESS;
+        ret = SNMP_ERR_NOACCESS;
     }
-    
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
 
-        case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               value = atoi(row[0]);
-                               //mysql_free_result(res);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                                &value,
-                                                sizeof(value));
-                 }
-                  }
-                  mysql_free_result(res);
+    switch (reqinfo->mode)
+    {
+
+    case MODE_GET:
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
             break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 9) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            if (pre_value != value && value < 2) 
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
             {
-                if (value == 0) {
-                    gpio_set_level(gpio_io_s[6],0); 
-                    gpio_set_level(gpio_led_s[6],0);  
-                    mysql_query(&mysql,"UPDATE output set status=0 WHERE id=2;");                    
-                }
-                else if (value == 1) {
-                    gpio_set_level(gpio_io_s[6],1); 
-                    gpio_set_level(gpio_led_s[6],1); 
-                    mysql_query(&mysql,"UPDATE output set status=1 WHERE id=2;");                     
-                }
-                pre_value = value;
+                value = atoi(row[0]);
+                // mysql_free_result(res);
+                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                         &value,
+                                         sizeof(value));
             }
-            sprintf(sql_w, "update output set control=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
+        }
+        mysql_free_result(res);
+        break;
+
+    case MODE_SET_RESERVE1:
+        ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+        if (ret != SNMP_ERR_NOERROR)
+        {
+            netsnmp_set_request_error(reqinfo, requests, ret);
+        }
+        break;
+
+    case MODE_SET_RESERVE2:
+        break;
+
+    case MODE_SET_FREE:
+        break;
+
+    case MODE_SET_ACTION:
+        value = *(requests->requestvb->val.integer);
+
+        if (value < 0 || value > 7)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+            ret = SNMP_ERR_WRONGVALUE;
+            break;
+        }
+        
+        // Read current control mode again for ACTION phase
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+            break;
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
+            {
+                current_control_mode = atoi(row[0]);
             }
-            break;
+            mysql_free_result(res);
+        }
 
-        case MODE_SET_COMMIT:
-            break;
+        if (value < 2 && current_control_mode == 4)
+        {
+            if (value == 0)
+            {
+                gpio_set_level(gpio_io_s[6],0); 
+                gpio_set_level(gpio_led_s[6],0);
+                mysql_query(&mysql, "UPDATE output SET status=0 WHERE id=2;");
+            }
+            else if (value == 1)
+            {
+                gpio_set_level(gpio_io_s[7],1); 
+                gpio_set_level(gpio_led_s[6],1);
+                mysql_query(&mysql, "UPDATE output SET status=1 WHERE id=2;");
+            }
+            mysql_query(&mysql, "INSERT INTO event_log (log_text) VALUES ('SNMP SET: Relay 3 was changed!')");
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+        }
 
-        case MODE_SET_UNDO:
-            break;
+        sprintf(sql_w, "UPDATE output SET control=%d WHERE id=2;", value);
+        flag = mysql_query(&mysql, sql_w);
+        
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+        }
+        break;
 
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3control\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
+    case MODE_SET_COMMIT:
+        break;
+
+    case MODE_SET_UNDO:
+        break;
+
+    default:
+        // we should never get here, so this is a really bad error
+        snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3control\n", reqinfo->mode);
+        ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay4control(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
+int handle_relay4control(netsnmp_mib_handler *handler,
+                         netsnmp_handler_registration *reginfo,
+                         netsnmp_agent_request_info *reqinfo,
+                         netsnmp_request_info *requests)
 {
     int value;
-    static int pre_value = 0;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
+    int flag;
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR;
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-
-    const char *sql_r = "select control from output where id=3 ;";
     
+    int current_control_mode = -1;
+
+    const char *sql_r = "SELECT control FROM output WHERE id=3;";
+
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
     {
-         ret = SNMP_ERR_NOACCESS;
+        ret = SNMP_ERR_NOACCESS;
     }
-    
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
 
-        case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               value = atoi(row[0]);
-                               //mysql_free_result(res);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                                &value,
-                                                sizeof(value));
-                 }
-                  }
-                  mysql_free_result(res);
+    switch (reqinfo->mode)
+    {
+
+    case MODE_GET:
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
             break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 9) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            if (pre_value != value && value < 2) 
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
             {
-                if (value == 0) {
-                    gpio_set_level(gpio_io_s[7],0); 
-                    gpio_set_level(gpio_led_s[7],0);  
-                    mysql_query(&mysql,"UPDATE output set status=0 WHERE id=3;");                    
-                }
-                else if (value == 1) {
-                    gpio_set_level(gpio_io_s[7],1); 
-                    gpio_set_level(gpio_led_s[7],1); 
-                    mysql_query(&mysql,"UPDATE output set status=1 WHERE id=3;");                     
-                }
-                pre_value = value;
+                value = atoi(row[0]);
+                // mysql_free_result(res);
+                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                         &value,
+                                         sizeof(value));
             }
-            sprintf(sql_w, "update output set control=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
+        }
+        mysql_free_result(res);
+        break;
+
+    case MODE_SET_RESERVE1:
+        ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+        if (ret != SNMP_ERR_NOERROR)
+        {
+            netsnmp_set_request_error(reqinfo, requests, ret);
+        }
+        break;
+
+    case MODE_SET_RESERVE2:
+        break;
+
+    case MODE_SET_FREE:
+        break;
+
+    case MODE_SET_ACTION:
+        value = *(requests->requestvb->val.integer);
+
+        if (value < 0 || value > 7)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+            ret = SNMP_ERR_WRONGVALUE;
+            break;
+        }
+        
+        // Read current control mode again for ACTION phase
+        flag = mysql_query(&mysql, sql_r);
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+            break;
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL)
+            {
+                current_control_mode = atoi(row[0]);
             }
-            break;
+            mysql_free_result(res);
+        }
 
-        case MODE_SET_COMMIT:
-            break;
+        if (value < 2 && current_control_mode == 4)
+        {
+            if (value == 0)
+            {
+                gpio_set_level(gpio_io_s[7],0); 
+                gpio_set_level(gpio_led_s[7],0);
+                mysql_query(&mysql, "UPDATE output SET status=0 WHERE id=3;");
+            }
+            else if (value == 1)
+            {
+                gpio_set_level(gpio_io_s[7],1); 
+                gpio_set_level(gpio_led_s[7],1);
+                mysql_query(&mysql, "UPDATE output SET status=1 WHERE id=3;");
+            }
+            mysql_query(&mysql, "INSERT INTO event_log (log_text) VALUES ('SNMP SET: Relay 4 was changed!')");
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+        }
 
-        case MODE_SET_UNDO:
-            break;
+        sprintf(sql_w, "UPDATE output SET control=%d WHERE id=3;", value);
+        flag = mysql_query(&mysql, sql_w);
+        
+        if (flag)
+        {
+            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+            ret = SNMP_ERR_NOACCESS;
+        }
+        break;
 
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4control\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
+    case MODE_SET_COMMIT:
+        break;
+
+    case MODE_SET_UNDO:
+        break;
+
+    default:
+        // we should never get here, so this is a really bad error
+        snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4control\n", reqinfo->mode);
+        ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
+
 int
 handle_relay1mapping(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,

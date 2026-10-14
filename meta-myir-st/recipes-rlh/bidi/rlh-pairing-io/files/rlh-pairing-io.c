@@ -335,16 +335,6 @@ bool update_bidi_tcp_bitmask_and_overall(unsigned char connection_state)
     MYSQL_RES *res;
     MYSQL_ROW row;
     
-    // Check if connection state has changed
-    // if (pre_connection_status == connection_state)
-    // {
-    //     dbg_printf("TCP bitmask: No change in connection state (%d), skipping update\n", connection_state);
-    //     return true;  // No change, return success without updating
-    // }
-    
-    //dbg_printf("TCP bitmask: Connection state changed from %d to %d, updating...\n", 
-    //           pre_connection_status, connection_state);
-    
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
     {
@@ -560,6 +550,7 @@ void reset_tcp_bitmask_and_recalculate_overall()
  * @note This function is called periodically (typically every 500ms) to monitor
  *       connection status and should not block for extended periods.
  */
+#if 0 
 void handle_connection_alarm(void)
 {
     MYSQL mysql;
@@ -587,6 +578,10 @@ void handle_connection_alarm(void)
     uint32_t expected_bitmask = 0;
     uint32_t missing_bits = 0;
     unsigned char all_connected = 0;
+    
+     /* ---- system_alarm_status tracking ---- */
+    char triggered_protocols[256] = {0};
+    int  any_protocol_triggered   = 0;
     
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
@@ -629,25 +624,136 @@ void handle_connection_alarm(void)
         int bit_position = 0;  // Output channels start at bit 12
         if (inputcfg.pair[i] == 1)  // Paired input needs connection
         {
-            bit_position = i + 4;  // Output channels start at bit 12
-            expected_bitmask |= (1UL << bit_position);
-            dbg_printf("Expected INPUT channel %d (bit %d) to be connected\n", i, i);
+            if (monitor_tcp || monitor_mqtt || monitor_dds || monitor_opcua)
+            {
+                int bit_position = i + 4;
+                expected_bitmask |= (1UL << bit_position);
+                dbg_printf("Expected INPUT channel %d (bit %d) to be connected\n",
+                           i, bit_position);
+            }
         }
     }
     
     // Check relaycfg.control[] array for control=7 (paired outputs that need connection)
     for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
     {
-        if (relaycfg.control[i] == 7)  // control=7 means paired output needs connection
+        if (relaycfg.control[i] == 7)   // Paired output needs connection
         {
-            expected_bitmask |= (1UL << i);
-            dbg_printf("Expected OUTPUT channel %d (bit %d) to be connected\n", i, i);
+            int proto = relaycfg.mapping_protocol[i];
+            int monitored =
+                  (proto == 1 && monitor_tcp)
+               || (proto == 2 && monitor_mqtt)
+               || (proto == 3 && monitor_dds)
+               || (proto == 4 && monitor_opcua);
+        
+            if (monitored)
+            {
+                expected_bitmask |= (1UL << i);
+                dbg_printf("Expected OUTPUT channel %d (bit %d) to be connected\n",
+                           i, i);
+            }
         }
     }
     
     // Step 4: Calculate missing bits and determine if all connections are established
     missing_bits = expected_bitmask & ~overall_bitmask;
     all_connected = (missing_bits == 0);
+    
+    
+    /* --------------------------------------------------------------
+     * Step 4b: Determine which protocols have missing channels.
+     *   Inputs  occupy bits 4..7  (channel i -> bit i+4)
+     *   Outputs occupy bits 0..3  (channel i -> bit i)
+     *
+     *   A protocol is "triggered" if at least one of its channels
+     *   (input or output) is in missing_bits AND that protocol is
+     *   currently being monitored.
+     * -------------------------------------------------------------- */
+        /* --------------------------------------------------------------
+     * Step 4b: Determine which protocols have missing channels.
+     *
+     *   Inputs  occupy bits 4..7  (channel i -> bit i+4)
+     *   Outputs occupy bits 0..3  (channel i -> bit i)
+     *
+     *   OUTPUTS: each output channel has its own mapping protocol in
+     *            relaycfg.mapping_protocol[i]:
+     *                1 = TCP, 2 = MQTT, 3 = DDS, 4 = OPCUA
+     *            A missing output bit only triggers the protocol that
+     *            channel is mapped to, and only if that protocol is
+     *            also being monitored.
+     *
+     *   INPUTS:  inputs do not carry per-protocol mapping in the
+     *            current data model. A missing input bit triggers
+     *            every monitored protocol.
+     * -------------------------------------------------------------- */
+    triggered_protocols[0] = '\0';
+    any_protocol_triggered = 0;
+
+    /* ---- Per-protocol "should fire" flags ---- */
+    int tcp_missing   = 0;
+    int mqtt_missing  = 0;
+    int dds_missing   = 0;
+    int opcua_missing = 0;
+
+    /* ---- INPUTS: any missing bit in 4..7 triggers all monitored protocols ---- */
+    if (missing_bits & 0x000000F0UL)
+    {
+        if (monitor_tcp)   tcp_missing   = 1;
+        if (monitor_mqtt)  mqtt_missing  = 1;
+        if (monitor_dds)   dds_missing   = 1;
+        if (monitor_opcua) opcua_missing = 1;
+    }
+
+    /* ---- OUTPUTS: bit-by-bit, consult mapping_protocol[] ---- */
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        if (!(missing_bits & (1UL << i)))
+            continue;
+
+        switch (relaycfg.mapping_protocol[i])
+        {
+            case 1: if (monitor_tcp)   tcp_missing   = 1; break;
+            case 2: if (monitor_mqtt)  mqtt_missing  = 1; break;
+            case 3: if (monitor_dds)   dds_missing   = 1; break;
+            case 4: if (monitor_opcua) opcua_missing = 1; break;
+            default: break;  /* unmapped output, ignore */
+        }
+    }
+
+    /* ---- Serialize the triggered set into a comma-separated string ---- */
+    if (tcp_missing)
+    {
+        strncat(triggered_protocols, "TCP",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (mqtt_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "MQTT",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (dds_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "DDS",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (opcua_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "OPCUA",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
     
     // Step 5: Update system LED based on connection status
     gpio_set_level(gpio_sysled_s[0], all_connected);
@@ -694,6 +800,7 @@ void handle_connection_alarm(void)
                                  "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=0) - State cleared');",
                                  output_id + 1);
                         mysql_query(&mysql, s);
+                        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
                     }
                     else
                     {
@@ -709,6 +816,7 @@ void handle_connection_alarm(void)
                              "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=1) - State preserved');",
                              output_id + 1);
                     mysql_query(&mysql, s);
+                    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
                 }
             }
         }
@@ -726,6 +834,7 @@ void handle_connection_alarm(void)
                          "INSERT INTO `event_log`(`log_text`) VALUES('Input %d disconnected');",
                          i - 3);
                 mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
             }
         }
     }
@@ -751,47 +860,60 @@ void handle_connection_alarm(void)
     
     // Step 8: Handle alarm based on missing bits
     int has_connection_issue = (missing_bits != 0);
-    
+
     if (has_connection_issue)
     {
         if (alarm_enabled)
         {
             time_t current_time = time(NULL);
-            //int time_since_last_alarm = (alarm_active == 0) ? alarm_cooldown_minutes + 1 : 
-            //                            (int)(current_time - last_alarm_time) / 60;
             
-            //if (alarm_active == 0 && time_since_last_alarm >= alarm_cooldown_minutes)
             if (alarm_active == 0)
             {
                 gpio_set_level(gpio_alarm_s[0], 1);
                 alarm_active = 1;
                 last_alarm_time = current_time;
-                
+
                 dbg_printf("Connection issue detected - Alarm triggered\n");
-                
+
+                /* ---------- Update system_alarm_status (trigger) ---------- */
+                char status_q[600];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET alarm_active = 1, "
+                         "    triggered_protocols = '%s', "
+                         "    last_trigger_time = NOW(), "
+                         "    last_notification_time = NOW() "
+                         "WHERE id = 1;",
+                         triggered_protocols[0] ? triggered_protocols : "UNKNOWN");
+                if (mysql_query(&mysql, status_q) != 0)
+                {
+                    dbg_printf("Failed to update system_alarm_status (trigger): %s\n",
+                               mysql_error(&mysql));
+                }
+
                 snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Connection issue detected: Missing connections');");
                 mysql_query(&mysql, s);
                 mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
-                
+
                 if (email_notification_on)
                 {
                     bool g_email;
                     if (mysql_query(&mysql, "SELECT email FROM email_cnf WHERE email = 1 LIMIT 1;") == 0)
                     {
-                        g_email = true; 
+                        g_email = true;
                     }
                     else
                     {
                         g_email = false;
                     }
-                    
-                    if (g_email) 
+
+                    if (g_email)
                     {
-                       // Build missing details in comma-separated format
+                        // Build missing details in comma-separated format
                         char missing_details[1024] = {0};
                         char temp[64];
                         int first = 1;
-                        
+
                         // Collect and format missing inputs
                         int has_inputs = 0;
                         for (int i = 0; i < 4; i++)
@@ -815,7 +937,7 @@ void handle_connection_alarm(void)
                         {
                             strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
                         }
-                        
+
                         // Collect and format missing outputs
                         int has_outputs = 0;
                         for (int i = 0; i < 4; i++)
@@ -839,13 +961,13 @@ void handle_connection_alarm(void)
                         {
                             strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
                         }
-                        
+
                         // If no specific channels found
                         if (!has_inputs && !has_outputs)
                         {
                             snprintf(missing_details, sizeof(missing_details), "Unknown channels\n");
                         }
-                       
+
                         snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
                         mysql_query(&mysql, s);
                         MYSQL_RES *result = mysql_store_result(&mysql);
@@ -854,19 +976,19 @@ void handle_connection_alarm(void)
                             row = mysql_fetch_row(result);
                             int row_count = (row && row[0]) ? atoi(row[0]) : 0;
                             mysql_free_result(result);
-                            
+
                             if (row_count >= 30) {
                                 snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
                                 mysql_query(&mysql, s);
                             }
-                            
+
                             snprintf(subject, sizeof(subject), "Connection Issue Detected");
-                            snprintf(body, sizeof(body), 
+                            snprintf(body, sizeof(body),
                                      "Connection issues detected on the following channels:\n\n%s\n"
                                      "Please check the network connection for these channels.\n\n"
                                      "RLH Industries Smart Bidi Device",
                                       missing_details);
-                             
+
                             snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
                             mysql_query(&mysql, s);
                             dbg_printf("Email notification queued for connection issue\n");
@@ -874,10 +996,20 @@ void handle_connection_alarm(void)
                     }
                 }
             }
-            else if (alarm_active == 1)
+            else if (alarm_active == 1)  // alarm_active == 1
             {
-                //dbg_printf("Alarm already active, last alarm %d minutes ago (cooldown: %d minutes)\n",
-                //           time_since_last_alarm, alarm_cooldown_minutes);
+                /* Refresh triggered_protocols if the set has changed.
+                 * last_trigger_time / last_notification_time are NOT touched here. */
+                char status_q[600];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET alarm_active = 1, "
+                         "    triggered_protocols = '%s' "
+                         "WHERE id = 1;",
+                         triggered_protocols[0] ? triggered_protocols : "UNKNOWN");
+                if (mysql_query(&mysql, status_q) != 0)
+                    dbg_printf("Failed to refresh system_alarm_status: %s\n",
+                               mysql_error(&mysql));
             }
         }
     }
@@ -889,11 +1021,26 @@ void handle_connection_alarm(void)
             alarm_active = 0;
             last_alarm_time = 0;
             dbg_printf("All connections restored - Alarm cleared\n");
-            
+
+            /* ---------- Update system_alarm_status (clear) ---------- */
+            char status_q[400];
+            snprintf(status_q, sizeof(status_q),
+                     "UPDATE system_alarm_status "
+                     "SET alarm_active = 0, "
+                     "    triggered_protocols = '', "
+                     "    last_clear_time = NOW(), "
+                     "    last_notification_time = NOW() "
+                     "WHERE id = 1;");
+            if (mysql_query(&mysql, status_q) != 0)
+            {
+                dbg_printf("Failed to update system_alarm_status (clear): %s\n",
+                           mysql_error(&mysql));
+            }
+
             snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections restored - Alarm cleared');");
             mysql_query(&mysql, s);
             mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
-            
+
             if (email_notification_on)
             {
                 snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
@@ -904,14 +1051,621 @@ void handle_connection_alarm(void)
                     row = mysql_fetch_row(result);
                     int row_count = (row && row[0]) ? atoi(row[0]) : 0;
                     mysql_free_result(result);
-                    
+
                     if (row_count >= 20) {
                         snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                         mysql_query(&mysql, s);
                     }
-                    
+
                     snprintf(subject, sizeof(subject), "All Connections Restored");
-                    snprintf(body, sizeof(body), 
+                    snprintf(body, sizeof(body),
+                             "All connections have been restored.\n\nRLH Industries Smart Bidi Device");
+                    snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                    mysql_query(&mysql, s);
+                    dbg_printf("Email notification queued for connection restoration\n");
+                }
+            }
+        }
+        else
+        {
+            /* Local static says "no alarm", but the DB row might still say
+             * alarm_active = 1 (e.g. after a process restart, or if another
+             * writer set it).  Repair it. */
+            char status_q[400];
+            snprintf(status_q, sizeof(status_q),
+                     "UPDATE system_alarm_status "
+                     "SET alarm_active = 0, "
+                     "    triggered_protocols = '', "
+                     "    last_clear_time = NOW() "
+                     "WHERE id = 1 "
+                     "  AND alarm_active = 1;");
+            if (mysql_query(&mysql, status_q) != 0)
+            {
+                dbg_printf("Failed to sync system_alarm_status (clear): %s\n",
+                           mysql_error(&mysql));
+            }
+        }
+    }
+
+    // Store current bitmask for next iteration
+    previous_overall_bitmask = overall_bitmask;
+
+    // Clean up
+    mysql_next_result(&mysql);
+    mysql_close(&mysql);
+
+    dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
+               expected_bitmask, overall_bitmask, missing_bits, all_connected);
+}
+#endif
+
+void handle_connection_alarm(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    char s[500];
+    char body[300];
+    char subject[100];
+    
+    unsigned char email_notification_on = 0;
+    unsigned char alarm_enabled = 0;
+    unsigned char monitor_tcp = 1;
+    unsigned char monitor_mqtt = 1;
+    unsigned char monitor_dds = 1;
+    unsigned char monitor_opcua = 1;
+    int alarm_cooldown_minutes = 5;
+    
+    static time_t last_alarm_time = 0;
+    static unsigned char alarm_active = 0;
+    static unsigned char previous_all_connected = 0;
+    static uint32_t previous_overall_bitmask = 0;
+    
+    uint32_t overall_bitmask = 0;
+    uint32_t expected_bitmask = 0;
+    uint32_t missing_bits = 0;
+    unsigned char all_connected = 0;
+    
+     /* ---- system_alarm_status tracking ---- */
+    char triggered_protocols[256] = {0};
+    int  any_protocol_triggered   = 0;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    
+    // Step 1: Read system_alarm_config
+    if (mysql_query(&mysql, "SELECT enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua, email_notifications FROM system_alarm_config WHERE id = 1;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
+        {
+            alarm_enabled         = row[0] ? (unsigned char)atoi(row[0]) : 0;
+            monitor_tcp           = row[1] ? (unsigned char)atoi(row[1]) : 0;
+            monitor_mqtt          = row[2] ? (unsigned char)atoi(row[2]) : 0;
+            monitor_dds           = row[3] ? (unsigned char)atoi(row[3]) : 0;
+            monitor_opcua         = row[4] ? (unsigned char)atoi(row[4]) : 0;
+            email_notification_on = row[5] ? (unsigned char)atoi(row[5]) : 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    // Step 2: Get current overall_bitmask from connection_status
+    if (mysql_query(&mysql, "SELECT overall_bitmask FROM connection_status WHERE id = 1;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
+        {
+            overall_bitmask = row[0] ? (uint32_t)strtoul(row[0], NULL, 10) : 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    // Step 3: Build expected_bitmask using existing in-memory arrays (NO DB QUERY)
+    //         Only channels whose protocol is currently monitored are included.
+    // Check inputcfg.pair[] array for paired inputs
+    for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
+    {
+        if (inputcfg.pair[i] == 1)  // Paired input needs connection
+        {
+            // Inputs do not carry a per-protocol mapping in the current data
+            // model; a paired input is expected whenever ANY protocol is monitored.
+            if (monitor_tcp || monitor_mqtt || monitor_dds || monitor_opcua)
+            {
+                int bit_position = i + 4;  // Inputs occupy bits 4..7
+                expected_bitmask |= (1UL << bit_position);
+                dbg_printf("Expected INPUT channel %d (bit %d) to be connected\n",
+                           i, bit_position);
+            }
+        }
+    }
+    
+    // Check relaycfg.control[] array for control=7 (paired outputs that need connection)
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        if (relaycfg.control[i] == 7)  // control=7 means paired output needs connection
+        {
+            // Outputs carry a per-protocol mapping; include only if that
+            // protocol is currently monitored.
+            int proto = relaycfg.mapping_protocol[i];
+            int monitored =
+                  (proto == 1 && monitor_tcp)
+               || (proto == 2 && monitor_mqtt)
+               || (proto == 3 && monitor_dds)
+               || (proto == 4 && monitor_opcua);
+
+            if (monitored)
+            {
+                expected_bitmask |= (1UL << i);
+                dbg_printf("Expected OUTPUT channel %d (bit %d) to be connected\n",
+                           i, i);
+            }
+        }
+    }
+    
+    // Step 4: Calculate missing bits and determine if all connections are established
+    missing_bits = expected_bitmask & ~overall_bitmask;
+    all_connected = (missing_bits == 0);
+    
+    /* --------------------------------------------------------------
+     * Step 4b: Determine which protocols have missing channels.
+     *
+     *   Inputs  occupy bits 4..7  (channel i -> bit i+4)
+     *   Outputs occupy bits 0..3  (channel i -> bit i)
+     *
+     *   OUTPUTS: each output channel has its own mapping protocol in
+     *            relaycfg.mapping_protocol[i]:
+     *                1 = TCP, 2 = MQTT, 3 = DDS, 4 = OPCUA
+     *            A missing output bit only triggers the protocol that
+     *            channel is mapped to, and only if that protocol is
+     *            also being monitored.
+     *
+     *   INPUTS:  inputs do not carry per-protocol mapping in the
+     *            current data model. A missing input bit triggers
+     *            every monitored protocol.
+     * -------------------------------------------------------------- */
+    triggered_protocols[0] = '\0';
+    any_protocol_triggered = 0;
+
+    /* ---- Per-protocol "should fire" flags ---- */
+    int tcp_missing   = 0;
+    int mqtt_missing  = 0;
+    int dds_missing   = 0;
+    int opcua_missing = 0;
+
+    /* ---- INPUTS: any missing bit in 4..7 triggers all monitored protocols ---- */
+    if (missing_bits & 0x000000F0UL)
+    {
+        if (monitor_tcp)   tcp_missing   = 1;
+        if (monitor_mqtt)  mqtt_missing  = 1;
+        if (monitor_dds)   dds_missing   = 1;
+        if (monitor_opcua) opcua_missing = 1;
+    }
+
+    /* ---- OUTPUTS: bit-by-bit, consult mapping_protocol[] ---- */
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        if (!(missing_bits & (1UL << i)))
+            continue;
+
+        switch (relaycfg.mapping_protocol[i])
+        {
+            case 1: if (monitor_tcp)   tcp_missing   = 1; break;
+            case 2: if (monitor_mqtt)  mqtt_missing  = 1; break;
+            case 3: if (monitor_dds)   dds_missing   = 1; break;
+            case 4: if (monitor_opcua) opcua_missing = 1; break;
+            default: break;  /* unmapped output, ignore */
+        }
+    }
+
+    /* ---- Serialize the triggered set into a comma-separated string ---- */
+    if (tcp_missing)
+    {
+        strncat(triggered_protocols, "TCP",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (mqtt_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "MQTT",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (dds_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "DDS",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    if (opcua_missing)
+    {
+        if (any_protocol_triggered)
+            strncat(triggered_protocols, ",",
+                    sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        strncat(triggered_protocols, "OPCUA",
+                sizeof(triggered_protocols) - strlen(triggered_protocols) - 1);
+        any_protocol_triggered = 1;
+    }
+    
+    // Step 5: Update system LED based on connection status
+    gpio_set_level(gpio_sysled_s[0], all_connected);
+    
+    // Step 6: Handle output state clearing when disconnected
+    // Check which output channels are newly disconnected (were connected, now disconnected)
+    for (int i = 0; i < 4; i++)
+    {
+        int output_id = i;  // Convert bit position to output index (0 - 3)
+        
+        // Check if this output channel is currently missing (disconnected)
+        if (missing_bits & (1UL << i))
+        {
+            // Check if this output was previously connected
+            if (previous_overall_bitmask & (1UL << i))
+            {
+                // This output just got disconnected
+                dbg_printf("Output channel %d disconnected\n", output_id + 1);
+                
+                // Check relaycfg.retain array for this output
+                if (relaycfg.retain[output_id] == 0)
+                {
+                    // Clear the output state
+                    char update_query[300];
+                    snprintf(update_query, sizeof(update_query),
+                             "UPDATE output SET status = 0 WHERE id = %d;", output_id + 1);
+                    
+                    if (mysql_query(&mysql, update_query) == 0)
+                    {
+                        dbg_printf("Output channel %d: retain=0 - State cleared\n", output_id + 1);
+                        
+                        // Update in-memory output status and GPIOs
+                        gpio_set_level(gpio_led_s[output_id + 4], 0);
+                        gpio_set_level(gpio_io_s[output_id + 4], 0);
+                        
+                        pthread_mutex_lock(&relay_status_mutex);
+                        if (is_set(previous_relay_status, output_id)) {
+                            clear_bit(&previous_relay_status, output_id);
+                        }
+                        pthread_mutex_unlock(&relay_status_mutex);
+                    
+                        // Log the action
+                        snprintf(s, sizeof(s), 
+                                 "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=0) - State cleared');",
+                                 output_id + 1);
+                        mysql_query(&mysql, s);
+                        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                    }
+                    else
+                    {
+                        dbg_printf("Failed to clear output %d state\n", output_id + 1);
+                    }
+                }
+                else
+                {
+                    dbg_printf("Output channel %d: retain=1 - State preserved\n", output_id + 1);
+                    
+                    // Log retain=1 case
+                    snprintf(s, sizeof(s), 
+                             "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=1) - State preserved');",
+                             output_id + 1);
+                    mysql_query(&mysql, s);
+                    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                }
+            }
+        }
+    }
+    
+    // Also handle inputs disconnection logging
+    for (int i = 4; i < 8; i++)
+    {
+        if (missing_bits & (1UL << i))
+        {
+            if (previous_overall_bitmask & (1UL << i))
+            {
+                dbg_printf("Input channel %d disconnected\n", i - 3 );
+                snprintf(s, sizeof(s), 
+                         "INSERT INTO `event_log`(`log_text`) VALUES('Input %d disconnected');",
+                         i - 3);
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+            }
+        }
+    }
+    
+    // Step 7: Check if connection status changed (for logging and alarm trigger)
+    if (previous_all_connected != all_connected)
+    {
+        previous_all_connected = all_connected;
+        
+        if (all_connected)
+        {
+            dbg_printf("All connections established! System Link LED ON\n");
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections established, and System Link LED ON');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+        }
+        else
+        {
+            dbg_printf("Some connections missing! System LED OFF (Expected: 0x%08X, Overall: 0x%08X, Missing: 0x%08X)\n",
+                       expected_bitmask, overall_bitmask, missing_bits);
+        }
+    }
+    
+    // Step 8: Handle alarm based on missing bits
+    int has_connection_issue = (missing_bits != 0);
+
+    if (has_connection_issue)
+    {
+        if (alarm_enabled)
+        {
+            time_t current_time = time(NULL);
+            
+            if (alarm_active == 0)
+            {
+                gpio_set_level(gpio_alarm_s[0], 1);  //set physical alarm on
+                alarm_active = 1;
+                last_alarm_time = current_time;
+
+                dbg_printf("Connection issue detected - Alarm triggered\n");
+
+                /* ---------- Update system_alarm_status (trigger) ---------- */
+                char status_q[600];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET alarm_active = 1, "
+                         "    triggered_protocols = '%s', "
+                         "    last_trigger_time = NOW(), "
+                         "    last_notification_time = NOW() "
+                         "WHERE id = 1;",
+                         triggered_protocols[0] ? triggered_protocols : "UNKNOWN");
+                if (mysql_query(&mysql, status_q) != 0)
+                {
+                    dbg_printf("Failed to update system_alarm_status (trigger): %s\n",
+                               mysql_error(&mysql));
+                }
+
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Connection issue detected: Missing connections');");
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+
+                if (email_notification_on)
+                {
+                    bool g_email;
+                    if (mysql_query(&mysql, "SELECT email FROM email_cnf WHERE email = 1 LIMIT 1;") == 0)
+                    {
+                        g_email = true;
+                    }
+                    else
+                    {
+                        g_email = false;
+                    }
+
+                    if (g_email)
+                    {
+                        // Build missing details in comma-separated format
+                        char missing_details[1024] = {0};
+                        char temp[64];
+                        int first = 1;
+
+                        // Collect and format missing inputs
+                        int has_inputs = 0;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            if (missing_bits & (1UL << (i + 4)))
+                            {
+                                if (!has_inputs)
+                                {
+                                    snprintf(missing_details, sizeof(missing_details), "Input ");
+                                    has_inputs = 1;
+                                }
+                                else
+                                {
+                                    strncat(missing_details, ", ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                }
+                                snprintf(temp, sizeof(temp), "%d", i + 1);
+                                strncat(missing_details, temp, sizeof(missing_details) - strlen(missing_details) - 1);
+                            }
+                        }
+                        if (has_inputs)
+                        {
+                            strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
+                        }
+
+                        // Collect and format missing outputs.
+                        // Only report outputs whose protocol is actually monitored;
+                        // otherwise they are ignored and should not appear in the email.
+                        int has_outputs = 0;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            if (missing_bits & (1UL << i))
+                            {
+                                int proto = relaycfg.mapping_protocol[i];
+                                int monitored =
+                                      (proto == 1 && monitor_tcp)
+                                   || (proto == 2 && monitor_mqtt)
+                                   || (proto == 3 && monitor_dds)
+                                   || (proto == 4 && monitor_opcua);
+
+                                if (!monitored)
+                                    continue;  // disabled protocol -> ignore
+
+                                if (!has_outputs)
+                                {
+                                    strncat(missing_details, "Output ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                    has_outputs = 1;
+                                }
+                                else
+                                {
+                                    strncat(missing_details, ", ", sizeof(missing_details) - strlen(missing_details) - 1);
+                                }
+                                snprintf(temp, sizeof(temp), "%d", i);
+                                strncat(missing_details, temp, sizeof(missing_details) - strlen(missing_details) - 1);
+                            }
+                        }
+                        if (has_outputs)
+                        {
+                            strncat(missing_details, "\n", sizeof(missing_details) - strlen(missing_details) - 1);
+                        }
+
+                        // If no specific channels found
+                        if (!has_inputs && !has_outputs)
+                        {
+                            snprintf(missing_details, sizeof(missing_details), "Unknown channels\n");
+                        }
+
+                        snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                        mysql_query(&mysql, s);
+                        MYSQL_RES *result = mysql_store_result(&mysql);
+                        if (result)
+                        {
+                            row = mysql_fetch_row(result);
+                            int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                            mysql_free_result(result);
+
+                            if (row_count >= 30) {
+                                snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
+                                mysql_query(&mysql, s);
+                            }
+
+                            snprintf(subject, sizeof(subject), "Connection Issue Detected");
+                            snprintf(body, sizeof(body),
+                                     "Connection issues detected on the following channels:\n\n%s\n"
+                                     "Please check the network connection for these channels.\n\n"
+                                     "RLH Industries Smart Bidi Device",
+                                      missing_details);
+
+                            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                            mysql_query(&mysql, s);
+                            dbg_printf("Email notification queued for connection issue\n");
+                        }
+                    }
+                }
+            }
+            else if (alarm_active == 1)
+            {
+                /* Refresh triggered_protocols if the set has changed.
+                 * last_trigger_time / last_notification_time are NOT touched here. */
+                char status_q[600];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET triggered_protocols = '%s' "
+                         "WHERE id = 1 "
+                         "  AND triggered_protocols <> '%s';",
+                         triggered_protocols[0] ? triggered_protocols : "",
+                         triggered_protocols[0] ? triggered_protocols : "");
+                if (mysql_query(&mysql, status_q) != 0)
+                    dbg_printf("Failed to refresh system_alarm_status: %s\n",
+                               mysql_error(&mysql));
+            }
+        }
+        else {
+            if (alarm_active == 1) {
+                gpio_set_level(gpio_alarm_s[0], 0);  //clear physical alarm
+                alarm_active = 0;
+                last_alarm_time = 0;
+                dbg_printf("All connections restored - Alarm cleared\n");
+                
+                /* ---------- Update system_alarm_status (clear) ---------- */
+                char status_q[400];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET alarm_active = 0, "
+                         "    triggered_protocols = '', "
+                         "    last_clear_time = NOW(), "
+                         "    last_notification_time = NOW() "
+                         "WHERE id = 1;");
+                if (mysql_query(&mysql, status_q) != 0)
+                {
+                    dbg_printf("Failed to update system_alarm_status (clear): %s\n",
+                               mysql_error(&mysql));
+                }
+                
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Disabled Connection Failure Alarm - Alarm cleared');");
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                
+                if (email_notification_on)
+                {
+                    snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                    mysql_query(&mysql, s);
+                    MYSQL_RES *result = mysql_store_result(&mysql);
+                    if (result)
+                    {
+                        row = mysql_fetch_row(result);
+                        int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                        mysql_free_result(result);
+                
+                        if (row_count >= 20) {
+                            snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                            mysql_query(&mysql, s);
+                        }
+                
+                        snprintf(subject, sizeof(subject), "Alarm cleared");
+                        snprintf(body, sizeof(body),
+                                 "Disabled Connection Failure Alarm - Alarm cleared.\n\nRLH Industries Smart Bidi Device");
+                        snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                        mysql_query(&mysql, s);
+                        dbg_printf("Email notification queued for connection restoration\n");
+                    }
+                } 
+            }
+        }
+    }
+    else
+    {
+        if (alarm_active)
+        {
+            gpio_set_level(gpio_alarm_s[0], 0);  //clear physical alarm
+            alarm_active = 0;
+            last_alarm_time = 0;
+            dbg_printf("All connections restored - Alarm cleared\n");
+
+            /* ---------- Update system_alarm_status (clear) ---------- */
+            char status_q[400];
+            snprintf(status_q, sizeof(status_q),
+                     "UPDATE system_alarm_status "
+                     "SET alarm_active = 0, "
+                     "    triggered_protocols = '', "
+                     "    last_clear_time = NOW(), "
+                     "    last_notification_time = NOW() "
+                     "WHERE id = 1;");
+            if (mysql_query(&mysql, status_q) != 0)
+            {
+                dbg_printf("Failed to update system_alarm_status (clear): %s\n",
+                           mysql_error(&mysql));
+            }
+
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections restored - Alarm cleared');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+
+            if (email_notification_on)
+            {
+                snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                mysql_query(&mysql, s);
+                MYSQL_RES *result = mysql_store_result(&mysql);
+                if (result)
+                {
+                    row = mysql_fetch_row(result);
+                    int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                    mysql_free_result(result);
+
+                    if (row_count >= 20) {
+                        snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                        mysql_query(&mysql, s);
+                    }
+
+                    snprintf(subject, sizeof(subject), "All Connections Restored");
+                    snprintf(body, sizeof(body),
                              "All connections have been restored.\n\nRLH Industries Smart Bidi Device");
                     snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
                     mysql_query(&mysql, s);
@@ -920,14 +1674,14 @@ void handle_connection_alarm(void)
             }
         }
     }
-    
+
     // Store current bitmask for next iteration
     previous_overall_bitmask = overall_bitmask;
-    
+
     // Clean up
     mysql_next_result(&mysql);
     mysql_close(&mysql);
-    
+
     dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
                expected_bitmask, overall_bitmask, missing_bits, all_connected);
 }
@@ -3632,7 +4386,7 @@ void check_update_thread()
         // generate_relay_email();
         alarm_log_email_retain_connection();
         scan_and_update_speeds();
-        std::this_thread::sleep_for(std::chrono::milliseconds(800));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
     }
 }
 
