@@ -1,1191 +1,693 @@
-<?php
-require '_assets/includes/db-connection-include.php';
-session_start();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol Status — Smart BIDI IO</title>
 
-if (!isset($_SESSION['loggedin'])) {
-    header('Location: login.php');
-    exit();
-}
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
 
-$con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
-if (mysqli_connect_errno()) {
-    die('Failed to connect to MySQL: ' . mysqli_connect_error());
-}
-
-// ============================================================
-// MQTT PUBLISHER STATUS
-// ============================================================
-$mqtt_query = "SELECT publisher_name, status, topic, channel_count,
-               last_port_status_bin, last_mapping_mask_bin, 
-               messages_received, last_seen, first_seen 
-               FROM mqtt_publisher_status 
-               WHERE status IN ('online', 'stale')
-               ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
-$mqtt_result = mysqli_query($con, $mqtt_query);
-
-$mqtt_stats_query = "SELECT 
-                        COUNT(*) as total,
-                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
-                        SUM(CASE WHEN status = 'stale' THEN 1 ELSE 0 END) as stale
-                    FROM mqtt_publisher_status
-                    WHERE status IN ('online', 'stale')";
-$mqtt_stats_result = mysqli_query($con, $mqtt_stats_query);
-$mqtt_stats = mysqli_fetch_assoc($mqtt_stats_result);
-if (!$mqtt_stats) {
-    $mqtt_stats = ['total' => 0, 'online' => 0, 'stale' => 0];
-}
-
-// ============================================================
-// DDS PUBLISHER STATUS (with channel details)
-// ============================================================
-$dds_query = "SELECT publisher_name, status, domain_id, topic, channel_count,
-               last_port_status_bin, last_mapping_mask_bin, 
-               messages_received, last_seen, first_seen 
-               FROM dds_publisher_status 
-               WHERE status IN ('online', 'stale')
-               ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
-$dds_result = mysqli_query($con, $dds_query);
-
-$dds_stats_query = "SELECT 
-                        COUNT(*) as total,
-                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
-                        SUM(CASE WHEN status = 'stale' THEN 1 ELSE 0 END) as stale
-                    FROM dds_publisher_status
-                    WHERE status IN ('online', 'stale')";
-$dds_stats_result = mysqli_query($con, $dds_stats_query);
-$dds_stats = mysqli_fetch_assoc($dds_stats_result);
-if (!$dds_stats) {
-    $dds_stats = ['total' => 0, 'online' => 0, 'stale' => 0];
-}
-
-// ============================================================
-// DDS SUBSCRIBER STATUS (from output file)
-// ============================================================
-$dds_sub_query = "SELECT publisher_name, status, domain_id, topic,
-               last_seen, first_seen 
-               FROM dds_publisher_status 
-               WHERE status IN ('online', 'stale')
-               ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
-$dds_sub_result = mysqli_query($con, $dds_sub_query);
-
-$dds_sub_stats_query = "SELECT 
-                        COUNT(*) as total,
-                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
-                        SUM(CASE WHEN status = 'stale' THEN 1 ELSE 0 END) as stale
-                    FROM dds_publisher_status
-                    WHERE status IN ('online', 'stale')";
-$dds_sub_stats_result = mysqli_query($con, $dds_sub_stats_query);
-$dds_sub_stats = mysqli_fetch_assoc($dds_sub_stats_result);
-if (!$dds_sub_stats) {
-    $dds_sub_stats = ['total' => 0, 'online' => 0, 'stale' => 0];
-}
-
-// ============================================================
-// TCP/TLS TUNNEL STATUS — flat endpoint table (both sides)
-// Gate:
-//   (1) pair_io.mode == 1 -> suppress whole TCP/TLS section
-//   (2) pair_i.link == 1  -> show INPUT block
-//   (3) pair_o.link == 1  -> show OUTPUT block
-//   (4) input_tcp_connector_status  -> INPUT rows  (NO bitmasks)
-//   (5) output_tcp_connector_status -> OUTPUT rows (WITH bitmasks)
-// ============================================================
-
-$tcp_show_input     = false;
-$tcp_show_output    = false;
-$tcp_input_rows     = [];   // all rows (server and client) for INPUT
-$tcp_output_rows    = [];   // all rows (server and client) for OUTPUT
-
-// --- (1) pair_io.mode gate -----------------------------------
-$mode_row  = mysqli_fetch_assoc(mysqli_query($con, "SELECT mode FROM pair_io LIMIT 1"));
-$pair_mode = $mode_row ? (int)$mode_row['mode'] : 0;
-
-if ($pair_mode !== 1) {
-
-    // --- (2) INPUT side gate ---------------------------------
-    $pair_i = mysqli_fetch_assoc(mysqli_query($con, "SELECT link, type FROM pair_i LIMIT 1"));
-    if ($pair_i && (int)$pair_i['link'] === 1) {
-        $tcp_show_input = true;
-
-        // INPUT side: NO bitmask columns
-        $q = "SELECT id, connector_ip, connector_port, role, connection_type, status,
-                     first_seen, last_seen
-              FROM input_tcp_connector_status
-              WHERE status IN ('online','stale')
-              ORDER BY FIELD(role,'server','client'),
-                       FIELD(status,'online','stale'),
-                       last_seen DESC";
-        $r = mysqli_query($con, $q);
-        if ($r) {
-            while ($row = mysqli_fetch_assoc($r)) {
-                $tcp_input_rows[] = $row;
-            }
+    <!-- Professional spacing and clean design -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
         }
-    }
-
-    // --- (3) OUTPUT side gate --------------------------------
-    $pair_o = mysqli_fetch_assoc(mysqli_query($con, "SELECT link, type FROM pair_o LIMIT 1"));
-    if ($pair_o && (int)$pair_o['link'] === 1) {
-        $tcp_show_output = true;
-
-        // OUTPUT side: keep bitmask columns
-        $q = "SELECT id, connector_ip, connector_port, role, connection_type, status,
-                     first_seen, last_seen, last_status_bin, last_mapping_mask_bin
-              FROM output_tcp_connector_status
-              WHERE status IN ('online','stale')
-              ORDER BY FIELD(role,'server','client'),
-                       FIELD(status,'online','stale'),
-                       last_seen DESC";
-        $r = mysqli_query($con, $q);
-        if ($r) {
-            while ($row = mysqli_fetch_assoc($r)) {
-                $tcp_output_rows[] = $row;
-            }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
         }
-    }
-}
-
-// ------------------------------------------------------------
-// Helper: render a flat endpoint table (server and/or client rows)
-//   $title         = section title
-//   $accent        = CSS color
-//   $rows          = array of endpoint rows
-//   $show_channels = true to render ACTIVE CHANNELS column
-// ------------------------------------------------------------
-function render_tcp_client_table($title, $accent, $rows, $show_channels = true) {
-    ?>
-    <div class="tcp-server-card" style="border-left: 4px solid <?php echo $accent; ?>;">
-        <div class="tcp-server-header">
-            <span class="tcp-server-title" style="color: <?php echo $accent; ?>;">
-                <?php echo $title; ?>
-            </span>
-            <span class="tcp-server-sub">
-                <?php echo count($rows); ?> endpoint<?php echo count($rows) === 1 ? '' : 's'; ?>
-            </span>
-        </div>
-
-        <table class="industrial-table tcp-client-table">
-            <thead>
-                <tr>
-                    <th>IP</th>
-                    <th>PORT</th>
-                    <th>ROLE</th>
-                    <th>TYPE</th>
-                    <th>STATUS</th>
-                    <?php if ($show_channels): ?><th>ACTIVE CHANNELS</th><?php endif; ?>
-                    <th>LAST SEEN</th>
-                    <th>FIRST SEEN</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php if (empty($rows)): ?>
-                <tr>
-                    <td colspan="<?php echo $show_channels ? 8 : 7; ?>"
-                        style="text-align:center; padding:30px; color:var(--industrial-text-dim);">
-                        No endpoints reported
-                    </td>
-                </tr>
-            <?php else: foreach ($rows as $c):
-
-                $active_inputs = [];
-                $active_count  = 0;
-                $mapped_count  = 0;
-                $pct           = 0;
-
-                if ($show_channels) {
-                    // Reverse bit order to match channel numbering (bit 0 = channel 1)
-                    $status_bin = strrev($c['last_status_bin'] ?? '');
-                    $mask_bin   = strrev($c['last_mapping_mask_bin'] ?? '');
-                    $ch_count   = max(strlen($status_bin), strlen($mask_bin));
-                    for ($i = 0; $i < $ch_count; $i++) {
-                        $m = $mask_bin[$i]   ?? '0';
-                        $s = $status_bin[$i] ?? '0';
-                        if ($m === '1') {
-                            $mapped_count++;
-                            if ($s === '1') $active_count++;
-                            $active_inputs[] = ['num' => $i + 1, 'value' => $s];
-                        }
-                    }
-                    $pct = $mapped_count > 0 ? round(($active_count / $mapped_count) * 100) : 0;
-                }
-
-                $role_class = ($c['role'] === 'server') ? 'connector-server' : 'connector-client';
-                $role_icon  = ($c['role'] === 'server') ? '🖥️' : '💻';
-                $type_class = ($c['connection_type'] === 'TLS') ? 'conn-tls' : 'conn-tcp';
-                $type_icon  = ($c['connection_type'] === 'TLS') ? '🔒' : '🔓';
-            ?>
-                <tr>
-                    <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($c['connector_ip']); ?></strong></td>
-                    <td style="font-family: monospace;"><?php echo (int)$c['connector_port']; ?></td>
-                    <td>
-                        <span class="connector-type <?php echo $role_class; ?>">
-                            <?php echo $role_icon; ?> <?php echo strtoupper($c['role']); ?>
-                        </span>
-                    </td>
-                    <td>
-                        <span class="connection-type <?php echo $type_class; ?>">
-                            <?php echo $type_icon; ?> <?php echo htmlspecialchars($c['connection_type']); ?>
-                        </span>
-                    </td>
-                    <td>
-                        <div class="status-badge status-<?php echo $c['status']; ?>">
-                            <span class="led led-<?php echo $c['status']; ?>"></span><?php echo strtoupper($c['status']); ?>
-                        </div>
-                    </td>
-                    <?php if ($show_channels): ?>
-                    <td>
-                        <div class="channel-details">
-                            <?php if (!empty($active_inputs)): ?>
-                                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
-                                <?php foreach ($active_inputs as $inp): ?>
-                                    <div class="tcp-dot">
-                                        <div style="font-size: 18px; line-height: 1;">
-                                            <?php echo ($inp['value'] === '1')
-                                                ? '<span style="color: var(--industrial-success);">●</span>'
-                                                : '<span style="color: var(--industrial-danger); opacity:.6;">●</span>'; ?>
-                                        </div>
-                                        <span class="tcp-dot-label"><?php echo str_pad($inp['num'], 2, '0', STR_PAD_LEFT); ?></span>
-                                    </div>
-                                <?php endforeach; ?>
-                                </div>
-                                <div class="channel-progress" style="width:60px;">
-                                    <div class="channel-fill" style="width: <?php echo $pct; ?>%;"></div>
-                                </div>
-                                <span style="font-size: 10px; color: var(--industrial-text-dim);">
-                                    <?php echo $active_count; ?>/<?php echo $mapped_count; ?>
-                                </span>
-                            <?php else: ?>
-                                <span style="color: var(--industrial-text-dim);">—</span>
-                            <?php endif; ?>
-                        </div>
-                    </td>
-                    <?php endif; ?>
-                    <td class="timestamp">
-                        <?php echo date('H:i:s', strtotime($c['last_seen'])); ?><br>
-                        <small><?php echo date('Y-m-d', strtotime($c['last_seen'])); ?></small>
-                    </td>
-                    <td class="timestamp">
-                        <?php echo date('H:i:s', strtotime($c['first_seen'])); ?><br>
-                        <small><?php echo date('Y-m-d', strtotime($c['first_seen'])); ?></small>
-                    </td>
-                </tr>
-            <?php endforeach; endif; ?>
-            </tbody>
-        </table>
-    </div>
-    <?php
-}
-
-// ============================================================
-// OPC UA CLIENT CONNECTIONS STATUS
-// ============================================================
-$opcua_query = "SELECT client_application, status, first_seen, last_seen 
-                FROM opcua_client_connections 
-                ORDER BY FIELD(status, 'online', 'offline'), last_seen DESC";
-$opcua_result = mysqli_query($con, $opcua_query);
-
-$opcua_stats_query = "SELECT 
-                        COUNT(*) as total,
-                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
-                        SUM(CASE WHEN status = 'offline' THEN 1 ELSE 0 END) as offline
-                      FROM opcua_client_connections";
-$opcua_stats_result = mysqli_query($con, $opcua_stats_query);
-$opcua_stats = mysqli_fetch_assoc($opcua_stats_result);
-if (!$opcua_stats) {
-    $opcua_stats = ['total' => 0, 'online' => 0, 'offline' => 0];
-}
-
-// ============================================================
-// DETERMINE WHICH SECTIONS TO SHOW
-// ============================================================
-$mqtt_row_count     = ($mqtt_result)     ? mysqli_num_rows($mqtt_result)     : 0;
-$dds_row_count      = ($dds_result)      ? mysqli_num_rows($dds_result)      : 0;
-$dds_sub_row_count  = ($dds_sub_result)  ? mysqli_num_rows($dds_sub_result)  : 0;
-$opcua_row_count    = ($opcua_result)    ? mysqli_num_rows($opcua_result)    : 0;
-
-$show_mqtt_section      = $mqtt_row_count > 0;
-$show_dds_section       = $dds_row_count > 0;
-$show_dds_sub_section   = $dds_sub_row_count > 0;
-$show_tcp_section       = ($tcp_show_input && !empty($tcp_input_rows)) 
-                          || ($tcp_show_output && !empty($tcp_output_rows));
-$show_opcua_section     = $opcua_row_count > 0;
-
-// Show a global "no data" message if absolutely nothing is available
-$show_any_section = $show_mqtt_section || $show_dds_section || $show_dds_sub_section 
-                    || $show_tcp_section || $show_opcua_section;
-?>
-
-<?php require '_assets/includes/head-include.php'; ?>
-<title>Protocol Status Monitor - MQTT | DDS | TCP/TLS | OPC UA</title>
-<style>
-    :root {
-        --industrial-bg: #1a1a2e;
-        --industrial-card: #16213e;
-        --industrial-border: #0f3460;
-        --industrial-success: #00ff88;
-        --industrial-warning: #ffaa00;
-        --industrial-danger: #ff4444;
-        --industrial-info: #00aaff;
-        --industrial-mqtt: #00aaff;
-        --industrial-dds: #ff6600;
-        --industrial-tcp: #aa44ff;
-        --industrial-opcua: #00aaff;
-        --industrial-text: #e0e0e0;
-        --industrial-text-dim: #888888;
-    }
-    
-    body {
-        background: var(--industrial-bg);
-        font-family: 'Segoe UI', 'Courier New', monospace;
-    }
-    
-    .content {
-        background: var(--industrial-bg);
-        color: var(--industrial-text);
-    }
-    
-    .industrial-card {
-        background: var(--industrial-card);
-        border: 1px solid var(--industrial-border);
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-    
-    .industrial-card h5 {
-        color: var(--industrial-text-dim);
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 10px;
-    }
-    
-    .industrial-card h2 {
-        color: var(--industrial-text);
-        font-size: 36px;
-        font-weight: bold;
-        margin: 0;
-        font-family: 'Courier New', monospace;
-    }
-    
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-    
-    .status-online {
-        background: rgba(0, 255, 136, 0.15);
-        color: var(--industrial-success);
-        border: 1px solid var(--industrial-success);
-    }
-    
-    .status-stale {
-        background: rgba(255, 170, 0, 0.15);
-        color: var(--industrial-warning);
-        border: 1px solid var(--industrial-warning);
-    }
-    
-    .status-offline {
-        background: rgba(255, 68, 68, 0.15);
-        color: var(--industrial-danger);
-        border: 1px solid var(--industrial-danger);
-    }
-    
-    .channel-badge {
-        display: inline-flex;
-        align-items: center;
-        background: var(--industrial-border);
-        color: var(--industrial-info);
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-family: 'Courier New', monospace;
-        font-weight: bold;
-        margin-left: 8px;
-    }
-    
-    .led {
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        margin-right: 8px;
-        animation: pulse 2s infinite;
-    }
-    
-    .led-online {
-        background: var(--industrial-success);
-        box-shadow: 0 0 5px var(--industrial-success);
-    }
-    
-    .led-stale {
-        background: var(--industrial-warning);
-        box-shadow: 0 0 5px var(--industrial-warning);
-    }
-    
-    .led-offline {
-        background: var(--industrial-danger);
-        box-shadow: 0 0 5px var(--industrial-danger);
-        animation: none;
-    }
-    
-    @keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.5; }
-        100% { opacity: 1; }
-    }
-    
-    .industrial-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-    }
-    
-    .industrial-table th {
-        background: var(--industrial-card);
-        color: var(--industrial-text-dim);
-        padding: 12px;
-        text-align: left;
-        font-weight: normal;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        font-size: 11px;
-        border-bottom: 1px solid var(--industrial-border);
-    }
-    
-    .industrial-table td {
-        padding: 12px;
-        border-bottom: 1px solid rgba(15, 52, 96, 0.5);
-        vertical-align: middle;
-    }
-    
-    .industrial-table tr:hover {
-        background: rgba(15, 52, 96, 0.3);
-    }
-    
-    .timestamp {
-        font-family: 'Courier New', monospace;
-        font-size: 11px;
-        color: var(--industrial-text-dim);
-    }
-    
-    .switch-label {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        cursor: pointer;
-    }
-    
-    .switch-input {
-        display: none;
-    }
-    
-    .switch-slider {
-        width: 44px;
-        height: 22px;
-        background: var(--industrial-border);
-        border-radius: 22px;
-        position: relative;
-        transition: 0.3s;
-    }
-    
-    .switch-slider:before {
-        content: "";
-        width: 18px;
-        height: 18px;
-        background: var(--industrial-text-dim);
-        border-radius: 50%;
-        position: absolute;
-        top: 2px;
-        left: 3px;
-        transition: 0.3s;
-    }
-    
-    .switch-input:checked + .switch-slider {
-        background: var(--industrial-success);
-    }
-    
-    .switch-input:checked + .switch-slider:before {
-        transform: translateX(20px);
-        background: white;
-    }
-    
-    .control-panel {
-        background: var(--industrial-card);
-        border-left: 4px solid var(--industrial-success);
-        padding: 15px 20px;
-        margin-bottom: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    
-    .panel-title {
-        font-size: 18px;
-        font-weight: bold;
-        letter-spacing: 2px;
-    }
-    
-    .panel-title small {
-        font-size: 11px;
-        color: var(--industrial-text-dim);
-        margin-left: 10px;
-    }
-    
-    .refresh-btn {
-        background: var(--industrial-border);
-        border: none;
-        color: var(--industrial-text);
-        padding: 8px 16px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-family: monospace;
-        transition: 0.3s;
-    }
-    
-    .refresh-btn:hover {
-        background: var(--industrial-success);
-        color: var(--industrial-bg);
-    }
-    
-    .channel-progress {
-        background: var(--industrial-border);
-        border-radius: 3px;
-        overflow: hidden;
-        margin-top: 5px;
-        width: 100px;
-    }
-    
-    .channel-fill {
-        background: var(--industrial-info);
-        height: 3px;
-        transition: width 0.3s ease;
-    }
-    
-    .channel-details {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-    
-    .protocol-section {
-        margin-bottom: 50px;
-    }
-    
-    .protocol-header {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid var(--industrial-border);
-    }
-    
-    .protocol-icon {
-        font-size: 24px;
-    }
-    
-    .protocol-title {
-        font-size: 18px;
-        font-weight: bold;
-        letter-spacing: 2px;
-    }
-    
-    .protocol-stats {
-        display: flex;
-        gap: 20px;
-        margin-left: auto;
-    }
-    
-    .protocol-stat {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-    }
-    
-    .protocol-stat-value {
-        font-size: 18px;
-        font-weight: bold;
-        font-family: monospace;
-    }
-    
-    .mqtt-header {
-        border-bottom-color: var(--industrial-mqtt);
-    }
-    
-    .dds-header {
-        border-bottom-color: var(--industrial-dds);
-    }
-    
-    .tcp-header {
-        border-bottom-color: var(--industrial-tcp);
-    }
-    
-    .opcua-header {
-        border-bottom-color: var(--industrial-opcua);
-    }
-    
-    .connector-type {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: bold;
-    }
-    
-    .connector-server {
-        background: rgba(0, 170, 255, 0.2);
-        color: var(--industrial-mqtt);
-    }
-    
-    .connector-client {
-        background: rgba(170, 68, 255, 0.2);
-        color: var(--industrial-tcp);
-    }
-    
-    .connection-type {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 8px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: bold;
-    }
-    
-    .conn-tcp {
-        background: rgba(0, 170, 255, 0.15);
-        color: var(--industrial-mqtt);
-    }
-    
-    .conn-tls {
-        background: rgba(170, 68, 255, 0.15);
-        color: var(--industrial-tcp);
-    }
-    
-    .dds-badge {
-        background: rgba(255, 102, 0, 0.2);
-        color: var(--industrial-dds);
-        border: 1px solid var(--industrial-dds);
-    }
-    
-    .info-note {
-        background: rgba(255, 102, 0, 0.1);
-        border-left: 3px solid var(--industrial-dds);
-        padding: 8px 12px;
-        margin-bottom: 15px;
-        font-size: 12px;
-        color: var(--industrial-text-dim);
-    }
-    
-    /* ---- TCP endpoint tables ---- */
-    .tcp-server-card {
-        background: var(--industrial-card);
-        border: 1px solid var(--industrial-border);
-        border-radius: 8px;
-        margin-bottom: 20px;
-        overflow: hidden;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-    
-    .tcp-server-header {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 14px 20px;
-        background: rgba(15, 52, 96, 0.35);
-        border-bottom: 1px solid var(--industrial-border);
-    }
-    
-    .tcp-server-title {
-        font-size: 13px;
-        font-weight: bold;
-        letter-spacing: 2px;
-        font-family: 'Courier New', monospace;
-    }
-    
-    .tcp-server-sub {
-        margin-left: auto;
-        font-size: 11px;
-        color: var(--industrial-text-dim);
-        font-family: 'Courier New', monospace;
-    }
-    
-    .tcp-client-table {
-        margin: 0;
-    }
-    
-    .tcp-client-table th {
-        background: transparent;
-        border-bottom: 1px solid var(--industrial-border);
-    }
-    
-    .tcp-client-table td {
-        border-bottom: 1px solid rgba(15, 52, 96, 0.35);
-    }
-    
-    .tcp-dot {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-    }
-    
-    .tcp-dot-label {
-        font-family: 'Courier New', monospace;
-        font-size: 8px;
-        color: var(--industrial-text-dim);
-    }
-
-    .empty-state-card {
-        background: var(--industrial-card);
-        border: 1px dashed var(--industrial-border);
-        border-radius: 8px;
-        padding: 60px 20px;
-        text-align: center;
-        color: var(--industrial-text-dim);
-    }
-    
-    .empty-state-card .empty-icon {
-        font-size: 48px;
-        margin-bottom: 20px;
-        opacity: 0.5;
-    }
-    
-    .empty-state-card .empty-title {
-        font-size: 18px;
-        font-weight: bold;
-        letter-spacing: 2px;
-        margin-bottom: 10px;
-        color: var(--industrial-text);
-    }
-    
-    .empty-state-card .empty-sub {
-        font-size: 13px;
-        font-family: 'Courier New', monospace;
-    }
-</style>
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1e2a36;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-indicator.stale {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-indicator.online {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-online {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-stale {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-server {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .badge-client {
+            background: #e8d4ff;
+            color: #5a2a8a;
+        }
+        .badge-tcp {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .badge-tls {
+            background: #d4d4ff;
+            color: #3a3a8a;
+        }
+        .led {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .led-online {
+            background: #28a745;
+        }
+        .led-stale {
+            background: #ffc107;
+        }
+        .led-offline {
+            background: #dc3545;
+        }
+        .input-dot {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin: 0 2px;
+        }
+        .input-dot.active {
+            background: #28a745;
+        }
+        .input-dot.inactive {
+            background: #dc3545;
+            opacity: 0.5;
+        }
+        .input-label {
+            font-family: monospace;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+        .input-group {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2px 4px;
+        }
+    </style>
 </head>
-<body class="bg-light">
-<?php require '_assets/includes/topnav-include.php'; ?>
-<div class="d-flex">
-    <?php require '_assets/includes/sidenav-include.php'; ?>
-    <div class="content p-4" style="width: 100%;">
-        
-        <div class="control-panel">
-            <div class="panel-title">
-                Protocol Status Monitor
-                <small>MQTT | DDS | TCP/TLS | OPC UA - Real-time Status</small>
-                <a href="manual.php?page=protocol-status.html" class="btn btn-sm btn-outline-info ml-2">
-                    <i class="fas fa-question-circle"></i> Help
-                </a>
-            </div>
-            <div style="display: flex; gap: 15px; align-items: center;">
-                <label class="switch-label">
-                    <span style="font-size: 11px;">Auto Refresh</span>
-                    <input type="checkbox" id="autoRefresh" class="switch-input" checked>
-                    <span class="switch-slider"></span>
-                </label>
-                <button onclick="refreshData()" class="refresh-btn">⟳ Refresh</button>
-            </div>
-        </div>
+<body>
 
-        <?php if (!$show_any_section): ?>
-            <div class="empty-state-card">
-                <div class="empty-icon">📭</div>
-                <div class="empty-title">No Protocol Activity Detected</div>
-                <div class="empty-sub">
-                    Waiting for MQTT, DDS, TCP/TLS, or OPC UA connections...<br>
-                    This page will automatically refresh when data becomes available.
-                </div>
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        PROTOCOL STATUS
+        ============================================================ -->
+        <section class="chapter" id="chapter-protocol-status">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 24</span>
+                <h2>Protocol Status Monitor</h2>
             </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- MQTT PUBLISHERS SECTION                       -->
-        <!-- ============================================ -->
-        <?php if ($show_mqtt_section): ?>
-        <div class="protocol-section">
-            <div class="protocol-header mqtt-header">
-                <i class="fa fa-fw fa-project-diagram"></i>
-                <div class="protocol-title">MQTT Publishers</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📡 Total:</span><span class="protocol-stat-value" id="mqttTotal"><?php echo $mqtt_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="mqttOnline"><?php echo $mqtt_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="mqttStale"><?php echo $mqtt_stats['stale']; ?></span></div>
-                </div>
+
+            <p>
+                The <strong>Protocol Status</strong> page provides a real-time overview of all active
+                communication links between this BIDI device and connected INPUT devices, OUTPUT devices, 
+                or other protocol publishers. This monitor helps administrators quickly assess the health of
+                all active connections and identify any communication issues.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The Protocol Status monitor displays connection information for four protocol types:
+                </p>
+                <ul>
+                    <li><strong>MQTT Publishers</strong> — Shows all MQTT publishers that are sending messages
+                        in the GPIO Control format (with <code>from</code>, <code>status</code>, and <code>mask</code>).
+                        These are typically RLH Smart Input devices or other compatible devices.</li>
+                    <li><strong>DDS Publishers</strong> — Shows all DDS publishers that are connected to the
+                        DDS domain and publishing data (includes channel bitmask details).</li>
+                    <li><strong>DDS Subscribers</strong> — Shows the status of DDS subscribers listening for
+                        incoming data on the domain.</li>
+                    <li><strong>TCP/TLS Tunnel Connections</strong> — Shows active TCP/TLS tunnel connections, 
+                        split into <strong>INPUT Endpoints</strong> and <strong>OUTPUT Endpoints</strong>.</li>
+                    <li><strong>OPC UA Clients</strong> — Shows the clients currently connected to the on-board
+                        OPC UA Server.</li>
+                </ul>
+                <p>
+                    Each section provides a table with detailed information about each connection, including
+                    status, channel configuration, and active input indicators.
+                </p>
             </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
-                    <tbody id="mqttTableBody">
-                        <?php 
-                        mysqli_data_seek($mqtt_result, 0);
-                        while ($row = mysqli_fetch_assoc($mqtt_result)): 
-                            $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
-                            $port_bin = $row['last_port_status_bin'] ?? '';
-                            $mask_bin = $row['last_mapping_mask_bin'] ?? '';
-                            
-                            $active_inputs = [];
-                            if ($channel_count > 0 && !empty($mask_bin) && !empty($port_bin)) {
-                                $bits_to_show = min($channel_count, strlen($mask_bin), strlen($port_bin));
-                                for ($i = 0; $i < $bits_to_show; $i++) {
-                                    if ($mask_bin[$i] == '1') {
-                                        $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin[$i]];
-                                    }
-                                }
-                            }
-                            
-                            $active_count = 0;
-                            foreach ($active_inputs as $input) {
-                                if ($input['value'] == '1') $active_count++;
-                            }
-                            $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                    ?>
-                    <tr>
-                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                        <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                        <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                    </tr>
-                    <?php endwhile; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- DDS PUBLISHERS SECTION                       -->
-        <!-- ============================================ -->
-        <?php if ($show_dds_section): ?>
-        <div class="protocol-section">
-            <div class="protocol-header dds-header">
-                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
-                <div class="protocol-title">DDS Publishers</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="ddsTotal"><?php echo $dds_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="ddsOnline"><?php echo $dds_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="ddsStale"><?php echo $dds_stats['stale']; ?></span></div>
-                </div>
-            </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>DOMAIN</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
-                    <tbody id="ddsTableBody">
-                        <?php 
-                        mysqli_data_seek($dds_result, 0);
-                        while ($row = mysqli_fetch_assoc($dds_result)): 
-                            $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
-                            $port_bin = $row['last_port_status_bin'] ?? '';
-                            $mask_bin = $row['last_mapping_mask_bin'] ?? '';
-                            
-                            $port_bin_reversed = strrev($port_bin);
-                            $mask_bin_reversed = strrev($mask_bin);
-                            $active_inputs = [];
-                            if ($channel_count > 0 && !empty($mask_bin_reversed) && !empty($port_bin_reversed)) {
-                                $bits_to_show = min($channel_count, strlen($mask_bin_reversed), strlen($port_bin_reversed));
-                                for ($i = 0; $i < $bits_to_show; $i++) {
-                                    if ($mask_bin_reversed[$i] == '1') {
-                                        $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin_reversed[$i]];
-                                    }
-                                }
-                            }
-                            
-                            $active_count = 0;
-                            foreach ($active_inputs as $input) {
-                                if ($input['value'] == '1') $active_count++;
-                            }
-                            $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                    ?>
-                    <tr>
-                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                        <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
-                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                        <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                        <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                    </tr>
-                    <?php endwhile; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- DDS SUBSCRIBERS SECTION (from output file)    -->
-        <!-- ============================================ -->
-        <?php if ($show_dds_sub_section): ?>
-        <div class="protocol-section">
-            <div class="protocol-header dds-header">
-                <div class="protocol-icon">📊</div>
-                <div class="protocol-title">DDS Subscribers</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="ddsSubTotal"><?php echo $dds_sub_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="ddsSubOnline"><?php echo $dds_sub_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="ddsSubStale"><?php echo $dds_sub_stats['stale']; ?></span></div>
-                </div>
-            </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
+
+            <!-- ============================================================
+            MQTT PUBLISHERS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>MQTT Publishers</h2>
+                <p>
+                    This section displays all MQTT publishers that are currently sending messages in the
+                    <strong>GPIO Control format</strong> (containing <code>from</code>, <code>status</code>,
+                    and <code>mask</code> fields). These publishers are typically RLH Smart Input devices
+                    or any external device that emits the same message format.
+                </p>
+                <p>
+                    <strong>Note:</strong> MQTT messages in other formats (e.g., general JSON data) are
+                    saved for the Conditional Logic Engine but are <strong>not</strong> tracked as
+                    publishers in this table. Only messages with the GPIO Control format are monitored
+                    for connection status.
+                </p>
+
+                <table class="config-table">
                     <thead>
                         <tr>
-                            <th>SUBSCRIBER NAME</th>
-                            <th>STATUS</th>
-                            <th>DOMAIN ID</th>
-                            <th>TOPIC</th>
-                            <th>LAST SEEN</th>
-                            <th>FIRST SEEN</th>
+                            <th style="width: 15%;">Column</th>
+                            <th style="width: 85%;">Description</th>
                         </tr>
                     </thead>
-                    <tbody id="ddsSubTableBody">
-                        <?php 
-                        mysqli_data_seek($dds_sub_result, 0);
-                        while ($row = mysqli_fetch_assoc($dds_sub_result)): 
-                    ?>
-                    <tr>
-                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                        <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
-                        <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                    </tr>
-                    <?php endwhile; ?>
+                    <tbody>
+                        <tr>
+                            <td><strong>Publisher Name</strong></td>
+                            <td>The IP address or identifier from the <code>from</code> field of the message.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span class="badge badge-online">Online</span> — Publisher is actively sending messages<br>
+                                <span class="badge badge-stale">Stale</span> — No messages received for 30+ seconds
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>The MQTT topic the publisher is sending messages to.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Channels</strong></td>
+                            <td>Number of input channels this publisher is reporting. A progress bar shows the percentage of active (ON) channels.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Inputs</strong></td>
+                            <td>Visual representation of each input channel's current state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Seen</strong></td>
+                            <td>Date and time when the last message was received from this publisher.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>First Seen</strong></td>
+                            <td>Date and time when the publisher was first discovered.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- TCP/TLS TUNNEL SECTION                        -->
-        <!-- Flat endpoint table on both sides             -->
-        <!-- INPUT:  no ACTIVE CHANNELS column             -->
-        <!-- OUTPUT: with ACTIVE CHANNELS column           -->
-        <!-- ============================================ -->
-        <?php if ($show_tcp_section): ?>
-        <div class="protocol-section" id="tcpSection">
-            <div class="protocol-header tcp-header">
-                <i class="fa fa-fw fa-network-wired"></i>
-                <div class="protocol-title">TCP/TLS Tunnels</div>
-                <div class="protocol-stats">
-                    <?php if ($tcp_show_input && !empty($tcp_input_rows)): ?>
-                    <div class="protocol-stat">
-                        <span>⬅ INPUT Endpoints:</span>
-                        <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpInputCount">
-                            <?php echo count($tcp_input_rows); ?>
-                        </span>
-                    </div>
-                    <?php endif; ?>
-                    <?php if ($tcp_show_output && !empty($tcp_output_rows)): ?>
-                    <div class="protocol-stat">
-                        <span>➡ OUTPUT Endpoints:</span>
-                        <span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOutputCount">
-                            <?php echo count($tcp_output_rows); ?>
-                        </span>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </div>
 
-            <?php if ($tcp_show_input && !empty($tcp_input_rows)): ?>
-                <div id="tcpInputBlock">
-                    <?php
-                    render_tcp_client_table(
-                        '⬅ INPUT ENDPOINTS',
-                        'var(--industrial-mqtt)',
-                        $tcp_input_rows,
-                        false   // INPUT side: no ACTIVE CHANNELS column
-                    );
-                    ?>
-                </div>
-            <?php endif; ?>
+            <!-- ============================================================
+            DDS PUBLISHERS & SUBSCRIBERS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>DDS Publishers &amp; Subscribers</h2>
+                <p>
+                    The DDS (Data Distribution Service) section is split into two tables:
+                </p>
 
-            <?php if ($tcp_show_output && !empty($tcp_output_rows)): ?>
-                <div id="tcpOutputBlock">
-                    <?php
-                    render_tcp_client_table(
-                        '➡ OUTPUT ENDPOINTS',
-                        'var(--industrial-dds)',
-                        $tcp_output_rows,
-                        true    // OUTPUT side: show ACTIVE CHANNELS column
-                    );
-                    ?>
-                </div>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- OPC UA CLIENTS SECTION                        -->
-        <!-- ============================================ -->
-        <?php if ($show_opcua_section): ?>
-        <div class="protocol-section">
-            <div class="protocol-header opcua-header">
-                <i class="fa fa-fw fa-industry"></i>
-                <div class="protocol-title">OPC UA Clients</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="opcuaTotal"><?php echo $opcua_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="opcuaOnline"><?php echo $opcua_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🔴 Offline:</span><span class="protocol-stat-value" style="color: var(--industrial-danger);" id="opcuaOffline"><?php echo $opcua_stats['offline']; ?></span></div>
-                </div>
-            </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
+                <h4>1. DDS Publishers</h4>
+                <p>
+                    Displays all DDS publishers that are connected to the DDS domain and publishing data. 
+                    Like MQTT, the table includes detailed bitmask information to show active inputs.
+                </p>
+
+                <table class="config-table">
                     <thead>
                         <tr>
-                            <th>APPLICATION</th>
-                            <th>STATUS</th>
-                            <th>FIRST SEEN</th>
-                            <th>LAST SEEN</th>
+                            <th style="width: 15%;">Column</th>
+                            <th style="width: 85%;">Description</th>
                         </tr>
                     </thead>
-                    <tbody id="opcuaTableBody">
-                        <?php 
-                        mysqli_data_seek($opcua_result, 0);
-                        while ($row = mysqli_fetch_assoc($opcua_result)): 
-                    ?>
-                    <tr>
-                        <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['client_application']); ?></strong></td>
-                        <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                    </tr>
-                    <?php endwhile; ?>
+                    <tbody>
+                        <tr>
+                            <td><strong>Publisher Name</strong></td>
+                            <td>The unique identifier of the DDS publisher.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span class="badge badge-online">Online</span> — Publisher is actively publishing data<br>
+                                <span class="badge badge-stale">Stale</span> — No data received for 30+ seconds
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Domain</strong></td>
+                            <td>The DDS domain ID this publisher belongs to.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>The DDS topic the publisher is publishing to.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Channels &amp; Active Inputs</strong></td>
+                            <td>Similar to MQTT, displays the channel count, a progress bar, and the green/red dot visualization for the active inputs.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>2. DDS Subscribers</h4>
+                <p>
+                    Displays the status of the DDS Subscribers running on this BIDI device (e.g., listening to external INPUT devices).
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Subscriber Name</strong></td>
+                            <td>The identifier of the subscriber.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td><span class="badge badge-online">Online</span> or <span class="badge badge-stale">Stale</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Domain ID &amp; Topic</strong></td>
+                            <td>The DDS domain and topic being monitored.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last/First Seen</strong></td>
+                            <td>Timestamps for the most recent and initial connections.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ============================================ -->
-        <!-- STATUS LEGEND                                 -->
-        <!-- ============================================ -->
-        <?php if ($show_any_section): ?>
-        <div class="industrial-card">
-            <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
-                <div><span class="led led-online" style="width: 12px; height: 12px;"></span> Online/Connected</div>
-                <div><span class="led led-stale" style="width: 12px; height: 12px;"></span> Stale - No data for 30+ seconds</div>
-                <div><span class="led led-offline" style="width: 12px; height: 12px;"></span> Offline</div>
-                <div><span style="color: var(--industrial-success); font-size: 16px;">●</span> Active/High (1)</div>
-                <div><span style="color: var(--industrial-danger); font-size: 16px; opacity: 0.6;">●</span> Inactive/Low (0)</div>
+
+            <!-- ============================================================
+            TCP/TLS TUNNEL CONNECTIONS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>TCP/TLS Tunnel Connections</h2>
+                <p>
+                    This section displays all active TCP/TLS tunnel connections. Because this is a BIDI device, 
+                    the table is explicitly split into <strong>INPUT Endpoints</strong> (where the BIDI device is receiving data) 
+                    and <strong>OUTPUT Endpoints</strong> (where the BIDI device is controlling outputs based on the tunnel).
+                </p>
+
+                <div class="info-box">
+                    <h4>INPUT vs. OUTPUT Endpoints</h4>
+                    <ul>
+                        <li><strong>INPUT Endpoints:</strong> Shows remote devices sending data to this BIDI device. These rows <strong>do not</strong> show the "Active Channels" column, because they are the source of the data.</li>
+                        <li><strong>OUTPUT Endpoints:</strong> Shows connections driving the BIDI device's relays. These rows <strong>do</strong> include the "Active Channels" column, showing the exact bitmask states mapping to the 4 outputs.</li>
+                    </ul>
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Column</th>
+                            <th style="width: 85%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>IP Address</strong></td>
+                            <td>The IP address of the remote device connected via the tunnel.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>The port number used for the tunnel connection.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td>
+                                <span class="badge badge-server">Server</span> — The BIDI device is listening for connections.<br>
+                                <span class="badge badge-client">Client</span> — The BIDI device initiated the connection.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Type</strong></td>
+                            <td>
+                                <span class="badge badge-tcp">TCP</span> — Unencrypted connection<br>
+                                <span class="badge badge-tls">TLS</span> — Encrypted connection (secure)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Channels</strong></td>
+                            <td><em>(Only for OUTPUT endpoints)</em> Shows the mapped channels and their current ON/OFF state using the green/red dot visualization.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last/First Seen</strong></td>
+                            <td>Timestamps for the most recent and initial connections.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-        </div>
-        <?php endif; ?>
-        
+
+            <!-- ============================================================
+            OPC UA CLIENTS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>OPC UA Clients</h2>
+                <p>
+                    This section lists the OPC UA client applications that are connected to the on-board 
+                    OPC UA Server. This is useful for monitoring SCADA systems, HMIs, or other external tools 
+                    reading the device's data.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Application</strong></td>
+                            <td>The name of the client application (e.g., "UaExpert", "MyHMI") extracted from the session.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span class="badge badge-online">Online</span> — Client is actively connected.<br>
+                                <span class="badge badge-offline">Offline</span> — Client disconnected gracefully or timed out.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>First/Last Seen</strong></td>
+                            <td>Timestamps for when the client first connected and its last known activity.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            ACTIVE INPUTS VISUALIZATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Understanding the Active Inputs Display</h2>
+                <p>
+                    For MQTT, DDS, and TCP/TLS OUTPUT connections, the <strong>Active Inputs</strong> column provides a
+                    visual indication of the current state of all mapped channels. This is derived from the <code>status</code> bitmask sent by
+                    the remote device.
+                </p>
+                <p>
+                    The display consists of a series of dots, each representing one mapped channel:
+                </p>
+                <ul>
+                    <li><span class="input-dot active"></span> <strong>Green dot</strong> — The input/channel is active (ON / 1).</li>
+                    <li><span class="input-dot inactive"></span> <strong>Red (dim) dot</strong> — The input/channel is inactive (OFF / 0).</li>
+                </ul>
+                <p>
+                    Below each dot, the channel number is displayed (e.g., 01, 02, …). The <strong>Channels</strong> column also shows a progress bar indicating the
+                    percentage of active channels relative to the total mapped channels.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            AUTO-REFRESH FEATURE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Auto-Refresh Feature</h2>
+                <p>
+                    The Protocol Status page includes an auto‑refresh feature to keep the data up‑to‑date:
+                </p>
+                <ul>
+                    <li><strong>Auto-Refresh Toggle:</strong> Enabled by default, refreshes the page every 5 seconds.</li>
+                    <li><strong>Manual Refresh:</strong> Click the <strong>Refresh</strong> button to manually update the data.</li>
+                    <li><strong>Real-time Updates:</strong> Status indicators and bitmasks change dynamically as connections come and go.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Issue</th>
+                            <th style="width: 35%;">Possible Cause</th>
+                            <th style="width: 40%;">Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No MQTT publishers shown</td>
+                            <td>No publishers are sending messages in the GPIO Control format</td>
+                            <td>Check that input devices are configured to publish correctly and that the MQTT subscriber is connected to the broker.</td>
+                        </tr>
+                        <tr>
+                            <td>MQTT publisher shows "Stale"</td>
+                            <td>No message received for 30+ seconds</td>
+                            <td>Check the publisher's network connectivity and ensure it is still sending messages.</td>
+                        </tr>
+                        <tr>
+                            <td>No DDS publishers/subscribers</td>
+                            <td>DDS not enabled or no devices on the domain</td>
+                            <td>Ensure DDS is enabled and that external devices are publishing to the same domain.</td>
+                        </tr>
+                        <tr>
+                            <td>No TCP/TLS tunnels shown</td>
+                            <td>Tunnel not enabled or no remote connections</td>
+                            <td>Enable TCP/TLS Tunnel and ensure remote devices are connecting correctly.</td>
+                        </tr>
+                        <tr>
+                            <td>Active inputs not updating</td>
+                            <td>Data not being received from the remote device</td>
+                            <td>Check the remote device's configuration and network connectivity.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
+                    <ul>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Protocol Status</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Protocol Summary</h4>
+                    <table class="config-table" style="margin: 0 0 12px 0;">
+                        <tbody>
+                            <tr><td style="width: 25%;"><strong>MQTT Publishers</strong></td><td>Shows publishers sending GPIO Control format messages</td></tr>
+                            <tr><td><strong>DDS Publishers</strong></td><td>Shows active DDS publishers with bitmask details</td></tr>
+                            <tr><td><strong>DDS Subscribers</strong></td><td>Shows active DDS subscribers</td></tr>
+                            <tr><td><strong>TCP/TLS Tunnels</strong></td><td>Shows Input and Output endpoint connections</td></tr>
+                            <tr><td><strong>OPC UA Clients</strong></td><td>Shows SCADA/HMI clients connected to the server</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Status Indicators</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><span class="badge badge-online">Online</span></td><td>Protocol is active and communicating</td></tr>
+                            <tr><td><span class="badge badge-stale">Stale</span></td><td>No data received for 30+ seconds</td></tr>
+                            <tr><td><span class="input-dot active"></span> Green dot</td><td>Channel is active (ON / 1)</td></tr>
+                            <tr><td><span class="input-dot inactive"></span> Red (dim) dot</td><td>Channel is inactive (OFF / 0)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-sub.html">DDS Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-client.html">OPC UA Client</a>
+            </div>
+
+        </section>
+
     </div>
-</div>
 
-<script>
-let autoRefreshInterval;
-const autoRefreshCheckbox = document.getElementById('autoRefresh');
-
-function refreshData() {
-    fetch(window.location.href)
-        .then(response => response.text())
-        .then(html => {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-            
-            // ---- MQTT ----
-            const newMqttBody = doc.querySelector('#mqttTableBody');
-            const oldMqttBody = document.querySelector('#mqttTableBody');
-            if (newMqttBody && oldMqttBody) oldMqttBody.innerHTML = newMqttBody.innerHTML;
-            
-            ['mqttTotal', 'mqttOnline', 'mqttStale'].forEach(id => {
-                const newEl = doc.querySelector('#' + id);
-                const oldEl = document.querySelector('#' + id);
-                if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
-            });
-            
-            // ---- DDS Publishers ----
-            const newDdsBody = doc.querySelector('#ddsTableBody');
-            const oldDdsBody = document.querySelector('#ddsTableBody');
-            if (newDdsBody && oldDdsBody) oldDdsBody.innerHTML = newDdsBody.innerHTML;
-            
-            ['ddsTotal', 'ddsOnline', 'ddsStale'].forEach(id => {
-                const newEl = doc.querySelector('#' + id);
-                const oldEl = document.querySelector('#' + id);
-                if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
-            });
-            
-            // ---- DDS Subscribers ----
-            const newDdsSubBody = doc.querySelector('#ddsSubTableBody');
-            const oldDdsSubBody = document.querySelector('#ddsSubTableBody');
-            if (newDdsSubBody && oldDdsSubBody) oldDdsSubBody.innerHTML = newDdsSubBody.innerHTML;
-            
-            ['ddsSubTotal', 'ddsSubOnline', 'ddsSubStale'].forEach(id => {
-                const newEl = doc.querySelector('#' + id);
-                const oldEl = document.querySelector('#' + id);
-                if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
-            });
-            
-            // ---- TCP/TLS (flat endpoint tables) ----
-            const oldTcpSection = document.querySelector('#tcpSection');
-            const newTcpSection = doc.querySelector('#tcpSection');
-
-            if (oldTcpSection && newTcpSection) {
-                oldTcpSection.innerHTML = newTcpSection.innerHTML;
-            } else if (!oldTcpSection && newTcpSection) {
-                location.reload();
-            } else if (oldTcpSection && !newTcpSection) {
-                oldTcpSection.remove();
-            }
-            
-            // ---- OPC UA ----
-            const newOpcuaBody = doc.querySelector('#opcuaTableBody');
-            const oldOpcuaBody = document.querySelector('#opcuaTableBody');
-            if (newOpcuaBody && oldOpcuaBody) oldOpcuaBody.innerHTML = newOpcuaBody.innerHTML;
-            
-            ['opcuaTotal', 'opcuaOnline', 'opcuaOffline'].forEach(id => {
-                const newEl = doc.querySelector('#' + id);
-                const oldEl = document.querySelector('#' + id);
-                if (newEl && oldEl) oldEl.innerHTML = newEl.innerHTML;
-            });
-
-            // If protocol sections appeared/disappeared, reload the page for a clean layout
-            const oldSections = document.querySelectorAll('.protocol-section').length;
-            const newSections = doc.querySelectorAll('.protocol-section').length;
-            if (oldSections !== newSections) {
-                location.reload();
-            }
-        })
-        .catch(error => console.error('Refresh error:', error));
-}
-
-autoRefreshCheckbox.addEventListener('change', function() {
-    if (this.checked) {
-        autoRefreshInterval = setInterval(refreshData, 5000);
-    } else {
-        clearInterval(autoRefreshInterval);
-    }
-});
-
-autoRefreshInterval = setInterval(refreshData, 5000);
-</script>
-
-<?php
-mysqli_close($con);
-?>
-<?php require '_assets/includes/foot-include.php'; ?>
+</body>
+</html>

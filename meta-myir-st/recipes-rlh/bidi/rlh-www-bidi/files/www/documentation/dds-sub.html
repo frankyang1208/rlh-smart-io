@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DDS Subscriber — Smart Output Series</title>
+    <title>DDS Subscriber — Bidi IO Output (4 Channels)</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -34,6 +34,12 @@
             font-weight: 600;
             color: #1e2a36;
             margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
         }
         .doc-content-wrapper ul,
         .doc-content-wrapper ol {
@@ -283,6 +289,94 @@
             font-weight: 600;
             margin-left: 8px;
         }
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript)
+           ============================================================ */
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -297,22 +391,33 @@
         ============================================================ -->
         <section class="chapter" id="chapter-dds-subscriber">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 14</span>
-                <h2>DDS Subscriber</h2>
+                <span class="chapter-number-badge">Chapter 19</span>
+                <h2>DDS Subscriber — Bidi IO Output (4 Channels)</h2>
             </div>
 
             <p>
-                The <strong>Data Distribution Service (DDS)</strong> Subscriber listens for incoming DDS messages
-                from publishers (typically RLH Smart Input devices or any compatible DDS publisher) and processes
-                them to control relay outputs or feed data to the Conditional Logic Engine. The subscriber uses
-                <strong>OpenDDS</strong> and supports both standard and secure communication.
+                The <strong>Data Distribution Service (DDS)</strong> Subscriber on a <strong>Bidi IO Output</strong>
+                device listens for incoming DDS messages from publishers (typically RLH Smart Input devices or any
+                compatible DDS publisher) and processes them to control the device's <strong>4 output channels</strong>
+                or feed data to the Conditional Logic Engine. The subscriber uses <strong>OpenDDS</strong> and supports
+                both standard and secure communication.
             </p>
+            
+            <div class="info-box">
+                <h4>Which Protocol Should I Use?</h4>
+                <p>
+                    This chapter covers <strong>DDS Subscriber</strong> configuration. For a comparison of MQTT,
+                    DDS, OPC UA, Modbus TCP, DNP3, TCP/TLS Tunnel, SNMP, and REST API — and guidance on which
+                    protocol to choose for your application — see
+                    <a href="manual.php?page=protocol-selection-guide.html"><strong>Chapter 6 — Protocol Selection Guide</strong></a>.
+                </p>
+            </div>
 
             <!-- ============================================================
             DDS OVERVIEW
             ============================================================ -->
             <div class="section-block">
-                <h2>DDS Overview</h2>
+                <h2>Overview</h2>
                 <p>
                     <strong>Data Distribution Service (DDS)</strong> is a middleware standard managed by the
                     Object Management Group (OMG). It enables real-time, scalable, and interoperable data sharing
@@ -347,136 +452,21 @@
             </div>
 
             <!-- ============================================================
-            MQTT vs DDS COMPARISON
-            ============================================================ -->
-            <div class="section-block">
-                <h2>MQTT vs DDS — Which Protocol to Use?</h2>
-
-                <p>
-                    The device supports both <strong>MQTT</strong> and <strong>DDS</strong> for data distribution.
-                    While both are publish-subscribe protocols, they serve different use cases. Here's a comparison
-                    to help you choose the right protocol for your application:
-                </p>
-
-                <div style="overflow-x: auto;">
-                    <table class="config-table" style="margin-bottom: 0;">
-                        <thead>
-                            <tr>
-                                <th style="width: 20%;">Feature</th>
-                                <th style="width: 40%;">MQTT</th>
-                                <th style="width: 40%;">DDS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Architecture</strong></td>
-                                <td><strong>Broker-based</strong> — All messages go through a central broker (server).</td>
-                                <td><strong>Brokerless (Peer-to-Peer)</strong> — Direct communication between publishers and subscribers.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Communication Model</strong></td>
-                                <td>Message-centric — Focuses on routing messages between clients.</td>
-                                <td><strong>Data-centric</strong> — Focuses on data itself; subscribers receive data by topic.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>QoS (Quality of Service)</strong></td>
-                                <td>3 levels (QoS 0, 1, 2) — Best effort, at least once, exactly once.</td>
-                                <td><strong>23+ QoS policies</strong> — Fine-grained control over reliability, durability, deadlines, etc.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Scalability</strong></td>
-                                <td>Good for many clients; broker can become a bottleneck.</td>
-                                <td><strong>Highly scalable</strong> — No central broker; scales to thousands of nodes.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Real-Time</strong></td>
-                                <td>Not designed for deterministic real-time communication.</td>
-                                <td><strong>Designed for real-time</strong> — Deterministic, low-latency communication.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Discovery</strong></td>
-                                <td>Clients must know the broker address (manual configuration).</td>
-                                <td><strong>Automatic discovery</strong> — Participants find each other via RTPS.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Security</strong></td>
-                                <td>TLS/SSL, username/password authentication.</td>
-                                <td><strong>Built-in security</strong> — Authentication, encryption, access control (RTPS_SECURE).</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Use Cases</strong></td>
-                                <td>IoT, telemetry, mobile apps, cloud integration, AWS IoT Core.</td>
-                                <td><strong>Industrial control</strong>, defense, autonomous systems, SCADA.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Message Size</strong></td>
-                                <td>Lightweight, optimized for small messages.</td>
-                                <td>Can handle large data samples efficiently.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Broker Dependency</strong></td>
-                                <td><strong>Requires</strong> a broker (internal or external).</td>
-                                <td><strong>No broker required</strong> — fully distributed.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Complexity</strong></td>
-                                <td>Simple, easy to set up.</td>
-                                <td>More complex, powerful configuration options.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="feature-grid">
-                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
-                        <h4>When to Use MQTT</h4>
-                        <ul>
-                            <li>Simple, lightweight data publishing</li>
-                            <li>IoT and cloud integration (AWS IoT Core)</li>
-                            <li>Limited network bandwidth</li>
-                            <li>Existing MQTT infrastructure</li>
-                            <li>Mobile and web applications</li>
-                        </ul>
-                    </div>
-                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
-                        <h4>When to Use DDS</h4>
-                        <ul>
-                            <li>Real-time, deterministic communication</li>
-                            <li>Industrial control and automation</li>
-                            <li>Large-scale distributed systems</li>
-                            <li>No central broker required</li>
-                            <li>Fine-grained QoS control</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="info-box">
-                    <h4>Recommendation</h4>
-                    <ul>
-                        <li><strong>Choose MQTT</strong> for cloud integration, mobile apps, and simple IoT data publishing.</li>
-                        <li><strong>Choose DDS</strong> for industrial control systems, real-time applications, and scenarios requiring deterministic communication.</li>
-                        <li>Both protocols can be used simultaneously for different purposes in the same system.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- ============================================================
             DDS SUBSCRIBER OVERVIEW
             ============================================================ -->
             <div class="section-block">
-                <h2>DDS Subscriber Overview</h2>
+                <h2>DDS Subscriber Overview — Bidi IO Output (4 Channels)</h2>
                 <p>
                     The DDS Subscriber service connects to a DDS domain, subscribes to a configured topic, and
                     processes incoming JSON messages. It performs two main functions:
                 </p>
                 <ul>
-                    <li><strong>Relay Control (GPIO Control Messages):</strong> When a message contains the
+                    <li><strong>Output Control (GPIO Control Messages):</strong> When a message contains the
                         <code>from</code>, <code>status</code>, and <code>mask</code> fields, the subscriber
-                        controls relay outputs based on the status bitmask. This is how RLH Smart Input devices
-                        (and other compatible devices) can control relays on this OUTPUT device.</li>
+                        controls the <strong>4 output channels</strong> based on the status bitmask. This is how
+                        RLH Smart Input devices (and other compatible devices) can control outputs on this Bidi IO device.</li>
                     <li><strong>CLE Data Ingestion (Other JSON Messages):</strong> Any JSON message that does
-                        not contain the GPIO Control fields is saved to the <span class="code-inline">cle_incoming_messages</span>
-                        table for processing by the Conditional Logic Engine (CLE).</li>
+                        not contain the GPIO Control fields is saved for processing by the Conditional Logic Engine (CLE).</li>
                 </ul>
                 <p>
                     The subscriber also tracks active publishers and updates the <span class="code-inline">connection_status</span>
@@ -491,24 +481,55 @@
                     </p>
                 </div>
             </div>
-			
-			 <!-- ============================================================
-            DDS COMMUNICATION ARCHITECTURE DIAGRAM (Mermaid)
+
+            <!-- ============================================================
+            DDS COMMUNICATION ARCHITECTURE — ZOOMABLE IMAGES
             ============================================================ -->
             <div class="section-block">
                 <h2>DDS Communication Architecture</h2>
                 <p>
-                    The diagram below illustrates the DDS communication architecture between the
-                    RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
+                    The two diagrams below show how the DDS Subscriber receives messages from a publisher via
+                    a DDS domain, and how RTPS_SECURE protects the same flow. Click any diagram to zoom in.
                 </p>
+
+                <h4>Normal Flow (RTPS_UDP)</h4>
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/dds_sub.png"
-                         alt="OPC UA Communication Architecture" 
-                         style="max-width: 100%; height: auto;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-dds-sub-normal" class="zoom-input">
+                        <label for="zoom-dds-sub-normal" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/dds-sub-plain.png"
+                                 alt="DDS Subscriber normal flow (RTPS_UDP)">
+                        </label>
+                    </div>
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                        <strong>Figure:</strong> DDS Publish‑Subscribe Communication Architecture
+                        <strong>Figure 1:</strong> Normal DDS communication — the publisher sends status to the domain, and the subscriber receives it and controls the 4 output channels.
                     </p>
-				</div>
+                </div>
+
+                <h4>Secure Flow (RTPS_SECURE)</h4>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-dds-sub-secure" class="zoom-input">
+                        <label for="zoom-dds-sub-secure" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/dds-sub-secure.png"
+                                 alt="DDS Subscriber secure flow (RTPS_SECURE)">
+                        </label>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure 2:</strong> RTPS_SECURE flow — data is encrypted with certificates before delivery through the domain.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Fallback Behavior</h4>
+                    <p>
+                        If <strong>RTPS_SECURE</strong> is selected but security is not available, the subscriber
+                        falls back to <strong>RTPS_UDP</strong>. Ensure the security plugin is
+                        enabled and all certificates are present before selecting RTPS_SECURE.
+                    </p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -558,7 +579,7 @@
                         <tr>
                             <td><strong>Topic</strong></td>
                             <td>DDS topic name to subscribe to. Must match the publisher's topic.</td>
-                            <td><code>device/relay/1/state</code></td>
+                            <td><code>device/bidi/1/output</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -572,7 +593,7 @@
                         <tr>
                             <td><strong>Subscriber Name</strong></td>
                             <td>Unique identifier for this DDS subscriber.</td>
-                            <td><code>Subscriber1</code></td>
+                            <td><code>dds_sub_device1</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -599,12 +620,23 @@
                             Requires DDS security certificates to be uploaded via <strong>Certificate Management</strong>.</li>
                     </ul>
                 </div>
+
+                <div class="info-box">
+                    <h4>What Is Reloaded at Runtime</h4>
+                    <p>
+                        Changes to <strong>Domain ID</strong>, <strong>Topic</strong>, <strong>Transport</strong>, or
+                        <strong>Subscriber Name</strong> take effect after you click <strong>Save Configuration</strong> —
+                        the DDS subscriber restarts automatically.
+                    </p>
+                </div>
             </div>
+
+            <hr class="section-divider">
 
             <!-- ============================================================
             DDS SECURITY CERTIFICATES
             ============================================================ -->
-            <div class="section-block">
+            <div class="section-block" id="dds-security-certificates">
                 <h2>DDS Security Certificates</h2>
 
                 <p>
@@ -619,15 +651,9 @@
                     <ul>
                         <li>Self-signed certificates are <strong>bound to the Domain ID, Subscriber Name, and Topic</strong>.</li>
                         <li>Changing these parameters <strong>invalidates existing certificates</strong>.</li>
-                        <li>After changing configuration, navigate to <strong>Certificate Management</strong> and regenerate DDS certificates.</li>
-                        <li>Failure to regenerate certificates will result in <strong>RTPS_SECURE connection failures</strong>.</li>
+                        <li>After changing configuration, regenerate the DDS certificates via <strong>Certificate Management</strong>.</li>
+                        <li>Failure to regenerate will result in <strong>RTPS_SECURE connection failures</strong>.</li>
                     </ul>
-                    <p style="margin-top: 8px;"><strong>Recommended Workflow:</strong></p>
-                    <ol style="margin: 4px 0 0 20px;">
-                        <li>Update DDS configuration (Domain ID, Subscriber Name, Topic).</li>
-                        <li><strong>Regenerate DDS certificates</strong> via Certificate Management.</li>
-                        <li>Restart the DDS service.</li>
-                    </ol>
                 </div>
 
                 <h4>Certificate Requirements</h4>
@@ -670,8 +696,8 @@
                     <h4>Certificate Status</h4>
                     <p>The DDS configuration page displays the status of each certificate:</p>
                     <ul>
-                        <li><span style="color: #2c7a4a;">✔ All certificates are present</span> — Ready for RTPS_SECURE</li>
-                        <li><span style="color: #d9534f;">✘ Missing certificates</span> — Required for RTPS_SECURE</li>
+                        <li><span class="badge badge-present">✔ All certificates are present</span> — Ready for RTPS_SECURE</li>
+                        <li><span class="badge badge-missing">✘ Missing certificates</span> — Required for RTPS_SECURE</li>
                     </ul>
                 </div>
 
@@ -705,7 +731,7 @@
                     The DDS Subscriber receives messages in JSON format. The underlying DDS IDL (Interface Definition Language)
                     defines the message structure:
                 </p>
-
+                
                 <div class="idl-section">
                     <div class="idl-header">
                         <h6>IDL Specification (Messenger.idl)</h6>
@@ -713,7 +739,6 @@
                     <div class="idl-content">
                         <pre>
 module Messenger {
-
   @topic
   struct Message {
     string text;  // Contains JSON message (max 1024 bytes)
@@ -721,12 +746,12 @@ module Messenger {
 };</pre>
                     </div>
                 </div>
-
+                
                 <p>
-                    The <code>text</code> field must contain a valid JSON string. To control relays, the message
-                    must contain the <strong>GPIO Control format</strong> with the following fields:
+                    The <code>text</code> field must contain a valid JSON string. To control outputs, the message must contain
+                    the <strong>GPIO Control format</strong> with the following fields:
                 </p>
-
+                
                 <div class="code-block">
                     {<br>
                     &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
@@ -734,7 +759,7 @@ module Messenger {
                     &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
                     }
                 </div>
-
+                
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
@@ -747,51 +772,136 @@ module Messenger {
                         </tr>
                         <tr>
                             <td><strong>status</strong></td>
-                            <td>Bitmask of input states (1=ON, 0=OFF) for paired channels.</td>
-                            <td><code>"10101010"</code></td>
+                            <td>
+                                Bitmask of input states (1=ON, 0=OFF), one character per input channel,
+                                left to right = Input 1 → Input N. <strong>Length can be 4, 8, 16, or up to 32 bits</strong>,
+                                depending on how many channels the publisher has.
+                            </td>
+                            <td><code>"1010"</code> (4-bit)<br><code>"10101010"</code> (8-bit)<br><code>"1010101010101010"</code> (16-bit)</td>
                         </tr>
                         <tr>
                             <td><strong>mask</strong></td>
-                            <td>Bitmask indicating which inputs are active/paired.</td>
-                            <td><code>"11111111"</code></td>
+                            <td>
+                                Bitmask indicating which inputs are active/paired, one character per input channel,
+                                left to right = Input 1 → Input N. Must be the <strong>same length as status</strong>.
+                            </td>
+                            <td><code>"1111"</code> (4-bit)<br><code>"11111111"</code> (8-bit)<br><code>"1111111111111111"</code> (16-bit)</td>
                         </tr>
                     </tbody>
                 </table>
-
+                
+                <div class="info-box">
+                    <h4>Variable Bit Length (4, 8, 16, up to 32 Bits)</h4>
+                    <p>
+                        The subscriber accepts GPIO Control messages of <strong>any length</strong> from 4 to 32 bits. The length
+                        is determined by the number of characters in the <code>status</code> and <code>mask</code> strings:
+                    </p>
+                    <ul>
+                        <li><strong>4 bits</strong> — 4-channel publishers (e.g. RLH Bidi IO)</li>
+                        <li><strong>8 bits</strong> — 8-channel publishers (e.g. RLH Smart 8 Input)</li>
+                        <li><strong>16 bits</strong> — 16-channel publishers</li>
+                        <li><strong>Up to 32 bits</strong> — larger devices</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        The subscriber reads only the bits it needs — based on the <strong>Selected Input</strong> mapping for each
+                        output. A 16-channel publisher can therefore drive a 4-output device: only the 4 bits mapped to the outputs
+                        are used, the remaining bits are ignored.
+                    </p>
+                </div>
+                
                 <div class="info-box">
                     <h4>Two Types of Messages</h4>
                     <ul>
-                        <li><strong>GPIO Control Messages:</strong> Contains <code>from</code>, <code>status</code>, and <code>mask</code>. These are processed for relay control.</li>
+                        <li><strong>GPIO Control Messages:</strong> Contains <code>from</code>, <code>status</code>, and <code>mask</code>. These are processed for output control.</li>
                         <li><strong>Other JSON Messages:</strong> Any other valid JSON format. These are saved to the CLE database for processing by the Conditional Logic Engine.</li>
                     </ul>
                     <p style="margin-top: 8px;">
                         <strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes). Larger messages are rejected.
                     </p>
                 </div>
-
+                
+                <h4>Status String Position Mapping</h4>
                 <p>
-                    <strong>Status String Format:</strong> The status and mask strings use the following character positions (left to right):
+                    The <code>status</code> and <code>mask</code> strings use character positions (left to right), where the
+                    first character is Input 1. The number of positions is the length of the string.
+                </p>
+                
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Length</th>
+                            <th style="width: 30%;">Position 1 (leftmost)</th>
+                            <th style="width: 50%;">Position N (rightmost)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>4-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 4 (e.g. <code>"1010"</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>8-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 8 (e.g. <code>"10101010"</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>16-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 16 (e.g. <code>"1010101010101010"</code>)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h4>How the Subscriber Reads the Bits</h4>
+                <p>
+                    For each output channel, the subscriber uses the <strong>Selected Input</strong> mapping to pick
+                    <strong>one character</strong> from the <code>status</code> and <code>mask</code> strings:
                 </p>
                 <ul>
-                    <li><strong>Character 1 (first):</strong> Input 1</li>
-                    <li><strong>Character 2:</strong> Input 2</li>
-                    <li><strong>Character 3:</strong> Input 3</li>
-                    <li><strong>Character 4:</strong> Input 4</li>
-                    <li><strong>Character 5:</strong> Input 5</li>
-                    <li><strong>Character 6:</strong> Input 6</li>
-                    <li><strong>Character 7:</strong> Input 7</li>
-                    <li><strong>Character 8 (last):</strong> Input 8</li>
+                    <li>If <strong>Selected Input = 1</strong> → reads character at position 1 (leftmost)</li>
+                    <li>If <strong>Selected Input = 3</strong> → reads character at position 3</li>
+                    <li>If <strong>Selected Input = 16</strong> → reads character at position 16</li>
                 </ul>
-                <p>For example, <code>"10101010"</code> means:</p>
+                <p>
+                    If the selected position is beyond the length of the string (e.g. Selected Input = 8 but the publisher only sent
+                    4 bits), that output is <strong>not controlled</strong> by this message.
+                </p>
+                
+                <h4>Example — 8-bit Publisher Driving a 4-Output Device</h4>
+                <p>
+                    An 8-channel RLH Smart Input device publishes:
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"SmartInput-8CH"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10100101"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    }
+                </div>
+                <p>
+                    An output configured with <strong>Selected Input = 3</strong> reads position 3 of the status string
+                    (<code>'1'</code> → ON), and an output with <strong>Selected Input = 5</strong> reads position 5
+                    (<code>'0'</code> → OFF). Outputs mapped to positions 1–4 or 1–8 all work; the subscriber simply picks
+                    the character at the mapped position.
+                </p>
+                
+                <h4>Example — 4-bit Publisher (4 Output Channels)</h4>
+                <p>
+                    A 4-channel publisher sends a 4-bit message. The subscriber reads positions 1–4:
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
+                    }
+                </div>
                 <ul>
-                    <li>Input 1 = <strong>1</strong> (ON)</li>
-                    <li>Input 2 = <strong>0</strong> (OFF)</li>
-                    <li>Input 3 = <strong>1</strong> (ON)</li>
-                    <li>Input 4 = <strong>0</strong> (OFF)</li>
-                    <li>Input 5 = <strong>1</strong> (ON)</li>
-                    <li>Input 6 = <strong>0</strong> (OFF)</li>
-                    <li>Input 7 = <strong>1</strong> (ON)</li>
-                    <li>Input 8 = <strong>0</strong> (OFF)</li>
+                    <li>Position 1 (<code>'1'</code>) → Input 1 = <strong>ON</strong></li>
+                    <li>Position 2 (<code>'0'</code>) → Input 2 = <strong>OFF</strong></li>
+                    <li>Position 3 (<code>'1'</code>) → Input 3 = <strong>ON</strong></li>
+                    <li>Position 4 (<code>'0'</code>) → Input 4 = <strong>OFF</strong></li>
                 </ul>
             </div>
 
@@ -809,23 +919,23 @@ module Messenger {
                 <ol>
                     <li>Validates the JSON format and size (max 1KB).</li>
                     <li>Checks if the message contains GPIO Control fields (<code>from</code>, <code>status</code>, <code>mask</code>).</li>
-                    <li>If yes, processes the message for relay control.</li>
+                    <li>If yes, processes the message for output control.</li>
                     <li>If no, saves the message to the CLE database for processing by the Conditional Logic Engine.</li>
                 </ol>
 
-                <h4>Relay Control Logic</h4>
+                <h4>Output Control Logic</h4>
                 <p>
-                    When a GPIO Control message is received, the subscriber checks each output relay to
-                    determine if it should be controlled:
+                    When a GPIO Control message is received, the subscriber checks each of the <strong>4 output channels</strong>
+                    to determine if it should be controlled:
                 </p>
                 <ul>
                     <li>The output must be configured with <strong>Mapping to Input</strong> control method.</li>
                     <li>The output must use <strong>DDS</strong> as the mapping protocol.</li>
-                    <li>The <strong>mapping device</strong> must match the <code>from</code> field, or be set to <code>0.0.0.0</code> (any publisher).</li>
+                    <li>The <strong>mapping device</strong> must match the <code>from</code> field, or be empty (any publisher).</li>
                     <li>The <strong>selected input</strong> channel must be active in the <code>mask</code> field.</li>
                 </ul>
                 <p>
-                    If all conditions are met, the relay is set to the corresponding bit value from the
+                    If all conditions are met, the output is set to the corresponding bit value from the
                     <code>status</code> field.
                 </p>
 
@@ -835,8 +945,7 @@ module Messenger {
                     <span class="code-inline">connection_status</span> table based on active publishers:
                 </p>
                 <ul>
-                    <li>If an output is configured with <strong>wildcard mapping</strong> (<code>0.0.0.0</code>),
-                        the bit is set when <strong>any</strong> publisher is active.</li>
+                    <li>If an output is configured with EMPTY,the bit is set when <strong>any</strong> publisher is active.</li>
                     <li>If an output is configured with a <strong>specific publisher</strong>, the bit is set
                         only when that specific publisher is active.</li>
                     <li>A publisher is considered <strong>active</strong> if a message has been received within
@@ -859,19 +968,114 @@ module Messenger {
             </div>
 
             <!-- ============================================================
+            PUBLISHER STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Publisher Status</h2>
+                <p>
+                    The DDS Subscriber tracks publishers that send <strong>GPIO Control messages</strong> — JSON
+                    messages that contain the <code>from</code>, <code>status</code>, and <code>mask</code> fields.
+                    Each publisher is identified by its <code>from</code> value, and its status is updated in real time.
+                </p>
+                <p>
+                    Messages that do not contain these fields (for example, CLE telemetry data) are processed or
+                    stored separately and are not used to identify a publisher.
+                </p>
+                <p>
+                    To view which publishers are currently online, open the
+                    <a href="protocol-status.php"><strong>Protocol Status</strong></a> page. It shows each publisher's
+                    name, last seen time, message count, and online/stale status.
+                </p>
+
+                <div class="info-box">
+                    <h4>Online vs. Stale</h4>
+                    <ul>
+                        <li><span class="status-indicator connected">online</span> — The publisher has sent a message recently.</li>
+                        <li><span class="status-indicator inactive">stale</span> — The publisher has not sent a message for more than 30 seconds.</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        Stale publishers are used by the <strong>Connection Alarm</strong> feature and are visible on the
+                        <a href="protocol-status.php"><strong>Protocol Status</strong></a> page.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
             TESTING WITH DDS TOOLS
             ============================================================ -->
             <div class="section-block">
                 <h2>Testing with DDS Tools</h2>
             
                 <p>
-                    To verify that your DDS Subscriber is correctly configured and receiving messages,
-                    you can use the following freely available tools to publish test messages from a
-                    computer on the same network. These tools simulate an RLH Smart Input device or
-                    any other DDS publisher.
+                    To verify that your DDS Subscriber is correctly configured and receiving messages, you can use the
+                    following freely available tools to publish test messages from a computer on the same network.
+                    These tools simulate an RLH Smart Input device or any other DDS publisher.
                 </p>
             
-                <h4>Option 1: Cyclone DDS pubsub (Recommended)</h4>
+                <div class="info-box">
+                    <h4>Tool Compatibility with OpenDDS</h4>
+                    <p>
+                        The device runs <strong>OpenDDS</strong>. The tools below have different levels of compatibility:
+                    </p>
+                    <ul>
+                        <li><strong>OpenDDS Monitor</strong> — Native OpenDDS tool. <strong>Most reliable</strong> for verifying the subscriber's internal state.</li>
+                        <li><strong>OpenDDS Shapes Demo</strong> — Native OpenDDS GUI. Reliable for basic publish/subscribe visualization.</li>
+                        <li><strong>Cyclone DDS pubsub</strong> — Compatible via RTPS, but requires the OpenDDS IDL to be built with <code>-Gxtypes-complete</code>.</li>
+                        <li><strong>RTI DDS Spy</strong> — Third-party tool. Useful for confirming discovery, but not OpenDDS-native.</li>
+                    </ul>
+                </div>
+            
+                <h4>Option 1: OpenDDS Monitor (Most Authoritative)</h4>
+                <p>
+                    <strong>OpenDDS Monitor</strong> is the built-in monitoring tool for OpenDDS. It connects directly to the
+                    OpenDDS internals and shows the exact state of the subscriber — including discovered publishers,
+                    topics, data readers, and received data samples. This is the <strong>most direct way</strong> to verify
+                    that the device's OpenDDS subscriber is running correctly.
+                </p>
+                <ul>
+                    <li><strong>Availability:</strong> The OpenDDS Monitor is included in OpenDDS builds unless the
+                        <code>OPENDDS_SAFETY_PROFILE</code> or <code>OPENDDS_NO_MONITORING</code> build flags are set.
+                        Check with your firmware build if the monitor is available.</li>
+                    <li><strong>Usage:</strong> Launch the OpenDDS Monitor GUI on a test machine that has OpenDDS installed.
+                        It will automatically discover the device's subscriber on the same DDS domain and display:
+                        <ul>
+                            <li>The subscriber's <strong>DomainParticipant</strong> and its QoS settings.</li>
+                            <li>The <strong>DataReader</strong> and its <strong>Topic</strong>.</li>
+                            <li>The <strong>received data samples</strong> (if the monitor's data inspection is enabled).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage:</strong> Because it is an OpenDDS-native tool, it sees the subscriber exactly as
+                        OpenDDS sees it — no RTPS interoperability issues.</li>
+                </ul>
+            
+                <h4>Option 2: Independent On-Device Publisher (Same Domain)</h4>
+                <ol>
+                    <li>Configure the on-device DDS publisher with the same <strong>Domain ID</strong> and <strong>Topic</strong> as the subscriber.</li>
+                    <li>Enable the subscriber and the publisher.</li>
+                    <li>Check the <a href="protocol-status.php"><strong>Protocol Status</strong></a> page to confirm both participants are discovered on the same domain.</li>
+                    <li>Trigger an input channel state change and confirm the message is received by the on-device subscriber.</li>
+                </ol>
+            
+                <h4>Option 3: OpenDDS Shapes Demo</h4>
+                <p>
+                    The <strong>OpenDDS Shapes Demo</strong> (<code>ishapes</code>) is the native OpenDDS graphical tool.
+                    It uses DDSI-RTPS for interoperable communication and is fully compatible with the device's OpenDDS subscriber.
+                </p>
+                <ul>
+                    <li><strong>Download / Build:</strong> Available as a pre-built binary, or from an OpenDDS source build
+                        in the <code>examples/DCPS/ishapes</code> directory.</li>
+                    <li><strong>Configuration:</strong>
+                        <ul>
+                            <li>Set the domain ID to match the device's configuration.</li>
+                            <li>Create a <strong>publisher</strong> for the device's topic (e.g., <code>device/bidi/1/output</code>).</li>
+                            <li>Set the payload to a JSON object containing <code>from</code>, <code>status</code>, and <code>mask</code>.</li>
+                            <li>Publish the message and observe the output response on the device.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage:</strong> Native OpenDDS tool — no RTPS type compatibility issues.</li>
+                </ul>
+            
+                <h4>Option 4: Cyclone DDS pubsub (Compatible with Caveat)</h4>
             
                 <p>
                     <strong>pubsub</strong> is a simple command‑line tool for publishing and subscribing
@@ -887,10 +1091,10 @@ module Messenger {
                 </div>
             
                 <p>
-                    <strong>Publish a test message:</strong>
+                    <strong>Publish a test message to the 4 output channels:</strong>
                 </p>
                 <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -P --data '{"from":"TestPublisher","status":"01","mask":"11"}'
+                    pubsub -d 42 -T "device/bidi/1/output" -P --data '{"from":"TestPublisher","status":"1010","mask":"1111"}'
                 </div>
             
                 <p>
@@ -898,58 +1102,40 @@ module Messenger {
                 </p>
                 <ul>
                     <li><strong>-d 42</strong> — The DDS Domain ID. Must match the domain configured on the device.</li>
-                    <li><strong>-T "device/relay/1/state"</strong> — The topic name. Must match the topic configured on the device.</li>
+                    <li><strong>-T "device/bidi/1/output"</strong> — The topic name. Must match the topic configured on the device.</li>
                     <li><strong>-P</strong> — Publish mode.</li>
-                    <li><strong>--data '{"from":"TestPublisher","status":"11100101","mask":"11110011"}'</strong> — The JSON payload in GPIO Control format.</li>
+                    <li><strong>--data '{"from":"TestPublisher","status":"1010","mask":"1111"}'</strong> — The JSON payload in GPIO Control format.</li>
                 </ul>
             
                 <p>
                     <strong>To subscribe and monitor messages on your test machine:</strong>
                 </p>
                 <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -S
+                    pubsub -d 42 -T "device/bidi/1/output" -S
                 </div>
             
                 <p>
                     <strong>Expected results:</strong>
                 </p>
                 <ul>
-                    <li>The device's relays will respond according to the <code>status</code> field.
-                        In the example above, <code>"01100101"</code> means Input 1 = OFF, Input 2 = ON,
-                        so Relay 1 will turn OFF and Relay 2 will turn ON (if mapped accordingly).</li>
+                    <li>The device's <strong>4 output channels</strong> will respond according to the <code>status</code> field.
+                        In the example above, <code>"1010"</code> means Output 1 = ON, Output 2 = OFF, Output 3 = ON, Output 4 = OFF
+                        (if mapped accordingly).</li>
                     <li>The publisher will appear on the <strong>Protocol Status</strong> page under DDS Publishers with status <strong>Online</strong>.</li>
-                    <li>The event log will record the relay state change.</li>
+                    <li>The event log will record the output state change.</li>
                 </ul>
             
                 <div class="warn-box">
-                    <h4>Network Requirements</h4>
-                    <ul>
-                        <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
-                        <li>DDS uses multicast for discovery; ensure your network switch does not block multicast traffic.</li>
-                        <li>For RTPS_SECURE, the test tool must be configured with the same security certificates as the subscriber.</li>
-                    </ul>
+                    <h4>Cyclone DDS Interoperability Note</h4>
+                    <p>
+                        If the <code>pubsub</code> publisher connects but the device does not respond to the message, the
+                        OpenDDS IDL may have been built without complete type information. OpenDDS must be compiled with the
+                        <code>-Gxtypes-complete</code> option for Cyclone DDS to be accepted. If you cannot rebuild the
+                        firmware, use <strong>OpenDDS Monitor</strong> or <strong>OpenDDS Shapes Demo</strong> instead.
+                    </p>
                 </div>
             
-                <h4>Option 2: eProsima Shapes Demo</h4>
-            
-                <p>
-                    <strong>Shapes Demo</strong> is a graphical tool that visualizes DDS publishers and subscribers.
-                    It provides an intuitive interface for testing without command‑line interaction.
-                </p>
-            
-                <ul>
-                    <li><strong>Download:</strong> <a href="https://eprosima-shapes-demo.readthedocs.io/" target="_blank">https://eprosima-shapes-demo.readthedocs.io/</a></li>
-                    <li><strong>Configuration:</strong>
-                        <ul>
-                            <li>Set the domain ID to match the device's configuration.</li>
-                            <li>Create a publisher for the topic (e.g., <code>device/relay/1/state</code>).</li>
-                            <li>Set the payload to a JSON object containing <code>from</code>, <code>status</code>, and <code>mask</code>.</li>
-                            <li>Publish the message and observe the relay response.</li>
-                        </ul>
-                    </li>
-                </ul>
-            
-                <h4>Option 3: RTI DDS Spy (rtiddsspy)</h4>
+                <h4>Option 5: RTI DDS Spy (Discovery Check Only)</h4>
             
                 <p>
                     If your organization uses RTI Connext DDS, <strong>rtiddsspy</strong> is a command‑line
@@ -957,22 +1143,34 @@ module Messenger {
                 </p>
             
                 <div class="code-block">
-                    rtiddsspy -domain 42
+                    rtiddsspy -domainId 42
                 </div>
             
                 <p>
-                    This command will display all publishers and subscribers on domain 42, along with
-                    the topics they are using.
+                    This command will display all publishers and subscribers on domain 42, along with the topics they are
+                    using. It is useful for confirming that the device's subscriber is <strong>discoverable</strong>, but it is
+                    not OpenDDS-native and may not display all OpenDDS-specific details.
                 </p>
+            
+                <div class="warn-box">
+                    <h4>Network Requirements</h4>
+                    <ul>
+                        <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
+                        <li>DDS uses multicast for discovery; ensure your network switch does not block multicast traffic.</li>
+                        <li>For RTPS_SECURE, the test tool must be configured with the same security certificates as the subscriber.</li>
+                        <li>For on-device loopback, the publisher and subscriber must use the same Domain ID and Topic.</li>
+                    </ul>
+                </div>
             
                 <div class="info-box">
                     <h4>Verification Checklist</h4>
                     <p>After sending a test message, confirm the following:</p>
                     <ul>
                         <li><span style="color: #28a745;">✓</span> The DDS Subscriber service is <strong>active (running)</strong>.</li>
-                        <li><span style="color: #28a745;">✓</span> The relays respond to the test message as expected.</li>
+                        <li><span style="color: #28a745;">✓</span> The subscriber is visible in <strong>OpenDDS Monitor</strong> (or OpenDDS Shapes Demo) with the expected topic and data reader.</li>
+                        <li><span style="color: #28a745;">✓</span> The <strong>4 output channels</strong> respond to the test message as expected.</li>
                         <li><span style="color: #28a745;">✓</span> The publisher appears on the <strong>Protocol Status</strong> page under DDS Publishers.</li>
-                        <li><span style="color: #28a745;">✓</span> The event log shows the relay state change.</li>
+                        <li><span style="color: #28a745;">✓</span> The event log shows the output state change.</li>
                     </ul>
                 </div>
             </div>
@@ -981,7 +1179,17 @@ module Messenger {
             CHECKING SUBSCRIBER STATUS
             ============================================================ -->
             <div class="section-block">
-                <h4>Checking Subscriber Status</h4>
+                <h2>Checking Subscriber Status</h2>
+
+                <div class="info-box">
+                    <h4>Restarting via Save</h4>
+                    <p>
+                        You normally do <strong>not</strong> need to run <code>systemctl restart</code> after changing DDS
+                        settings. Clicking <strong>Save Configuration</strong> on the DDS Sub configuration page restarts the
+                        subscriber automatically. The commands below are for <strong>diagnostics and manual control</strong>
+                        only (e.g. checking service status, viewing logs, or troubleshooting).
+                    </p>
+                </div>
 
                 <p>
                     You can check the current status of the DDS Subscriber service using the
@@ -1040,7 +1248,7 @@ module Messenger {
                     <tbody>
                         <tr>
                             <td><code>systemctl start rlh-dds-subscriber</code></td>
-                            <td>Start the DDS Subscriber service</td>
+                            <td>Start the DDS Subscriber service manually</td>
                         </tr>
                         <tr>
                             <td><code>systemctl stop rlh-dds-subscriber</code></td>
@@ -1048,7 +1256,7 @@ module Messenger {
                         </tr>
                         <tr>
                             <td><code>systemctl restart rlh-dds-subscriber</code></td>
-                            <td>Restart the DDS Subscriber service</td>
+                            <td>Manually restart the service (alternative to <strong>Save Configuration</strong>)</td>
                         </tr>
                         <tr>
                             <td><code>systemctl enable rlh-dds-subscriber</code></td>
@@ -1066,77 +1274,151 @@ module Messenger {
                 </table>
             </div>
 
+            <hr class="section-divider">
+
             <!-- ============================================================
             STEP-BY-STEP GUIDE
             ============================================================ -->
-            <div class="section-block">
+            <div class="section-block" id="step-by-step-configuration">
                 <h2>Step-by-Step Configuration</h2>
 
+                <!-- ============================================================
+                INITIAL SETUP — TWO PATHS
+                ============================================================ -->
                 <h4>Initial Setup</h4>
-                <ol class="step-list">
-                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Subscriber Name).</li>
-                    <li><strong>Generate DDS certificates</strong> via Certificate Management (if using RTPS_SECURE).</li>
-                    <li>Enable DDS and select transport (RTPS_UDP or RTPS_SECURE).</li>
-                    <li>Save configuration and start the DDS subscriber.</li>
-                </ol>
 
-                <h4>When Changing Configuration</h4>
-
-                <div class="error-box">
-                    <h4>CRITICAL: Certificate Regeneration Required</h4>
-                    <p>Whenever you change any of the following DDS settings, you <strong>MUST regenerate the certificates</strong>:</p>
+                <div class="info-box">
+                    <h4>Which Path Applies to You?</h4>
+                    <p>
+                        The setup steps depend on the transport you plan to use:
+                    </p>
                     <ul>
-                        <li><strong>Domain ID</strong> — Changes the DDS domain binding</li>
-                        <li><strong>Subscriber Name</strong> — Changes the participant identity</li>
-                        <li><strong>Topic</strong> — Changes the data topic association</li>
+                        <li><strong>RTPS_UDP</strong> — no certificates required. Enable DDS directly and save.</li>
+                        <li><strong>RTPS_SECURE</strong> — certificates are required. Disable DDS first, generate certificates, then re-enable DDS.</li>
                     </ul>
                 </div>
 
-                <h5>Workflow for Self-Signed Certificate Generation</h5>
-                <p>
-                    The following workflow applies when using <strong>self-signed certificates</strong> generated
-                    by the device itself. If you are using your own certificates (uploaded via Certificate Management),
-                    you do not need to follow this workflow — simply upload your certificates after making configuration
-                    changes.
-                </p>
+                <h5>Path A — RTPS_UDP (No Certificates)</h5>
                 <ol class="step-list">
-                    <li>Update DDS configuration (Domain ID, Subscriber Name, Topic).</li>
-                    <li>Click <strong>Save</strong> to apply the configuration.</li>
-                    <li>Navigate to <strong>Certificate Management</strong>.</li>
-                    <li>Select <strong>DDS Subscriber</strong> in the Generate section.</li>
-                    <li>Click <strong>Generate</strong> to regenerate self-signed certificates with new parameters.</li>
-                    <li>The DDS service will automatically use the new certificates.</li>
+                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Subscriber Name).</li>
+                    <li>Select <strong>RTPS_UDP</strong> as the transport.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the DDS subscriber starts automatically.</li>
+                </ol>
+
+                <h5>Path B — RTPS_SECURE (Certificates Required)</h5>
+                <ol class="step-list">
+                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Subscriber Name, Transport).</li>
+                    <li>Select <strong>RTPS_SECURE</strong> as the transport.</li>
+                    <li><strong>Uncheck "Enable DDS"</strong> and click <strong>Save Configuration</strong> — the DDS subscriber stops.</li>
+                    <li><strong>Generate DDS certificates</strong> via Certificate Management.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the DDS subscriber restarts with the new certificates.</li>
                 </ol>
 
                 <div class="info-box">
-                    <h4>Success</h4>
-                    <p>Upon successful save and certificate regeneration, the DDS Subscriber service will start listening for messages with the new configuration and valid certificates.</p>
+                    <h4>Why Disable DDS First (RTPS_SECURE Only)?</h4>
+                    <p>
+                        New DDS certificates are <strong>bound to the current configuration</strong>:
+                    </p>
+                    <ul>
+                        <li><strong>Domain ID</strong></li>
+                        <li><strong>Subscriber Name</strong></li>
+                        <li><strong>Topic</strong></li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        The certificate generation process reads these values when creating the certificates. If the
+                        DDS subscriber is running with the <strong>old</strong> configuration while the <strong>new</strong>
+                        certificates are being generated, it would start with certificates that do not yet match the new
+                        values — causing <strong>RTPS_SECURE connection failures</strong>.
+                    </p>
+                    <p style="margin: 6px 0 0 0;">
+                        Disabling DDS first ensures the subscriber starts cleanly, with certificates that match the new
+                        configuration. This step is <strong>not needed for RTPS_UDP</strong>, because no certificates are involved.
+                    </p>
                 </div>
-            </div>
 
-            <!-- ============================================================
-            CONFIGURATION CHANGE CHECKLIST
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Configuration Change Checklist</h2>
+                <!-- ============================================================
+                WHEN CHANGING CONFIGURATION
+                ============================================================ -->
+                <h4>When Changing Configuration</h4>
+
+                <div class="info-box">
+                    <h4>Certificate Regeneration Required</h4>
+                    <p>
+                        Changing <strong>Domain ID</strong>, <strong>Subscriber Name</strong>, or <strong>Topic</strong>
+                        invalidates existing certificates. See
+                        <a href="#dds-security-certificates"><strong>DDS Security Certificates</strong></a>
+                        for the regeneration steps.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Restart Options</h4>
+                    <p>
+                        Changes to <strong>Domain ID</strong>, <strong>Topic</strong>, <strong>Transport</strong>, or
+                        <strong>Subscriber Name</strong> are read only at startup. You have <strong>two ways</strong> to
+                        apply them:
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Save Configuration (recommended)</strong> — Click the <strong>Save Configuration</strong>
+                            button on the DDS Sub configuration page. The DDS subscriber restarts automatically with the new settings.
+                        </li>
+                        <li>
+                            <strong>Manual restart via Web Console</strong> — Open the <strong>Linux Console</strong> page
+                            and run <code>systemctl restart rlh-dds-subscriber</code>.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h4>Switching Transports</h4>
+                    <p>
+                        If you change the transport from <strong>RTPS_UDP</strong> to <strong>RTPS_SECURE</strong>:
+                    </p>
+                    <ol style="margin: 4px 0 0 20px;">
+                        <li><strong>Uncheck "Enable DDS"</strong> and save.</li>
+                        <li>Generate the DDS certificates.</li>
+                        <li><strong>Enable DDS</strong> and save — the subscriber restarts with the new transport and certificates.</li>
+                    </ol>
+                    <p style="margin: 6px 0 0 0;">
+                        Switching from <strong>RTPS_SECURE</strong> back to <strong>RTPS_UDP</strong> only requires saving
+                        the transport change — certificates are simply not used.
+                    </p>
+                </div>
+
+                <!-- ============================================================
+                WORKFLOW FOR SELF-SIGNED CERTIFICATE GENERATION
+                ============================================================ -->
+                <h5>Workflow for Self-Signed Certificate Generation</h5>
+                <ol class="step-list">
+                    <li><strong>Disable DDS</strong> (uncheck "Enable DDS" and save) — the subscriber stops.</li>
+                    <li>Navigate to <strong>Certificate Management</strong> → <strong>DDS Subscriber</strong> → <strong>Generate</strong>.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the subscriber restarts with the new certificates.</li>
+                </ol>
+                <p style="font-size: 0.85rem; color: #6c757d;">
+                    For the full change flow (config → save → regenerate → restart → verify → test), see the
+                    <strong>Configuration Change Checklist</strong> below.
+                </p>
+
+                <!-- ============================================================
+                CONFIGURATION CHANGE CHECKLIST
+                ============================================================ -->
+                <h4>Configuration Change Checklist</h4>
 
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
-                    <p>
-                        Use this checklist when making changes to DDS configuration:
-                    </p>
-
-                    <ol class="step-list">
+                    <ol class="step-list" style="margin-bottom: 0;">
                         <li><strong>Update DDS configuration</strong> — Change Domain ID, Topic, or Subscriber Name.</li>
-                        <li><strong>Save configuration</strong> — Click the <strong>Save</strong> button to apply the changes.</li>
-                        <li><strong>Navigate to Certificate Management</strong> — Go to the Certificate Management page.</li>
-                        <li><strong>Regenerate self-signed certificates</strong> — Select <strong>DDS Subscriber</strong> and click <strong>Generate</strong>.</li>
+                        <li><strong>Save configuration</strong> — Click <strong>Save Configuration</strong>; the DDS subscriber restarts automatically.</li>
+                        <li><strong>Regenerate certificates</strong> — Certificate Management → DDS Subscriber → Generate.</li>
+                        <li><strong>Restart the DDS subscriber</strong> — Use either <strong>Save Configuration</strong> or <code>systemctl restart rlh-dds-subscriber</code> (via Linux Console) — the new certificates are picked up automatically.</li>
                         <li><strong>Verify certificates</strong> — Confirm the certificates are present and valid.</li>
-                        <li><strong>Restart DDS service</strong> — Restart the service if needed.</li>
+                        <li><strong>Verify same-domain publisher</strong> — Same Domain ID and Topic.</li>
+                        <li><strong>Test</strong> — Confirm messages are received.</li>
                     </ol>
-
-                    <p>
-                        <strong>Note:</strong> If you are using custom certificates (uploaded via Certificate Management),
-                        skip step 4 and simply upload your new certificates after making configuration changes.
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
+                        generated by the device. If you use custom certificates, upload them directly after making
+                        configuration changes.
                     </p>
                 </div>
             </div>
@@ -1188,19 +1470,19 @@ module Messenger {
                             <td><strong>Regenerate DDS self-signed certificates</strong> after configuration changes.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
-                            <td>Relay not configured for DDS mapping</td>
-                            <td>Check Relay Configuration: set control to Mapping to Input and protocol to DDS.</td>
+                            <td>Outputs not responding</td>
+                            <td>Output not configured for DDS mapping</td>
+                            <td>Check Output Configuration: set control to Mapping to Input and protocol to DDS.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
+                            <td>Outputs not responding</td>
                             <td>Publisher not sending GPIO Control format</td>
                             <td>Ensure publisher sends messages with <code>from</code>, <code>status</code>, and <code>mask</code>.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
+                            <td>Outputs not responding</td>
                             <td>Mapping device mismatch</td>
-                            <td>Check that <code>from</code> field matches the mapping_device, or use <code>0.0.0.0</code> for any.</td>
+                            <td>Check that <code>from</code> field matches the mapping_device, or leave it blank(empty) for any.</td>
                         </tr>
                         <tr>
                             <td>Certificate generation fails</td>
@@ -1211,6 +1493,11 @@ module Messenger {
                             <td>Connection Alarm triggering</td>
                             <td>Publisher stale (no messages for 30+ seconds)</td>
                             <td>Check the publisher's network connectivity and ensure it is still sending messages.</td>
+                        </tr>
+                        <tr>
+                            <td>Settings not applied after a manual <code>systemctl restart</code></td>
+                            <td>Configuration not saved</td>
+                            <td>Click <strong>Save Configuration</strong> on the DDS Sub configuration page first, then restart. A manual restart without saving reloads the <strong>old</strong> configuration.</td>
                         </tr>
                         <tr>
                             <td>pubsub command not found</td>
@@ -1242,10 +1529,10 @@ module Messenger {
                             <li>Verify <strong>DDS Subscriber</strong> certificates are present.</li>
                         </ul>
                     </li>
-                    <li><strong>Check relay configuration:</strong>
+                    <li><strong>Check output configuration:</strong>
                         <ul>
-                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                            <li>Verify relays are set to <strong>Mapping to Input</strong> with <strong>DDS</strong> protocol.</li>
+                            <li>Navigate to <strong>Configuration → Output Configuration</strong>.</li>
+                            <li>Verify outputs are set to <strong>Mapping to Input</strong> with <strong>DDS</strong> protocol.</li>
                         </ul>
                     </li>
                     <li><strong>Check publisher status:</strong>
@@ -1258,14 +1545,14 @@ module Messenger {
                     <li><strong>Check event log:</strong>
                         <ul>
                             <li>Navigate to <strong>Event Log</strong>.</li>
-                            <li>Look for entries like: <em>"Relay X status changed to ON via DDS from publisher Y."</em></li>
+                            <li>Look for entries like: <em>"Output X status changed to ON via DDS from publisher Y."</em></li>
                         </ul>
                     </li>
                     <li><strong>Test with a DDS publisher:</strong>
                         <ul>
                             <li>Use <code>pubsub</code> or Shapes Demo to send a test message.</li>
-                            <li>Monitor the relay status on the Overview Dashboard.</li>
-                            <li>Verify the relay responds to messages.</li>
+                            <li>Monitor the output status on the Overview Dashboard.</li>
+                            <li>Verify the outputs respond to messages.</li>
                         </ul>
                     </li>
                 </ol>
@@ -1301,13 +1588,13 @@ module Messenger {
                         </tbody>
                     </table>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Relay Mapping Requirements</h4>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Output Mapping Requirements (4 Channels)</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
                             <tr><td style="width: 30%;"><strong>Control Method</strong></td><td>Mapping to Input (7)</td></tr>
                             <tr><td><strong>Mapping Protocol</strong></td><td>DDS (3)</td></tr>
-                            <tr><td><strong>Mapping Device</strong></td><td>Publisher Name or 0.0.0.0 (any)</td></tr>
-                            <tr><td><strong>Selected Input</strong></td><td>Input channel on publisher (1-8)</td></tr>
+                            <tr><td><strong>Mapping Device</strong></td><td>Publisher Name or leave it empty (any)</td></tr>
+                            <tr><td><strong>Selected Input</strong></td><td>Input channel on publisher (1-12)</td></tr>
                         </tbody>
                     </table>
 
@@ -1321,79 +1608,37 @@ module Messenger {
                         };
                     </div>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Message Format</h4>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Message Format (4 Output Channels)</h4>
                     <div class="code-block" style="margin: 0;">
                         {<br>
                         &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"01101010"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
                         }
-                    </div>
-
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Testing with pubsub</h4>
-                    <div class="code-block" style="margin: 0;">
-                        <span class="comment"># Install Cyclone DDS</span><br>
-                        pip install cyclonedds<br><br>
-                        <span class="comment"># Publish a test message</span><br>
-                        pubsub -d 42 -T "device/relay/1/state" -P --data '{"from":"Test","status":"01101010","mask":"11111111"}'
                     </div>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
                             <tr><td style="width: 40%;"><code>systemctl status rlh-dds-subscriber</code></td><td>Check service status</td></tr>
-                            <tr><td><code>systemctl start rlh-dds-subscriber</code></td><td>Start service</td></tr>
-                            <tr><td><code>systemctl stop rlh-dds-subscriber</code></td><td>Stop service</td></tr>
-                            <tr><td><code>systemctl restart rlh-dds-subscriber</code></td><td>Restart service</td></tr>
+                            <tr><td><code>systemctl start rlh-dds-subscriber</code></td><td>Start service manually</td></tr>
+                            <tr><td><code>systemctl stop rlh-dds-subscriber</code></td><td>Stop service manually</td></tr>
+                            <tr><td><code>systemctl restart rlh-dds-subscriber</code></td><td>Restart service (alternative to <strong>Save Configuration</strong>)</td></tr>
                         </tbody>
                     </table>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Configuration Change Checklist</h4>
                     <ol style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
                         <li><strong>Update DDS config</strong> → Domain ID, Topic, Subscriber Name</li>
-                        <li><strong>Save configuration</strong> → Click Save button</li>
+                        <li><strong>Save configuration</strong> → Click <strong>Save Configuration</strong> (auto-restarts the DDS subscriber)</li>
                         <li><strong>Regenerate self-signed certificates</strong> → Certificate Management → DDS Subscriber → Generate</li>
-                        <li><strong>Verify</strong> → Check certificate status</li>
+                        <li><strong>Restart if needed</strong> → <code>systemctl restart rlh-dds-subscriber</code> (via Linux Console)</li>
+                        <li><strong>Verify same-domain publisher</strong> → Same Domain ID and Topic</li>
                         <li><strong>Test</strong> → Verify DDS communication</li>
                     </ol>
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
-                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
-                        generated by the device. If you use custom certificates, upload them directly after making
-                        configuration changes.
+                        <strong>Note:</strong> All other settings take effect after <strong>Save Configuration</strong> — or after a manual <code>systemctl restart rlh-dds-subscriber</code>.
                     </p>
-
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Protocol Selection Summary</h4>
-                    <table class="config-table" style="margin: 0;">
-                        <thead>
-                            <tr>
-                                <th style="width: 30%;">Criteria</th>
-                                <th style="width: 35%;">MQTT</th>
-                                <th style="width: 35%;">DDS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Architecture</strong></td>
-                                <td>Broker-based</td>
-                                <td><strong>Brokerless</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Real-Time</strong></td>
-                                <td>Limited</td>
-                                <td><strong>Yes</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Complexity</strong></td>
-                                <td><strong>Simple</strong></td>
-                                <td>Complex</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Best For</strong></td>
-                                <td>IoT, Cloud</td>
-                                <td><strong>Industrial Control</strong></td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
 
@@ -1404,24 +1649,21 @@ module Messenger {
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                <a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=opcua.html">OPC-UA Client</a>
+                <a href="manual.php?page=opcua-client.html">OPC-UA Client</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                <a href="manual.php?page=certificate.html">Certificate</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+                <a href="manual.php?page=output-conf.html">Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
+                <a href="manual.php?page=cle.html">CLE</a>
             </div>
-
         </section>
-
     </div>
-
 </body>
 </html>

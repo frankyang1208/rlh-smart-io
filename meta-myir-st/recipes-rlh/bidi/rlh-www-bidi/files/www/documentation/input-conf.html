@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Input Configuration — Smart Input Series</title>
+    <title>Input Configuration — Smart Bidi IO Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -20,13 +20,13 @@
         ============================================================ -->
         <section class="chapter" id="chapter-configuration">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 7</span>
+                <span class="chapter-number-badge">Chapter 8</span>
                 <h2>Input Configuration</h2>
             </div>
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                The <strong>Input Configuration</strong> page allows you to customize each of the 8 digital input
-                channels. You can set a friendly name, add a description, enable protocol publishing, configure
+                The <strong>Input Configuration</strong> page allows you to customize each of the 4 digital input
+                channels on the Smart Bidi controller. You can set a friendly name, add a description, enable protocol publishing, configure
                 alerts, and invert the input state.
             </p>
 
@@ -106,7 +106,7 @@
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Select the input channel you wish to configure (Input 1 through Input 8).</li>
+                    <li>Select the input channel you wish to configure (Input 1 through Input 4).</li>
                 </ol>
 
                 <h4>2. Set the Input Name (Optional)</h4>
@@ -129,9 +129,9 @@
                         <strong>Enable Mapping to Output</strong> — Check this box to publish the input state via
                         the configured protocols. When enabled, the input state will be transmitted through:
                         <ul style="padding-left: 24px; margin: 6px 0;">
-                            <li><strong>TCP/TLS Tunnel</strong> — Securely transmit input state to a paired relay output device.</li>
+                            <li><strong>TCP/TLS Tunnel</strong> — Securely transmit the input state either to this device's own internal relay output (local pairing) or to a remote paired relay output device.</li>
                             <li><strong>MQTT Publisher</strong> — Publish input state changes to an MQTT broker.</li>
-                            <li><strong>DDS Publisher</strong> — Publish input state changes via DDS protocol.</li>
+                            <li><strong>DDS Publisher</strong> — Publish input state changes to a DDS domain.</li>
                             <li><strong>OPC UA Server</strong> — Expose the input state through an OPC UA server.</li>
                         </ul>
                         <div class="note-box" style="margin-top: 8px; border-left-color: #5a6c7d;">
@@ -142,7 +142,7 @@
                                 <li><strong>MQTT:</strong> The input state will be published to the configured MQTT topic.</li>
                                 <li><strong>DDS:</strong> The input state will be published to the DDS domain.</li>
                                 <li><strong>OPC UA:</strong> The input state will be available as an OPC UA variable.</li>
-                                <li><strong>TCP/TLS Tunnel:</strong> The input state will be transmitted to the paired relay output.</li>
+                                <li><strong>TCP/TLS Tunnel:</strong> The input state will be transmitted securely to a designated relay output, either locally or over the network.</li>
                             </ul>
                         </div>
                     </li>
@@ -196,8 +196,8 @@
                     <tbody>
                         <tr>
                             <td><strong>TCP/TLS Tunnel</strong></td>
-                            <td>Secure encrypted tunnel to a paired Smart 8 Relay Output device.</td>
-                            <td>Remote I/O control over a network.</td>
+                            <td>Secure encrypted tunnel linking an input channel to an output channel. Can be paired internally (Input 1 to Relay 1 on this same device) or externally (Input 1 to a remote device).</td>
+                            <td>Local loopback automation or remote I/O control.</td>
                         </tr>
                         <tr>
                             <td><strong>MQTT Publisher</strong></td>
@@ -206,7 +206,7 @@
                         </tr>
                         <tr>
                             <td><strong>DDS Publisher</strong></td>
-                            <td>Publish input state changes via DDS (Data Distribution Service).</td>
+                            <td>Publish input state changes via DDS (Data Distribution Service) to a specific <strong>DDS Domain</strong>.</td>
                             <td>Real-time industrial data distribution.</td>
                         </tr>
                         <tr>
@@ -222,7 +222,7 @@
                     <p>Click on any of the protocol links to navigate to the detailed configuration page for that specific
                     protocol. Each protocol requires its own configuration before it can be used.</p>
                     <ul style="padding-left: 24px; margin: 6px 0;">
-                        <li><strong>TCP/TLS Tunnel:</strong> Configure pairing with relay output devices.</li>
+                        <li><strong>TCP/TLS Tunnel:</strong> Configure internal pairing (Input to local Relay) or external pairing (Input to remote device).</li>
                         <li><strong>MQTT Publisher:</strong> Configure broker IP, topic, and authentication.</li>
                         <li><strong>DDS Publisher:</strong> Configure domain ID, topic, and transport.</li>
                         <li><strong>OPC UA Server:</strong> Configure server endpoint, security, and channel settings.</li>
@@ -231,12 +231,12 @@
 
                 <div class="note-box success">
                     <h4><i class="fas fa-check-circle"></i> Example Scenario</h4>
-                    <p>If you want to publish Input 1 state to both MQTT and OPC UA:</p>
+                    <p>If you want to publish Input 1 state to an internal relay output <em>and</em> to MQTT simultaneously:</p>
                     <ol style="padding-left: 24px; margin: 6px 0;">
                         <li>Check <strong>Enable Mapping to Output</strong> on Input 1 configuration.</li>
+                        <li>Configure <strong>TCP/TLS Tunnel</strong> to pair Input 1 with Relay 1 on the same Bidi controller.</li>
                         <li>Configure <strong>MQTT Publisher</strong> with the desired broker and topic.</li>
-                        <li>Configure <strong>OPC UA Server</strong> with the desired endpoint and channel.</li>
-                        <li>Input 1 state changes will now be published to both MQTT and OPC UA simultaneously.</li>
+                        <li>Input 1 state changes will now trigger Relay 1 locally <em>and</em> publish to MQTT simultaneously.</li>
                     </ol>
                 </div>
             </div>
@@ -416,9 +416,13 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=email.html">Email Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-pub.html">DDS Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-server.html">OPCUA Server</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=modbus.html">Modbus TCP</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

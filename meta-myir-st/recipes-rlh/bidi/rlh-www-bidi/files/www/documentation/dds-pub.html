@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDS Publisher — Bidi IO (4 Input Channels)</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.5rem; line-height: 1.8; color: #2c3a4a; }
+        .doc-content-wrapper .section-block { margin-bottom: 2.5rem; }
+        .doc-content-wrapper h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
+        .doc-content-wrapper h5 { font-size: 0.95rem; font-weight: 600; color: #1e2a36; margin: 1.2rem 0 0.4rem 0; }
+        .doc-content-wrapper ul, .doc-content-wrapper ol { margin-bottom: 1.5rem; padding-left: 1.8rem; color: #2c3a4a; }
+        .doc-content-wrapper ul li, .doc-content-wrapper ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .doc-content-wrapper .chapter > p:first-of-type { font-size: 1.05rem; margin-bottom: 2rem; }
+        .doc-content-wrapper .info-box { background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .info-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .doc-content-wrapper .info-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .warn-box { background: #fff8e6; border-left: 4px solid #e6a700; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .doc-content-wrapper .warn-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .error-box { background: #f8d7da; border-left: 4px solid #dc3545; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .error-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #721c24; }
+        .doc-content-wrapper .error-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .config-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.5rem 0; }
+        .doc-content-wrapper .config-table thead th { background: #2c3e50; color: white; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .doc-content-wrapper .config-table tbody td { padding: 8px 14px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .doc-content-wrapper .config-table tbody tr:hover { background-color: #e3f2fd; }
+        .doc-content-wrapper .quick-nav { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 1.2rem 2rem; margin-top: 2rem; }
+        .doc-content-wrapper .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .doc-content-wrapper .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .doc-content-wrapper .quick-nav a:hover { text-decoration: underline; }
+        .step-list { padding-left: 1.8rem; margin-bottom: 1.5rem; }
+        .step-list li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .code-block { background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 0.5rem 0 1.5rem 0; overflow-x: auto; }
+        .code-block .comment { color: #75715e; }
+        .code-block .key { color: #f92672; }
+        .code-block .string { color: #e6db74; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-present { background: #d4edda; color: #155724; }
+        .badge-missing { background: #f8d7da; color: #721c24; }
+        .status-indicator { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 1rem 0 1.5rem 0; }
+        .feature-item { background: white; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; }
+        .feature-item h4 { margin-top: 0; margin-bottom: 0.4rem; font-size: 0.95rem; font-weight: 700; }
+        .feature-item p { font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6; }
+        .ref-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.5rem 0 1rem 0; }
+        .ref-table tbody td { padding: 6px 12px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .ref-table tbody tr:last-child td { border-bottom: none; }
+        .ref-table td:first-child { width: 30%; font-weight: 600; }
+        .idl-section { background: #2d2d2d; border-radius: 8px; margin: 0.5rem 0 1.5rem 0; overflow: hidden; }
+        .idl-header { background: #1e1e1e; padding: 12px 15px; border-bottom: 1px solid #3d3d3d; }
+        .idl-header h6 { margin: 0; color: #e0e0e0; font-family: monospace; font-size: 14px; }
+        .idl-content { padding: 15px; background: #2d2d2d; }
+        .idl-content pre { margin: 0; background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 6px; font-size: 13px; overflow-x: auto; font-family: 'Consolas', 'Monaco', 'Courier New', monospace; }
+        .section-divider { border: 0; border-top: 2px dashed #dce0e6; margin: 1.5rem 0 2.5rem 0; }
+        .bidi-diagram { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #ffffff; border: 1px solid #dce0e6; border-radius: 10px; padding: 18px 20px; margin: 1rem 0; }
+        .bidi-node { flex: 1 1 180px; background: #f0f7ff; border: 1px solid #b9d4e8; border-radius: 8px; padding: 12px 14px; text-align: center; }
+        .bidi-node h5 { margin: 0 0 4px 0; font-size: 0.9rem; color: #1a3a5a; }
+        .bidi-node p { margin: 0; font-size: 0.78rem; color: #495057; line-height: 1.4; }
+        .bidi-arrow { flex: 0 0 70px; text-align: center; font-size: 1.6rem; color: #2a5a7a; font-weight: 700; line-height: 1; }
+        .bidi-arrow small { display: block; font-size: 0.65rem; color: #6c757d; font-weight: 500; }
+        .channel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 1rem 0 1.5rem 0; }
+        .channel-card { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 12px; text-align: center; }
+        .channel-card h5 { margin: 0 0 4px 0; font-size: 0.82rem; color: #1a2a3a; }
+        .channel-card .ch-role { display: inline-block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; padding: 1px 8px; border-radius: 10px; }
+        .ch-in { background: #d4edda; color: #155724; }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript)
+           ============================================================ */
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="doc-content-wrapper">
+
+        <section class="chapter" id="chapter-dds-publisher">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 18</span>
+                <h2>DDS Publisher — Bidi IO (4 Input Channels)</h2>
+            </div>
+
+            <p>
+                The <strong>Data Distribution Service (DDS)</strong> Publisher service on a <strong>Bidi IO</strong>
+                device reads the device's <strong>4 input channels</strong> and publishes their states to a DDS
+                domain using the <strong>Data-Centric Publish-Subscribe (DCPS)</strong> model.
+            </p>
+
+            <p>
+                A <strong>DDS subscriber on the same device</strong> runs <strong>completely independently</strong> from
+                the publisher. It accepts the publisher's messages only through the <strong>shared DDS domain</strong>,
+                exactly like any remote subscriber. The publisher supports both <strong>RTPS_UDP</strong> and
+                <strong>RTPS_SECURE</strong> transport protocols.
+            </p>
+            
+            <div class="info-box">
+                <h4>Which Protocol Should I Use?</h4>
+                <p>
+                    This chapter covers <strong>DDS Publisher</strong> configuration. For a comparison of MQTT,
+                    DDS, OPC UA, Modbus TCP, DNP3, TCP/TLS Tunnel, SNMP, and REST API — and guidance on which
+                    protocol to choose for your application — see
+                    <a href="manual.php?page=protocol-selection-guide.html"><strong>Chapter 6 — Protocol Selection Guide</strong></a>.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            DDS OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    <strong>Data Distribution Service (DDS)</strong> is a middleware standard managed by the
+                    Object Management Group (OMG). It enables real-time, scalable, and interoperable data sharing
+                    between distributed systems using a <strong>Data-Centric Publish-Subscribe (DCPS)</strong> model.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <h4>Data-Centric</h4>
+                        <p>Focuses on the data itself rather than message routing. Publishers and subscribers interact through shared data topics.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Publish-Subscribe</h4>
+                        <p>Publishers send data to named topics. Subscribers receive data by subscribing to those topics. Decoupled and scalable.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Real-Time</h4>
+                        <p>Designed for deterministic, low-latency communication with configurable QoS (Quality of Service) parameters.</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>DDS Implementation</h4>
+                    <p>This device uses <strong>OpenDDS DCPS</strong> with the following features:</p>
+                    <ul>
+                        <li><strong>Transport:</strong> RTPS_UDP (standard) or RTPS_SECURE (encrypted)</li>
+                        <li><strong>QoS:</strong> Uses DDS defaults (volatile durability, reliable communication)</li>
+                        <li><strong>Domain ID:</strong> Configurable domain identifier for network segmentation</li>
+                        <li><strong>Security:</strong> Optional RTPS_SECURE with X.509 certificate authentication</li>
+                        <li><strong>Same-domain subscriber:</strong> The on-device DDS subscriber joins the same domain independently</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DDS PUBLISHER OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>DDS Publisher Overview — Bidi IO (4 Input Channels)</h2>
+                <p>
+                    The DDS Publisher service monitors the <strong>4 input channels</strong> on a Bidi IO device and
+                    publishes their status to a DDS domain. Key features:
+                </p>
+                <ul>
+                    <li><strong>4 input channels</strong> — Channel 1 through Channel 4.</li>
+                    <li><strong>Per-input inversion</strong> — Each input can be inverted independently.</li>
+                    <li><strong>Pairing mask</strong> — Indicates which inputs are mapped to outputs.</li>
+                    <li><strong>JSON payload</strong> — Standard format with <code>from</code>, <code>status</code>, and <code>mask</code> fields.</li>
+                    <li><strong>RTPS_UDP</strong> and <strong>RTPS_SECURE</strong> transports.</li>
+                    <li><strong>Same-domain subscriber support</strong> — The on-device DDS subscriber joins the same domain.</li>
+                    <li><strong>Automatic input configuration reload</strong> — Every 10 seconds.</li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>Message Size Limit</h4>
+                    <p>All outgoing messages are limited to <strong>1 KB (1024 bytes)</strong>.</p>
+                </div>
+
+                <h4>Input Channels</h4>
+                <p>
+                    The 4 input channels are reported as a 4-character status string, read from left to right as
+                    Input 1 → Input 4.
+                </p>
+
+                <div class="channel-grid">
+                    <div class="channel-card">
+                        <h5>Channel 1</h5>
+                        <span class="ch-role ch-in">Input</span>
+                    </div>
+                    <div class="channel-card">
+                        <h5>Channel 2</h5>
+                        <span class="ch-role ch-in">Input</span>
+                    </div>
+                    <div class="channel-card">
+                        <h5>Channel 3</h5>
+                        <span class="ch-role ch-in">Input</span>
+                    </div>
+                    <div class="channel-card">
+                        <h5>Channel 4</h5>
+                        <span class="ch-role ch-in">Input</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Status and Mask Fields (4 Input Channels)</h4>
+                    <ul>
+                        <li><strong><code>status</code></strong> — 4-character string, one character per input, read left to right as Input 1 → Input 4. <code>1</code> = ON/active, <code>0</code> = OFF/inactive.</li>
+                        <li><strong><code>mask</code></strong> — 4-character string, one character per input, indicating whether that input is <strong>paired</strong> (mapped to an output). <code>1</code> = paired, <code>0</code> = not paired.</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        <strong>Important:</strong> The <code>mask</code> field reflects which inputs are <strong>paired</strong>
+                        to outputs, not which inputs are "active".
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            INPUT INVERSION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Input Inversion</h2>
+                <p>
+                    Each input channel has an inversion setting. The table below shows how the published bit is
+                    determined:
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 20%;">Invert</th><th style="width: 30%;">Input Level</th><th style="width: 25%;">Published Bit</th><th style="width: 25%;">Meaning</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>0</code></td><td>Low</td><td><code>1</code></td><td>ON</td></tr>
+                        <tr><td><code>0</code></td><td>High</td><td><code>0</code></td><td>OFF</td></tr>
+                        <tr><td><code>1</code></td><td>Low</td><td><code>0</code></td><td>OFF</td></tr>
+                        <tr><td><code>1</code></td><td>High</td><td><code>1</code></td><td>ON</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            INDEPENDENT ON-DEVICE SUBSCRIBER
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Independent On-Device Subscriber (Same Domain)</h2>
+                <p>
+                    The Bidi IO device runs a DDS subscriber <strong>completely independently</strong> from the
+                    publisher. There is no direct local link between them. The only path is the
+                    <strong>shared DDS domain</strong>:
+                </p>
+
+                <div class="bidi-diagram">
+                    <div class="bidi-node">
+                        <h5>DDS Publisher</h5>
+                        <p>Independent process<br/>Publishes JSON to domain</p>
+                    </div>
+                    <div class="bidi-arrow">→<small>publish</small></div>
+                    <div class="bidi-node" style="background:#eef7f0;border-color:#b9e0c6;">
+                        <h5>DDS Domain</h5>
+                        <p>Domain ID (e.g. 42)<br/>Topic (from DB)</p>
+                    </div>
+                    <div class="bidi-arrow">→<small>same domain</small></div>
+                    <div class="bidi-node" style="background:#eaf2ff;border-color:#b9cfe8;">
+                        <h5>On-Device DDS Subscriber</h5>
+                        <p>Independent process<br/>Receives via domain only</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Same-Domain Rules</h4>
+                    <ul>
+                        <li>Both participants must use the <strong>same Domain ID</strong>.</li>
+                        <li>The subscriber must subscribe to the <strong>same Topic</strong> the publisher publishes on.</li>
+                        <li>When using <strong>RTPS_SECURE</strong>, both must use compatible certificates.</li>
+                        <li>There is <strong>no direct local link</strong> — all communication flows through the domain.</li>
+                        <li>The publisher sends data only when at least one subscriber is connected; the on-device subscriber counts as a subscriber once matched.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DDS COMMUNICATION ARCHITECTURE — ZOOMABLE IMAGES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>DDS Communication Architecture</h2>
+                <p>
+                    The two diagrams below show how the DDS Publisher works with subscribers via a DDS domain,
+                    and how RTPS_SECURE protects the same flow. Click any diagram to zoom in.
+                </p>
+
+                <h4>Normal Flow (RTPS_UDP)</h4>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-dds-normal" class="zoom-input">
+                        <label for="zoom-dds-normal" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/dds-pub.png"
+                                 alt="DDS normal flow (RTPS_UDP)">
+                        </label>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure 1:</strong> Normal DDS communication — the publisher and the on-device subscriber are independent and meet only through the domain.
+                    </p>
+                </div>
+
+                <h4>Secure Flow (RTPS_SECURE)</h4>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-dds-secure" class="zoom-input">
+                        <label for="zoom-dds-secure" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/dds-pub-security.png"
+                                 alt="DDS secure flow (RTPS_SECURE)">
+                        </label>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure 2:</strong> RTPS_SECURE flow — data is encrypted with certificates before delivery through the domain.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Fallback Behavior</h4>
+                    <p>
+                        If <strong>RTPS_SECURE</strong> is selected but security is not available, the publisher
+                        falls back to <strong>RTPS_UDP</strong> and logs a warning. Ensure the security plugin is
+                        enabled and all certificates are present before selecting RTPS_SECURE.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Click <strong>Mapping Protocols</strong> → <strong>DDS Pub</strong>.</li>
+                    <li>The DDS configuration page will load with current settings for the Bidi IO device.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable DDS</strong></td>
+                            <td>Enables or disables the DDS publisher service.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Core Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Domain ID</strong></td>
+                            <td>DDS domain identifier. The on-device subscriber must use the same Domain ID.</td>
+                            <td><code>42</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>DDS topic name. The on-device subscriber must subscribe to the same Topic.</td>
+                            <td><code>device/bidi/1/input</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Transport</strong></td>
+                            <td>DDS transport protocol.</td>
+                            <td>RTPS_UDP · RTPS_SECURE</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Participants</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Publisher Name</strong></td>
+                            <td>Participant name. Appears in the JSON <code>from</code> field.</td>
+                            <td><code>Publisher1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Publishing Rate</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Publish Rate</strong></td>
+                            <td>Periodic publish frequency. Fixed at 2 Hz in this build.</td>
+                            <td><code>2 Hz</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Input Channels</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Invert</strong></td>
+                            <td>Per-input inversion flag. <code>0</code> = active-low, <code>1</code> = active-high.</td>
+                            <td><code>0</code> · <code>1</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pair</strong></td>
+                            <td>Per-input pairing flag. <code>1</code> = this input is paired to an output and its bit is set in <code>mask</code>.</td>
+                            <td><code>1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>What Is Reloaded at Runtime</h4>
+                    <p>
+                        The publisher reloads <strong>invert</strong> and <strong>pair</strong> every
+                        <strong>10 seconds</strong> without a restart. All other settings take effect after
+                        <strong>Save Configuration</strong> (see <a href="#step-by-step-configuration"><strong>Step-by-Step Configuration</strong></a>).
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            DDS SECURITY CERTIFICATES
+            ============================================================ -->
+            <div class="section-block" id="dds-security-certificates">
+                <h2>DDS Security Certificates</h2>
+
+                <p>
+                    When using <strong>RTPS_SECURE</strong>, the device requires DDS security certificates to establish
+                    encrypted communication.
+                </p>
+
+                <div class="error-box">
+                    <h4>Important: Certificate Regeneration Required</h4>
+                    <p><strong>When you change any DDS configuration settings, you MUST regenerate the certificates.</strong></p>
+                    <ul>
+                        <li>Self-signed certificates are <strong>bound to the Domain ID, Publisher Name, and Topic</strong>.</li>
+                        <li>Changing these parameters <strong>invalidates existing certificates</strong>.</li>
+                        <li>After changing configuration, regenerate the DDS certificates via <strong>Certificate Management</strong>.</li>
+                        <li>Failure to regenerate will result in <strong>RTPS_SECURE connection failures</strong>.</li>
+                    </ul>
+                </div>
+
+                <h4>Certificate Requirements</h4>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-bottom: 16px;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a2a3a; margin-bottom: 8px;">Shared CA Certificates</h5>
+                    <ul style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
+                        <li><strong>identity_ca_cert.pem</strong> — Identity CA certificate</li>
+                        <li><strong>permissions_ca_cert.pem</strong> — Permissions CA certificate</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-bottom: 16px;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a2a3a; margin-bottom: 8px;">Publisher Certificates</h5>
+                    <ul style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
+                        <li><strong>publisher_part_cert.pem</strong> — Publisher identity certificate</li>
+                        <li><strong>publisher_part_private_key.pem</strong> — Publisher private key</li>
+                        <li><strong>permissions_publisher_signed.p7s</strong> — Publisher permissions file</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-bottom: 16px;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a2a3a; margin-bottom: 8px;">Common Security Files</h5>
+                    <ul style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
+                        <li><strong>governance_signed.p7s</strong> — Governance rules (signed)</li>
+                    </ul>
+                </div>
+
+                <h4>Managing Certificates</h4>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
+                    <li>Select <strong>DDS Publisher</strong> in the Generate or Upload section.</li>
+                    <li><strong>Generate:</strong> Click <strong>Generate</strong> to create self-signed certificates.</li>
+                    <li><strong>Upload:</strong> Click <strong>Choose Files</strong> and select your certificate files.</li>
+                    <li>Click <strong>Upload</strong> to save the certificate files.</li>
+                    <li>The DDS Publisher will automatically use the uploaded certificates for RTPS_SECURE.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Certificate Status</h4>
+                    <p>The DDS configuration page displays the status of each certificate:</p>
+                    <ul>
+                        <li><span class="badge badge-present">✔ All certificates are present</span> — Ready for RTPS_SECURE</li>
+                        <li><span class="badge badge-missing">✘ Missing certificates</span> — Required for RTPS_SECURE</li>
+                    </ul>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li><strong>Each participant (publisher and subscriber) requires its own unique set of certificates.</strong></li>
+                        <li>Default self-signed certificates are bound with domain ID, publisher name, and subscriber name for uniqueness.</li>
+                        <li>When RTPS_SECURE is selected, ensure all certificates are uploaded <strong>before</strong> enabling DDS.</li>
+                        <li>For same-domain communication, the on-device subscriber must use certificates compatible with the publisher's certificates.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MESSAGE FORMAT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Message Format</h2>
+
+                <p>
+                    DDS messages are published in JSON format with the following structure:
+                </p>
+
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher_name"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
+                    }
+                </div>
+
+                <p>
+                    The JSON string is carried in the <code>text</code> field of the DDS IDL <code>Message</code> struct:
+                </p>
+
+                <div class="idl-section">
+                    <div class="idl-header">
+                        <h6>IDL Specification (Messenger.idl)</h6>
+                    </div>
+                    <div class="idl-content">
+                        <pre>
+module Messenger {
+
+  @topic
+  struct Message {
+    string text;  // Contains JSON message (max 1024 bytes)
+  };
+};</pre>
+                    </div>
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>from</strong></td>
+                            <td>Publisher name.</td>
+                            <td><code>"Publisher1"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>status</strong></td>
+                            <td>4-character bitmask of input channel states (1=ON, 0=OFF), left to right = Input 1 → Input 4.</td>
+                            <td><code>"1010"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>mask</strong></td>
+                            <td>4-character bitmask of <strong>paired</strong> inputs (1=paired, 0=not paired), left to right = Input 1 → Input 4.</td>
+                            <td><code>"1111"</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Status String Format</h4>
+                <table class="config-table" style="margin-bottom: 0.5rem;">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Position</th>
+                            <th style="width: 30%;">Input</th>
+                            <th style="width: 50%;">Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1 (first)</td><td>Input 1</td><td><code>1</code> = ON · <code>0</code> = OFF</td></tr>
+                        <tr><td>2</td><td>Input 2</td><td><code>1</code> = ON · <code>0</code> = OFF</td></tr>
+                        <tr><td>3</td><td>Input 3</td><td><code>1</code> = ON · <code>0</code> = OFF</td></tr>
+                        <tr><td>4 (last)</td><td>Input 4</td><td><code>1</code> = ON · <code>0</code> = OFF</td></tr>
+                    </tbody>
+                </table>
+
+                <p style="font-size: 0.9rem; color: #495057;">
+                    <strong>Example:</strong> <code>"1010"</code> means Inputs 1 and 3 are ON; Inputs 2 and 4 are OFF.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            PUBLISHING BEHAVIOR
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Publishing Behavior</h2>
+
+                <p>
+                    The DDS Publisher publishes messages based on three triggers, evaluated in priority order:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Priority</th><th style="width: 35%;">Trigger</th><th style="width: 20%;">Interval</th><th style="width: 20%;">Behavior</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1 (highest)</strong></td>
+                            <td><strong>State Change</strong> — any input channel changes.</td>
+                            <td>Instant</td>
+                            <td>Publish immediately.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td><strong>Rate</strong> — periodic publish.</td>
+                            <td>Every 500 ms (2 Hz)</td>
+                            <td>Publish at the fixed 2 Hz rate.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3 (lowest)</strong></td>
+                            <td><strong>Heartbeat</strong> — keep-alive.</td>
+                            <td>Every 10 s</td>
+                            <td>Publish a heartbeat to inform subscribers the publisher is active.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>No Subscribers = No Publish</h4>
+                    <p>
+                        The publisher checks whether at least one subscriber is connected before every write.
+                        If no subscriber is connected, the write is skipped.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Timing Model</h4>
+                    <table class="ref-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td><strong>Input scan</strong></td><td>Every 5 ms</td></tr>
+                            <tr><td><strong>Config reload</strong></td><td>Every 10 s (invert and pair only)</td></tr>
+                            <tr><td><strong>Publish rate</strong></td><td>Fixed 2 Hz (every 500 ms)</td></tr>
+                            <tr><td><strong>Heartbeat</strong></td><td>Every 10 s</td></tr>
+                            <tr><td><strong>Startup wait</strong></td><td>Up to 30 s for first subscriber, then continues</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SUBSCRIBER TRACKING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Subscriber Tracking and Connection Status</h2>
+                <p>
+                    The DDS Publisher tracks how many subscribers are connected and updates the device's
+                    connection status accordingly. This status is displayed on the
+                    <a href="connection-alarm-config.php"><strong>Connection Alarm Configuration</strong></a>
+                    page under <strong>Protocol Connection Status → DDS</strong>.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Subscriber State</th>
+                            <th style="width: 70%;">What You See on the Connection Alarm Page</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>0 subscribers</strong></td>
+                            <td>
+                                The <strong>DDS → Inputs</strong> section shows each configured input channel as a
+                                <span style="display:inline-block;padding:2px 10px;border-radius:4px;background:#dc3545;color:#fff;font-size:0.75rem;font-weight:700;">red bit</span>
+                                (disconnected).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>≥ 1 subscriber</strong></td>
+                            <td>
+                                The <strong>DDS → Inputs</strong> section shows each configured input channel as a
+                                <span style="display:inline-block;padding:2px 10px;border-radius:4px;background:#28a745;color:#fff;font-size:0.75rem;font-weight:700;">green bit</span>
+                                (connected). The on-device DDS subscriber counts as a subscriber once matched.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Where to See the DDS Connection Status</h4>
+                    <p>
+                        Open the
+                        <a href="connection-alarm-config.php"><strong>Connection Alarm Configuration</strong></a>
+                        page and look at the <strong>Protocol Connection Status</strong> card → <strong>DDS</strong> column →
+                        <strong>Inputs</strong> row:
+                    </p>
+                    <ul>
+                        <li><strong>Green bits</strong> — input channels with at least one DDS subscriber connected.</li>
+                        <li><strong>Red bits</strong> — input channels with no DDS subscriber connected.</li>
+                        <li><strong>Grey/dashed bits</strong> — input channels not configured for DDS.</li>
+                        <li><strong>Greyed-out section</strong> — DDS monitoring is disabled (the <em>Monitor DDS Communication</em> checkbox is off).</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        The status refreshes automatically every 5 seconds.
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block" id="step-by-step-configuration">
+                <h2>Step-by-Step Configuration</h2>
+
+                <!-- ============================================================
+                INITIAL SETUP — TWO PATHS
+                ============================================================ -->
+                <h4>Initial Setup</h4>
+
+                <div class="info-box">
+                    <h4>Which Path Applies to You?</h4>
+                    <p>
+                        The setup steps depend on the transport you plan to use:
+                    </p>
+                    <ul>
+                        <li><strong>RTPS_UDP</strong> — no certificates required. Enable DDS directly and save.</li>
+                        <li><strong>RTPS_SECURE</strong> — certificates are required. Disable DDS first, generate certificates, then re-enable DDS.</li>
+                    </ul>
+                </div>
+
+                <h5>Path A — RTPS_UDP (No Certificates)</h5>
+                <ol class="step-list">
+                    <li>Configure the <strong>4 input channels</strong> (invert and pair settings).</li>
+                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Publisher Name).</li>
+                    <li>Select <strong>RTPS_UDP</strong> as the transport.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the DDS publisher starts automatically.</li>
+                </ol>
+
+                <h5>Path B — RTPS_SECURE (Certificates Required)</h5>
+                <ol class="step-list">
+                    <li>Configure the <strong>4 input channels</strong> (invert and pair settings).</li>
+                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Publisher Name, Transport).</li>
+                    <li>Select <strong>RTPS_SECURE</strong> as the transport.</li>
+                    <li><strong>Uncheck "Enable DDS"</strong> and click <strong>Save Configuration</strong> — the DDS publisher stops.</li>
+                    <li><strong>Generate DDS certificates</strong> via Certificate Management.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the DDS publisher restarts with the new certificates.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Why Disable DDS First (RTPS_SECURE Only)?</h4>
+                    <p>
+                        New DDS certificates are <strong>bound to the current configuration</strong>:
+                    </p>
+                    <ul>
+                        <li><strong>Domain ID</strong></li>
+                        <li><strong>Publisher Name</strong></li>
+                        <li><strong>Topic</strong></li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        The certificate generation process reads these values when creating the certificates. If the DDS publisher
+                        is running with the <strong>old</strong> configuration while the <strong>new</strong> certificates are being
+                        generated, it would start with certificates that do not yet match the new values — causing
+                        <strong>RTPS_SECURE connection failures</strong>.
+                    </p>
+                    <p style="margin: 6px 0 0 0;">
+                        Disabling DDS first ensures the publisher starts cleanly, with certificates that match the new configuration.
+                        This step is <strong>not needed for RTPS_UDP</strong>, because no certificates are involved.
+                    </p>
+                </div>
+
+                <!-- ============================================================
+                WHEN CHANGING CONFIGURATION
+                ============================================================ -->
+                <h4>When Changing Configuration</h4>
+
+                <div class="info-box">
+                    <h4>Certificate Regeneration Required</h4>
+                    <p>
+                        Changing <strong>Domain ID</strong>, <strong>Publisher Name</strong>, or <strong>Topic</strong>
+                        invalidates existing certificates. See
+                        <a href="#dds-security-certificates"><strong>DDS Security Certificates</strong></a>
+                        for the regeneration steps.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Restart Options</h4>
+                    <p>
+                        Changes to <strong>Domain ID</strong>, <strong>Topic</strong>, <strong>Transport</strong>, or
+                        <strong>Publisher Name</strong> are read only at startup. You have <strong>two ways</strong> to
+                        apply them:
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>Save Configuration (recommended)</strong> — Click the <strong>Save Configuration</strong>
+                            button on the DDS configuration page. The DDS publisher restarts automatically with the new settings.
+                        </li>
+                        <li>
+                            <strong>Manual restart via Web Console</strong> — Open the <strong>Linux Console</strong> page
+                            and run <code>systemctl restart rlh-dds-publisher</code>.
+                        </li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        The <strong>invert</strong> and <strong>pair</strong> settings are the exception — they are
+                        reloaded every <strong>10 seconds</strong> without any restart.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Switching Transports</h4>
+                    <p>
+                        If you change the transport from <strong>RTPS_UDP</strong> to <strong>RTPS_SECURE</strong>:
+                    </p>
+                    <ol style="margin: 4px 0 0 20px;">
+                        <li><strong>Uncheck "Enable DDS"</strong> and save.</li>
+                        <li>Generate the DDS certificates.</li>
+                        <li><strong>Enable DDS</strong> and save — the publisher restarts with the new transport and certificates.</li>
+                    </ol>
+                    <p style="margin: 6px 0 0 0;">
+                        Switching from <strong>RTPS_SECURE</strong> back to <strong>RTPS_UDP</strong> only requires saving
+                        the transport change — certificates are simply not used.
+                    </p>
+                </div>
+
+                <!-- ============================================================
+                WORKFLOW FOR SELF-SIGNED CERTIFICATE GENERATION
+                ============================================================ -->
+                <h5>Workflow for Self-Signed Certificate Generation</h5>
+                <ol class="step-list">
+                    <li><strong>Disable DDS</strong> (uncheck "Enable DDS" and save) — the publisher stops.</li>
+                    <li>Navigate to <strong>Certificate Management</strong> → <strong>DDS Publisher</strong> → <strong>Generate</strong>.</li>
+                    <li><strong>Enable DDS</strong> and click <strong>Save Configuration</strong> — the publisher restarts with the new certificates.</li>
+                </ol>
+                <p style="font-size: 0.85rem; color: #6c757d;">
+                    For the full change flow (config → save → regenerate → restart → verify → test), see the
+                    <strong>Configuration Change Checklist</strong> below.
+                </p>
+
+                <!-- ============================================================
+                CONFIGURATION CHANGE CHECKLIST
+                ============================================================ -->
+                <h4>Configuration Change Checklist</h4>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <ol class="step-list" style="margin-bottom: 0;">
+                        <li><strong>Update DDS configuration</strong> — Change Domain ID, Topic, or Publisher Name.</li>
+                        <li><strong>Save configuration</strong> — Click <strong>Save Configuration</strong>; the DDS publisher restarts automatically.</li>
+                        <li><strong>Regenerate certificates</strong> — Certificate Management → DDS Publisher → Generate.</li>
+                        <li><strong>Restart the DDS publisher</strong> — Use either <strong>Save Configuration</strong> or <code>systemctl restart rlh-dds-publisher</code> (via Linux Console) — the new certificates are picked up automatically.</li>
+                        <li><strong>Verify certificates</strong> — Confirm the certificates are present and valid.</li>
+                        <li><strong>Verify same-domain subscriber</strong> — Same Domain ID and Topic.</li>
+                        <li><strong>Test</strong> — Confirm messages are received.</li>
+                    </ol>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
+                        generated by the device. If you use custom certificates, upload them directly after making
+                        configuration changes.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TESTING WITH DDS TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with DDS Tools</h2>
+            
+                <div class="info-box">
+                    <h4>Tool Compatibility with OpenDDS</h4>
+                    <p>
+                        The device runs <strong>OpenDDS</strong>. The tools below have different levels of compatibility:
+                    </p>
+                    <ul>
+                        <li><strong>OpenDDS Monitor</strong> — Native OpenDDS tool. <strong>Most reliable</strong> for verifying the publisher's internal state.</li>
+                        <li><strong>OpenDDS Shapes Demo</strong> — Native OpenDDS GUI. Reliable for basic publish/subscribe visualization.</li>
+                        <li><strong>Cyclone DDS pubsub</strong> — Compatible via RTPS, but requires the OpenDDS IDL to be built with <code>-Gxtypes-complete</code>.</li>
+                        <li><strong>RTI DDS Spy</strong> — Third-party tool. Useful for confirming discovery, but not OpenDDS-native.</li>
+                    </ul>
+                </div>
+            
+                <h4>Option 1: OpenDDS Monitor (Most Authoritative)</h4>
+                <p>
+                    <strong>OpenDDS Monitor</strong> is the built-in monitoring tool for OpenDDS. It connects directly to the
+                    OpenDDS internals and shows the exact state of the publisher — including discovered participants,
+                    topics, and data writers. This is the <strong>most direct way</strong> to verify that the device's
+                    OpenDDS publisher is running correctly.
+                </p>
+                <ul>
+                    <li><strong>Availability:</strong> The OpenDDS Monitor is included in OpenDDS builds unless the
+                        <code>OPENDDS_SAFETY_PROFILE</code> or <code>OPENDDS_NO_MONITORING</code> build flags are set.
+                        Check with your firmware build if the monitor is available.</li>
+                    <li><strong>Usage:</strong> Launch the OpenDDS Monitor GUI on a test machine that has OpenDDS installed.
+                        It will automatically discover the device's publisher on the same DDS domain and display:
+                        <ul>
+                            <li>The publisher's <strong>DomainParticipant</strong> and its QoS settings.</li>
+                            <li>The <strong>DataWriter</strong> and its <strong>Topic</strong>.</li>
+                            <li>The <strong>data samples</strong> being published (if the monitor's data inspection is enabled).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage:</strong> Because it is an OpenDDS-native tool, it sees the publisher exactly as
+                        OpenDDS sees it — no RTPS interoperability issues.</li>
+                </ul>
+            
+                <h4>Option 2: Independent On-Device Subscriber (Same Domain)</h4>
+                <ol class="step-list">
+                    <li>Configure the on-device DDS subscriber with the <strong>same Domain ID</strong> and <strong>Topic</strong> as the publisher.</li>
+                    <li>Enable the subscriber and the publisher.</li>
+                    <li>Check the <a href="protocol-status.php"><strong>Protocol Status</strong></a> page to confirm both participants are discovered on the same domain.</li>
+                    <li>Trigger an input channel state change and confirm the message is received by the on-device subscriber.</li>
+                </ol>
+            
+                <h4>Option 3: OpenDDS Shapes Demo</h4>
+                <p>
+                    The <strong>OpenDDS Shapes Demo</strong> (<code>ishapes</code>) is the native OpenDDS graphical tool.
+                    It uses DDSI-RTPS for interoperable communication and is fully compatible with the device's OpenDDS publisher.
+                </p>
+                <ul>
+                    <li><strong>Download / Build:</strong> Available as a pre-built binary, or from an OpenDDS source build
+                        in the <code>examples/DCPS/ishapes</code> directory [citation:4].</li>
+                    <li><strong>Configuration:</strong>
+                        <ul>
+                            <li>Set the domain ID to match the device's configuration.</li>
+                            <li>Create a subscriber for the device's topic.</li>
+                            <li>Start the subscriber and observe incoming messages.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage:</strong> Native OpenDDS tool — no RTPS type compatibility issues.</li>
+                </ul>
+            
+                <h4>Option 4: Cyclone DDS pubsub (Compatible with Caveat)</h4>
+                <div class="code-block">
+                    pip install cyclonedds
+                </div>
+                <div class="code-block">
+                    pubsub -d 42 -T "device/bidi/1/input" -S
+                </div>
+                <ul>
+                    <li><strong>-d 42</strong> — The DDS Domain ID. Must match the device.</li>
+                    <li><strong>-T "device/bidi/1/input"</strong> — The topic name. Must match the device.</li>
+                    <li><strong>-S</strong> — Subscribe mode.</li>
+                </ul>
+                <div class="code-block" style="color: #e0e0e0;">
+                    { "from": "Publisher1", "status": "1010", "mask": "1111" }
+                </div>
+            
+                <div class="warn-box">
+                    <h4>Cyclone DDS Interoperability Note</h4>
+                    <p>
+                        If the <code>pubsub</code> subscriber connects but does not receive data, the OpenDDS IDL may have
+                        been built without complete type information. OpenDDS must be compiled with the
+                        <code>-Gxtypes-complete</code> option for Cyclone DDS to accept the type. If you cannot rebuild
+                        the firmware, use <strong>OpenDDS Monitor</strong> or <strong>OpenDDS Shapes Demo</strong> instead.
+                    </p>
+                </div>
+            
+                <h4>Option 5: RTI DDS Spy (Discovery Check Only)</h4>
+                <div class="code-block">
+                    rtiddsspy -domainId 42
+                </div>
+                <p>
+                    <strong>rtiddsspy</strong> is an RTI tool that displays DDS participants and topics on a domain [citation:6].
+                    It is useful for confirming that the device's publisher is <strong>discoverable</strong>, but it is not
+                    OpenDDS-native and may not display all OpenDDS-specific details.
+                </p>
+            
+                <div class="info-box">
+                    <h4>Verification Checklist</h4>
+                    <ul>
+                        <li><span style="color: #28a745;">✓</span> The DDS Publisher service is <strong>active (running)</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> The publisher is visible in <strong>OpenDDS Monitor</strong> (or OpenDDS Shapes Demo).</li>
+                        <li><span style="color: #28a745;">✓</span> Messages appear in the subscriber with valid <code>from</code>, <code>status</code>, and <code>mask</code> fields.</li>
+                        <li><span style="color: #28a745;">✓</span> The <code>from</code> field matches the configured Publisher Name.</li>
+                        <li><span style="color: #28a745;">✓</span> The on-device subscriber and the publisher are discovered on the <strong>same domain</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> The <strong>DDS → Inputs</strong> section on the <a href="connection-alarm-config.php">Connection Alarm Configuration</a> page shows <strong>green bits</strong> for the configured input channels.</li>
+                    </ul>
+                </div>
+            
+                <div class="warn-box">
+                    <h4>Network Requirements</h4>
+                    <ul>
+                        <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
+                        <li>DDS uses multicast for discovery; ensure your switch does not block multicast traffic.</li>
+                        <li>For RTPS_SECURE, the test tool must use compatible security certificates.</li>
+                        <li>For on-device loopback, the publisher and subscriber must use the same Domain ID and Topic.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING PUBLISHER STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Checking Publisher Status</h2>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>Run:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status rlh-dds-publisher
+                </div>
+
+                <p>
+                    Example output when the publisher is running:
+                </p>
+                <div class="code-block">
+                    ● rlh-dds-publisher.service - RLH DDS Publisher Service<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-dds-publisher.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (dds_publisher)<br>
+                       Memory: 8.2M<br>
+                       CGroup: /system.slice/rlh-dds-publisher.service<br>
+                               └─1234 /usr/local/bin/dds_publisher
+                </div>
+
+                <p>
+                    <strong>Useful commands:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>systemctl start rlh-dds-publisher</code></td><td>Start the service manually</td></tr>
+                        <tr><td><code>systemctl stop rlh-dds-publisher</code></td><td>Stop the service</td></tr>
+                        <tr><td><code>systemctl restart rlh-dds-publisher</code></td><td>Manually restart the service (alternative to <strong>Save Configuration</strong>)</td></tr>
+                        <tr><td><code>systemctl enable rlh-dds-publisher</code></td><td>Start on boot</td></tr>
+                        <tr><td><code>systemctl disable rlh-dds-publisher</code></td><td>Disable on boot</td></tr>
+                        <tr><td><code>journalctl -u rlh-dds-publisher -n 50 --no-pager</code></td><td>View the last 50 log entries (for diagnostics)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Publisher not starting</td>
+                            <td>DDS disabled</td>
+                            <td>Enable DDS in the web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No messages published</td>
+                            <td>No subscribers connected</td>
+                            <td>The publisher skips writes when no subscriber is connected. Connect a subscriber (local or remote).</td>
+                        </tr>
+                        <tr>
+                            <td>No subscribers discovered</td>
+                            <td>Wrong domain ID</td>
+                            <td>Verify Domain ID matches the subscriber (including the on-device subscriber).</td>
+                        </tr>
+                        <tr>
+                            <td>No subscribers discovered</td>
+                            <td>Wrong topic</td>
+                            <td>Verify Topic matches the subscriber (including the on-device subscriber).</td>
+                        </tr>
+                        <tr>
+                            <td>Input state is inverted</td>
+                            <td>Wrong invert setting</td>
+                            <td>Set invert = 1 for active-high inputs; 0 for active-low. Reloaded every 10 s.</td>
+                        </tr>
+                        <tr>
+                            <td>mask does not match expectations</td>
+                            <td>Misunderstanding of the field</td>
+                            <td>mask reflects the pair setting (paired inputs), not "active" inputs.</td>
+                        </tr>
+                        <tr>
+                            <td>On-device subscriber receives nothing</td>
+                            <td>Different Domain ID or Topic</td>
+                            <td>Set the on-device subscriber's Domain ID and Topic to match the publisher exactly.</td>
+                        </tr>
+                        <tr>
+                            <td>On-device subscriber receives nothing</td>
+                            <td>Subscriber disabled</td>
+                            <td>Enable the on-device DDS subscriber in its configuration page.</td>
+                        </tr>
+                        <tr>
+                            <td>RTPS_SECURE connection fails</td>
+                            <td>Missing certificates</td>
+                            <td>Upload all DDS security certificates via Certificate Management.</td>
+                        </tr>
+                        <tr>
+                            <td>RTPS_SECURE connection fails</td>
+                            <td>Wrong certificate format</td>
+                            <td>Ensure certificates are in PEM format (X.509 v3).</td>
+                        </tr>
+                        <tr>
+                            <td>RTPS_SECURE connection fails</td>
+                            <td>Configuration changed without regenerating self-signed certificates</td>
+                            <td><strong>Regenerate DDS self-signed certificates</strong> after configuration changes.</td>
+                        </tr>
+                        <tr>
+                            <td>Security silently falls back to RTPS_UDP</td>
+                            <td>Security plugin unavailable</td>
+                            <td>Check the log for "Security requested but not available". Ensure the security plugin is enabled.</td>
+                        </tr>
+                        <tr>
+                            <td>Settings not applied after a manual <code>systemctl restart</code></td>
+                            <td>Configuration not saved</td>
+                            <td>Click <strong>Save Configuration</strong> on the DDS configuration page first, then restart. A manual restart without saving reloads the <strong>old</strong> configuration.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check DDS status via web interface</strong> — Navigate to <strong>DDS Pub</strong>; verify <strong>"Enable DDS"</strong> is checked.</li>
+                    <li><strong>Check service status</strong> — <code>systemctl status rlh-dds-publisher</code>; verify <code>active (running)</code>.</li>
+                    <li><strong>Check certificates</strong> — Certificate Management → DDS Publisher certificates present.</li>
+                    <li><strong>Check subscriber connection</strong> — Open the <a href="connection-alarm-config.php">Connection Alarm Configuration</a> page; the <strong>DDS → Inputs</strong> section shows green bits for connected channels.</li>
+                    <li><strong>Test with a DDS subscriber</strong> — On-device subscriber or <code>pubsub</code>; trigger an input change; verify messages.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
+                    <ul>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Protocols</code> → <code>DDS Pub</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Core Settings</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td><strong>Enable</strong></td><td>Check to start the DDS publisher</td></tr>
+                            <tr><td><strong>Domain ID</strong></td><td>DDS domain (e.g. 42)</td></tr>
+                            <tr><td><strong>Topic</strong></td><td>DDS topic name (e.g. device/bidi/1/input)</td></tr>
+                            <tr><td><strong>Publisher Name</strong></td><td>Participant identifier</td></tr>
+                            <tr><td><strong>Transport</strong></td><td>RTPS_UDP / RTPS_SECURE</td></tr>
+                            <tr><td><strong>On-Device Subscriber</strong></td><td>Same Domain ID and Topic required for same-domain reception</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">IDL Specification</h4>
+                    <div class="code-block" style="margin: 0;">
+                        module Messenger {<br>
+                        &nbsp;&nbsp;@topic<br>
+                        &nbsp;&nbsp;struct Message {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;string text;  // JSON payload<br>
+                        &nbsp;&nbsp;};<br>
+                        };
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Message Format (4 Input Channels)</h4>
+                    <div class="code-block" style="margin: 0;">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
+                        }
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Timing</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td><strong>Input scan</strong></td><td>5 ms</td></tr>
+                            <tr><td><strong>Config reload</strong></td><td>10 s (invert, pair only)</td></tr>
+                            <tr><td><strong>Publish rate</strong></td><td>Fixed 2 Hz</td></tr>
+                            <tr><td><strong>Heartbeat</strong></td><td>10 s</td></tr>
+                            <tr><td><strong>Startup wait</strong></td><td>30 s</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Testing with pubsub</h4>
+                    <div class="code-block" style="margin: 0;">
+                        <span class="comment"># Install Cyclone DDS</span><br>
+                        pip install cyclonedds<br><br>
+                        <span class="comment"># Subscribe to the publisher</span><br>
+                        pubsub -d 42 -T "device/bidi/1/input" -S
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td style="width: 40%;"><code>systemctl status rlh-dds-publisher</code></td><td>Check service status</td></tr>
+                            <tr><td><code>systemctl start rlh-dds-publisher</code></td><td>Start service</td></tr>
+                            <tr><td><code>systemctl stop rlh-dds-publisher</code></td><td>Stop service</td></tr>
+                            <tr><td><code>systemctl restart rlh-dds-publisher</code></td><td>Restart service (alternative to <strong>Save Configuration</strong>)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Configuration Change Checklist</h4>
+                    <ol style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
+                        <li><strong>Update DDS config</strong> → Domain ID, Topic, Publisher Name</li>
+                        <li><strong>Save configuration</strong> → Click <strong>Save Configuration</strong> (auto-restarts the DDS publisher)</li>
+                        <li><strong>Regenerate self-signed certificates</strong> → Certificate Management → DDS Publisher → Generate</li>
+                        <li><strong>Restart if needed</strong> → <code>systemctl restart rlh-dds-publisher</code> (via Linux Console)</li>
+                        <li><strong>Verify same-domain subscriber</strong> → Same Domain ID and Topic</li>
+                        <li><strong>Test</strong> → Verify DDS communication</li>
+                    </ol>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <strong>Note:</strong> Only invert and pair are reloaded at runtime without a restart. All other settings take effect after <strong>Save Configuration</strong> — or after a manual <code>systemctl restart rlh-dds-publisher</code>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-server.html">OPCUA Server</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+            </div>
+
+        </section>
+    </div>
+
+</body>
+</html>

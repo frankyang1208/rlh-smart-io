@@ -12,7 +12,9 @@ if (mysqli_connect_errno()) {
     die('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Get MQTT publisher status
+// -----------------------------------------------------------------------------
+// MQTT publishers
+// -----------------------------------------------------------------------------
 $mqtt_query = "SELECT publisher_name, status, topic, channel_count,
                last_port_status_bin, last_mapping_mask_bin, 
                messages_received, last_seen, first_seen 
@@ -20,8 +22,9 @@ $mqtt_query = "SELECT publisher_name, status, topic, channel_count,
                WHERE status IN ('online', 'stale')
                ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
 $mqtt_result = mysqli_query($con, $mqtt_query);
+$mqtt_rows = $mqtt_result ? mysqli_fetch_all($mqtt_result, MYSQLI_ASSOC) : [];
+$mqtt_count = count($mqtt_rows);
 
-// Get MQTT summary statistics
 $mqtt_stats_query = "SELECT 
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
@@ -30,8 +33,13 @@ $mqtt_stats_query = "SELECT
                     WHERE status IN ('online', 'stale')";
 $mqtt_stats_result = mysqli_query($con, $mqtt_stats_query);
 $mqtt_stats = mysqli_fetch_assoc($mqtt_stats_result);
+if (!$mqtt_stats) {
+    $mqtt_stats = ['total' => 0, 'online' => 0, 'stale' => 0];
+}
 
-// Get DDS publisher status
+// -----------------------------------------------------------------------------
+// DDS publishers
+// -----------------------------------------------------------------------------
 $dds_query = "SELECT publisher_name, status, domain_id, topic, channel_count,
                last_port_status_bin, last_mapping_mask_bin, 
                messages_received, last_seen, first_seen 
@@ -39,8 +47,9 @@ $dds_query = "SELECT publisher_name, status, domain_id, topic, channel_count,
                WHERE status IN ('online', 'stale')
                ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
 $dds_result = mysqli_query($con, $dds_query);
+$dds_rows = $dds_result ? mysqli_fetch_all($dds_result, MYSQLI_ASSOC) : [];
+$dds_count = count($dds_rows);
 
-// Get DDS summary statistics
 $dds_stats_query = "SELECT 
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
@@ -49,16 +58,22 @@ $dds_stats_query = "SELECT
                     WHERE status IN ('online', 'stale')";
 $dds_stats_result = mysqli_query($con, $dds_stats_query);
 $dds_stats = mysqli_fetch_assoc($dds_stats_result);
+if (!$dds_stats) {
+    $dds_stats = ['total' => 0, 'online' => 0, 'stale' => 0];
+}
 
-// Get TCP/TLS Tunnel status - Only online tunnels
+// -----------------------------------------------------------------------------
+// TCP/TLS tunnels (online only)
+// -----------------------------------------------------------------------------
 $tcp_query = "SELECT connector_ip, connector_port, role, connection_type, status,
               first_seen, last_seen, last_status_bin, last_mapping_mask_bin
               FROM tcp_connector_status 
               WHERE status = 'online'
               ORDER BY last_seen DESC";
 $tcp_result = mysqli_query($con, $tcp_query);
+$tcp_rows = $tcp_result ? mysqli_fetch_all($tcp_result, MYSQLI_ASSOC) : [];
+$tcp_count = count($tcp_rows);
 
-// Get TCP/TLS summary statistics - Only count online
 $tcp_stats_query = "SELECT 
                        COUNT(*) as total,
                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online
@@ -66,11 +81,12 @@ $tcp_stats_query = "SELECT
                    WHERE status = 'online'";
 $tcp_stats_result = mysqli_query($con, $tcp_stats_query);
 $tcp_stats = mysqli_fetch_assoc($tcp_stats_result);
-
-// Set default values if no results
 if (!$tcp_stats) {
     $tcp_stats = ['total' => 0, 'online' => 0];
 }
+
+// Whether any protocol has data
+$any_data = ($mqtt_count > 0) || ($dds_count > 0) || ($tcp_count > 0);
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -149,6 +165,12 @@ if (!$tcp_stats) {
         border: 1px solid var(--industrial-warning);
     }
     
+    .status-offline {
+        background: rgba(255, 68, 68, 0.15);
+        color: var(--industrial-danger);
+        border: 1px solid var(--industrial-danger);
+    }
+    
     .channel-badge {
         display: inline-flex;
         align-items: center;
@@ -179,6 +201,11 @@ if (!$tcp_stats) {
     .led-stale {
         background: var(--industrial-warning);
         box-shadow: 0 0 5px var(--industrial-warning);
+    }
+    
+    .led-offline {
+        background: var(--industrial-danger);
+        box-shadow: 0 0 5px var(--industrial-danger);
     }
     
     @keyframes pulse {
@@ -414,6 +441,28 @@ if (!$tcp_stats) {
         background: rgba(170, 68, 255, 0.15);
         color: var(--industrial-tcp);
     }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--industrial-text-dim);
+    }
+    
+    .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        opacity: 0.4;
+    }
+    
+    .empty-state-title {
+        font-size: 18px;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state-subtitle {
+        font-size: 12px;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -441,25 +490,35 @@ if (!$tcp_stats) {
             </div>
         </div>
         
-        <!-- MQTT Section -->
-        <div class="protocol-section">
-            <div class="protocol-header mqtt-header">
-                <i class="fa fa-fw fa-project-diagram"></i>
-                <div class="protocol-title">MQTT Publishers</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📡 Total:</span><span class="protocol-stat-value" id="mqttTotal"><?php echo $mqtt_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="mqttOnline"><?php echo $mqtt_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="mqttStale"><?php echo $mqtt_stats['stale']; ?></span></div>
+        <?php if (!$any_data): ?>
+            <!-- Global empty state -->
+            <div class="industrial-card">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📡</div>
+                    <div class="empty-state-title">NO PROTOCOL DATA</div>
+                    <div class="empty-state-subtitle">No MQTT publishers, DDS publishers, or TCP/TLS tunnels are currently connected.</div>
                 </div>
             </div>
-            
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
-                    <tbody id="mqttTableBody">
-                        <?php 
-                        if (mysqli_num_rows($mqtt_result) > 0):
-                            while ($row = mysqli_fetch_assoc($mqtt_result)): 
+        <?php else: ?>
+        
+            <?php if ($mqtt_count > 0): ?>
+            <!-- MQTT Section -->
+            <div class="protocol-section">
+                <div class="protocol-header mqtt-header">
+                    <i class="fa fa-fw fa-project-diagram"></i>
+                    <div class="protocol-title">MQTT Publishers</div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat"><span>📡 Total:</span><span class="protocol-stat-value" id="mqttTotal"><?php echo $mqtt_stats['total']; ?></span></div>
+                        <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="mqttOnline"><?php echo $mqtt_stats['online']; ?></span></div>
+                        <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="mqttStale"><?php echo $mqtt_stats['stale']; ?></span></div>
+                    </div>
+                </div>
+                
+                <div class="industrial-card" style="padding: 0; overflow-x: auto;">
+                    <table class="industrial-table">
+                        <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
+                        <tbody id="mqttTableBody">
+                            <?php foreach ($mqtt_rows as $row):
                                 $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
                                 $port_bin = $row['last_port_status_bin'] ?? '';
                                 $mask_bin = $row['last_mapping_mask_bin'] ?? '';
@@ -480,52 +539,49 @@ if (!$tcp_stats) {
                                     if ($input['value'] == '1') $active_count++;
                                 }
                                 $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                            <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                            <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="7" style="text-align: center; padding: 40px;"> No active MQTT publishers discovered yet<br><small>Waiting for MQTT publishers to connect...</small></td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        
-        <!-- DDS Section -->
-        <div class="protocol-section">
-            <div class="protocol-header dds-header">
-                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
-                <div class="protocol-title">DDS Publishers</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="ddsTotal"><?php echo $dds_stats['total']; ?></span></div>
-                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="ddsOnline"><?php echo $dds_stats['online']; ?></span></div>
-                    <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="ddsStale"><?php echo $dds_stats['stale']; ?></span></div>
+                            ?>
+                            <tr>
+                                <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
+                                <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                                <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
+                                <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
+                                <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
+            <?php endif; ?>
             
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>DOMAIN</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
-                    <tbody id="ddsTableBody">
-                        <?php 
-                        if (mysqli_num_rows($dds_result) > 0):
-                            while ($row = mysqli_fetch_assoc($dds_result)): 
+            <?php if ($dds_count > 0): ?>
+            <!-- DDS Section -->
+            <div class="protocol-section">
+                <div class="protocol-header dds-header">
+                    <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
+                    <div class="protocol-title">DDS Publishers</div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="ddsTotal"><?php echo $dds_stats['total']; ?></span></div>
+                        <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="ddsOnline"><?php echo $dds_stats['online']; ?></span></div>
+                        <div class="protocol-stat"><span>🟡 Stale:</span><span class="protocol-stat-value" style="color: var(--industrial-warning);" id="ddsStale"><?php echo $dds_stats['stale']; ?></span></div>
+                    </div>
+                </div>
+                
+                <div class="industrial-card" style="padding: 0; overflow-x: auto;">
+                    <table class="industrial-table">
+                        <thead><tr><th>PUBLISHER NAME</th><th>STATUS</th><th>DOMAIN</th><th>TOPIC</th><th>CHANNELS</th><th>ACTIVE INPUTS</th><th>LAST SEEN</th><th>FIRST SEEN</th></tr></thead>
+                        <tbody id="ddsTableBody">
+                            <?php foreach ($dds_rows as $row):
                                 $channel_count = isset($row['channel_count']) ? (int)$row['channel_count'] : 0;
                                 $port_bin = $row['last_port_status_bin'] ?? '';
                                 $mask_bin = $row['last_mapping_mask_bin'] ?? '';
                                 
-                                // In DDS section, add these lines after getting $port_bin and $mask_bin:
+                                // DDS stores bit order reversed
                                 $port_bin_reversed = strrev($port_bin);
                                 $mask_bin_reversed = strrev($mask_bin);
                                 $active_inputs = [];
-                                // Then use $port_bin_reversed and $mask_bin_reversed in the loop:
                                 if ($channel_count > 0 && !empty($mask_bin_reversed) && !empty($port_bin_reversed)) {
                                     $bits_to_show = min($channel_count, strlen($mask_bin_reversed), strlen($port_bin_reversed));
                                     // DDS: Left to right (1 to n) - ascending order
@@ -541,58 +597,56 @@ if (!$tcp_stats) {
                                     if ($input['value'] == '1') $active_count++;
                                 }
                                 $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
-                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
-                            <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
-                            <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
-                            <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
-                            <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="8" style="text-align: center; padding: 40px;"> No active DDS publishers discovered yet<br><small>Waiting for DDS publishers to connect...</small></td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        
-        <!-- TCP/TLS Tunnel Section -->
-        <div class="protocol-section">
-            <div class="protocol-header tcp-header">
-                <i class="fa fa-fw fa-network-wired"></i>
-                <div class="protocol-title">TCP/TLS Tunnel</div>
-                <div class="protocol-stats">
-                    <div class="protocol-stat"><span>🔌 Connected:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOnline"><?php echo $tcp_stats['online']; ?></span></div>
+                            ?>
+                            <tr>
+                                <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['publisher_name']); ?></strong></td>
+                                <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                                <td style="font-family: monospace;"><?php echo $row['domain_id']; ?></td>
+                                <td style="font-family: monospace;"><?php echo htmlspecialchars($row['topic']); ?></td>
+                                <td><div class="channel-details"><span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span><?php if ($channel_count > 0): ?><div class="channel-progress"><div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div></div><span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span><?php endif; ?></div></td>
+                                <td><?php if (empty($active_inputs)): ?><span style="color: var(--industrial-text-dim);">—</span><?php else: ?><div style="display: flex; flex-wrap: wrap; gap: 5px;"><?php foreach ($active_inputs as $input): ?><div style="display: inline-flex; flex-direction: column; align-items: center;"><div style="font-size: 20px;"><?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?></div><span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span></div><?php endforeach; ?></div><?php endif; ?></td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
+            <?php endif; ?>
             
-            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
-                <table class="industrial-table">
-                    <thead>
-                        <tr>
-                            <th>IP ADDRESS</th>
-                            <th>PORT</th>
-                            <th>ROLE</th>
-                            <th>TYPE</th>
-                            <th>STATUS</th>
-                            <th>CHANNELS</th>
-                            <th>ACTIVE INPUTS</th>
-                            <th>LAST SEEN</th>
-                            <th>FIRST SEEN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tcpTableBody">
-                        <?php 
-                        if (isset($tcp_result) && mysqli_num_rows($tcp_result) > 0):
-                            while ($row = mysqli_fetch_assoc($tcp_result)): 
+            <?php if ($tcp_count > 0): ?>
+            <!-- TCP/TLS Tunnel Section -->
+            <div class="protocol-section">
+                <div class="protocol-header tcp-header">
+                    <i class="fa fa-fw fa-network-wired"></i>
+                    <div class="protocol-title">TCP/TLS Tunnel</div>
+                    <div class="protocol-stats">
+                        <div class="protocol-stat"><span>🔌 Connected:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOnline"><?php echo $tcp_stats['online']; ?></span></div>
+                    </div>
+                </div>
+                
+                <div class="industrial-card" style="padding: 0; overflow-x: auto;">
+                    <table class="industrial-table">
+                        <thead>
+                            <tr>
+                                <th>IP ADDRESS</th>
+                                <th>PORT</th>
+                                <th>ROLE</th>
+                                <th>TYPE</th>
+                                <th>STATUS</th>
+                                <th>CHANNELS</th>
+                                <th>ACTIVE INPUTS</th>
+                                <th>LAST SEEN</th>
+                                <th>FIRST SEEN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tcpTableBody">
+                            <?php foreach ($tcp_rows as $row):
                                 $status_bin = $row['last_status_bin'] ?? '';
                                 $mask_bin = $row['last_mapping_mask_bin'] ?? '';
                                 
-                                // Reverse the binary strings back to original order (since they were reversed before DB storage)
+                                // Reverse the binary strings back to original order
                                 $status_bin_reversed = strrev($status_bin);
                                 $mask_bin_reversed = strrev($mask_bin);
                                 
@@ -601,14 +655,12 @@ if (!$tcp_stats) {
                                 $type_class = ($row['connection_type'] == 'TLS') ? 'conn-tls' : 'conn-tcp';
                                 $type_icon = ($row['connection_type'] == 'TLS') ? '🔒' : '🔓';
                                 
-                                // Calculate channel count (total bits where mask is '1')
                                 $channel_count = 0;
                                 $active_count = 0;
                                 $active_inputs = [];
                                 
                                 if (!empty($mask_bin_reversed) && !empty($status_bin_reversed)) {
                                     $bits_to_show = min(strlen($mask_bin_reversed), strlen($status_bin_reversed));
-                                    // TCP/TLS: Left to right (1 to n) - ascending order
                                     for ($i = 0; $i < $bits_to_show; $i++) {
                                         if ($mask_bin_reversed[$i] == '1') {
                                             $channel_count++;
@@ -620,58 +672,59 @@ if (!$tcp_stats) {
                                     }
                                 }
                                 
-                                // Calculate percentage for visual indicator
                                 $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
-                        ?>
-                        <tr>
-                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['connector_ip']); ?></strong></td>
-                            <td style="font-family: monospace;"><?php echo $row['connector_port']; ?></td>
-                            <td><span class="connector-type <?php echo $role_class; ?>"><?php echo $role_icon; ?> <?php echo strtoupper($row['role']); ?></span></td>
-                            <td><span class="connection-type <?php echo $type_class; ?>"><?php echo $type_icon; ?> <?php echo $row['connection_type']; ?></span></td>
-                            <td><div class="status-badge status-online"><span class="led led-online"></span>ONLINE</div></td>
-                            <td>
-                                <div class="channel-details">
-                                    <span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span>
-                                    <?php if ($channel_count > 0): ?>
-                                        <div class="channel-progress">
-                                            <div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div>
-                                        </div>
-                                        <span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            </td>
-                            <td>
-                                <?php if (empty($active_inputs)): ?>
-                                    <span style="color: var(--industrial-text-dim);">—</span>
-                                <?php else: ?>
-                                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                                        <?php foreach ($active_inputs as $input): ?>
-                                            <div style="display: inline-flex; flex-direction: column; align-items: center;">
-                                                <div style="font-size: 20px;">
-                                                    <?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?>
-                                                </div>
-                                                <span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span>
+                            ?>
+                            <tr>
+                                <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['connector_ip']); ?></strong></td>
+                                <td style="font-family: monospace;"><?php echo $row['connector_port']; ?></td>
+                                <td><span class="connector-type <?php echo $role_class; ?>"><?php echo $role_icon; ?> <?php echo strtoupper($row['role']); ?></span></td>
+                                <td><span class="connection-type <?php echo $type_class; ?>"><?php echo $type_icon; ?> <?php echo $row['connection_type']; ?></span></td>
+                                <td><div class="status-badge status-online"><span class="led led-online"></span>ONLINE</div></td>
+                                <td>
+                                    <div class="channel-details">
+                                        <span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span>
+                                        <?php if ($channel_count > 0): ?>
+                                            <div class="channel-progress">
+                                                <div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div>
                                             </div>
-                                        <?php endforeach; ?>
+                                            <span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span>
+                                        <?php endif; ?>
                                     </div>
-                                <?php endif; ?>
-                            </td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
-                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </table>
-                        <?php endwhile; else: ?>
-                        <tr><td colspan="9" style="text-align: center; padding: 40px;"> No TCP/TLS tunnels connected<br><small>Waiting for tunnels to connect...</small></td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+                                </td>
+                                <td>
+                                    <?php if (empty($active_inputs)): ?>
+                                        <span style="color: var(--industrial-text-dim);">—</span>
+                                    <?php else: ?>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                                            <?php foreach ($active_inputs as $input): ?>
+                                                <div style="display: inline-flex; flex-direction: column; align-items: center;">
+                                                    <div style="font-size: 20px;">
+                                                        <?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?>
+                                                    </div>
+                                                    <span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                                <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
+            <?php endif; ?>
+        
+        <?php endif; ?>
         
         <!-- Status Legend -->
         <div class="industrial-card">
             <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
                 <div><span class="led led-online" style="width: 12px; height: 12px;"></span> Online/Connected</div>
                 <div><span class="led led-stale" style="width: 12px; height: 12px;"></span> Stale - No data for 30+ seconds</div>
+                <div><span class="led led-offline" style="width: 12px; height: 12px;"></span> Offline</div>
                 <div><span style="color: var(--industrial-success); font-size: 16px;">●</span> Active/High (1)</div>
                 <div><span style="color: var(--industrial-danger); font-size: 16px; opacity: 0.6;">●</span> Inactive/Low (0)</div>
             </div>

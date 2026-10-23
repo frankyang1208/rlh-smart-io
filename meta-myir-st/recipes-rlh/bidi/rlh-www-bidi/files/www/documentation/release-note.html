@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Notes — Smart Output Series</title>
+    <title>Release Notes — Smart BIDI IO</title>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -29,25 +29,26 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This document outlines the features, improvements, and known issues for the 
-                <strong>Smart Output Series Web Interface</strong>. This is the initial release
-                of the web‑based management platform for relay output control and monitoring.
+                <strong>Smart BIDI IO Web Interface</strong>. This is the initial release
+                of the web‑based management platform for BIDI device control and monitoring,
+                featuring <strong>4 Input Channels</strong> and <strong>4 Output Channels</strong>.
             </p>
 
             <!-- ============================================================
             VERSION 1.0.0
             ============================================================ -->
             <div class="release-version">
-                <h4>Version 1.0.0 <span class="release-date">- July 24, 2024</span></h4>
+                <h4>Version 1.0.0 <span class="release-date">- Nov 1, 2026</span></h4>
                 <span class="release-badge badge-success">First Release</span>
             </div>
 
             <div class="release-note-box">
                 <p>
                     <i class="fas fa-rocket" style="color: #2c7da0;"></i>
-                    <strong>Welcome to the Smart Output Series Web Interface!</strong>
-                    This is the initial release of the web‑based management platform for the Smart Output Series devices.
+                    <strong>Welcome to the Smart BIDI IO Web Interface!</strong>
+                    This is the initial release of the web‑based management platform for the Smart BIDI IO devices.
                     The interface provides comprehensive configuration, monitoring, and control capabilities
-                    for up to 8 relay output channels through an intuitive and secure web interface.
+                    for <strong>4 Input channels</strong> and <strong>4 Output (Relay) channels</strong> through an intuitive and secure web interface.
                 </p>
             </div>
 
@@ -59,10 +60,11 @@
                     <i class="fas fa-check-circle" style="color: #5a6c7d;"></i> Core Features
                 </h4>
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Device Configuration</strong> — Complete configuration management for all device settings</li>
-                    <li><strong>Relay Outputs 1-8</strong> — Individual configuration for each relay channel (name, description, control method)</li>
+                    <li><strong>BIDI Device Configuration</strong> — Complete configuration management for all device settings</li>
+                    <li><strong>4 Input Channels</strong> — Read and monitor digital input states with configurable invert settings</li>
+                    <li><strong>4 Output Channels</strong> — Individual configuration for each relay channel (name, description, control method)</li>
                     <li><strong>Deterministic Control Methods</strong> — Manual ON/OFF, REST API, Modbus TCP, SNMP Set, DNPv3 TCP, Trap Receiver, Mapping to Input, Conditional Logic Engine, and schedule control.</li>
-                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel (client/server), MQTT (subscriber & broker), DDS, OPC UA, Modbus TCP, DNPv3 TCP</li>
+                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel (client/server), MQTT (publisher & subscriber & broker), DDS (publisher & subscriber), OPC UA (Client & Server), Modbus TCP, DNPv3 TCP</li>
                     <li><strong>Network Configuration</strong> — Ethernet port settings (Fiber and Copper)</li>
                     <li><strong>Web Security</strong> — HTTP/HTTPS, Access Control, Local User authentication</li>
                     <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration, trap notifications and trap receiver</li>
@@ -89,22 +91,23 @@
             </div>
 
             <!-- ============================================================
-            SECURITY FEATURES
+            SYSTEM SECURITY FEATURES
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security Features
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> System Security Features
                 </h4>
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Authentication</strong> — Secure login with session management</li>
-                    <li><strong>Role-Based Access</strong> — Admin and Guest user roles</li>
-                    <li><strong>Input Validation</strong> — Strict validation of all user inputs</li>
-                    <li><strong>Command Whitelist</strong> — Only approved commands can be executed</li>
-                    <li><strong>Path Restrictions</strong> — Blocked access to sensitive directories</li>
-                    <li><strong>Service Whitelist</strong> — Limited systemctl commands to approved services</li>
-                    <li><strong>Audit Logging</strong> — Complete event logging for all actions</li>
+                    <li><strong>Web Authentication</strong> — Secure login with session management and password hashing</li>
+                    <li><strong>Role-Based Access Control</strong> — Admin and Guest user roles with restricted permissions</li>
+                    <li><strong>HTTPS Encryption</strong> — Secure web traffic using TLS/SSL certificates</li>
+                    <li><strong>Certificate Management</strong> — Centralized X.509 certificate management for all 12 supported services (Web, MQTT, DDS, OPC UA, etc.)</li>
+                    <li><strong>REST API Tokens</strong> — Bearer token authentication for external API access</li>
+                    <li><strong>Protocol Security</strong> — TLS/SSL encryption for MQTT, DDS, and TCP/TLS Tunnel connections</li>
+                    <li><strong>Audit Logging</strong> — Complete event logging for all configuration changes and connection events</li>
                 </ul>
             </div>
+
 
             <!-- ============================================================
             DOCUMENTATION
@@ -131,13 +134,14 @@
                     <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i> Supported Features
                 </h4>
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Device Management</strong> — Overview dashboard with system status and relay states</li>
+                    <li><strong>Device Management</strong> — Overview dashboard with system status, input states, and relay states</li>
+                    <li><strong>Input Monitoring</strong> — Real-time status of the 4 digital input channels</li>
                     <li><strong>Relay Control</strong> — Manual override, deterministic control, alert configuration (email + SNMP traps)</li>
                     <li><strong>Event Logging</strong> — Complete audit trail of all actions and relay state changes</li>
                     <li><strong>Monitoring</strong> — Connection Alarm and Protocol Status</li>
-                    <li><strong>Network Services</strong> — Web server, SSH, SNMP</li>
-                    <li><strong>Protocol Services</strong> — Modbus TCP, DNPv3 TCP, MQTT Broker, TCP/TLS Tunnel</li>
-                    <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup</li>
+                    <li><strong>Network Services</strong> — Web server, SNMP</li>
+                    <li><strong>Protocol Services</strong> — Modbus TCP, DNPv3 TCP, MQTT, TCP/TLS Tunnel, DDS, OPC UA Client & Server</li>
+                    <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup, Download</li>
                     <li><strong>User Management</strong> — Local user accounts and Radius authentication</li>
                 </ul>
             </div>
@@ -156,40 +160,6 @@
                     <li><strong>JavaScript</strong> — Enabled in browser</li>
                     <li><strong>Cookies</strong> — Enabled for session management</li>
                 </ul>
-            </div>
-
-            <!-- ============================================================
-            FOOTER
-            ============================================================ -->
-            <div class="release-footer">
-                <div class="release-meta">
-                    <span><strong>Release Date:</strong> July 28, 2026</span>
-                    <span><strong>Version:</strong> 1.0.0</span>
-                    <span><strong>Build:</strong> 20260728.1</span>
-                    <span><strong>Status:</strong> <span class="text-success">Production Ready ✓</span></span>
-                </div>
-            </div>
-            
-            <!-- ============================================================
-            NEXT STEPS
-            ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4>Related Topics</h4>
-                <a href="manual.php?page=getting-started.html">Getting Started</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=overview.html">Overview</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Output Configuration</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=modbus.html">Modbus TCP</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
             </div>
         </section>
 

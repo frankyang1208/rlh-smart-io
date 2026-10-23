@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Protocol Status — Smart Output Series</title>
+    <title>Protocol Status — Smart BIDI IO</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -273,14 +273,14 @@
         ============================================================ -->
         <section class="chapter" id="chapter-protocol-status">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 18</span>
-                <h1>Protocol Status Monitor</h1>
+                <span class="chapter-number-badge">Chapter 24</span>
+                <h2>Protocol Status Monitor</h2>
             </div>
 
             <p>
                 The <strong>Protocol Status</strong> page provides a real-time overview of all active
-                communication links between this OUTPUT device and connected INPUT devices or other
-                protocol publishers. This monitor helps administrators quickly assess the health of
+                communication links between this BIDI device and connected INPUT devices, OUTPUT devices, 
+                or other protocol publishers. This monitor helps administrators quickly assess the health of
                 all active connections and identify any communication issues.
             </p>
 
@@ -290,16 +290,20 @@
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
-                    The Protocol Status monitor displays connection information for three protocol types:
+                    The Protocol Status monitor displays connection information for four protocol types:
                 </p>
                 <ul>
                     <li><strong>MQTT Publishers</strong> — Shows all MQTT publishers that are sending messages
                         in the GPIO Control format (with <code>from</code>, <code>status</code>, and <code>mask</code>).
                         These are typically RLH Smart Input devices or other compatible devices.</li>
                     <li><strong>DDS Publishers</strong> — Shows all DDS publishers that are connected to the
-                        DDS domain and publishing data.</li>
-                    <li><strong>TCP/TLS Tunnel Connections</strong> — Shows all active TCP/TLS tunnel connections
-                        from remote devices (usually INPUT devices) to this OUTPUT device.</li>
+                        DDS domain and publishing data (includes channel bitmask details).</li>
+                    <li><strong>DDS Subscribers</strong> — Shows the status of DDS subscribers listening for
+                        incoming data on the domain.</li>
+                    <li><strong>TCP/TLS Tunnel Connections</strong> — Shows active TCP/TLS tunnel connections, 
+                        split into <strong>INPUT Endpoints</strong> and <strong>OUTPUT Endpoints</strong>.</li>
+                    <li><strong>OPC UA Clients</strong> — Shows the clients currently connected to the on-board
+                        OPC UA Server.</li>
                 </ul>
                 <p>
                     Each section provides a table with detailed information about each connection, including
@@ -323,9 +327,6 @@
                     saved for the Conditional Logic Engine but are <strong>not</strong> tracked as
                     publishers in this table. Only messages with the GPIO Control format are monitored
                     for connection status.
-                </p>
-                <p>
-                    The table shows the following information:
                 </p>
 
                 <table class="config-table">
@@ -353,7 +354,7 @@
                         </tr>
                         <tr>
                             <td><strong>Channels</strong></td>
-                            <td>Number of input channels this publisher is reporting (from the <code>mask</code> field). A progress bar shows the percentage of active (ON) channels.</td>
+                            <td>Number of input channels this publisher is reporting. A progress bar shows the percentage of active (ON) channels.</td>
                         </tr>
                         <tr>
                             <td><strong>Active Inputs</strong></td>
@@ -369,41 +370,21 @@
                         </tr>
                     </tbody>
                 </table>
-
-                <div class="info-box">
-                    <h4>How MQTT Publisher Monitoring Works</h4>
-                    <p>
-                        The system tracks MQTT publishers by looking for messages that contain the
-                        <strong>GPIO Control format</strong> (with <code>from</code>, <code>status</code>,
-                        and <code>mask</code>). When such a message arrives, the publisher (identified by
-                        the <code>from</code> field) is recorded as <strong>Online</strong>.
-                    </p>
-                    <p>
-                        If no message is received from a publisher within <strong>30 seconds</strong>,
-                        its status changes to <strong>Stale</strong> — indicating that communication
-                        may have been interrupted. The status automatically returns to Online once a new
-                        message arrives.
-                    </p>
-                    <p>
-                        Publishers that send messages in other formats are stored for the Conditional
-                        Logic Engine but are <strong>not</strong> tracked as publishers for connection
-                        monitoring.
-                    </p>
-                </div>
             </div>
 
             <!-- ============================================================
-            DDS PUBLISHERS
+            DDS PUBLISHERS & SUBSCRIBERS
             ============================================================ -->
             <div class="section-block">
-                <h2>DDS Publishers</h2>
+                <h2>DDS Publishers &amp; Subscribers</h2>
                 <p>
-                    This section displays all DDS publishers that are connected to the DDS domain and
-                    publishing data. DDS (Data Distribution Service) is a peer-to-peer protocol used
-                    for real-time data exchange.
+                    The DDS (Data Distribution Service) section is split into two tables:
                 </p>
+
+                <h4>1. DDS Publishers</h4>
                 <p>
-                    The table shows the following information:
+                    Displays all DDS publishers that are connected to the DDS domain and publishing data. 
+                    Like MQTT, the table includes detailed bitmask information to show active inputs.
                 </p>
 
                 <table class="config-table">
@@ -434,33 +415,42 @@
                             <td>The DDS topic the publisher is publishing to.</td>
                         </tr>
                         <tr>
-                            <td><strong>Channels</strong></td>
-                            <td>Number of input channels this publisher is reporting. A progress bar shows the percentage of active (ON) channels.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Active Inputs</strong></td>
-                            <td>Visual representation of each input channel's state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Last Seen</strong></td>
-                            <td>Date and time when the last data was received from this publisher.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>First Seen</strong></td>
-                            <td>Date and time when the publisher was first discovered.</td>
+                            <td><strong>Channels &amp; Active Inputs</strong></td>
+                            <td>Similar to MQTT, displays the channel count, a progress bar, and the green/red dot visualization for the active inputs.</td>
                         </tr>
                     </tbody>
                 </table>
 
-                <div class="info-box">
-                    <h4>DDS Publisher Status</h4>
-                    <p>
-                        A DDS publisher is considered <strong>Online</strong> as long as data is being
-                        received regularly. If no data is received for <strong>30 seconds</strong>, the
-                        status changes to <strong>Stale</strong>. This helps detect network issues or
-                        publishers that have stopped publishing.
-                    </p>
-                </div>
+                <h4>2. DDS Subscribers</h4>
+                <p>
+                    Displays the status of the DDS Subscribers running on this BIDI device (e.g., listening to external INPUT devices).
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Subscriber Name</strong></td>
+                            <td>The identifier of the subscriber.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td><span class="badge badge-online">Online</span> or <span class="badge badge-stale">Stale</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Domain ID &amp; Topic</strong></td>
+                            <td>The DDS domain and topic being monitored.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last/First Seen</strong></td>
+                            <td>Timestamps for the most recent and initial connections.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============================================================
@@ -469,19 +459,24 @@
             <div class="section-block">
                 <h2>TCP/TLS Tunnel Connections</h2>
                 <p>
-                    This section displays all active TCP/TLS tunnel connections to this OUTPUT device.
-                    A tunnel is a direct, secure (or unencrypted) point‑to‑point connection between
-                    this OUTPUT device and a remote INPUT device or other compatible device.
+                    This section displays all active TCP/TLS tunnel connections. Because this is a BIDI device, 
+                    the table is explicitly split into <strong>INPUT Endpoints</strong> (where the BIDI device is receiving data) 
+                    and <strong>OUTPUT Endpoints</strong> (where the BIDI device is controlling outputs based on the tunnel).
                 </p>
-                <p>
-                    The table shows the following information:
-                </p>
+
+                <div class="info-box">
+                    <h4>INPUT vs. OUTPUT Endpoints</h4>
+                    <ul>
+                        <li><strong>INPUT Endpoints:</strong> Shows remote devices sending data to this BIDI device. These rows <strong>do not</strong> show the "Active Channels" column, because they are the source of the data.</li>
+                        <li><strong>OUTPUT Endpoints:</strong> Shows connections driving the BIDI device's relays. These rows <strong>do</strong> include the "Active Channels" column, showing the exact bitmask states mapping to the 4 outputs.</li>
+                    </ul>
+                </div>
 
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 12%;">Column</th>
-                            <th style="width: 88%;">Description</th>
+                            <th style="width: 15%;">Column</th>
+                            <th style="width: 85%;">Description</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -496,8 +491,8 @@
                         <tr>
                             <td><strong>Role</strong></td>
                             <td>
-                                <span class="badge badge-server">Server</span> — This OUTPUT device is acting as the server (listening for connections)<br>
-                                <span class="badge badge-client">Client</span> — This OUTPUT device is acting as the client (initiating the connection)
+                                <span class="badge badge-server">Server</span> — The BIDI device is listening for connections.<br>
+                                <span class="badge badge-client">Client</span> — The BIDI device initiated the connection.
                             </td>
                         </tr>
                         <tr>
@@ -508,37 +503,53 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><strong>Status</strong></td>
-                            <td><span class="badge badge-online">Online</span> — Tunnel is currently active</td>
+                            <td><strong>Active Channels</strong></td>
+                            <td><em>(Only for OUTPUT endpoints)</em> Shows the mapped channels and their current ON/OFF state using the green/red dot visualization.</td>
                         </tr>
                         <tr>
-                            <td><strong>Channels</strong></td>
-                            <td>Number of input channels being reported through this tunnel. A progress bar shows the percentage of active (ON) channels.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Active Inputs</strong></td>
-                            <td>Visual representation of each input channel's state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Last Seen</strong></td>
-                            <td>Date and time when the last data was received over the tunnel.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>First Seen</strong></td>
-                            <td>Date and time when the tunnel connection was first established.</td>
+                            <td><strong>Last/First Seen</strong></td>
+                            <td>Timestamps for the most recent and initial connections.</td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
 
-                <div class="info-box">
-                    <h4>Tunnel Status</h4>
-                    <p>
-                        Only <strong>online</strong> tunnels are shown in the table. If a tunnel
-                        disconnects, it will no longer appear in the list. The <strong>Role</strong>
-                        and <strong>Type</strong> fields help you understand the nature of the connection
-                        (who initiated it and whether it's encrypted).
-                    </p>
-                </div>
+            <!-- ============================================================
+            OPC UA CLIENTS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>OPC UA Clients</h2>
+                <p>
+                    This section lists the OPC UA client applications that are connected to the on-board 
+                    OPC UA Server. This is useful for monitoring SCADA systems, HMIs, or other external tools 
+                    reading the device's data.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Application</strong></td>
+                            <td>The name of the client application (e.g., "UaExpert", "MyHMI") extracted from the session.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span class="badge badge-online">Online</span> — Client is actively connected.<br>
+                                <span class="badge badge-offline">Offline</span> — Client disconnected gracefully or timed out.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>First/Last Seen</strong></td>
+                            <td>Timestamps for when the client first connected and its last known activity.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============================================================
@@ -547,26 +558,20 @@
             <div class="section-block">
                 <h2>Understanding the Active Inputs Display</h2>
                 <p>
-                    For each protocol connection, the <strong>Active Inputs</strong> column provides a
-                    visual indication of the current state of all input channels being reported by that
-                    publisher or tunnel. This is derived from the <code>status</code> bitmask sent by
+                    For MQTT, DDS, and TCP/TLS OUTPUT connections, the <strong>Active Inputs</strong> column provides a
+                    visual indication of the current state of all mapped channels. This is derived from the <code>status</code> bitmask sent by
                     the remote device.
                 </p>
                 <p>
-                    The display consists of a series of dots, each representing one input channel:
+                    The display consists of a series of dots, each representing one mapped channel:
                 </p>
                 <ul>
-                    <li><span class="input-dot active"></span> <strong>Green dot</strong> — The input is active (ON / 1).</li>
-                    <li><span class="input-dot inactive"></span> <strong>Red (dim) dot</strong> — The input is inactive (OFF / 0).</li>
+                    <li><span class="input-dot active"></span> <strong>Green dot</strong> — The input/channel is active (ON / 1).</li>
+                    <li><span class="input-dot inactive"></span> <strong>Red (dim) dot</strong> — The input/channel is inactive (OFF / 0).</li>
                 </ul>
                 <p>
-                    Below each dot, the channel number is displayed (e.g., 01, 02, …). This allows you
-                    to quickly see which specific input channels are currently active on the remote device.
-                </p>
-                <p>
-                    The <strong>Channels</strong> column also shows a progress bar indicating the
-                    percentage of active channels relative to the total number of channels reported
-                    by that publisher or tunnel.
+                    Below each dot, the channel number is displayed (e.g., 01, 02, …). The <strong>Channels</strong> column also shows a progress bar indicating the
+                    percentage of active channels relative to the total mapped channels.
                 </p>
             </div>
 
@@ -581,12 +586,8 @@
                 <ul>
                     <li><strong>Auto-Refresh Toggle:</strong> Enabled by default, refreshes the page every 5 seconds.</li>
                     <li><strong>Manual Refresh:</strong> Click the <strong>Refresh</strong> button to manually update the data.</li>
-                    <li><strong>Real-time Updates:</strong> Status indicators change dynamically as connections come and go.</li>
+                    <li><strong>Real-time Updates:</strong> Status indicators and bitmasks change dynamically as connections come and go.</li>
                 </ul>
-                <p>
-                    Leave Auto-Refresh enabled for continuous monitoring. Disable it if you need to
-                    analyze a specific connection state without interruption.
-                </p>
             </div>
 
             <!-- ============================================================
@@ -615,9 +616,9 @@
                             <td>Check the publisher's network connectivity and ensure it is still sending messages.</td>
                         </tr>
                         <tr>
-                            <td>No DDS publishers shown</td>
-                            <td>DDS publisher not enabled or no publishers on the domain</td>
-                            <td>Ensure DDS is enabled and that input devices are publishing to the same domain.</td>
+                            <td>No DDS publishers/subscribers</td>
+                            <td>DDS not enabled or no devices on the domain</td>
+                            <td>Ensure DDS is enabled and that external devices are publishing to the same domain.</td>
                         </tr>
                         <tr>
                             <td>No TCP/TLS tunnels shown</td>
@@ -629,30 +630,8 @@
                             <td>Data not being received from the remote device</td>
                             <td>Check the remote device's configuration and network connectivity.</td>
                         </tr>
-                        <tr>
-                            <td>Page not updating</td>
-                            <td>Auto-Refresh disabled or network issue</td>
-                            <td>Enable Auto-Refresh or click Refresh manually. Check network connectivity.</td>
-                        </tr>
                     </tbody>
                 </table>
-
-                <h4>Verification Steps</h4>
-                <ol>
-                    <li><strong>Check protocol configuration:</strong>
-                        <ul>
-                            <li>Ensure the protocol is enabled in its respective configuration page.</li>
-                            <li>Verify network connectivity between devices.</li>
-                        </ul>
-                    </li>
-                    <li><strong>Check status indicators:</strong>
-                        <ul>
-                            <li><span class="badge badge-online">Online</span> — Protocol is functioning correctly.</li>
-                            <li><span class="badge badge-stale">Stale</span> — No data for 30+ seconds; investigate network or publisher issues.</li>
-                        </ul>
-                    </li>
-                    <li><strong>For MQTT:</strong> Confirm that the publisher is sending messages in the GPIO Control format (with <code>from</code>, <code>status</code>, <code>mask</code>).</li>
-                </ol>
             </div>
 
             <!-- ============================================================
@@ -671,8 +650,10 @@
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
                             <tr><td style="width: 25%;"><strong>MQTT Publishers</strong></td><td>Shows publishers sending GPIO Control format messages</td></tr>
-                            <tr><td><strong>DDS Publishers</strong></td><td>Shows active DDS publishers</td></tr>
-                            <tr><td><strong>TCP/TLS Tunnels</strong></td><td>Shows active tunnel connections</td></tr>
+                            <tr><td><strong>DDS Publishers</strong></td><td>Shows active DDS publishers with bitmask details</td></tr>
+                            <tr><td><strong>DDS Subscribers</strong></td><td>Shows active DDS subscribers</td></tr>
+                            <tr><td><strong>TCP/TLS Tunnels</strong></td><td>Shows Input and Output endpoint connections</td></tr>
+                            <tr><td><strong>OPC UA Clients</strong></td><td>Shows SCADA/HMI clients connected to the server</td></tr>
                         </tbody>
                     </table>
 
@@ -681,8 +662,8 @@
                         <tbody>
                             <tr><td style="width: 30%;"><span class="badge badge-online">Online</span></td><td>Protocol is active and communicating</td></tr>
                             <tr><td><span class="badge badge-stale">Stale</span></td><td>No data received for 30+ seconds</td></tr>
-                            <tr><td><span class="input-dot active"></span> Green dot</td><td>Input is active (ON / 1)</td></tr>
-                            <tr><td><span class="input-dot inactive"></span> Red (dim) dot</td><td>Input is inactive (OFF / 0)</td></tr>
+                            <tr><td><span class="input-dot active"></span> Green dot</td><td>Channel is active (ON / 1)</td></tr>
+                            <tr><td><span class="input-dot inactive"></span> Red (dim) dot</td><td>Channel is inactive (OFF / 0)</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -695,11 +676,13 @@
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                <a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dds.html">DDS Subscriber</a>
+                <a href="manual.php?page=dds-sub.html">DDS Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-client.html">OPC UA Client</a>
             </div>
 
         </section>

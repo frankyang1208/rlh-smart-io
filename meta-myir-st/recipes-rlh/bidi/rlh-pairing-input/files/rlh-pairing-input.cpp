@@ -69,7 +69,7 @@ void clear_all_connectors(void)
     }
 
     // Delete all entries from the table
-    if (mysql_query(conn, "DELETE FROM input_tcp_connector_status")) {
+    if (mysql_query(conn, "TRUNCATE TABLE input_tcp_connector_status")) {
         dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
     } else {
         dbg_printf("Deleted all connectors from database\n");

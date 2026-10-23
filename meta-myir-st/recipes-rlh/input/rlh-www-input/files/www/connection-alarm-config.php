@@ -91,6 +91,11 @@ require '_assets/includes/head-include.php';
         background-color: #28a745;
         color: white;
     }
+    .status-disabled-badge {
+        background-color: #e9ecef;
+        color: #495057;
+        border: 1px solid #dee2e6;
+    }
     .info-message {
         font-size: 0.85rem;
         color: #856404;
@@ -181,13 +186,25 @@ require '_assets/includes/head-include.php';
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <div id="alarmStatusBadge" class="status-badge status-inactive">
-                            <i class="fas fa-check-circle"></i> Loading...
-                        </div>
+                        <?php if (!$enable_alarm): ?>
+                            <div id="alarmStatusBadge" class="status-badge status-disabled-badge">
+                                <i class="fas fa-bell-slash"></i> Alarm Disabled
+                            </div>
+                        <?php else: ?>
+                            <div id="alarmStatusBadge" class="status-badge status-inactive">
+                                <i class="fas fa-check-circle"></i> Loading...
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <div class="col-md-6">
                         <div id="alarmDetails">
-                            <div class="small text-muted">Loading alarm status...</div>
+                            <?php if (!$enable_alarm): ?>
+                                <div class="small text-muted">
+                                    Enable <em>Connection Failure Alarm</em> below to activate monitoring.
+                                </div>
+                            <?php else: ?>
+                                <div class="small text-muted">Loading alarm status...</div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -433,6 +450,9 @@ const monitorSettings = {
     opcua: <?php echo $monitor_opcua ? 'true' : 'false'; ?>
 };
 
+// Master alarm enable state from PHP
+const alarmEnabled = <?php echo $enable_alarm ? 'true' : 'false'; ?>;
+
 let lastUpdateTime = null;
 let pollingInterval = null;
 
@@ -442,7 +462,16 @@ function updateAlarmStatus(overallBitmask) {
     
     if (!badgeDiv || !detailsDiv) return;
     
-    // If overall_bitmask != 0, show "No Alarm", else show "Alarm Active"
+    // 1) Master alarm disabled — highest priority.
+    if (!alarmEnabled) {
+        badgeDiv.className = 'status-badge status-disabled-badge';
+        badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+        detailsDiv.innerHTML =
+            '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> below to activate monitoring.</div>';
+        return;
+    }
+    
+    // 2) If overall_bitmask != 0, show "No Alarm", else show "Alarm Active"
     if (overallBitmask !== 0) {
         badgeDiv.className = 'status-badge status-inactive';
         badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
@@ -730,11 +759,21 @@ if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monito
     const badgeDiv = document.getElementById('alarmStatusBadge');
     const detailsDiv = document.getElementById('alarmDetails');
     if (badgeDiv) {
-        badgeDiv.className = 'status-badge status-inactive';
-        badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
+        if (!alarmEnabled) {
+            badgeDiv.className = 'status-badge status-disabled-badge';
+            badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+        } else {
+            badgeDiv.className = 'status-badge status-inactive';
+            badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
+        }
     }
     if (detailsDiv) {
-        detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+        if (!alarmEnabled) {
+            detailsDiv.innerHTML =
+                '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> below to activate monitoring.</div>';
+        } else {
+            detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+        }
     }
 }
 </script>

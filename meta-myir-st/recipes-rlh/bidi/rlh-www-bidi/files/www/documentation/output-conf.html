@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Output Configuration — Smart Output Series</title>
+    <title>Output Configuration — Smart Bidi Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -139,17 +139,17 @@
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
-        CHAPTER 7: RELAY CONFIGURATION
+        CHAPTER 8: RELAY CONFIGURATION
         ============================================================ -->
         <section class="chapter" id="chapter-configuration">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 7</span>
+                <span class="chapter-number-badge">Chapter 9</span>
                 <h2>Relay Output Configuration</h2>
             </div>
 
             <p>
-                The <strong>Relay Output Configuration</strong> page allows you to customize each of the 8 relay output
-                channels. You can set a friendly name, add a description, configure control methods, enable alerts,
+                The <strong>Relay Output Configuration</strong> page allows you to customize each of the 4 relay output
+                channels on the Bidi controller. You can set a friendly name, add a description, configure control methods, enable alerts,
                 and map relay behavior to various protocols, input sources, or time-based schedules.
             </p>
 
@@ -311,7 +311,7 @@
                         </tr>
                         <tr>
                             <td><strong>Mapping to Input</strong></td>
-                            <td><strong>Device Pairing:</strong> Relay follows the state of a paired input device via TCP/TLS Tunnel, MQTT, DDS, or OPC UA.</td>
+                            <td><strong>Device Pairing:</strong> Relay follows the state of a paired input channel (local or remote) via TCP/TLS Tunnel, MQTT, DDS, or OPC UA.</td>
                             <td>—</td>
                         </tr>
                         <tr>
@@ -339,7 +339,7 @@
                 <h2>Mapping to Input</h2>
                 <p>
                     When <strong>Mapping to Input</strong> control method is selected, the relay deterministically follows
-                    the state of a paired input device. The following protocols are supported:
+                    the state of a paired input channel. This can be a <strong>local input channel</strong> on this same Bidi controller, or a <strong>remote input device</strong> (like a Smart 8 Input Sensor). The following protocols are supported for this mapping:
                 </p>
 
                 <table class="config-table">
@@ -353,23 +353,23 @@
                     <tbody>
                         <tr>
                             <td><strong>TCP/TLS (Secure)</strong></td>
-                            <td>Secure encrypted tunnel to a paired Smart 8 Input Sensor device.</td>
+                            <td>Secure encrypted tunnel to a local input channel on this device or a remote paired device.</td>
                             <td><a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a></td>
                         </tr>
                         <tr>
-                            <td><strong>MQTT</strong></td>
+                            <td><strong>MQTT Sub</strong></td>
                             <td>Receive input states from an MQTT broker (internal or external).</td>
-                            <td><a href="manual.php?page=mqtt.html">MQTT Subscriber</a></td>
+                            <td><a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a></td>
                         </tr>
                         <tr>
-                            <td><strong>DDS</strong></td>
-                            <td>Receive input states via DDS (Data Distribution Service).</td>
-                            <td><a href="manual.php?page=dds.html">DDS Configuration</a></td>
+                            <td><strong>DDS Sub</strong></td>
+                            <td>Receive input states via DDS domain.</td>
+                            <td><a href="manual.php?page=dds-sub.html">DDS Publisher Configuration</a></td>
                         </tr>
                         <tr>
-                            <td><strong>OPC UA</strong></td>
+                            <td><strong>OPC UA Client</strong></td>
                             <td>Receive input states through an OPC UA client.</td>
-                            <td><a href="manual.php?page=opcua.html">OPC UA Configuration</a></td>
+                            <td><a href="manual.php?page=opcua-client.html">OPC UA Client Configuration</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -378,9 +378,8 @@
                     <strong>Mapping Configuration Settings:</strong> For <strong>TCP/TLS</strong>,
                     <strong>MQTT</strong>, and <strong>DDS</strong>, you specify the target device via the
                     <strong>Input Device IP Address</strong> field (labeled <strong>Input Participant Name</strong>
-                    when DDS is selected), leave it blank or set it to <code>0.0.0.0</code> to match any device,
-                    and select which input channel on the remote device maps to this relay using the
-                    <strong>Map to Input Device Channel</strong> dropdown (Input 1 through Input 12, 1:1 mapping).
+                    when DDS is selected). Leave it blank or set it to <code>0.0.0.0</code> (or <code>localhost</code>) to match a local input channel. 
+                    Select which input channel maps to this relay using the <strong>Map to Input Device Channel</strong> dropdown (Input 1 through Input 12). 
                     For <strong>OPC UA</strong>, the IP field and channel dropdown are hidden (addressing is done
                     via OPC UA nodes on the OPC UA Client page). In all cases you may optionally enable
                     <strong>Retain Relay State on Disconnect</strong>, which keeps the relay in its last known
@@ -389,7 +388,7 @@
 
                 <p>
                     <strong>Note:</strong> Mapping to Input provides deterministic control — the relay state is always
-                    determined by the remote input device state.
+                    determined by the paired input channel state, whether local or remote.
                 </p>
             </div>
 
@@ -635,7 +634,7 @@
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Select the relay channel you wish to configure (Relay 1 through Relay 8).</li>
+                    <li>Select the relay channel you wish to configure (Relay 1 through Relay 4).</li>
                 </ol>
 
                 <h4>2. Set the Relay Name</h4>
@@ -704,7 +703,7 @@
                         </tr>
                         <tr>
                             <td>Mapping to Input not working</td>
-                            <td>Verify the input device IP and port are correct. Ensure the input device is configured to publish its state.</td>
+                            <td>Verify the input device IP and port are correct (or that the local input is configured properly). Ensure the input channel is configured to publish its state.</td>
                         </tr>
                         <tr>
                             <td>Conditional Logic Engine not triggering</td>
@@ -769,7 +768,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Mapping Protocol</strong></td>
-                                <td>TCP/TLS · MQTT · DDS · OPC UA</td>
+                                <td>TCP/TLS (Local or Remote) · MQTT · DDS · OPC UA</td>
                             </tr>
                             <tr>
                                 <td><strong>Retain State</strong></td>
@@ -795,17 +794,17 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dds.html">DDS</a>
+                <a href="manual.php?page=dds-sub.html">DDS Sub</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=opcua.html">OPC UA</a>
+                <a href="manual.php?page=opcua-client.html">OPCUA Client</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=email.html">Email Configuration</a>
+                <a href="manual.php?page=mqtt-sub.html">MQTT Sub</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email </a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=snmp.html">SNMP</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=rest-api.html">REST API</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

@@ -1543,6 +1543,16 @@ void config_opcua_server(void)
     mysql_free_result(res);
     //mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
     mysql_query(&mysql, "UPDATE connection_status SET opcua_bitmask = 0;");
+    
+    // Wipe all rows: none can be valid at this point in the process lifetime.
+    const char *truncate_query = "TRUNCATE TABLE opcua_client_connections";
+    if (mysql_query(&mysql, truncate_query)) {
+        dbg_printf("Failed to clear opcua_client_connections: %s\n",
+                   mysql_error(&mysql));
+    } else {
+        dbg_printf("Cleared stale client records from opcua_client_connections\n");
+    }
+    
     mysql_close(&mysql);
     
     // Stop the OPC UA service first to ensure clean state

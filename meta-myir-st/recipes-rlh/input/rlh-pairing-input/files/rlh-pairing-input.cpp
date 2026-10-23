@@ -69,7 +69,7 @@ void clear_all_connectors(void)
     }
 
     // Delete all entries from the table
-    if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
+    if (mysql_query(conn, "TRUNCATE TABLE tcp_connector_status")) {
         dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
     } else {
         dbg_printf("Deleted all connectors from database\n");
@@ -626,18 +626,26 @@ void handle_connection_alarm(void)
         mysql_free_result(res);
     }
     
-    if (!alarm_enabled) 
-    {
-        // ============================================================
-        // UPDATE system_alarm_status TABLE - ALARM CLEARED
-        // ============================================================
-        snprintf(s, sizeof(s), 
-                 "UPDATE system_alarm_status SET "
-                 "alarm_active = 0, "
-                 "last_clear_time = NOW() "
-                 "WHERE id = 1;");
-        mysql_query(&mysql, s);
-    }
+    // if (!alarm_enabled) 
+    // {
+    //     // ============================================================
+    //     // UPDATE system_alarm_status TABLE - ALARM CLEARED
+    //     // ============================================================
+    //     snprintf(s, sizeof(s), 
+    //              "UPDATE system_alarm_status SET "
+    //              "alarm_active = 0, "
+    //              "last_clear_time = NOW() "
+    //              "WHERE id = 1;");
+    //     mysql_query(&mysql, s);
+    //     mysql_close(&mysql);
+    //     // ============================================================
+    //     // UPDATE physical Alarm & LED - ALARM CLEARED
+    //     // ============================================================
+    //     gpio_set_level(gpio_system_s[0], 0);
+    //     gpio_set_level(gpio_alarm_s[0], 0);
+    //     alarm_active = 0;
+    //     return;
+    // }
     
     // Step 2: Get current overall_bitmask from connection_status
     if (mysql_query(&mysql, "SELECT overall_bitmask FROM connection_status WHERE id = 1;") == 0)
@@ -654,7 +662,6 @@ void handle_connection_alarm(void)
     
     // Step 5: Update system LED based on connection status
     gpio_set_level(gpio_system_s[0], all_connected);
-    
     
     // Step 7: Check if connection status changed (for logging and alarm trigger)
     if (previous_all_connected != all_connected)
@@ -733,6 +740,58 @@ void handle_connection_alarm(void)
                     mysql_query(&mysql, s);
                     dbg_printf("Email notification queued for output connection issue\n");
                 }
+            }
+        }
+        else {
+            if (alarm_active == 1) {
+                gpio_set_level(gpio_alarm_s[0], 0);  //clear physical alarm
+                alarm_active = 0;
+                last_alarm_time = 0;
+                dbg_printf("All connections restored - Alarm cleared\n");
+                
+                /* ---------- Update system_alarm_status (clear) ---------- */
+                char status_q[400];
+                snprintf(status_q, sizeof(status_q),
+                         "UPDATE system_alarm_status "
+                         "SET alarm_active = 0, "
+                         "    triggered_protocols = '', "
+                         "    last_clear_time = NOW(), "
+                         "    last_notification_time = NOW() "
+                         "WHERE id = 1;");
+                if (mysql_query(&mysql, status_q) != 0)
+                {
+                    dbg_printf("Failed to update system_alarm_status (clear): %s\n",
+                               mysql_error(&mysql));
+                }
+                
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Disabled Connection Failure Alarm - Alarm cleared');");
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                
+                if (email_notification_on)
+                {
+                    snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                    mysql_query(&mysql, s);
+                    MYSQL_RES *result = mysql_store_result(&mysql);
+                    if (result)
+                    {
+                        row = mysql_fetch_row(result);
+                        int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                        mysql_free_result(result);
+                
+                        if (row_count >= 20) {
+                            snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                            mysql_query(&mysql, s);
+                        }
+                
+                        snprintf(subject, sizeof(subject), "Alarm cleared");
+                        snprintf(body, sizeof(body),
+                                 "Disabled Connection Failure Alarm - Alarm cleared.\n\nRLH Industries Smart Input Device");
+                        snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                        mysql_query(&mysql, s);
+                        dbg_printf("Email notification queued for connection restoration\n");
+                    }
+                } 
             }
         }
     }
@@ -1262,6 +1321,7 @@ void update_input_status_and_build_message(void)
 //  Return:         none
 //  Others:        
 //*******************************************************************************
+#if 0
 void record_connection(void)
 {
     MYSQL mysql;
@@ -1341,7 +1401,7 @@ void record_connection(void)
     }
     mysql_close(&mysql);  //close mysql connection
 }
-
+#endif
 
 /**
  * @brief Records input status changes to database and triggers email notifications
@@ -1614,6 +1674,7 @@ int init_app(void)
     }
     mysql_query(&mysql, "UPDATE pair_i SET connection = 0;");
     mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
+    mysql_query(&mysql, "TRUNCATE TABLE tcp_connector_status");
     mysql_close(&mysql);  //close mysql connection
     return 0;
 }
@@ -2100,6 +2161,7 @@ void sendout_input_status_by_tcp(void)
             fd = -1;
             pairi.connection = 0; 
             tcpstate = SM_TCP_PREPARE;
+            clear_all_connectors();
         }
         return;
     }
@@ -2112,6 +2174,7 @@ void sendout_input_status_by_tcp(void)
             fd = -1;
             pairi.connection = 0; 
             tcpstate = SM_TCP_PREPARE;
+            clear_all_connectors();
         }
     }
     
@@ -2405,6 +2468,7 @@ void sendout_input_status_by_ssl(void)
             issetup_server_addr = false;
             pairi.connection = 0; 
             ssl_tcp_state = SM_SSL_PREPARE;
+            clear_all_connectors();
         }
         return;
     }
@@ -2429,6 +2493,7 @@ void sendout_input_status_by_ssl(void)
         issetup_server_addr = false;
         pairi.connection = 0; 
         ssl_tcp_state = SM_SSL_PREPARE;
+        clear_all_connectors();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -2797,6 +2862,7 @@ void single_input_to_multiple_relay_by_tcp(void)
             }
             open_sockets.clear();
             pairi.connection = 0; 
+            clear_all_connectors();
         }
         else {
             return;
@@ -2816,6 +2882,7 @@ void single_input_to_multiple_relay_by_tcp(void)
         open_sockets.clear();
         pairi.connection = 0; 
         tcpstate = SM_SERVER_PREPARE;
+        clear_all_connectors();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -3270,6 +3337,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                         close (i);
                     }
                 }
+                clear_all_connectors();
             }
             if (ctx != NULL)
             {
@@ -3312,6 +3380,7 @@ void single_input_to_multiple_relay_by_ssl(void)
         }
         pairi.connection = 0;
         sslstate = SM_SSL_PREPARE;
+        clear_all_connectors();
     }
     
     // If no RX activity in last 10s, assume connection lost

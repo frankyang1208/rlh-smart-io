@@ -669,7 +669,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         <div class="content p-4">
             <h2 class="mb-4">OPC UA Server Configuration
             <!-- Help link to manual -->
-                <a href="manual.php?page=opcua.html" class="btn btn-sm btn-outline-info ml-2">
+                <a href="manual.php?page=opcua-server.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
             </h2>

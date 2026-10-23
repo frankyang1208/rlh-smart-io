@@ -84,7 +84,7 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
             
             <h2 class="mb-4">Input <?= $channel_display ?> Configuration
             <!-- Help link to manual -->
-                <a href="manual.php?page=configuration.html" class="btn btn-sm btn-outline-info ml-2">
+                <a href="manual.php?page=input-conf.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
             </h2>

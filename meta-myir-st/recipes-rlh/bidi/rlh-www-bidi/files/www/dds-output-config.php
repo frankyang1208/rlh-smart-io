@@ -277,9 +277,9 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
     <?php require '_assets/includes/sidenav-include.php'; ?>
     <div class="content p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="mb-0">DDS (Data Distribution Service) Configuration
+            <h2 class="mb-0">DDS Subscriber Configuration
             <!-- Help link to manual -->
-                <a href="manual.php?page=dds.html" class="btn btn-sm btn-outline-info ml-2">
+                <a href="manual.php?page=dds-sub.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
             </h2>

@@ -29,7 +29,7 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This page provides answers to the most commonly asked questions about the 
-                <strong>RLH Smart 8 Relay Output Series Web Interface</strong>. This device provides 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. 
+                <strong>RLH Smart 8 Relay Output Series</strong>. This device provides 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. 
                 If you don't find the answer you're looking for, please contact our support team.
             </p>
 
@@ -238,7 +238,7 @@
                     </div>
                 </div>
                 
-                                <div class="faq-item">
+                <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How should I configure the network interfaces when using System Pairing?
@@ -775,6 +775,7 @@
                             <li><strong>Trap Receiver</strong> – Control via incoming SNMP traps (with configurable ON/OFF conditions).</li>
                             <li><strong>Mapping to the Input</strong> – Relay follows the state of a remote input device (via TCP/TLS, MQTT, DDS, or OPC UA).</li>
                             <li><strong>Conditional Logic Engine (CLE)</strong> – Advanced rules engine based on data from MQTT, DDS, OPC‑UA, and REST‑API.</li>
+                            <li><strong>Schedule</strong> – Control based on a configured time-based schedule (e.g., turn ON/OFF at specific times or days).</li>
                         </ul>
                     </div>
                 </div>
@@ -914,6 +915,168 @@
                     </div>
                     <div class="faq-answer">
                         You can manually trigger a rule by publishing a test message to the corresponding protocol (e.g., MQTT) with the expected field path and value. The CLE page also shows **recent incoming messages** from all protocols, so you can verify that the device is receiving the data and evaluate whether the rule conditions are met.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL QUESTIONS (integrated from the provided snippet)
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What protocols are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The RLH Smart 8 Relay Output device supports a wide range of industrial and IT protocols for controlling its relay outputs. Each protocol is configured independently through the <strong>Configuration → Mapping Protocols</strong> menu:
+                        <ul>
+                            <li><strong>TCP/TLS Tunnel</strong> – Secure device-to-device pairing for relay control and input state mirroring.</li>
+                            <li><strong>MQTT</strong> – Subscriber and Broker (for receiving commands to control relays).</li>
+                            <li><strong>DDS</strong> – Subscriber (Data Distribution Service) for relay control.</li>
+                            <li><strong>OPC UA</strong> – Client (to read remote inputs and map them to outputs).</li>
+                            <li><strong>Modbus TCP</strong> – Slave (external masters control relays).</li>
+                            <li><strong>DNPv3 TCP</strong> – Outstation (external masters control relays).</li>
+                            <li><strong>REST API</strong> – HTTP/HTTPS JSON integration for relay control.</li>
+                            <li><strong>SNMP</strong> – Agent (SNMP Set) and Trap Receiver (incoming traps control relays).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the MQTT Subscriber?
+                    </div>
+                    <div class="faq-answer">
+                        <p>Navigate to <strong>Configuration → Mapping Protocols → MQTT Sub</strong>.</p>
+                        <ul>
+                            <li><strong>Broker Settings:</strong> Enter the IP address, port, and keep-alive interval of the MQTT Broker.</li>
+                            <li><strong>Topics:</strong> Define the topic the Subscriber will listen on to receive relay commands.</li>
+                            <li><strong>QoS:</strong> Select the Quality of Service level (0, 1, or 2).</li>
+                            <li><strong>Security:</strong> For TLS connections, upload the <code>ca.crt</code> certificate via <strong>Certificate Management</strong>. For AWS IoT Core, upload client certificates and configure the endpoint.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure DDS Subscriber?
+                    </div>
+                    <div class="faq-answer">
+                        <p>DDS (Data Distribution Service) is ideal for real-time, high-performance data exchange. Navigate to <strong>Configuration → Mapping Protocols → DDS Sub</strong> to receive data that can control the relay outputs.</p>
+                        <ul>
+                            <li><strong>Domain ID:</strong> Set the DDS domain ID (must match the remote device).</li>
+                            <li><strong>Partition:</strong> Define a logical partition for data isolation.</li>
+                            <li><strong>Topic:</strong> Specify the topic name for the data stream.</li>
+                            <li><strong>QoS Settings:</strong> Configure Reliability (Best Effort or Reliable) and Durability (Volatile or Transient).</li>
+                            <li><strong>Security:</strong> If DDS Security is enabled, upload the Identity CA, Permissions CA, Governance, and Permissions files via <strong>Certificate Management</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the OPC UA Client?
+                    </div>
+                    <div class="faq-answer">
+                        <p>Navigate to <strong>Configuration → Mapping Protocols → OPC UA</strong>.</p>
+                        <ul>
+                            <li><strong>OPC UA Client:</strong> Enter the Server Endpoint URL (e.g., <code>opc.tcp://192.168.1.100:4840</code>). Configure the security policy and authentication (Anonymous or Username/Password). Map the remote node IDs to the local relay outputs.</li>
+                        </ul>
+                        <p><strong>Security:</strong> Upload the application certificates and trustlists via <strong>Certificate Management</strong> for secure connections.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the REST API?
+                    </div>
+                    <div class="faq-answer">
+                        <p>The REST API allows external applications to control relays via HTTP/HTTPS.</p>
+                        <ul>
+                            <li>Navigate to <strong>System → Web → HTTP/HTTPS</strong>.</li>
+                            <li>Check <strong>Enable External API Access</strong>.</li>
+                            <li>Copy or generate the <strong>Key Token</strong>.</li>
+                            <li>Include the token in the <code>Authorization: Bearer &lt;token&gt;</code> header of every API request.</li>
+                            <li>Use endpoints like <code>PUT /relays/1</code> to control relay states.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the RLH Smart 8 Relay Output device support SNMP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, the device supports SNMP (Simple Network Management Protocol) for monitoring and management. It allows network management systems (NMS) to poll the device for relay statuses and system information, and to send SNMP SET commands to control relays.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I send SNMP traps from the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the SNMP configuration, you can add one or more trap receivers (IP address and port). The device can send traps/informs for events such as:
+                        <ul>
+                            <li>Relay state changes.</li>
+                            <li>Connection alarm activation/clearing.</li>
+                            <li>System reboot or service start/stop.</li>
+                            <li>Certificate expiry warnings (if applicable).</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can the device receive SNMP traps to control its relays?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. The RLH Smart 8 Relay Output device supports an <strong>SNMP Trap Receiver</strong> control method, allowing external SNMP managers (such as a central NMS or SCADA system) to trigger relay actions by sending SNMP traps to the device.
+                        <p class="mt-2 mb-2"><strong>How to configure it:</strong></p>
+                        <ol>
+                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
+                            <li>Set the relay's <strong>Control Method</strong> to <strong>Trap Receiver</strong>.</li>
+                            <li>Define the matching conditions for the incoming trap:
+                                <ul>
+                                    <li><strong>SNMP Version:</strong> v1, v2c, or v3.</li>
+                                    <li><strong>Source IP:</strong> The IP address of the allowed sender.</li>
+                                    <li><strong>Trap Type &amp; OID:</strong> Generic trap type, enterprise OID, and specific trap number.</li>
+                                    <li><strong>Optional Matching:</strong> Check specific OID value pairs inside the trap payload.</li>
+                                </ul>
+                            </li>
+                            <li>Configure two separate sets of conditions:
+                                <ul>
+                                    <li><strong>Trap ON Conditions:</strong> When a trap matching these fields is received, the relay turns <strong>ON</strong>.</li>
+                                    <li><strong>Trap OFF Conditions:</strong> When a trap matching these fields is received, the relay turns <strong>OFF</strong>.</li>
+                                </ul>
+                            </li>
+                            <li>Click <strong>Save</strong>.</li>
+                        </ol>
+                        <div class="note-box" style="margin-top: 12px;">
+                            <p><i class="fas fa-info-circle"></i> <strong>Note:</strong> This allows the device to act as an active participant in an SNMP-based alarm system, turning physical relays on or off in direct response to network alerts without needing a separate controller.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I monitor protocol status?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Connection Monitoring → Protocol Status</strong>. This page shows real-time connection status for each enabled protocol, including the number of connected clients, last message timestamps, and error counts. You can also see the exact bitmask of the active relay states for each connection.
                     </div>
                 </div>
             </div>

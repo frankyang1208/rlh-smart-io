@@ -101,7 +101,7 @@ $web_pages       = [31, 32, 33, 34];
 $mqtt_sys_pages  = [49, 50, 53];                  // MQTT Broker lives under System
 $dds_sys_pages   = [51, 54];                  // DDS lives under System
 $opcua_sys_pages = [52, 55];                  // OPCUA lives under System
-$snmp_pages      = [39, 40, 41, 42, 43];
+$snmp_pages      = [39, 40, 41, 42, 43, 44];
 $maint_pages     = [45, 46, 48];
 
 $system_open = (
@@ -450,8 +450,10 @@ $system_open = (
                             <?php if ($current_page == 42) echo ' <i class="fa fa-fw fa-check"></i>'; ?></a></li>
                         <li><a href="snmp-traps.php"><i class="fa fa-fw fa-caret-right"></i> Trap Notifications
                             <?php if ($current_page == 43) echo ' <i class="fa fa-fw fa-check"></i>'; ?></a></li>
+                        <li><a href="snmp-traps-receiver.php"><i class="fa fa-fw fa-caret-right"></i> Trap Receiver
+                            <?php if ($current_page == 44) echo ' <i class="fa fa-fw fa-check"></i>'; ?></a></li>    
                     </ul>
-                </li>
+                </li> 
 
                 <!-- Maintenance -->
                 <li>

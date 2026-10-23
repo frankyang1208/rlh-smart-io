@@ -277,19 +277,19 @@ function checkCertificates($paths, $message) {
 function checkOpcuaServerTrustlist() {
     $dir = '/etc/ssl/opcua/certs/server/trustlist/';
     if (!is_dir($dir) || !is_readable($dir)) {
-        return "<span style='color: red;'>⚠️ OPC UA trustlist directory not accessible</span>";
+        return "<span style='color: red;'>⚠️ OPC UA Server trustlist directory not accessible</span>";
     }
     $ders = glob($dir . '*.der');
     if (empty($ders)) {
-        return "<span style='color: red;'>⚠️ OPC UA trustlist has no valid .der certificates</span>";
+        return "<span style='color: red;'>⚠️ OPC UA Server trustlist has no valid .der certificates</span>";
     }
     $valid = 0;
     foreach ($ders as $f) {
         if (is_file($f) && is_readable($f) && filesize($f) > 0) $valid++;
     }
     return $valid > 0
-        ? "<span style='color: green;'>✅ OPC UA trustlist has {$valid} valid .der certificate(s)</span>"
-        : "<span style='color: red;'>⚠️ OPC UA trustlist has no valid .der certificates</span>";
+        ? "<span style='color: green;'>✅ OPC UA Server trustlist has {$valid} valid .der certificate(s)</span>"
+        : "<span style='color: red;'>⚠️ OPC UA Server trustlist has no valid .der certificates</span>";
 }
 
 /* ---- Combined Pairing: INPUT + OUTPUT share one cert set ---- */
@@ -382,7 +382,7 @@ $opcua_client_presence = checkCertificates(
 
 $opcua_client_trustlist_presence = checkCertificates(
     ['/etc/ssl/opcua/certs/client/trustlist/server_cert.der'], 
-    'OPCUA Trustlist: server_cert.der'
+    'OPCUA Client Trustlist: server_cert.der'
 );
 
 $opcua_server_trustlist_presence = checkOpcuaServerTrustlist();

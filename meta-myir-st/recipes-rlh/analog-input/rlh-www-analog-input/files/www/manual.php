@@ -538,7 +538,7 @@ $current_page = 57; // Manual page ID
                         <li>
                             <a href="manual.php?page=dds.html" class="<?php echo $doc_page == 'dds.html' ? 'active' : ''; ?>">
                                 <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
-                                DDS (Data Distribution Service) 
+                                DDS Publisher
                                 <span class="chapter-number">Ch.14</span>
                             </a>
                         </li> 

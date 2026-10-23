@@ -952,114 +952,124 @@ module Messenger {
             ============================================================ -->
             <div class="section-block">
                 <h2>Testing with DDS Tools</h2>
-
-                <p>
-                    To verify that your DDS Publisher is correctly configured and sending messages,
-                    you can use the following freely available tools to subscribe to DDS topics from a
-                    computer on the same network.
-                </p>
-
-                <h4>Option 1: Cyclone DDS pubsub (Recommended)</h4>
-
-                <p>
-                    <strong>pubsub</strong> is a simple command‑line tool for publishing and subscribing
-                    to DDS topics. It is available as a Python package and can be installed on any
-                    computer running Python 3.
-                </p>
-
-                <p>
-                    <strong>Installation on your test machine:</strong>
-                </p>
-                <div class="code-block">
-                    pip install cyclonedds
+            
+                <div class="info-box">
+                    <h4>Tool Compatibility with OpenDDS</h4>
+                    <p>
+                        The device runs <strong>OpenDDS</strong>. The tools below have different levels of compatibility:
+                    </p>
+                    <ul>
+                        <li><strong>OpenDDS Monitor</strong> — Native OpenDDS tool. <strong>Most reliable</strong> for verifying the publisher's internal state.</li>
+                        <li><strong>OpenDDS Shapes Demo</strong> — Native OpenDDS GUI. Reliable for basic publish/subscribe visualization.</li>
+                        <li><strong>Cyclone DDS pubsub</strong> — Compatible via RTPS, but requires the OpenDDS IDL to be built with <code>-Gxtypes-complete</code>.</li>
+                        <li><strong>RTI DDS Spy</strong> — Third-party tool. Useful for confirming discovery, but not OpenDDS-native.</li>
+                    </ul>
                 </div>
-
+            
+                <h4>Option 1: OpenDDS Monitor (Most Authoritative)</h4>
                 <p>
-                    <strong>Subscribe to the publisher's topic:</strong>
-                </p>
-                <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -S
-                </div>
-
-                <p>
-                    <strong>Command options:</strong>
+                    <strong>OpenDDS Monitor</strong> is the built-in monitoring tool for OpenDDS. It connects directly to the
+                    OpenDDS internals and shows the exact state of the publisher — including discovered participants,
+                    topics, and data writers. This is the <strong>most direct way</strong> to verify that the device's
+                    OpenDDS publisher is running correctly.
                 </p>
                 <ul>
-                    <li><strong>-d 42</strong> — The DDS Domain ID. Must match the domain configured on the device.</li>
-                    <li><strong>-T "device/relay/1/state"</strong> — The topic name. Must match the topic configured on the device.</li>
-                    <li><strong>-S</strong> — Subscribe mode (listen for messages).</li>
+                    <li><strong>Availability:</strong> The OpenDDS Monitor is included in OpenDDS builds unless the
+                        <code>OPENDDS_SAFETY_PROFILE</code> or <code>OPENDDS_NO_MONITORING</code> build flags are set.
+                        Check with your firmware build if the monitor is available.</li>
+                    <li><strong>Usage:</strong> Launch the OpenDDS Monitor GUI on a test machine that has OpenDDS installed.
+                        It will automatically discover the device's publisher on the same DDS domain and display:
+                        <ul>
+                            <li>The publisher's <strong>DomainParticipant</strong> and its QoS settings.</li>
+                            <li>The <strong>DataWriter</strong> and its <strong>Topic</strong>.</li>
+                            <li>The <strong>data samples</strong> being published (if the monitor's data inspection is enabled).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage:</strong> Because it is an OpenDDS-native tool, it sees the publisher exactly as
+                        OpenDDS sees it — no RTPS interoperability issues.</li>
                 </ul>
-
+            
+                <h4>Option 2: Smart Output device Subscriber (Same Domain)</h4>
+                <ol class="step-list">
+                    <li>Configure the DDS subscriber on a Smart Output device with the <strong>same Domain ID</strong> and <strong>Topic</strong> as the publisher.</li>
+                    <li>Enable the subscriber and the publisher.</li>
+                    <li>Check the <a href="protocol-status.php"><strong>Protocol Status</strong></a> page to confirm both participants are discovered on the same domain.</li>
+                    <li>Trigger an input channel state change and confirm the message is received by the subscriber on the Smart Output device.</li>
+                </ol>
+            
+                <h4>Option 3: OpenDDS Shapes Demo</h4>
                 <p>
-                    With the subscriber running, trigger a state change on one of the input channels.
-                    You should see a JSON message appear in the terminal:
-                </p>
-                <div class="code-block" style="color: #e0e0e0;">
-                    { "from": "Publisher1", "status": "10101010", "mask": "11111111" }
-                </div>
-
-                <p>
-                    <strong>Expected results:</strong>
+                    The <strong>OpenDDS Shapes Demo</strong> (<code>ishapes</code>) is the native OpenDDS graphical tool.
+                    It uses DDSI-RTPS for interoperable communication and is fully compatible with the device's OpenDDS publisher.
                 </p>
                 <ul>
-                    <li>The subscriber should receive a message for every state change.</li>
-                    <li>Heartbeat messages should appear every 10 seconds.</li>
-                    <li>The JSON format should be valid and contain the three required fields.</li>
-                    <li>The subscriber will appear on the <strong>Protocol Status</strong> page under DDS Subscribers (if using an RLH device).</li>
-                </ul>
-
-                <h4>Option 2: eProsima Shapes Demo</h4>
-
-                <p>
-                    <strong>Shapes Demo</strong> is a graphical tool that visualizes DDS publishers and subscribers.
-                    It provides an intuitive interface for testing without command‑line interaction.
-                </p>
-
-                <ul>
-                    <li><strong>Download:</strong> <a href="https://eprosima-shapes-demo.readthedocs.io/" target="_blank">https://eprosima-shapes-demo.readthedocs.io/</a></li>
+                    <li><strong>Download / Build:</strong> Available as a pre-built binary, or from an OpenDDS source build
+                        in the <code>examples/DCPS/ishapes</code> directory [citation:4].</li>
                     <li><strong>Configuration:</strong>
                         <ul>
                             <li>Set the domain ID to match the device's configuration.</li>
-                            <li>Create a subscriber for the topic (e.g., <code>device/relay/1/state</code>).</li>
-                            <li>Set the data type to <code>String</code> to receive the JSON payload.</li>
+                            <li>Create a subscriber for the device's topic.</li>
                             <li>Start the subscriber and observe incoming messages.</li>
                         </ul>
                     </li>
+                    <li><strong>Advantage:</strong> Native OpenDDS tool — no RTPS type compatibility issues.</li>
                 </ul>
-
-                <h4>Option 3: RTI DDS Spy (rtiddsspy)</h4>
-
-                <p>
-                    If your organization uses RTI Connext DDS, <strong>rtiddsspy</strong> is a command‑line
-                    tool that displays all DDS activity on a domain, including topics and participants.
-                </p>
-
+            
+                <h4>Option 4: Cyclone DDS pubsub (Compatible with Caveat)</h4>
                 <div class="code-block">
-                    rtiddsspy -domain 42
+                    pip install cyclonedds
                 </div>
-
+                <div class="code-block">
+                    pubsub -d 42 -T "device/bidi/1/input" -S
+                </div>
+                <ul>
+                    <li><strong>-d 42</strong> — The DDS Domain ID. Must match the device.</li>
+                    <li><strong>-T "device/bidi/1/input"</strong> — The topic name. Must match the device.</li>
+                    <li><strong>-S</strong> — Subscribe mode.</li>
+                </ul>
+                <div class="code-block" style="color: #e0e0e0;">
+                    { "from": "Publisher1", "status": "1010", "mask": "1111" }
+                </div>
+            
+                <div class="warn-box">
+                    <h4>Cyclone DDS Interoperability Note</h4>
+                    <p>
+                        If the <code>pubsub</code> subscriber connects but does not receive data, the OpenDDS IDL may have
+                        been built without complete type information. OpenDDS must be compiled with the
+                        <code>-Gxtypes-complete</code> option for Cyclone DDS to accept the type. If you cannot rebuild
+                        the firmware, use <strong>OpenDDS Monitor</strong> or <strong>OpenDDS Shapes Demo</strong> instead.
+                    </p>
+                </div>
+            
+                <h4>Option 5: RTI DDS Spy (Discovery Check Only)</h4>
+                <div class="code-block">
+                    rtiddsspy -domainId 42
+                </div>
                 <p>
-                    This command will display all publishers and subscribers on domain 42, along with
-                    the topics they are using and the data being published.
+                    <strong>rtiddsspy</strong> is an RTI tool that displays DDS participants and topics on a domain [citation:6].
+                    It is useful for confirming that the device's publisher is <strong>discoverable</strong>, but it is not
+                    OpenDDS-native and may not display all OpenDDS-specific details.
                 </p>
-
+            
                 <div class="info-box">
                     <h4>Verification Checklist</h4>
-                    <p>After starting the publisher, confirm the following:</p>
                     <ul>
                         <li><span style="color: #28a745;">✓</span> The DDS Publisher service is <strong>active (running)</strong>.</li>
-                        <li><span style="color: #28a745;">✓</span> Messages appear in the subscriber (state changes and heartbeats).</li>
-                        <li><span style="color: #28a745;">✓</span> The JSON format is valid with <code>from</code>, <code>status</code>, and <code>mask</code> fields.</li>
+                        <li><span style="color: #28a745;">✓</span> The publisher is visible in <strong>OpenDDS Monitor</strong> (or OpenDDS Shapes Demo).</li>
+                        <li><span style="color: #28a745;">✓</span> Messages appear in the subscriber with valid <code>from</code>, <code>status</code>, and <code>mask</code> fields.</li>
                         <li><span style="color: #28a745;">✓</span> The <code>from</code> field matches the configured Publisher Name.</li>
+                        <li><span style="color: #28a745;">✓</span> The on-device subscriber and the publisher are discovered on the <strong>same domain</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> The <strong>DDS → Inputs</strong> section on the <a href="connection-alarm-config.php">Connection Alarm Configuration</a> page shows <strong>green bits</strong> for the configured input channels.</li>
                     </ul>
                 </div>
-
+            
                 <div class="warn-box">
                     <h4>Network Requirements</h4>
                     <ul>
                         <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
-                        <li>DDS uses multicast for discovery; ensure your network switch does not block multicast traffic.</li>
-                        <li>For RTPS_SECURE, the test tool must be configured with the same security certificates as the publisher.</li>
+                        <li>DDS uses multicast for discovery; ensure your switch does not block multicast traffic.</li>
+                        <li>For RTPS_SECURE, the test tool must use compatible security certificates.</li>
+                        <li>For on-device loopback, the publisher and subscriber must use the same Domain ID and Topic.</li>
                     </ul>
                 </div>
             </div>

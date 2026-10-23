@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connection Alarm — Smart Output Series</title>
+    <title>Connection Alarm — Smart BIDI IO</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -143,6 +143,104 @@
             background: #f8d7da;
             color: #721c24;
         }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 900px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -157,13 +255,13 @@
         ============================================================ -->
         <section class="chapter" id="chapter-connection-alarm">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 17</span>
+                <span class="chapter-number-badge">Chapter 23</span>
                 <h2>Connection Monitor & Alarm</h2>
             </div>
 
             <p>
                 The <strong>Connection Alarm</strong> feature monitors the communication status of your
-                output channels and triggers an alarm when any monitored protocol loses connection.
+                BIDI IO channels and triggers an alarm when any monitored protocol loses connection.
                 This provides an immediate visual and audible alert when communication failures occur,
                 helping you quickly identify and resolve network issues.
             </p>
@@ -174,44 +272,44 @@
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
-                    The Connection Alarm system monitors the following communication protocols for each
-                    output channel:
+                    The Connection Alarm system monitors the following communication protocols for both
+                    the <strong>4 Output Channels</strong> and <strong>4 Input Channels</strong>:
                 </p>
                 <ul>
                     <li><strong>TCP/TLS Tunnel</strong> — Monitors secure tunnel connections to paired devices</li>
                     <li><strong>MQTT Communication</strong> — Monitors the connection between the MQTT subscriber and the broker</li>
                     <li><strong>DDS Communication</strong> — Monitors DDS subscriber connections</li>
-                    <li><strong>OPC UA Communication</strong> — Monitors OPC UA client connections</li>
+                    <li><strong>OPC UA Communication</strong> — Monitors OPC UA client and server connections</li>
                 </ul>
 
                 <div class="info-box">
                     <h4>How It Works</h4>
                     <p>
-                        The system monitors each output channel individually. If <strong>any</strong> monitored
-                        channel loses connection on <strong>any</strong> protocol, the alarm is triggered.
+                        The system monitors each BIDI IO channel individually. If <strong>any</strong> monitored
+                        channel (Input or Output) loses connection on <strong>any</strong> protocol, the alarm is triggered.
                         The alarm clears automatically when <strong>all</strong> connections are restored.
                         Email notifications are sent only when the alarm state changes — once when the
                         alarm activates, and once when it clears.
                     </p>
                 </div>
 
-                <h4>Understanding MQTT Monitoring</h4>
+                <h4>Understanding MQTT &amp; DDS Monitoring</h4>
 
                 <p>
-                    The MQTT monitoring feature tracks publishers that send messages in a specific
+                    Both the MQTT and DDS monitoring features track publishers that send messages in a specific
                     <strong>GPIO Control format</strong>. This format includes the fields
                     <code>from</code>, <code>status</code>, and <code>mask</code>.
                 </p>
                 
                 <p>
-                    When the MQTT subscriber receives a message in this format, the system
+                    When the MQTT or DDS subscriber receives a message in this format, the system
                     identifies the publisher (the <code>from</code> field) and tracks its
                     connection status. If the publisher stops sending messages for more than
                     30 seconds, it is marked as disconnected.
                 </p>
                 
                 <p>
-                    <strong>Note:</strong> The MQTT subscriber also receives messages in
+                    <strong>Note:</strong> The MQTT and DDS subscribers also receive messages in
                     other formats (such as general JSON data). These messages are saved
                     for use by the <strong>Conditional Logic Engine</strong>, but they
                     are <strong>not</strong> used for connection monitoring.
@@ -220,12 +318,13 @@
                <p>
                     For the complete details of the GPIO Control message format, including
                     the structure and field descriptions, please refer to the
-                    <a href="/mqtt-sub.php" target="_blank">MQTT Subscriber configuration</a>
+                    <a href="/mqtt-sub.php" target="_blank">MQTT Subscriber configuration</a> or
+                    <a href="/dds-output-config.php" target="_blank">DDS Subscriber configuration</a>.
                 </p>
                 
                 <p>
                     <strong>Example:</strong> An RLH Smart Input device publishes a message
-                    in the GPIO Control format. The system tracks this publisher and
+                    in the GPIO Control format over MQTT or DDS. The system tracks this publisher and
                     updates the connection status. The same applies to any external device
                     that publishes messages in the same format — they will also be tracked.
                 </p>
@@ -244,11 +343,16 @@
                     clears automatically when all connections are restored.
                 </p>
             
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/connection-alarm-architecture.png" 
-                     alt="Modbus TCP Architecture" 
-                     style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-alarm-arch" class="zoom-input">
+                        <label for="zoom-alarm-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/connection-alarm-architecture.png"
+                                 alt="Connection Alarm Architecture">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
                         <strong>Figure:</strong> Connection Alarm Architecture — Multi-Protocol Monitoring
                     </p>
                 </div>
@@ -263,11 +367,11 @@
                     The current alarm status is displayed at the top of the Connection Alarm page:
                 </p>
                 <ul>
-                    <li><strong>No Alarm</strong> — All monitored protocols and output channels are connected</li>
-                    <li><strong>ALARM ACTIVE</strong> — One or more output channels have lost connection on one or more protocols</li>
+                    <li><strong>No Alarm</strong> — All monitored protocols and BIDI IO channels are connected</li>
+                    <li><strong>ALARM ACTIVE</strong> — One or more BIDI IO channels have lost connection on one or more protocols</li>
                 </ul>
                 <p>
-                    When an alarm is active, the page also shows which protocols and output channels triggered
+                    When an alarm is active, the page also shows which protocols and BIDI IO channels triggered
                     the alarm, helping you quickly identify the source of the issue.
                 </p>
             </div>
@@ -300,7 +404,7 @@
                     <tbody>
                         <tr>
                             <td><strong>TCP/TLS Tunnel</strong></td>
-                            <td>Monitor output channel connections via TCP/TLS secure tunnel.</td>
+                            <td>Monitor BIDI IO channel connections via TCP/TLS secure tunnel.</td>
                             <td><span class="status-indicator connected">Monitored</span></td>
                         </tr>
                         <tr>
@@ -310,12 +414,12 @@
                         </tr>
                         <tr>
                             <td><strong>DDS Communication</strong></td>
-                            <td>Monitor output DDS connections.</td>
+                            <td>Monitor BIDI IO DDS connections.</td>
                             <td><span class="status-indicator inactive">Not Monitored</span></td>
                         </tr>
                         <tr>
                             <td><strong>OPC UA Communication</strong></td>
-                            <td>Monitor OPC UA client connections.</td>
+                            <td>Monitor OPC UA Client & Server communication.</td>
                             <td><span class="status-indicator connected">Monitored</span></td>
                         </tr>
                     </tbody>
@@ -338,8 +442,8 @@
                 <p>
                     <strong>Email Notifications:</strong> Emails are sent only when the alarm state changes
                     — once when the alarm activates and once when it clears. Email server settings must
-                    be configured first (see <strong>Email Notifications</strong>). Notification emails
-                    include details about which protocols and output channels are affected.
+                    be configured first (see <a href="email-notifications.php"><strong>Email Notifications</strong>)</a>. Notification emails
+                    include details about which protocols and BIDI IO channels are affected.
                 </p>
             </div>
 
@@ -351,27 +455,29 @@
 
                 <p>
                     The page displays real-time connection status for each monitored protocol. For each
-                    protocol, you can see the status of all output channels that are configured to use
-                    that protocol via the <strong>Mapping to Input</strong> control method.
+                    protocol, the dashboard is split into two distinct sections:
                 </p>
+                <ul>
+                    <li><strong>Outputs</strong> — Shows the connection status of the 4 Output channels (CH1–CH4) configured to use that protocol.</li>
+                    <li><strong>Inputs</strong> — Shows the connection status of the 4 Input channels (CH1–CH4) configured to use that protocol.</li>
+                </ul>
 
                 <div class="info-box">
                     <h4>Dynamic Display</h4>
                     <p>
-                        The connection status section only shows the output channels that are actually
+                        The connection status section only shows the channels that are actually
                         set up to use each protocol. For example:
                     </p>
                     <ul>
                         <li>If <strong>Output 1</strong> and <strong>Output 4</strong> are configured to use
                             <strong>TCP/TLS Tunnel</strong>, then under the TCP/TLS section you will only
                             see the status for <strong>CH1</strong> and <strong>CH4</strong>.</li>
-                        <li>Similarly, if <strong>Output 2</strong> and <strong>Output 5</strong> are configured
-                            to use <strong>MQTT</strong>, only those channels will appear under MQTT.</li>
+                        <li>Similarly, if <strong>Input 2</strong> and <strong>Input 3</strong> are configured
+                            to use <strong>MQTT</strong>, only those channels will appear under the MQTT Inputs section.</li>
                     </ul>
                     <p>
                         This makes it easy to focus on the channels that are relevant for each protocol.
-                        Channels that are not configured for a particular protocol will not appear in that
-                        protocol's status section.
+                        Channels that are not configured for a particular protocol will show as "Not configured".
                     </p>
                 </div>
 
@@ -388,17 +494,17 @@
                         <tr>
                             <td><span style="color: #28a745;">●</span></td>
                             <td><strong>Connected</strong></td>
-                            <td>All output channels are connected for this protocol</td>
+                            <td>All monitored BIDI IO channels are connected for this protocol</td>
                         </tr>
                         <tr>
                             <td><span style="color: #dc3545;">●</span></td>
                             <td><strong>Disconnected</strong></td>
-                            <td>One or more output channels have lost connection on this protocol</td>
+                            <td>One or more BIDI IO channels have lost connection on this protocol</td>
                         </tr>
                         <tr>
                             <td><span style="color: #ffc107;">●</span></td>
                             <td><strong>Partial</strong></td>
-                            <td>Some output channels are connected, some are not</td>
+                            <td>Some BIDI IO channels are connected, some are not</td>
                         </tr>
                         <tr>
                             <td><span style="color: #6c757d;">●</span></td>
@@ -410,21 +516,21 @@
 
                 <h4>Special Case: MQTT Broker Connection</h4>
                 <p>
-                    For MQTT, the status display shows both the broker connection and the output channels:
+                    For MQTT, the status display shows both the broker connection and the channel status:
                 </p>
                 <ul>
                     <li><strong>MQTT Subscriber Connected to Broker</strong> — The MQTT client is connected to the broker.</li>
                     <li><strong>MQTT Subscriber NOT Connected to Broker</strong> — The MQTT client is disconnected from the broker.</li>
                 </ul>
                 <p>
-                    Even if the MQTT client is connected to the broker, individual output channels may still
+                    Even if the MQTT client is connected to the broker, individual BIDI IO channels may still
                     show as disconnected if no data is being received for those channels. This helps
                     differentiate between a broker connectivity issue and a data reception issue for
                     specific channels.
                 </p>
                 <p>
                     <strong>Note:</strong> The alarm triggers if the broker connection is lost or if data
-                    reception stops for any monitored MQTT channel. This ensures you are alerted to any
+                    reception stops for any monitored MQTT channel (Input or Output). This ensures you are alerted to any
                     disruption in the MQTT communication path.
                 </p>
             </div>
@@ -445,10 +551,10 @@
                 <ol>
                     <li>Check the protocols you want to monitor:
                         <ul>
-                            <li><strong>TCP/TLS Tunnel</strong> — Monitor output TCP/TLS connections</li>
+                            <li><strong>TCP/TLS Tunnel</strong> — Monitor BIDI IO channel connections</li>
                             <li><strong>MQTT Communication</strong> — Monitor MQTT subscriber-broker connection and data reception</li>
-                            <li><strong>DDS Communication</strong> — Monitor output DDS connections</li>
-                            <li><strong>OPC UA Communication</strong> — Monitor OPC UA client connections</li>
+                            <li><strong>DDS Communication</strong> — Monitor BIDI IO DDS connections</li>
+                            <li><strong>OPC UA Communication</strong> — Monitor OPC UA Client & Server communication</li>
                         </ul>
                     </li>
                     <li>Only checked protocols will trigger the alarm when disconnected.</li>
@@ -457,7 +563,7 @@
                 <h4>3. Configure Notifications</h4>
                 <ol>
                     <li>Check <strong>Send Email Alerts</strong> to receive email notifications.</li>
-                    <li>Email server settings must be configured first (see <strong>Email Notifications</strong>).</li>
+                    <li>Email server settings must be configured first (see see <a href="email-notifications.php"><strong>Email Notifications</strong></a>).</li>
                     <li>Emails are sent when the alarm activates and when it clears.</li>
                 </ol>
 
@@ -476,7 +582,7 @@
                     <h4>Important Notes</h4>
                     <ul>
                         <li>At least one protocol must be monitored for the alarm to function.</li>
-                        <li>The alarm activates when <strong>any</strong> monitored protocol loses connection to <strong>any</strong> output channel.</li>
+                        <li>The alarm activates when <strong>any</strong> monitored protocol loses connection to <strong>any</strong> BIDI IO channel (Input or Output).</li>
                         <li>The alarm clears when <strong>all</strong> monitored connections are restored.</li>
                         <li>Email notifications require proper email server configuration.</li>
                     </ul>
@@ -568,7 +674,7 @@
                     <li><strong>Single Notification:</strong> Email notifications are sent only when the alarm state changes — once when the alarm activates, and once when it clears.</li>
                     <li><strong>System LED:</strong> The system LED turns ON when all connections are established.</li>
                     <li><strong>Event Logging:</strong> All connection state changes are logged to the event log.</li>
-                    <li><strong>Per-Output Monitoring:</strong> Each output channel (1-8) is monitored independently. A disconnect on any channel triggers the alarm.</li>
+                    <li><strong>Per-Channel Monitoring:</strong> Each BIDI IO channel (Input 1-4, Output 1-4) is monitored independently. A disconnect on any channel triggers the alarm.</li>
                 </ul>
             </div>
 
@@ -599,13 +705,13 @@
                         </tr>
                         <tr>
                             <td>Alarm not activating</td>
-                            <td>No outputs configured for mapping</td>
-                            <td>Configure at least one output with Mapping to Input control method.</td>
+                            <td>No channels configured for mapping</td>
+                            <td>Configure at least one Input or Output channel with the correct control method.</td>
                         </tr>
                         <tr>
                             <td>Alarm activating incorrectly</td>
                             <td>Protocol actually disconnected</td>
-                            <td>Check the protocol connection status cards for details.</td>
+                            <td>Check the protocol connection status cards (Inputs & Outputs sections) for details.</td>
                         </tr>
                         <tr>
                             <td>Email notifications not received</td>
@@ -624,8 +730,8 @@
                         </tr>
                         <tr>
                             <td>Partial connection status</td>
-                            <td>Some output channels disconnected</td>
-                            <td>Check individual channel configuration and network connectivity.</td>
+                            <td>Some channels disconnected</td>
+                            <td>Check the individual CH bits in the Inputs/Outputs sections to see which channel is down.</td>
                         </tr>
                         <tr>
                             <td>MQTT shows disconnected</td>
@@ -652,10 +758,10 @@
                         </ul>
                     </li>
                     <li>
-                        <strong>Check output configuration:</strong>
+                        <strong>Check channel configuration:</strong>
                         <ul>
-                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                            <li>Verify outputs are configured with <strong>Mapping to Input</strong> control method.</li>
+                            <li>Navigate to <strong>Configuration → Input Configuration</strong> and <strong>Relay Configuration</strong>.</li>
+                            <li>Verify channels are configured with the correct protocol mapping.</li>
                             <li>Check the <strong>Retain State</strong> setting for each output.</li>
                         </ul>
                     </li>
@@ -663,7 +769,7 @@
                         <strong>Check protocol connections:</strong>
                         <ul>
                             <li>View the protocol connection status cards on the Connection Alarm page.</li>
-                            <li>Identify which protocols and output channels are disconnected.</li>
+                            <li>Look at the <strong>Outputs</strong> and <strong>Inputs</strong> bit badges to identify exactly which channel is disconnected.</li>
                             <li>Check the corresponding protocol configuration.</li>
                         </ul>
                     </li>
@@ -679,7 +785,7 @@
                         <strong>Check event log:</strong>
                         <ul>
                             <li>Navigate to <strong>Event Log</strong>.</li>
-                            <li>Look for entries related to connection alarms and output state changes.</li>
+                            <li>Look for entries related to connection alarms and channel state changes.</li>
                             <li>Verify alarm activation and clearance events are logged.</li>
                         </ul>
                     </li>
@@ -702,10 +808,10 @@
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
                             <tr><td style="width: 30%;"><strong>Enable Alarm</strong></td><td>Master on/off switch</td></tr>
-                            <tr><td><strong>Monitor TCP/TLS</strong></td><td>Monitor output TCP/TLS connections</td></tr>
+                            <tr><td><strong>Monitor TCP/TLS</strong></td><td>Monitor BIDI IO channel connections</td></tr>
                             <tr><td><strong>Monitor MQTT</strong></td><td>Monitor MQTT subscriber-broker connection and data reception</td></tr>
-                            <tr><td><strong>Monitor DDS</strong></td><td>Monitor output DDS connections</td></tr>
-                            <tr><td><strong>Monitor OPC UA</strong></td><td>Monitor OPC UA client-server connection</td></tr>
+                            <tr><td><strong>Monitor DDS</strong></td><td>Monitor BIDI IO DDS connections</td></tr>
+                            <tr><td><strong>Monitor OPC UA</strong></td><td>Monitor OPC UA Client & Server communication</td></tr>
                             <tr><td><strong>Email Alerts</strong></td><td>Send email on state change</td></tr>
                         </tbody>
                     </table>
@@ -713,8 +819,8 @@
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Status Indicators</h4>
                     <table class="config-table" style="margin: 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><span style="color: #28a745;">●</span> Connected</td><td>All output channels are connected</td></tr>
-                            <tr><td><span style="color: #dc3545;">●</span> Disconnected</td><td>One or more output channels disconnected</td></tr>
+                            <tr><td style="width: 30%;"><span style="color: #28a745;">●</span> Connected</td><td>All configured channels are connected</td></tr>
+                            <tr><td><span style="color: #dc3545;">●</span> Disconnected</td><td>One or more channels disconnected</td></tr>
                             <tr><td><span style="color: #ffc107;">●</span> Partial</td><td>Some channels connected, some disconnected</td></tr>
                             <tr><td><span style="color: #6c757d;">●</span> Disabled</td><td>Monitoring is disabled</td></tr>
                         </tbody>
@@ -727,15 +833,21 @@
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
-                <a href="manual.php?page=protocol-status.html">Protocols Status and Monitor</a>
+                <a href="manual.php?page=protocol-status.html">Protocols Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dds.html">DDS Subscriber</a>
+                <a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=opcua.html">OPC-UA Client</a>
+                <a href="manual.php?page=dds-pub.html">DDS Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-sub.html">DDS Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-server.html">OPC-UA Server</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-client.html">OPC-UA Client</a>
             </div>
 
         </section>

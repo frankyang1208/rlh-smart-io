@@ -158,7 +158,7 @@ int update_channel_value(int channel_number, double new_value);
 static void update_client_online(const char *client_application);
 static void update_client_offline(const char *client_application);
 static void update_opcua_bitmask(int online_count);
-static void mark_dead_clients_offline(void);
+static void reset_client_connections(void);
 
 // OPC UA callbacks and setup
 UA_NodeId parse_node_id_from_string(const char *str, UA_UInt16 default_ns);
@@ -746,8 +746,33 @@ static void update_opcua_bitmask(int online_count) {
     mysql_close(conn);
 }
 
+static void reset_client_connections(void) {
+    MYSQL *conn = db_connect();
+    if (!conn) return;
+    
+    //const char *query = "UPDATE opcua_client_connections SET status = 'offline' WHERE status = 'online'";
+    //if (mysql_query(conn, query)) {
+    //    dbg_printf("Failed to mark dead clients offline: %s\n", mysql_error(conn));
+    //} else {
+    //    dbg_printf("Marked all previous clients as offline on startup\n");
+    //}
+    
+    // Wipe all rows: none can be valid at this point in the process lifetime.
+    const char *truncate_query = "TRUNCATE TABLE opcua_client_connections";
+    if (mysql_query(conn, truncate_query)) {
+        dbg_printf("Failed to clear opcua_client_connections: %s\n",
+                   mysql_error(conn));
+    } else {
+        dbg_printf("Cleared stale client records from opcua_client_connections\n");
+    }
+    
+    const char *bitmask_query = "UPDATE connection_status SET opcua_bitmask = 0 WHERE id = 1";
+    mysql_query(conn, bitmask_query);
+    
+    mysql_close(conn);
+}
 
-
+#if 0
 static void mark_dead_clients_offline(void) {
     MYSQL *conn = db_connect();
     if (!conn) return;
@@ -764,6 +789,9 @@ static void mark_dead_clients_offline(void) {
     
     mysql_close(conn);
 }
+#endif
+
+
 
 //******************************************************************************
 // Data Type Helper Functions
@@ -1756,7 +1784,7 @@ int main(void) {
     dbg_printf("main: Starting OPC UA Server\n");
     
     // Mark any stale clients as offline on startup
-    mark_dead_clients_offline();
+    reset_client_connections();
     
     // Load configuration from database
     dbg_printf("main: Loading server configuration\n");

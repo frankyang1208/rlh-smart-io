@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol Selection Guide — Industrial &amp; IT Protocols</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing (same as DDS Publisher chapter) -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .error-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #721c24;
+        }
+        .doc-content-wrapper .error-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .feature-item {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .feature-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .feature-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .feature-item ul {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0.4rem 0 0 0;
+            padding-left: 1.2rem;
+        }
+        .feature-item ul li {
+            margin-bottom: 0.2rem;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+        .tool-badge {
+            display: inline-block;
+            background: #2a5a7a;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .idl-section {
+            background: #2d2d2d;
+            border-radius: 8px;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow: hidden;
+        }
+        .idl-header {
+            background: #1e1e1e;
+            padding: 12px 15px;
+            border-bottom: 1px solid #3d3d3d;
+        }
+        .idl-header h6 {
+            margin: 0;
+            color: #e0e0e0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .idl-content {
+            padding: 15px;
+            background: #2d2d2d;
+        }
+        .idl-content pre {
+            margin: 0;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+        .tier-header {
+            background: #eef2f5;
+            border-left: 4px solid #2c3e50;
+            padding: 10px 16px;
+            margin: 1.5rem 0 1rem 0;
+            border-radius: 4px;
+        }
+        .tier-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #1a2a3a;
+            font-weight: 700;
+        }
+        .tier-header p {
+            margin: 4px 0 0 0;
+            font-size: 0.85rem;
+            color: #495057;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        PROTOCOL SELECTION GUIDE
+        ============================================================ -->
+        <section class="chapter" id="chapter-protocol-selection">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 6</span>
+                <h2>Protocol Selection Guide — Industrial &amp; IT Protocols</h2>
+            </div>
+
+            <p>
+                The device supports a broad set of communication protocols across three categories:
+                <strong>industrial messaging and information protocols</strong>,
+                <strong>industrial fieldbus, SCADA and device pairing protocols</strong>, and
+                <strong>management and programmable I/O interfaces</strong>. Each was designed for a
+                different problem space. This chapter compares them side by side and gives guidance
+                on when to use each.
+            </p>
+
+            <p>
+                The individual protocol chapters cover configuration details for each protocol.
+                This chapter is the shared reference for choosing which protocol (or combination of
+                protocols) fits your application.
+            </p>
+
+            <div class="info-box">
+                <h4>Protocol Categories</h4>
+                <ul>
+                    <li><strong>Tier 1 — Industrial Messaging &amp; Information:</strong> MQTT, DDS, OPC UA (Server/Client)</li>
+                    <li><strong>Tier 2 — Industrial Fieldbus, SCADA &amp; Device Pairing:</strong> Modbus TCP, DNP3, TCP/TLS Tunnel (RLH Pairing)</li>
+                    <li><strong>Tier 3 — Management &amp; Programmable I/O Interfaces:</strong> Web UI (primary management), SNMP, REST API</li>
+                </ul>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TIER 1 — INDUSTRIAL MESSAGING & INFORMATION
+            ============================================================ -->
+            <div class="section-block">
+                <div class="tier-header">
+                    <h3>Tier 1 — Industrial Messaging &amp; Information Protocols</h3>
+                    <p>General-purpose protocols for data distribution, telemetry, and structured information exchange across industrial systems.</p>
+                </div>
+
+                <h4>Protocol Overview</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>MQTT</h4>
+                        <p><strong>Best for:</strong> IoT, cloud, mobile apps.</p>
+                        <p><strong>Model:</strong> Broker-based pub/sub.</p>
+                        <p><strong>Strength:</strong> Simplicity and ubiquity.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>DDS</h4>
+                        <p><strong>Best for:</strong> Real-time control, industrial automation.</p>
+                        <p><strong>Model:</strong> Brokerless data-centric pub/sub.</p>
+                        <p><strong>Strength:</strong> Determinism and fine-grained QoS.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #8a5a2a;">
+                        <h4>OPC UA — Server/Client</h4>
+                        <p><strong>Best for:</strong> SCADA, HMI, MES, factory M2M.</p>
+                        <p><strong>Model:</strong> OPC UA Server/Client with a typed address space.</p>
+                        <p><strong>Strength:</strong> Vendor-neutral information model.</p>
+                    </div>
+                </div>
+
+                <h4>Side-by-Side Comparison</h4>
+                <div style="overflow-x: auto;">
+                    <table class="config-table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">Feature</th>
+                                <th style="width: 27%;">MQTT</th>
+                                <th style="width: 27%;">DDS</th>
+                                <th style="width: 28%;">OPC UA (Server/Client)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Architecture</strong></td>
+                                <td><strong>Broker-based</strong> — all messages go through a central broker.</td>
+                                <td><strong>Brokerless (Peer-to-Peer)</strong> — direct communication between publishers and subscribers.</td>
+                                <td><strong>Server/Client</strong> — the device runs an OPC UA Server; clients browse, read, write, and subscribe to nodes in the server's address space.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Communication Model</strong></td>
+                                <td>Message-centric — routing messages between clients.</td>
+                                <td><strong>Data-centric</strong> — subscribers receive data by topic.</td>
+                                <td><strong>Information-model-centric</strong> — typed nodes, objects, variables, methods; OPC UA services (read/write/browse/subscribe) on the server address space.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Data Model</strong></td>
+                                <td>None — opaque payloads.</td>
+                                <td>IDL-defined typed topics.</td>
+                                <td><strong>Rich, typed address space</strong> — objects, variables, methods, events, references.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>QoS</strong></td>
+                                <td>3 levels (QoS 0, 1, 2).</td>
+                                <td><strong>23+ QoS policies</strong> — fine-grained control.</td>
+                                <td>Session-level reliability, subscription publishing intervals, deadband, queueing.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Real-Time</strong></td>
+                                <td>Not designed for deterministic real-time.</td>
+                                <td><strong>Designed for real-time</strong> — deterministic, low-latency.</td>
+                                <td>Good for SCADA/HMI; the <strong>Server/Client model is not deterministic</strong>. OPC UA Pub/Sub is <strong>not supported</strong> on this device.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Discovery</strong></td>
+                                <td>Clients must know the broker address.</td>
+                                <td><strong>Automatic discovery</strong> — RTPS multicast.</td>
+                                <td><strong>Endpoint discovery</strong> — via Discovery Server, Local Discovery Server (LDS), or manual endpoint URL.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Security</strong></td>
+                                <td>TLS/SSL, username/password.</td>
+                                <td><strong>Built-in security</strong> — RTPS_SECURE with X.509.</td>
+                                <td><strong>Built-in security</strong> — X.509 certificates, signed &amp; encrypted messages, user authentication, role-based access.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Interoperability</strong></td>
+                                <td>Broad — every cloud and IoT platform supports MQTT.</td>
+                                <td>Strong within DDS ecosystems (industrial, defense, robotics).</td>
+                                <td><strong>Strongest in industrial automation</strong> — vendor-neutral standard (IEC 62541), companion specifications.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity</strong></td>
+                                <td><strong>Simple</strong> — easy to set up.</td>
+                                <td>Complex — powerful configuration options.</td>
+                                <td>Medium–high — information model and services add complexity, but tooling is mature.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Use Cases</strong></td>
+                                <td>IoT, telemetry, mobile apps, cloud integration (AWS IoT Core).</td>
+                                <td><strong>Industrial control</strong>, defense, autonomous systems, SCADA, robotics.</td>
+                                <td><strong>SCADA, HMI, MES, ERP integration</strong>, machine-to-machine in factories, PLC/CNC data access.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Broker Dependency</strong></td>
+                                <td><strong>Requires</strong> a broker.</td>
+                                <td><strong>No broker required</strong> — fully distributed.</td>
+                                <td><strong>No broker</strong> — the device runs an <strong>OPC UA Server</strong>; clients connect directly.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>When to Use Each Protocol</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>When to Use MQTT</h4>
+                        <ul>
+                            <li>Simple, lightweight data publishing</li>
+                            <li>IoT and cloud integration (AWS IoT Core, Azure IoT)</li>
+                            <li>Limited network bandwidth</li>
+                            <li>Existing MQTT infrastructure</li>
+                            <li>Mobile and web applications</li>
+                            <li>Opaque, small payloads</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>When to Use DDS</h4>
+                        <ul>
+                            <li>Real-time, deterministic communication</li>
+                            <li>Industrial control and automation</li>
+                            <li>Large-scale distributed systems</li>
+                            <li>No central broker required</li>
+                            <li>Fine-grained QoS control</li>
+                            <li>Same-device subscriber on the same domain</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #8a5a2a;">
+                        <h4>When to Use OPC UA</h4>
+                        <ul>
+                            <li>SCADA, HMI, MES, and ERP integration</li>
+                            <li>Machine-to-machine communication in factories</li>
+                            <li>Exposing a structured, typed information model</li>
+                            <li>Vendor-neutral interoperability (IEC 62541)</li>
+                            <li>Companion specifications (e.g. robotics, machine tools)</li>
+                            <li>Clients need to browse, read, write, or call methods</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TIER 2 — INDUSTRIAL FIELDBUS, SCADA & DEVICE PAIRING
+            ============================================================ -->
+            <div class="section-block">
+                <div class="tier-header">
+                    <h3>Tier 2 — Industrial Fieldbus, SCADA &amp; Device Pairing Protocols</h3>
+                    <p>Protocols designed for direct device-to-device I/O, utility/telemetry SCADA systems, and secure RLH Smart INPUT-to-OUTPUT pairing. They are not general-purpose messaging protocols and do not replace MQTT, DDS, or OPC UA for cloud, information-model, or real-time pub/sub use cases.</p>
+                </div>
+
+                <h4>Protocol Overview</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>Modbus TCP</h4>
+                        <p><strong>Best for:</strong> Simple register-based I/O with PLCs and sensors.</p>
+                        <p><strong>Model:</strong> Client/Server request/response.</p>
+                        <p><strong>Strength:</strong> Simplicity and universal support.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>DNP3</h4>
+                        <p><strong>Best for:</strong> Utility SCADA and event-driven telemetry.</p>
+                        <p><strong>Model:</strong> Master/Outstation with unsolicited responses.</p>
+                        <p><strong>Strength:</strong> Event-based reporting and secure authentication.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #8a5a2a;">
+                        <h4>TCP/TLS Tunnel — RLH Pairing</h4>
+                        <p><strong>Best for:</strong> Pairing an RLH Smart INPUT to an RLH Smart OUTPUT.</p>
+                        <p><strong>Model:</strong> Persistent secure tunnel carrying mapped input→output state.</p>
+                        <p><strong>Strength:</strong> TLS-secured, firewall-friendly device-to-device I/O pairing.</p>
+                    </div>
+                </div>
+
+                <h4>Side-by-Side Comparison</h4>
+                <div style="overflow-x: auto;">
+                    <table class="config-table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">Feature</th>
+                                <th style="width: 26%;">Modbus TCP</th>
+                                <th style="width: 26%;">DNP3</th>
+                                <th style="width: 30%;">TCP/TLS Tunnel (RLH Pairing)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Architecture</strong></td>
+                                <td><strong>Client/Server</strong> — request/response between master and slave.</td>
+                                <td><strong>Master/Outstation</strong> — polled and unsolicited responses.</td>
+                                <td><strong>Peer-to-peer secure tunnel</strong> between an RLH Smart INPUT and an RLH Smart OUTPUT.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Communication Model</strong></td>
+                                <td>Register-based — read/write coils and registers.</td>
+                                <td>Object/point-based — binary inputs/outputs, analog inputs/outputs, counters.</td>
+                                <td><strong>Input-state → output-state mapping</strong> over TLS.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Data Types</strong></td>
+                                <td>Coils, discrete inputs, holding registers, input registers.</td>
+                                <td>Binary inputs/outputs, analog inputs/outputs, counters, time-stamped events.</td>
+                                <td>RLH-defined mapping payload (JSON or binary), carried over the tunnel.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Security</strong></td>
+                                <td><strong>None built-in</strong> — use a TLS tunnel or network segmentation.</td>
+                                <td><strong>DNP3 Secure Authentication (SA)</strong>; TLS optional.</td>
+                                <td><strong>TLS 1.2/1.3 with X.509 certificates</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Discovery</strong></td>
+                                <td>None — manual addressing (unit ID, register map).</td>
+                                <td>None — manual addressing (outstation address, point map).</td>
+                                <td>Manual pairing (host:port + certificate exchange).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Real-Time</strong></td>
+                                <td>Deterministic on a local bus; polled.</td>
+                                <td>Deterministic with unsolicited responses and event classes.</td>
+                                <td>Low-latency persistent connection; state changes forwarded on change.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Use Cases</strong></td>
+                                <td>PLC/sensor/actuator integration, simple I/O, factory floor.</td>
+                                <td>Utility SCADA, energy grids, water/wastewater, substations.</td>
+                                <td><strong>RLH Smart INPUT → RLH Smart OUTPUT pairing</strong>; firewall-friendly secure I/O mapping.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity</strong></td>
+                                <td><strong>Very simple</strong>.</td>
+                                <td>Medium — event classes, point mapping, secure auth.</td>
+                                <td>Low–medium.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td>Local, simple, register-based I/O.</td>
+                                <td>Event-driven telemetry to a SCADA master.</td>
+                                <td><strong>Secure RLH-to-RLH I/O pairing</strong> when MQTT/DDS/OPC UA are not used for mapping.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>When to Use Each Protocol</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>When to Use Modbus TCP</h4>
+                        <ul>
+                            <li>Simple register-based I/O with a PLC or sensor</li>
+                            <li>Local factory-floor integration</li>
+                            <li>Legacy equipment with Modbus support</li>
+                            <li>Quick, low-complexity polling</li>
+                            <li>No security requirements on the local segment</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>When to Use DNP3</h4>
+                        <ul>
+                            <li>Utility SCADA (electric, water, gas)</li>
+                            <li>Event-driven telemetry to a SCADA master</li>
+                            <li>Time-stamped events and unsolicited reporting</li>
+                            <li>Secure Authentication (DNP3-SA) requirements</li>
+                            <li>Substation and remote terminal unit (RTU) integration</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #8a5a2a;">
+                        <h4>When to Use TCP/TLS Tunnel</h4>
+                        <ul>
+                            <li>Pairing an RLH Smart INPUT to an RLH Smart OUTPUT</li>
+                            <li>Secure device-to-device I/O mapping over TLS</li>
+                            <li>Firewall-friendly connectivity between two RLH devices</li>
+                            <li>Legacy or simple deployments where MQTT/DDS mapping is not used</li>
+                            <li>X.509 certificate-based authentication between devices</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TIER 3 — MANAGEMENT & PROGRAMMABLE I/O INTERFACES
+            ============================================================ -->
+            <div class="section-block">
+                <div class="tier-header">
+                    <h3>Tier 3 — Management &amp; Programmable I/O Interfaces</h3>
+                    <p>The <strong>Web UI</strong> is the <strong>primary management interface</strong> for configuring the device, managing certificates, viewing status, and controlling I/O. <strong>SNMP</strong> and <strong>REST API</strong> are <strong>programmatic interfaces</strong> for automation, IT integration, and I/O control from scripts or external systems.</p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Web UI Is the Primary Management Interface</h4>
+                    <p>
+                        The <strong>Web UI</strong> is the main interface for managing the device. Use it to:
+                    </p>
+                    <ul>
+                        <li><strong>Configure</strong> protocols, channels, CLE rules, and certificates.</li>
+                        <li><strong>Monitor</strong> protocol status, connection status, alarms, and logs.</li>
+                        <li><strong>Control I/O</strong> manually where exposed.</li>
+                        <li><strong>Diagnose</strong> the device via the Linux Console and service status.</li>
+                        <li><strong>Manage users</strong> and roles.</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        <strong>SNMP</strong> and <strong>REST API</strong> are <strong>programmatic interfaces</strong>
+                        for automation and integration. They can also read I/O status, control outputs, and
+                        (for REST API) send JSON data to the Conditional Logic Engine (CLE).
+                    </p>
+                </div>
+
+                <h4>Protocol Overview</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c3e50;">
+                        <h4>Web UI — Primary Management</h4>
+                        <p><strong>Best for:</strong> Configuring the device, managing certificates, viewing status, and controlling I/O.</p>
+                        <p><strong>Model:</strong> Browser-based HTTPS interface.</p>
+                        <p><strong>Strength:</strong> The main management interface for all device features.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>SNMP</h4>
+                        <p><strong>Best for:</strong> Reading I/O status, controlling outputs, and monitoring device health.</p>
+                        <p><strong>Model:</strong> Manager/Agent (GET/SET/Trap).</p>
+                        <p><strong>Strength:</strong> Standard IT/OT tooling with full I/O access.</p>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>REST API</h4>
+                        <p><strong>Best for:</strong> Reading I/O, controlling relays, sending JSON to CLE, web/mobile apps, and IT integration.</p>
+                        <p><strong>Model:</strong> HTTP methods on resources (JSON).</p>
+                        <p><strong>Strength:</strong> Universal tooling and full CRUD access.</p>
+                    </div>
+                </div>
+
+                <h4>Side-by-Side Comparison</h4>
+                <div style="overflow-x: auto;">
+                    <table class="config-table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Feature</th>
+                                <th style="width: 26%;">Web UI</th>
+                                <th style="width: 26%;">SNMP</th>
+                                <th style="width: 28%;">REST API</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Role</strong></td>
+                                <td><strong>Primary management interface</strong></td>
+                                <td>Programmable I/O + monitoring</td>
+                                <td>Programmable I/O + CLE + IT integration</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Architecture</strong></td>
+                                <td>Browser-based HTTPS</td>
+                                <td><strong>Manager/Agent</strong> — the manager polls the agent.</td>
+                                <td><strong>Client/Server</strong> over HTTP/HTTPS.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Communication Model</strong></td>
+                                <td>Interactive UI</td>
+                                <td>Get/Set/Trap on OIDs.</td>
+                                <td>HTTP methods (GET/POST/PUT/DELETE) on resources.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Configuration</strong></td>
+                                <td>✔ Full configuration</td>
+                                <td>Limited</td>
+                                <td>✔ Full CRUD</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Monitoring</strong></td>
+                                <td>✔ Status, alarms, logs</td>
+                                <td>✔ MIB polling + Traps</td>
+                                <td>✔ Status endpoints</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Read I/O Status</strong></td>
+                                <td>✔ Displayed in UI</td>
+                                <td>✔ GET on I/O OIDs</td>
+                                <td>✔ GET on I/O resources (e.g. relay status)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Control Outputs</strong></td>
+                                <td>✔ Manual control (where exposed)</td>
+                                <td>✔ SET on output OIDs</td>
+                                <td>✔ POST/PUT on output resources (individual or multiple relays)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Conditional Logic Engine (CLE)</strong></td>
+                                <td>✔ Rule management</td>
+                                <td>— (not supported directly)</td>
+                                <td>✔ POST JSON payload to the CLE</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Event Notifications</strong></td>
+                                <td>✔ UI alerts + logs</td>
+                                <td>✔ SNMP Trap</td>
+                                <td>✔ Polling or webhook-style callbacks</td>
+                            </tr>
+                            <tr>
+                                <td><strong>User Management</strong></td>
+                                <td>✔ Login, roles, permissions</td>
+                                <td>SNMPv3 users</td>
+                                <td>API tokens</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Security</strong></td>
+                                <td>✔ HTTPS + session auth</td>
+                                <td>✔ SNMPv3 (authentication + privacy)</td>
+                                <td>✔ HTTPS + tokens (e.g. Bearer)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Diagnostics</strong></td>
+                                <td>✔ Linux Console, service status, logs</td>
+                                <td>Limited (traps + syslog)</td>
+                                <td>Limited (status endpoints)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td><strong>Managing the device</strong></td>
+                                <td>Programmatic I/O control and device health monitoring</td>
+                                <td>Programmatic I/O control with web/mobile and IT integration, and CLE integration</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>When to Use Each Interface</h4>
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c3e50;">
+                        <h4>When to Use the Web UI</h4>
+                        <ul>
+                            <li>Configure protocols, channels, CLE rules, and certificates</li>
+                            <li>View protocol and connection status</li>
+                            <li>Manage users, roles, and permissions</li>
+                            <li>Run diagnostics (Linux Console, service status, logs)</li>
+                            <li>Manually control I/O where exposed</li>
+                            <li>Day-to-day device management</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>When to Use SNMP</h4>
+                        <ul>
+                            <li>Read I/O status programmatically</li>
+                            <li>Control outputs via SNMP SET</li>
+                            <li>Receive Traps for alarms and events</li>
+                            <li>Integrate with existing IT/OT monitoring tools</li>
+                            <li>Standardized MIB-based polling</li>
+                            <li>SNMPv3 security requirements</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>When to Use REST API</h4>
+                        <ul>
+                            <li>Read the status of relay outputs via GET</li>
+                            <li>Control individual relays or multiple relays simultaneously</li>
+                            <li>Send JSON data to the Conditional Logic Engine (CLE)</li>
+                            <li>Web dashboards and mobile apps</li>
+                            <li>IT system integration (ERP, MES, cloud)</li>
+                            <li>Configuration and provisioning with standard HTTP tooling</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            DECISION GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Decision Guide — Quick Questions</h2>
+
+                <div class="info-box">
+                    <h4>Which Protocol Fits My Application?</h4>
+                    <table class="ref-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 1 — Industrial Messaging &amp; Information</td></tr>
+                            <tr>
+                                <td style="width: 60%;"><strong>Cloud/IoT integration with minimal overhead?</strong></td>
+                                <td>→ <strong>MQTT</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deterministic, low-latency, brokerless data exchange?</strong></td>
+                                <td>→ <strong>DDS</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Structured, browsable information model for SCADA/HMI/MES?</strong></td>
+                                <td>→ <strong>OPC UA (Server/Client)</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Same-device subscriber on the same domain?</strong></td>
+                                <td>→ <strong>DDS</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Vendor-neutral industrial interoperability?</strong></td>
+                                <td>→ <strong>OPC UA (Server/Client)</strong></td>
+                            </tr>
+
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 2 — Industrial Fieldbus, SCADA &amp; Device Pairing</td></tr>
+                            <tr>
+                                <td><strong>Simple register-based I/O with a PLC or sensor?</strong></td>
+                                <td>→ <strong>Modbus TCP</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Event-driven telemetry to a utility SCADA master?</strong></td>
+                                <td>→ <strong>DNP3</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pair an RLH Smart INPUT to an RLH Smart OUTPUT securely?</strong></td>
+                                <td>→ <strong>TCP/TLS Tunnel (RLH Pairing)</strong></td>
+                            </tr>
+
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 3 — Management &amp; Programmable I/O</td></tr>
+                            <tr>
+                                <td><strong>Configure the device, manage certificates, or view status?</strong></td>
+                                <td>→ <strong>Web UI</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Read I/O status or control outputs programmatically?</strong></td>
+                                <td>→ <strong>SNMP or REST API</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send JSON data to the Conditional Logic Engine (CLE)?</strong></td>
+                                <td>→ <strong>REST API</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Monitor device health and network status?</strong></td>
+                                <td>→ <strong>SNMP</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Web/mobile app or IT system integration?</strong></td>
+                                <td>→ <strong>REST API</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CAN THEY COEXIST?
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Can They Be Used Together?</h2>
+
+                <div class="info-box">
+                    <h4>Yes — All Protocols Can Run Simultaneously</h4>
+                    <p>
+                        The device supports all protocols at the same time. A common deployment pattern is:
+                    </p>
+                    <ul>
+                        <li><strong>DDS</strong> — real-time control and same-domain subscribers.</li>
+                        <li><strong>OPC UA (Server/Client)</strong> — SCADA/HMI and MES integration with a structured address space.</li>
+                        <li><strong>MQTT</strong> — cloud telemetry and mobile/web dashboards.</li>
+                        <li><strong>Modbus TCP</strong> — direct PLC/sensor register access on the local network.</li>
+                        <li><strong>DNP3</strong> — event-driven telemetry to a utility SCADA master.</li>
+                        <li><strong>TCP/TLS Tunnel</strong> — secure RLH Smart INPUT → OUTPUT pairing, tracked independently as <code>tcp_bitmask</code>.</li>
+                        <li><strong>Web UI</strong> — the <strong>primary management interface</strong> for configuration, monitoring, diagnostics, and manual I/O control.</li>
+                        <li><strong>SNMP</strong> — read I/O status, control outputs, and receive traps for monitoring.</li>
+                        <li><strong>REST API</strong> — read I/O status, control individual or multiple relays, send JSON to the CLE, and integrate with web/mobile and IT systems.</li>
+                    </ul>
+                    <p style="margin: 6px 0 0 0;">
+                        Each protocol exposes the same underlying device data, so you can choose the best protocol per
+                        consumer without changing the device's core behavior.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL CHAPTER LINKS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Protocol Chapters</h4>
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-sub.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-pub.html">DDS Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-sub.html">DDS Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua-server.html">OPC UA Server</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                 <a href="manual.php?page=opcua-client.html">OPC UA Client</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNP3 TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel (RLH Pairing)</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

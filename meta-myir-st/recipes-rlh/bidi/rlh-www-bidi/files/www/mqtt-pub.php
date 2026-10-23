@@ -133,7 +133,7 @@ require '_assets/includes/head-include.php';
         <div class="content p-4">
             <h2 class="mb-4">
                 MQTT Publisher
-                <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
+                <a href="manual.php?page=mqtt-pub.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
             </h2>

@@ -240,170 +240,101 @@
         }
 
         /* ============================================================
-           PURE CSS ZOOM VIEWER — No JavaScript Required
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
            ============================================================ */
-        .css-zoom-wrapper {
-            background: #ffffff;
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
             border: 1px solid #e9ecef;
-            border-radius: 8px;
-            margin: 2rem 0;
-            overflow: hidden;
-            position: relative;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
         }
-
-        .css-zoom-wrapper > input[type="radio"] {
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
             position: absolute;
-            opacity: 0;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
             pointer-events: none;
-            width: 0;
-            height: 0;
-        }
-
-        .css-zoom-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.75rem 1rem;
-            background: #f8fafc;
-            border-bottom: 1px solid #e9ecef;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            position: relative;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
             z-index: 2;
         }
-
-        .css-zoom-toolbar-left {
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .css-zoom-label-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #1e2a36;
-            margin-right: 0.5rem;
-        }
-
-        .css-zoom-toolbar label {
-            display: inline-flex;
-            align-items: center;
             justify-content: center;
-            padding: 0.4rem 0.85rem;
-            background: #ffffff;
-            border: 1px solid #dce0e6;
-            border-radius: 6px;
-            color: #2c3a4a;
-            font-size: 0.85rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            user-select: none;
-            min-width: 52px;
-            text-align: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
         }
-
-        .css-zoom-toolbar label:hover {
-            background: #e3f2fd;
-            border-color: #2a5a7a;
-            color: #1a3a5a;
-        }
-
-        .css-zoom-toolbar label:active {
-            transform: scale(0.97);
-        }
-
-        /* Highlight selected zoom level — CLE-specific IDs */
-        #cle-zoom-100:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="cle-zoom-100"],
-        #cle-zoom-125:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="cle-zoom-125"],
-        #cle-zoom-150:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="cle-zoom-150"],
-        #cle-zoom-200:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="cle-zoom-200"],
-        #cle-zoom-300:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="cle-zoom-300"] {
-            background: #2a5a7a;
-            border-color: #2a5a7a;
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-        .css-zoom-hint {
-            font-size: 0.75rem;
-            color: #6c757d;
-        }
-
-        /* Scrollable canvas — height auto-resizes with zoom level */
-        .css-zoom-canvas {
-            width: 100%;
-            height: 600px;
-            overflow: auto;
-            background: #f8f9fa;
-            text-align: center;
-            padding: 20px 0;
-            box-sizing: border-box;
-            position: relative;
-            z-index: 1;
-            transition: height 0.25s ease;
-        }
-
-        .css-zoom-canvas img {
-            display: inline-block;
-            vertical-align: middle;
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
             height: auto;
-            max-width: none;
-            transition: width 0.2s ease;
-            user-select: none;
-            -webkit-user-drag: none;
-            width: 100%;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
         }
-
-        /* Zoom levels — CLE-specific IDs */
-        #cle-zoom-100:checked ~ .css-zoom-canvas img { width: 100%; }
-        #cle-zoom-125:checked ~ .css-zoom-canvas img { width: 125%; }
-        #cle-zoom-150:checked ~ .css-zoom-canvas img { width: 150%; }
-        #cle-zoom-200:checked ~ .css-zoom-canvas img { width: 200%; }
-        #cle-zoom-300:checked ~ .css-zoom-canvas img { width: 300%; }
-
-        /* Container auto-resizes with zoom level — CLE-specific IDs */
-        #cle-zoom-100:checked ~ .css-zoom-canvas { height: 450px;  }
-        #cle-zoom-125:checked ~ .css-zoom-canvas { height: 550px;  }
-        #cle-zoom-150:checked ~ .css-zoom-canvas { height: 650px;  }
-        #cle-zoom-200:checked ~ .css-zoom-canvas { height: 750px; }
-        #cle-zoom-300:checked ~ .css-zoom-canvas { height: 850px; }
-
-        .css-zoom-caption {
-            padding: 0.75rem 1rem;
-            font-size: 0.85rem;
-            color: #6c757d;
-            background: #ffffff;
-            border-top: 1px solid #e9ecef;
-            text-align: center;
-        }
-
-        .css-zoom-caption strong {
-            color: #1e2a36;
-        }
-
-        @media (max-width: 768px) {
-            .css-zoom-canvas {
-                height: 400px;
-            }
-            #cle-zoom-100:checked ~ .css-zoom-canvas { height: 400px; }
-            #cle-zoom-125:checked ~ .css-zoom-canvas { height: 500px; }
-            #cle-zoom-150:checked ~ .css-zoom-canvas { height: 600px; }
-            #cle-zoom-200:checked ~ .css-zoom-canvas { height: 700px; }
-            #cle-zoom-300:checked ~ .css-zoom-canvas { height: 900px; }
-
-            .css-zoom-toolbar {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .css-zoom-toolbar-left {
-                width: 100%;
-                justify-content: flex-start;
-            }
-            .css-zoom-hint {
-                display: none;
-            }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
         }
     </style>
 </head>
@@ -475,40 +406,18 @@
         </p>
 
         <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
-        <div class="css-zoom-wrapper">
-
-            <!-- Radio inputs MUST come before toolbar and canvas for the sibling selector to work -->
-            <input type="radio" name="cleZoomLevel" id="cle-zoom-100" checked>
-            <input type="radio" name="cleZoomLevel" id="cle-zoom-125">
-            <input type="radio" name="cleZoomLevel" id="cle-zoom-150">
-            <input type="radio" name="cleZoomLevel" id="cle-zoom-200">
-            <input type="radio" name="cleZoomLevel" id="cle-zoom-300">
-
-            <!-- Toolbar with labels acting as buttons -->
-            <div class="css-zoom-toolbar">
-                <div class="css-zoom-toolbar-left">
-                    <span class="css-zoom-label-title">🔍 Diagram Zoom:</span>
-                    <label for="cle-zoom-100">100%</label>
-                    <label for="cle-zoom-125">125%</label>
-                    <label for="cle-zoom-150">150%</label>
-                    <label for="cle-zoom-200">200%</label>
-                    <label for="cle-zoom-300">300%</label>
-                </div>
+        <div class="diagram-container">
+            <div class="diagram-zoom">
+                <input type="checkbox" id="zoom-cle-arch" class="zoom-input">
+                <label for="zoom-cle-arch" class="zoom-label">
+                    <span class="zoom-hint">🔍 Click to zoom</span>
+                    <img src="/documentation/assets/images/cle-analog-architecture.png"
+                         alt="CLE Architecture Diagram">
+                </label>
             </div>
-
-            <!-- Scrollable canvas -->
-            <div class="css-zoom-canvas">
-                <img
-                    src="/documentation/assets/images/cle-analog-architecture.png"
-                    alt="CLE Architecture Diagram"
-                    draggable="false"
-                >
-            </div>
-
-            <!-- Caption -->
-            <div class="css-zoom-caption">
+            <p class="diagram-caption">
                 <strong>Figure:</strong> Conditional Logic Engine (CLE) Data Flow Architecture — Input, Rule Evaluation, Action Execution, and Output.
-            </div>
+            </p>
         </div>
         <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
     </div>
@@ -636,7 +545,7 @@
                 </tr>
                 <tr>
                     <td><strong>OPC-UA</strong></td>
-                    <td>Data received from OPC-UA servers (JSON format)</td>
+                    <td>Data received by the OPC-UA Client from an OPC-UA Server; the Client transfers the incoming data into JSON format</td>
                 </tr>
                 <tr>
                     <td><strong>REST-API</strong></td>

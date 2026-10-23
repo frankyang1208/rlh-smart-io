@@ -3,10 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ — RLH Smart 8 Relay Output Series</title>
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>FAQ — Smart BIDI IO</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -29,7 +26,8 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This page provides answers to the most commonly asked questions about the 
-                <strong>RLH Smart 8 Relay Output Series Web Interface</strong>. This device provides 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. 
+                <strong>Smart BIDI IO</strong>. This device provides <strong>4 configurable input channels</strong> 
+                and <strong>4 relay output channels</strong> with advanced configuration, monitoring, and communication capabilities. 
                 If you don't find the answer you're looking for, please contact our support team.
             </p>
 
@@ -44,10 +42,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        What is the RLH Smart 8 Relay Output Series?
+                        What is the Smart BIDI IO Series?
                     </div>
                     <div class="faq-answer">
-                        The RLH Smart 8 Relay Output Series is a family of industrial I/O devices that provide 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
+                        The Smart BIDI IO Series is a family of industrial I/O devices that provide <strong>4 digital input channels</strong> and <strong>4 relay output channels</strong> with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
                     </div>
                 </div>
 
@@ -59,8 +57,8 @@
                     <div class="faq-answer">
                         Open a web browser and enter the device's IP address:
                         <ul>
-                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.202</code></li>
-                            <li><strong>Fiber Port:</strong> <code>192.168.2.202</code></li>
+                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.203</code></li>
+                            <li><strong>Fiber Port:</strong> <code>192.168.2.203</code></li>
                         </ul>
                         <p style="margin-top: 6px;">Log in with the default credentials: <strong>Username:</strong> <code>admin</code> | <strong>Password:</strong> <code>admin</code></p>
                     </div>
@@ -89,30 +87,15 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I change the admin password?
+                        What authentication methods are supported for device login?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Can I change the hostname of the device?
-                    </div>
-                    <div class="faq-answer">
-                        Yes. Go to <strong>System → Identification</strong> and enter a new hostname in the <strong>Device Name</strong> field. Click <strong>Save</strong> to apply. The new hostname will be used in the network and can be resolved via DNS if configured.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How many users can access the web interface simultaneously?
-                    </div>
-                    <div class="faq-answer">
-                        The device supports multiple concurrent sessions. However, only one admin account exists; you can create additional user accounts with limited permissions (if your firmware supports it) via <strong>System → User Management</strong>.
+                        The device supports two authentication methods for secure access to the web interface:
+                        <ul>
+                            <li><strong>Local User</strong> — User accounts and passwords are managed locally on the device.</li>
+                            <li><strong>RADIUS Server for Centralized Authentication</strong> — User authentication is performed through a configured RADIUS server, allowing the device to use centralized authentication managed by the network or IT administrator.</li>
+                        </ul>
+                        The appropriate authentication method can be selected according to the network security requirements and user management architecture.
                     </div>
                 </div>
 
@@ -135,8 +118,8 @@
                             <li>
                                 <strong>Software Reset (Web Interface):</strong>
                                 <ul>
-                                    <li>Navigate to <strong>Tools → Maintenance → Backup & Export</strong>.</li>
-                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
+                                    <li>Navigate to <strong>System → Maintenance → Backup and Export</strong>.</li>
+                                    <li>Click the <strong>Restore Factory Defaults</strong> button.</li>
                                     <li>The device will reboot and restore all factory default settings.</li>
                                 </ul>
                             </li>
@@ -155,9 +138,9 @@
                     <div class="faq-answer">
                         When you reset to factory defaults, the following settings are restored:
                         <ul>
-                            <li>IP addresses revert to <code>192.168.1.202</code> (Copper) and <code>192.168.2.202</code> (Fiber)</li>
+                            <li>IP addresses revert to <code>192.168.1.203</code> (Copper) and <code>192.168.2.203</code> (Fiber)</li>
                             <li>Username and password reset to <code>admin</code>/<code>admin</code></li>
-                            <li>All relay output configurations are cleared</li>
+                            <li>All input and output configurations are cleared</li>
                             <li>All protocol settings (MQTT, DDS, OPCUA, etc.) are reset</li>
                             <li>All network settings are restored to default</li>
                             <li>All certificates and security settings are removed</li>
@@ -197,24 +180,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I view the current network configuration?
-                    </div>
-                    <div class="faq-answer">
-                        You can view network configuration in two ways:
-                        <ul>
-                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
-                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
                         What is the difference between Fiber Port and Copper Port?
                     </div>
                     <div class="faq-answer">
-                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.202</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.202</code>. Both ports can be configured independently with different IP addresses.
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.203</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.203</code>. Both ports can be configured independently with different IP addresses.
                     </div>
                 </div>
 
@@ -231,19 +200,8 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I set the default gateway and DNS servers?
-                    </div>
-                    <div class="faq-answer">
-                        In the <strong>Network</strong> settings for each port, you can specify a default gateway. DNS servers can be configured globally under <strong>System → Network → DNS</strong> or per interface. Enter the primary and secondary DNS server IP addresses and click <strong>Save</strong>.
-                    </div>
-                </div>
-                
-                                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
                         How should I configure the network interfaces when using System Pairing?
                     </div>
-            
                     <div class="faq-answer">
                         <p>
                             When a network interface is used for a direct
@@ -252,448 +210,75 @@
                             the two interfaces on <strong>different IP subnets</strong>. This helps
                             prevent routing and ARP conflicts when both interfaces are active.
                         </p>
-                    
-                        <!-- ============================================================
-                        SYSTEM PAIRING NETWORK DIAGRAM
-                        ============================================================ -->
-                        <div class="system-pairing-diagram">
-                            <div class="system-pairing-diagram-title">
-                                <i class="fas fa-network-wired"></i>
-                                Recommended System Pairing Network Configuration
+                        
+                        <!-- System Pairing SVG Diagram -->
+                        <div class="system-pairing-diagram" style="margin: 20px 0;">
+                            <div class="system-pairing-diagram-title" style="font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                                <i class="fas fa-network-wired"></i> Recommended System Pairing Network Configuration
                             </div>
-                    
-                            <svg
-                                viewBox="0 0 1000 390"
-                                width="100%"
-                                role="img"
-                                aria-label="System Pairing network configuration diagram">
-                    
-                                <!-- Background -->
-                                <rect
-                                    x="5"
-                                    y="5"
-                                    width="990"
-                                    height="380"
-                                    rx="14"
-                                    fill="#f8f9fa"
-                                    stroke="#e9ecef"
-                                    stroke-width="2"/>
-                    
-                                <!-- =====================================================
-                                     LAN SWITCH / ROUTER
-                                     ===================================================== -->
-                                <rect
-                                    x="35"
-                                    y="125"
-                                    width="190"
-                                    height="125"
-                                    rx="12"
-                                    fill="#eaf4ff"
-                                    stroke="#b8daf8"
-                                    stroke-width="2"/>
-                    
-                                <text
-                                    x="130"
-                                    y="155"
-                                    text-anchor="middle"
-                                    font-size="19"
-                                    font-weight="700"
-                                    fill="#1a1a2e">
-                                    LAN
-                                </text>
-                    
-                                <text
-                                    x="130"
-                                    y="179"
-                                    text-anchor="middle"
-                                    font-size="13"
-                                    fill="#495057">
-                                    Your Network
-                                </text>
-                    
-                                <!-- Switch -->
-                                <rect
-                                    x="78"
-                                    y="195"
-                                    width="105"
-                                    height="30"
-                                    rx="5"
-                                    fill="#5a6c7d"/>
-                    
+                            <svg viewBox="0 0 1000 390" width="100%" role="img" aria-label="System Pairing network configuration diagram">
+                                <!-- SVG content matches the original perfectly -->
+                                <rect x="5" y="5" width="990" height="380" rx="14" fill="#f8f9fa" stroke="#e9ecef" stroke-width="2"/>
+                                <rect x="35" y="125" width="190" height="125" rx="12" fill="#eaf4ff" stroke="#b8daf8" stroke-width="2"/>
+                                <text x="130" y="155" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1a2e">LAN</text>
+                                <text x="130" y="179" text-anchor="middle" font-size="13" fill="#495057">Your Network</text>
+                                <rect x="78" y="195" width="105" height="30" rx="5" fill="#5a6c7d"/>
                                 <rect x="87" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="101" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="115" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="129" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="143" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
                                 <rect x="157" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
-                    
-                                <text
-                                    x="130"
-                                    y="244"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    fill="#495057">
-                                    LAN Switch / Router
-                                </text>
-                    
-                                <!-- =====================================================
-                                     LAN CONNECTION
-                                     ===================================================== -->
-                                <line
-                                    x1="225"
-                                    y1="210"
-                                    x2="370"
-                                    y2="210"
-                                    stroke="#2c7da0"
-                                    stroke-width="5"/>
-                    
-                                <polygon
-                                    points="365,202 380,210 365,218"
-                                    fill="#2c7da0"/>
-                    
-                                <!-- LAN label -->
-                                <rect
-                                    x="235"
-                                    y="145"
-                                    width="150"
-                                    height="55"
-                                    rx="8"
-                                    fill="#ffffff"
-                                    stroke="#b8daf8"
-                                    stroke-width="2"/>
-                    
-                                <text
-                                    x="310"
-                                    y="165"
-                                    text-anchor="middle"
-                                    font-size="15"
-                                    font-weight="700"
-                                    fill="#2c7da0">
-                                    SFP (eth1)
-                                </text>
-                    
-                                <text
-                                    x="310"
-                                    y="184"
-                                    text-anchor="middle"
-                                    font-size="13"
-                                    fill="#495057">
-                                    192.168.1.x/24
-                                </text>
-                    
-                                <!-- =====================================================
-                                     MODULE A
-                                     ===================================================== -->
-                                <rect
-                                    x="380"
-                                    y="115"
-                                    width="230"
-                                    height="145"
-                                    rx="14"
-                                    fill="#ffffff"
-                                    stroke="#ced4da"
-                                    stroke-width="2"/>
-                    
-                                <rect
-                                    x="380"
-                                    y="115"
-                                    width="230"
-                                    height="38"
-                                    rx="14"
-                                    fill="#343a40"/>
-                    
-                                <rect
-                                    x="380"
-                                    y="135"
-                                    width="230"
-                                    height="18"
-                                    fill="#343a40"/>
-                    
-                                <text
-                                    x="495"
-                                    y="140"
-                                    text-anchor="middle"
-                                    font-size="17"
-                                    font-weight="700"
-                                    fill="#ffffff">
-                                    RLH Smart Device
-                                </text>
-                    
-                                <text
-                                    x="495"
-                                    y="180"
-                                    text-anchor="middle"
-                                    font-size="15"
-                                    font-weight="700"
-                                    fill="#1a1a2e">
-                                    Module A
-                                </text>
-                    
-                                <!-- SFP port -->
-                                <rect
-                                    x="405"
-                                    y="205"
-                                    width="70"
-                                    height="28"
-                                    rx="4"
-                                    fill="#2c7da0"/>
-                    
-                                <text
-                                    x="440"
-                                    y="224"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    font-weight="700"
-                                    fill="#ffffff">
-                                    SFP
-                                </text>
-                    
-                                <!-- RJ45 port -->
-                                <rect
-                                    x="505"
-                                    y="205"
-                                    width="70"
-                                    height="28"
-                                    rx="4"
-                                    fill="#198754"/>
-                    
-                                <text
-                                    x="540"
-                                    y="224"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    font-weight="700"
-                                    fill="#ffffff">
-                                    RJ45
-                                </text>
-                    
-                                <!-- =====================================================
-                                     SYSTEM PAIRING CONNECTION
-                                     ===================================================== -->
-                                <line
-                                    x1="610"
-                                    y1="219"
-                                    x2="745"
-                                    y2="219"
-                                    stroke="#198754"
-                                    stroke-width="5"/>
-                    
-                                <polygon
-                                    points="740,211 755,219 740,227"
-                                    fill="#198754"/>
-                    
-                                <!-- Pairing label -->
-                                <rect
-                                    x="600"
-                                    y="145"
-                                    width="175"
-                                    height="60"
-                                    rx="8"
-                                    fill="#ffffff"
-                                    stroke="#9bd5b7"
-                                    stroke-width="2"/>
-                    
-                                <text
-                                    x="687"
-                                    y="165"
-                                    text-anchor="middle"
-                                    font-size="15"
-                                    font-weight="700"
-                                    fill="#198754">
-                                    RJ45 (eth0)
-                                </text>
-                    
-                                <text
-                                    x="687"
-                                    y="184"
-                                    text-anchor="middle"
-                                    font-size="13"
-                                    fill="#495057">
-                                    192.168.2.x/24
-                                </text>
-                    
-                                <text
-                                    x="687"
-                                    y="199"
-                                    text-anchor="middle"
-                                    font-size="11"
-                                    fill="#198754">
-                                    System Pairing
-                                </text>
-                    
-                                <!-- =====================================================
-                                     MODULE B
-                                     ===================================================== -->
-                                <rect
-                                    x="755"
-                                    y="135"
-                                    width="205"
-                                    height="125"
-                                    rx="14"
-                                    fill="#ffffff"
-                                    stroke="#ced4da"
-                                    stroke-width="2"/>
-                    
-                                <rect
-                                    x="755"
-                                    y="135"
-                                    width="205"
-                                    height="38"
-                                    rx="14"
-                                    fill="#343a40"/>
-                    
-                                <rect
-                                    x="755"
-                                    y="155"
-                                    width="205"
-                                    height="18"
-                                    fill="#343a40"/>
-                    
-                                <text
-                                    x="857"
-                                    y="160"
-                                    text-anchor="middle"
-                                    font-size="16"
-                                    font-weight="700"
-                                    fill="#ffffff">
-                                    RLH Smart Device
-                                </text>
-                    
-                                <text
-                                    x="857"
-                                    y="198"
-                                    text-anchor="middle"
-                                    font-size="15"
-                                    font-weight="700"
-                                    fill="#1a1a2e">
-                                    Module B
-                                </text>
-                    
-                                <rect
-                                    x="820"
-                                    y="215"
-                                    width="75"
-                                    height="28"
-                                    rx="4"
-                                    fill="#198754"/>
-                    
-                                <text
-                                    x="857"
-                                    y="234"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    font-weight="700"
-                                    fill="#ffffff">
-                                    RJ45
-                                </text>
-                    
-                                <!-- =====================================================
-                                     DIFFERENT SUBNETS INDICATOR
-                                     ===================================================== -->
-                                <line
-                                    x1="310"
-                                    y1="275"
-                                    x2="310"
-                                    y2="325"
-                                    stroke="#2c7da0"
-                                    stroke-width="2"/>
-                    
-                                <line
-                                    x1="687"
-                                    y1="275"
-                                    x2="687"
-                                    y2="325"
-                                    stroke="#198754"
-                                    stroke-width="2"/>
-                    
-                                <rect
-                                    x="90"
-                                    y="315"
-                                    width="440"
-                                    height="48"
-                                    rx="8"
-                                    fill="#eaf4ff"
-                                    stroke="#b8daf8"
-                                    stroke-width="1.5"/>
-                    
-                                <text
-                                    x="310"
-                                    y="336"
-                                    text-anchor="middle"
-                                    font-size="13"
-                                    font-weight="700"
-                                    fill="#2c7da0">
-                                    LAN / Web GUI
-                                </text>
-                    
-                                <text
-                                    x="310"
-                                    y="353"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    fill="#495057">
-                                    192.168.1.0/24
-                                </text>
-                    
-                                <rect
-                                    x="550"
-                                    y="315"
-                                    width="360"
-                                    height="48"
-                                    rx="8"
-                                    fill="#eaf8f1"
-                                    stroke="#9bd5b7"
-                                    stroke-width="1.5"/>
-                    
-                                <text
-                                    x="730"
-                                    y="336"
-                                    text-anchor="middle"
-                                    font-size="13"
-                                    font-weight="700"
-                                    fill="#198754">
-                                    System Pairing
-                                </text>
-                    
-                                <text
-                                    x="730"
-                                    y="353"
-                                    text-anchor="middle"
-                                    font-size="12"
-                                    fill="#495057">
-                                    192.168.2.0/24
-                                </text>
-                    
+                                <text x="130" y="244" text-anchor="middle" font-size="12" fill="#495057">LAN Switch / Router</text>
+                                <line x1="225" y1="210" x2="370" y2="210" stroke="#2c7da0" stroke-width="5"/>
+                                <polygon points="365,202 380,210 365,218" fill="#2c7da0"/>
+                                <rect x="235" y="145" width="150" height="55" rx="8" fill="#ffffff" stroke="#b8daf8" stroke-width="2"/>
+                                <text x="310" y="165" text-anchor="middle" font-size="15" font-weight="700" fill="#2c7da0">SFP (eth1)</text>
+                                <text x="310" y="184" text-anchor="middle" font-size="13" fill="#495057">192.168.1.x/24</text>
+                                <rect x="380" y="115" width="230" height="145" rx="14" fill="#ffffff" stroke="#ced4da" stroke-width="2"/>
+                                <rect x="380" y="115" width="230" height="38" rx="14" fill="#343a40"/>
+                                <rect x="380" y="135" width="230" height="18" fill="#343a40"/>
+                                <text x="495" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">RLH Smart Device</text>
+                                <text x="495" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a2e">Module A</text>
+                                <rect x="405" y="205" width="70" height="28" rx="4" fill="#2c7da0"/>
+                                <text x="440" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">SFP</text>
+                                <rect x="505" y="205" width="70" height="28" rx="4" fill="#198754"/>
+                                <text x="540" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">RJ45</text>
+                                <line x1="610" y1="219" x2="745" y2="219" stroke="#198754" stroke-width="5"/>
+                                <polygon points="740,211 755,219 740,227" fill="#198754"/>
+                                <rect x="600" y="145" width="175" height="60" rx="8" fill="#ffffff" stroke="#9bd5b7" stroke-width="2"/>
+                                <text x="687" y="165" text-anchor="middle" font-size="15" font-weight="700" fill="#198754">RJ45 (eth0)</text>
+                                <text x="687" y="184" text-anchor="middle" font-size="13" fill="#495057">192.168.2.x/24</text>
+                                <text x="687" y="199" text-anchor="middle" font-size="11" fill="#198754">System Pairing</text>
+                                <rect x="755" y="135" width="205" height="125" rx="14" fill="#ffffff" stroke="#ced4da" stroke-width="2"/>
+                                <rect x="755" y="135" width="205" height="38" rx="14" fill="#343a40"/>
+                                <rect x="755" y="155" width="205" height="18" fill="#343a40"/>
+                                <text x="857" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">RLH Smart Device</text>
+                                <text x="857" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a2e">Module B</text>
+                                <rect x="820" y="215" width="75" height="28" rx="4" fill="#198754"/>
+                                <text x="857" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">RJ45</text>
+                                <line x1="310" y1="275" x2="310" y2="325" stroke="#2c7da0" stroke-width="2"/>
+                                <line x1="687" y1="275" x2="687" y2="325" stroke="#198754" stroke-width="2"/>
+                                <rect x="90" y="315" width="440" height="48" rx="8" fill="#eaf4ff" stroke="#b8daf8" stroke-width="1.5"/>
+                                <text x="310" y="336" text-anchor="middle" font-size="13" font-weight="700" fill="#2c7da0">LAN / Web GUI</text>
+                                <text x="310" y="353" text-anchor="middle" font-size="12" fill="#495057">192.168.1.0/24</text>
+                                <rect x="550" y="315" width="360" height="48" rx="8" fill="#eaf8f1" stroke="#9bd5b7" stroke-width="1.5"/>
+                                <text x="730" y="336" text-anchor="middle" font-size="13" font-weight="700" fill="#198754">System Pairing</text>
+                                <text x="730" y="353" text-anchor="middle" font-size="12" fill="#495057">192.168.2.0/24</text>
                             </svg>
-                    
-                            <div class="system-pairing-diagram-note">
-                                <i class="fas fa-info-circle"></i>
-                                <strong>Recommended:</strong>
-                                Use different IP subnets for the LAN interface and the direct
-                                System Pairing interface when both interfaces are active.
+                            <div class="system-pairing-diagram-note" style="margin-top: 8px; font-size: 0.85rem; color: #6c757d;">
+                                <i class="fas fa-info-circle"></i> <strong>Recommended:</strong> Use different IP subnets for the LAN interface and the direct System Pairing interface when both interfaces are active.
                             </div>
                         </div>
-                    
                         <p>
-                            In this example, the <strong>SFP (eth1)</strong> interface is connected
-                            to the LAN and provides Web Interface access using the
-                            <code>192.168.1.0/24</code> network. The <strong>RJ45 (eth0)</strong>
-                            interface is connected directly to the paired RLH Smart Device using
-                            the separate <code>192.168.2.0/24</code> network.
+                            In this example, the <strong>SFP (eth1)</strong> interface is connected to the LAN and provides Web Interface access using the <code>192.168.1.0/24</code> network. The <strong>RJ45 (eth0)</strong> interface is connected directly to the paired RLH Smart Device using the separate <code>192.168.2.0/24</code> network.
                         </p>
-                    
-                        <p>
-                            Keeping the two connections on separate subnets helps keep
-                            <strong>System Pairing traffic</strong> separate from normal LAN
-                            traffic and reduces the possibility of routing or ARP conflicts.
-                        </p>
-                    
                     </div>
                 </div>
             </div>
 
             <!-- ============================================================
-            LINUX CONSOLE QUESTIONS
+            LINUX CONSOLE
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
@@ -706,7 +291,7 @@
                         How do I access the Linux Console?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Maintenance → Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
+                        Navigate to <strong>Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
                     </div>
                 </div>
 
@@ -733,10 +318,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        Why can't I read PHP or configuration files?
+                        Why can't I read PHP or other files?
                     </div>
                     <div class="faq-answer">
-                        For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.) and system configuration files. This protects the system from unauthorized access and modification.
+                        For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.). This protects the system from unauthorized access and modification.
                     </div>
                 </div>
 
@@ -752,12 +337,38 @@
             </div>
 
             <!-- ============================================================
-            RELAY CONTROL METHODS
+            INPUT & OUTPUT CONFIGURATION
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-toggle-on" style="color: #5a6c7d;"></i> Relay Control Methods
+                    <i class="fas fa-sliders-h" style="color: #5a6c7d;"></i> Input &amp; Output Configuration
                 </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure a digital input channel?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Input Configuration</strong>. For each of the 4 channels, you can set:
+                        <ul>
+                            <li><strong>Name:</strong> A descriptive label (e.g., "Door Sensor")</li>
+                            <li><strong>Mode:</strong> Choose between <em>Normally Open</em> or <em>Normally Closed</em>.</li>
+                            <li><strong>Alarm Settings:</strong> Optionally, you can enable an alarm that triggers when the input changes state.</li>
+                        </ul>
+                        Click <strong>Save</strong> to apply changes.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I test if an input is working correctly?
+                    </div>
+                    <div class="faq-answer">
+                        You can monitor the real‑time status of all inputs on the <strong>Dashboard</strong> page. Each input is displayed with a colored indicator (green = ON, red = OFF). Toggle the physical input (e.g., apply or remove voltage) and observe the indicator change. You can also use the <strong>Protocol Status</strong> page to see the values being published.
+                    </div>
+                </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
@@ -775,6 +386,7 @@
                             <li><strong>Trap Receiver</strong> – Control via incoming SNMP traps (with configurable ON/OFF conditions).</li>
                             <li><strong>Mapping to the Input</strong> – Relay follows the state of a remote input device (via TCP/TLS, MQTT, DDS, or OPC UA).</li>
                             <li><strong>Conditional Logic Engine (CLE)</strong> – Advanced rules engine based on data from MQTT, DDS, OPC‑UA, and REST‑API.</li>
+                            <li><strong>Schedule</strong> – Control based on a configured time-based schedule (e.g., turn ON/OFF at specific times or days).</li>
                         </ul>
                     </div>
                 </div>
@@ -792,108 +404,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I control a relay via REST API?
-                    </div>
-                    <div class="faq-answer">
-                        Select <strong>REST API</strong> as the control method. The relay can then be controlled using HTTP requests with a Bearer token. Endpoints include:
-                        <ul>
-                            <li><code>GET /relays/{id}</code> – Get current state.</li>
-                            <li><code>PUT /relays/{id}</code> – Set state (ON/OFF).</li>
-                        </ul>
-                        You must enable the REST API globally and generate an API token. See the <strong>Web Configuration</strong> page for details.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I configure Modbus TCP for relay control?
-                    </div>
-                    <div class="faq-answer">
-                        Select <strong>Modbus TCP</strong> as the control method. The device acts as a Modbus slave. You need to configure the Modbus server settings (port, unit ID) and map the relay coils. External Modbus masters can then read/write the relay states using standard function codes (e.g., 0x05 Write Single Coil). See the <strong>Modbus TCP Configuration</strong> page for details.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I use SNMP Set to control a relay?
-                    </div>
-                    <div class="faq-answer">
-                        Select <strong>SNMP Set</strong> as the control method. This allows remote control via SNMP SET requests. You need to configure the SNMP agent and define the OID for each relay. The relay state is mapped to an integer value (0=OFF, 1=ON). See the <strong>SNMP Configuration</strong> page for details.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I configure DNPv3 TCP for relay control?
-                    </div>
-                    <div class="faq-answer">
-                        Select <strong>DNPv3 TCP</strong> as the control method. The device acts as a DNP outstation. You configure the DNP address and map relay outputs to DNP binary outputs. A DNP master can then send control commands to operate the relays. See the <strong>DNPv3 Configuration</strong> page for details.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How does the Trap Receiver control method work?
-                    </div>
-                    <div class="faq-answer">
-                        Select <strong>Trap Receiver</strong> to allow the relay to be controlled by incoming SNMP traps. You define two sets of conditions:
-                        <ul>
-                            <li><strong>Trap On Conditions:</strong> When a matching trap is received, the relay turns ON.</li>
-                            <li><strong>Trap Off Conditions:</strong> When a matching trap is received, the relay turns OFF.</li>
-                        </ul>
-                        You can specify SNMP version, source IP, generic trap type, enterprise OID, specific trap number, and optional trap OID and value matching. This enables integration with SNMP‑based alarm systems.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What does "Mapping to the Input" mean?
-                    </div>
-                    <div class="faq-answer">
-                        This mode allows the relay to follow the state of a remote input device (e.g., a Smart Input). You select a protocol (TCP/TLS, MQTT, DDS, or OPC UA) and provide the address/name of the remote device. You also choose which input port (1–12) to map. When the remote input changes state, the relay automatically mirrors it. The <strong>Retain Relay State on Disconnect</strong> option keeps the last known state if communication is lost.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How does the Conditional Logic Engine (CLE) work?
-                    </div>
-                    <div class="faq-answer">
-                        The CLE is a powerful rules engine that allows you to define complex conditions based on incoming data from **MQTT**, **DDS**, **OPC‑UA**, and **REST‑API** publishers. Each relay can have up to **5 rules**, and each rule can have up to **5 conditions** combined with **AND**, **OR**, or **XOR** logic. When the conditions are met, the rule executes an action with an optional delay or pulse duration.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What actions are supported in the CLE?
-                    </div>
-                    <div class="faq-answer">
-                        Each rule can perform one of the following actions:
-                        <ul>
-                            <li><strong>Activate Relay</strong> – Turns the relay ON. You can set a delay (0–∞ seconds) before activation.</li>
-                            <li><strong>Deactivate Relay</strong> – Turns the relay OFF. You can set a delay before deactivation.</li>
-                            <li><strong>Toggle Relay</strong> – Flips the current state. You can set a delay before toggling.</li>
-                            <li><strong>Pulse On</strong> – Turns the relay ON for a specified duration (in seconds), then OFF automatically.</li>
-                            <li><strong>Pulse Off</strong> – Turns the relay OFF for a specified duration, then ON automatically.</li>
-                        </ul>
-                        For **activate**, **deactivate**, and **toggle**, the action value is a delay in seconds (0 = immediate). For **pulse actions**, the value is the pulse duration in seconds (must be > 0).
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
                         How do I configure a CLE rule?
                     </div>
                     <div class="faq-answer">
-                        First, ensure the relay’s control method is set to **(Conditional Logic Engine)** in the Output Configuration page. Then navigate to the **Conditional Logic Engine (CLE)** page. You can add a rule by selecting the relay, choosing a **source protocol** (MQTT, DDS, OPC‑UA, or REST‑API), setting a **logic operator** (AND/OR/XOR), and defining **conditions** (field path, operator, value, data type). Finally, select an action and enter the appropriate time value. Click **Save** to activate the rule.
+                        First, ensure the relay’s control method is set to <strong>(Conditional Logic Engine)</strong> in the Output Configuration page. Then navigate to the <strong>Conditional Logic Engine (CLE)</strong> page. You can add a rule by selecting the relay, choosing a <strong>source protocol</strong> (MQTT, DDS, OPC‑UA, or REST‑API), setting a <strong>logic operator</strong> (AND/OR/XOR), and defining <strong>conditions</strong> (field path, operator, value, data type). Finally, select an action and enter the appropriate time value. Click <strong>Save</strong> to activate the rule.
                     </div>
                 </div>
 
@@ -903,46 +417,305 @@
                         What are the limits for rules and conditions in the CLE?
                     </div>
                     <div class="faq-answer">
-                        Each relay can have a maximum of **5 rules**. Each rule can have a maximum of **5 conditions**. These limits ensure optimal performance. If you need more, consider splitting logic across multiple relays.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I test a CLE rule?
-                    </div>
-                    <div class="faq-answer">
-                        You can manually trigger a rule by publishing a test message to the corresponding protocol (e.g., MQTT) with the expected field path and value. The CLE page also shows **recent incoming messages** from all protocols, so you can verify that the device is receiving the data and evaluate whether the rule conditions are met.
+                        Each relay can have a maximum of <strong>5 rules</strong>. Each rule can have a maximum of <strong>5 conditions</strong>. These limits ensure optimal performance. If you need more, consider splitting logic across multiple relays.
                     </div>
                 </div>
             </div>
 
             <!-- ============================================================
-            NOTIFICATIONS & ALERTS
-            ============================================================ -->
+                PROTOCOL QUESTIONS
+                ============================================================ -->
+                <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                        <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
+                    </h4>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            What protocols are supported?
+                        </div>
+                        <div class="faq-answer">
+                            The BIDI device supports a wide range of industrial and IT protocols. Each protocol is configured independently through the <strong>Configuration → Mapping Protocols</strong> menu:
+                            <ul>
+                                <li><strong>TCP/TLS Tunnel</strong> – Secure device-to-device pairing.</li>
+                                <li><strong>MQTT</strong> – Publisher, Subscriber, and Broker.</li>
+                                <li><strong>DDS</strong> – Publisher and Subscriber (Data Distribution Service).</li>
+                                <li><strong>OPC UA</strong> – Server and Client.</li>
+                                <li><strong>Modbus TCP</strong> – Master and Slave.</li>
+                                <li><strong>DNPv3 TCP</strong> – Outstation and Master.</li>
+                                <li><strong>REST API</strong> – HTTP/HTTPS JSON integration.</li>
+                                <li><strong>SNMP</strong> – Agent and Trap Receiver.</li>
+                            </ul>
+                        </div>
+                    </div>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            How do I configure the MQTT Publisher and Subscriber?
+                        </div>
+                        <div class="faq-answer">
+                            <p>Navigate to <strong>Configuration → Mapping Protocols → MQTT Pub</strong> (or <strong>MQTT Sub</strong>).</p>
+                            <ul>
+                                <li><strong>Broker Settings:</strong> Enter the IP address, port, and keep-alive interval of the MQTT Broker.</li>
+                                <li><strong>Topics:</strong> Define the topic the Publisher will publish to, or the topic the Subscriber will listen on.</li>
+                                <li><strong>QoS:</strong> Select the Quality of Service level (0, 1, or 2).</li>
+                                <li><strong>Security:</strong> For TLS connections, upload the <code>ca.crt</code> certificate via <strong>Certificate Management</strong>. For AWS IoT Core, upload client certificates and configure the endpoint.</li>
+                            </ul>
+                        </div>
+                    </div>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            How do I configure DDS Publisher and Subscriber?
+                        </div>
+                        <div class="faq-answer">
+                            <p>DDS (Data Distribution Service) is ideal for real-time, high-performance data exchange. Navigate to <strong>Configuration → Mapping Protocols → DDS Pub</strong> (or <strong>DDS Sub</strong>).</p>
+                            <ul>
+                                <li><strong>Domain ID:</strong> Set the DDS domain ID (must match the remote device).</li>
+                                <li><strong>Partition:</strong> Define a logical partition for data isolation.</li>
+                                <li><strong>Topic:</strong> Specify the topic name for the data stream.</li>
+                                <li><strong>QoS Settings:</strong> Configure Reliability (Best Effort or Reliable) and Durability (Volatile or Transient).</li>
+                                <li><strong>Security:</strong> If DDS Security is enabled, upload the Identity CA, Permissions CA, Governance, and Permissions files via <strong>Certificate Management</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            How do I configure the OPC UA Server and Client?
+                        </div>
+                        <div class="faq-answer">
+                            <p>Navigate to <strong>Configuration → Mapping Protocols → OPC UA</strong>.</p>
+                            <ul>
+                                <li><strong>OPC UA Server:</strong> Enable the server, set the port (default 4840), and expose the input/output nodes. Configure security (None, Sign, SignAndEncrypt) and select the appropriate security policy (e.g., Basic256Sha256).</li>
+                                <li><strong>OPC UA Client:</strong> Enter the Server Endpoint URL (e.g., <code>opc.tcp://192.168.1.100:4840</code>). Configure the security policy and authentication (Anonymous or Username/Password). Map the remote node IDs to the local outputs.</li>
+                            </ul>
+                            <p><strong>Security:</strong> Upload the application certificates and trustlists via <strong>Certificate Management</strong> for secure connections.</p>
+                        </div>
+                    </div>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            How do I configure the REST API?
+                        </div>
+                        <div class="faq-answer">
+                            <p>The REST API allows external applications to read inputs, control relays, and send JSON messages to the CLE via HTTP/HTTPS.</p>
+                            <ul>
+                                <li>Navigate to <strong>System → Web → HTTP/HTTPS</strong>.</li>
+                                <li>Check <strong>Enable External API Access</strong>.</li>
+                                <li>Copy or generate the <strong>Key Token</strong>.</li>
+                                <li>Include the token in the <code>Authorization: Bearer &lt;token&gt;</code> header of every API request.</li>
+                                <li>Use endpoints like <code>GET /inputs</code>, <code>PUT /relays/1</code>, and <code>POST /cle</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            Does the Smart BIDI IO device support SNMP?
+                        </div>
+                        <div class="faq-answer">
+                            Yes, the device supports SNMP (Simple Network Management Protocol) for monitoring and management. It allows network management systems (NMS) to poll the device for input statuses, system information, and to receive event notifications.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            Can I send SNMP traps or informs from the device?
+                        </div>
+                        <div class="faq-answer">
+                            Yes. In the SNMP configuration, you can add one or more trap receivers (IP address and port). The device can send traps/informs for events such as:
+                            <ul>
+                                <li>Input state changes (ON → OFF or OFF → ON).</li>
+                                <li>Relay state changes.</li>
+                                <li>Connection alarm activation/clearing.</li>
+                                <li>System reboot or service start/stop.</li>
+                                <li>Certificate expiry warnings (if applicable).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            Can the device receive SNMP traps to control its relays?
+                        </div>
+                        <div class="faq-answer">
+                            Yes. The BIDI device supports an <strong>SNMP Trap Receiver</strong> control method, allowing external SNMP managers (such as a central NMS or SCADA system) to trigger relay actions by sending SNMP traps to the device.
+                            <p class="mt-2 mb-2"><strong>How to configure it:</strong></p>
+                            <ol>
+                                <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
+                                <li>Set the relay's <strong>Control Method</strong> to <strong>Trap Receiver</strong>.</li>
+                                <li>Define the matching conditions for the incoming trap:
+                                    <ul>
+                                        <li><strong>SNMP Version:</strong> v1, v2c, or v3.</li>
+                                        <li><strong>Source IP:</strong> The IP address of the allowed sender.</li>
+                                        <li><strong>Trap Type &amp; OID:</strong> Generic trap type, enterprise OID, and specific trap number.</li>
+                                        <li><strong>Optional Matching:</strong> Check specific OID value pairs inside the trap payload.</li>
+                                    </ul>
+                                </li>
+                                <li>Configure two separate sets of conditions:
+                                    <ul>
+                                        <li><strong>Trap ON Conditions:</strong> When a trap matching these fields is received, the relay turns <strong>ON</strong>.</li>
+                                        <li><strong>Trap OFF Conditions:</strong> When a trap matching these fields is received, the relay turns <strong>OFF</strong>.</li>
+                                    </ul>
+                                </li>
+                                <li>Click <strong>Save</strong>.</li>
+                            </ol>
+                            <div class="note-box" style="margin-top: 12px;">
+                                <p><i class="fas fa-info-circle"></i> <strong>Note:</strong> This allows the BIDI device to act as an active participant in an SNMP-based alarm system, turning physical relays on or off in direct response to network alerts without needing a separate controller.</p>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            What is the TCP/TLS Tunnel used for, and how does it work on the BIDI IO device?
+                        </div>
+                        <div class="faq-answer">
+                            The <strong>TCP/TLS Tunnel</strong> allows the Smart BIDI IO device to establish secure, point-to-point communication with remote devices (such as Smart Input or Smart Relay units) for coordinated control and monitoring. Because this is a BIDI device, the tunnel configuration is highly flexible.
+                    
+                            <h5 class="mt-3 mb-2" style="font-size: 0.95rem; font-weight: 700;">1. Two Pairing Modes</h5>
+                            <p class="mb-2">The device supports two distinct architecture modes for the tunnel:</p>
+                            <ul>
+                                <li>
+                                    <strong>Per-Channel Mode (Default &amp; Recommended):</strong> 
+                                    Configures the <strong>Input Channels</strong> and <strong>Output Channels</strong> independently. 
+                                    Each side can be set as a Client or a Server, allowing one physical BIDI device to connect to multiple different remote units simultaneously (e.g., Inputs pulling from one sensor device, Outputs pushing to a different relay device).
+                                </li>
+                                <li>
+                                    <strong>Legacy Mode:</strong> 
+                                    A simpler, single-pairing mode applied globally to both Inputs and Outputs. This is typically used for legacy two-device communication (e.g., an RLH Smart Input paired directly with an RLH Smart Output).
+                                </li>
+                            </ul>
+                    
+                            <h5 class="mt-3 mb-2" style="font-size: 0.95rem; font-weight: 700;">2. Client vs. Server Roles</h5>
+                            <p class="mb-2">Regardless of the mode, each channel can be configured as:</p>
+                            <ul>
+                                <li>
+                                    <strong>Client Mode:</strong> The device actively connects to a <em>single</em> remote unit using a specific IP address and port.
+                                </li>
+                                <li>
+                                    <strong>Server Mode:</strong> The device listens for incoming connections. You can configure an <strong>Accept IP List</strong> to securely allow connections from <em>multiple</em> remote units.
+                                </li>
+                            </ul>
+                    
+                            <h5 class="mt-3 mb-2" style="font-size: 0.95rem; font-weight: 700;">3. Port Rules &amp; Local Loopback</h5>
+                            <p class="mb-2">
+                                Because the Input and Output applications on the BIDI device are separate processes, a TCP/TLS port can only be used by one application at a time. The web interface enforces these rules dynamically:
+                            </p>
+                            <ul>
+                                <li><strong>Different Remote Devices:</strong> If pairing with different remote devices, you must use <strong>different ports</strong> for the Input and Output sides.</li>
+                                <li><strong>Both Sides as Server:</strong> You must use <strong>different ports</strong>, as two listeners cannot share the same port.</li>
+                                <li><strong>Same Remote Device:</strong> If both sides pair with the same remote device, and only one side listens (one Client, one Server), the ports <strong>may be the same</strong>.</li>
+                                <li><strong>Local Loopback:</strong> You can pair the Input and Output channels directly to each other on the same device (e.g., Input Client connects to <code>127.0.0.1</code>, Output Server listens). In this case, both ports must be set to the <strong>same value</strong>.</li>
+                            </ul>
+                    
+                            <h5 class="mt-3 mb-2" style="font-size: 0.95rem; font-weight: 700;">4. Live Port Validation &amp; Hints</h5>
+                            <p class="mb-2">
+                                To prevent misconfiguration, the web interface includes a <strong>Live Port Relation Hint</strong> that appears immediately below the port fields. As you type the Input and Output port numbers, the system analyzes the Client/Server roles and the Remote IP addresses to warn you of conflicts:
+                            </p>
+                            <ul>
+                                <li>
+                                    <span class="badge badge-danger" style="background-color: #dc3545; color: white;">Invalid</span> 
+                                    <strong>Red Warning:</strong> Appears if you try to set both sides as a Server on the same port, or if you use the same port for different remote devices.
+                                </li>
+                                <li>
+                                    <span class="badge badge-success" style="background-color: #28a745; color: white;">Correct</span> 
+                                    <strong>Green Hint:</strong> Confirms that sharing the same port is valid because the channels are pairing with the same remote device (or using local loopback).
+                                </li>
+                                <li>
+                                    <span class="badge badge-warning" style="background-color: #ffc107; color: #333;">Warning</span> 
+                                    <strong>Yellow Hint:</strong> Alerts you if the Input and Output ports are different, but the IP addresses suggest they should be the same (e.g., both dialing the same remote IP).
+                                </li>
+                            </ul>
+                    
+                            <h5 class="mt-3 mb-2" style="font-size: 0.95rem; font-weight: 700;">5. TLS Encryption</h5>
+                            <p class="mb-0">
+                                Both the Input and Output channels support independent <strong>TLS Encryption</strong>. If enabled, the tunnel will use the certificates managed in the <strong>Certificate Management</strong> page (under "Pairing TLS") to authenticate and encrypt the traffic between the devices.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-chevron-right"></i>
+                            How do I monitor protocol status?
+                        </div>
+                        <div class="faq-answer">
+                            Navigate to <strong>Connection Monitoring → Protocol Status</strong>. This page shows real-time connection status for each enabled protocol, including the number of connected clients, last message timestamps, and error counts. You can also see the exact bitmask of the active inputs and outputs for each connection.
+                        </div>
+                    </div>
+            </div>
+
+            <!-- ============================================================
+                 NOTIFICATIONS & ALERTS
+                 ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-bell" style="color: #5a6c7d;"></i> Notifications & Alerts
+                    <i class="fas fa-bell" style="color: #5a6c7d;"></i> Notifications &amp; Alerts
                 </h4>
-
+            
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable email alerts for input state changes?
+                    </div>
+                    <div class="faq-answer">
+                        In the <strong>Input Configuration</strong> page (<em>Configuration → Input Configuration</em>), check the <strong>Send Email Alerts on State Change</strong> option for the specific input channel. This will send an email to the configured recipients whenever the input transitions between ON (Active) and OFF (Inactive). 
+                        <p style="margin-top: 8px;">Email server settings must be configured globally under <strong>System → Email Notifications</strong>.</p>
+                    </div>
+                </div>
+            
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How do I enable email alerts for relay state changes?
                     </div>
                     <div class="faq-answer">
-                        In the relay configuration page, check the <strong>Send Email Alerts on State Change</strong> option. This will send an email to the configured recipients whenever the relay turns ON or OFF. Email server settings must be configured globally under <strong>System → Email Notifications</strong>.
+                        In the <strong>Relay Configuration</strong> page (<em>Configuration → Output Configuration</em>), check the <strong>Send Email Alerts on State Change</strong> option. This will send an email to the configured recipients whenever the relay turns ON or OFF. 
+                        <p style="margin-top: 8px;">Email server settings must be configured globally under <strong>System → Email Notifications</strong>.</p>
                     </div>
                 </div>
-
+            
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable SNMP traps for input state changes?
+                    </div>
+                    <div class="faq-answer">
+                        In the <strong>Input Configuration</strong> page, check the <strong>Send SNMP Traps on State Change</strong> option for the specific input channel. This will send an SNMP trap to the configured trap receivers whenever the input changes state. The trap payload contains the input channel ID and its new state (ON/OFF). 
+                        <p style="margin-top: 8px;">Trap receivers must be configured globally under <strong>System → SNMP</strong>.</p>
+                    </div>
+                </div>
+            
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How do I enable SNMP traps for relay state changes?
                     </div>
                     <div class="faq-answer">
-                        Check the <strong>Send SNMP Traps on State Change</strong> option. This will send an SNMP trap to configured trap receivers whenever the relay changes state. The trap contains the relay ID and new state. Configure trap receivers globally under <strong>System → SNMP</strong>.
+                        In the <strong>Relay Configuration</strong> page, check the <strong>Send SNMP Traps on State Change</strong> option. This will send an SNMP trap to the configured trap receivers whenever the relay changes state. The trap payload contains the relay ID and its new state (ON/OFF). 
+                        <p style="margin-top: 8px;">Trap receivers must be configured globally under <strong>System → SNMP</strong>.</p>
+                    </div>
+                </div>
+            
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use the Connection Alarm to notify me if a protocol or device goes offline?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Navigate to <strong>Connection Monitoring → Connection Alarm</strong>. You can enable the alarm, select which protocols to monitor (TCP/TLS, MQTT, DDS, OPC UA), and choose whether to send <strong>Email Notifications</strong> when the alarm state changes. 
+                        <p style="margin-top: 8px;">The system will send an email when any monitored protocol loses connection, and another email when all connections are restored.</p>
                     </div>
                 </div>
             </div>
@@ -950,12 +723,9 @@
             <!-- ============================================================
             SECURITY QUESTIONS
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px;
-                        border: 1px solid #e9ecef; margin-bottom: 24px;">
-            
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i>
-                    Security
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
                 </h4>
                 
                 <div class="faq-item">
@@ -964,435 +734,83 @@
                         What security features are supported by the device?
                     </div>
                     <div class="faq-answer">
-                        Security is a core feature of the Smart Series II platform. The
-                        device provides multiple layers of protection for the web
-                        interface, network access, device communications, and industrial
-                        protocols.
-                
+                        Security is a core feature of the Smart BIDI IO platform. The device provides multiple layers of protection:
                         <ul>
-                            <li>
-                                <strong>HTTPS:</strong> Secure access to the web
-                                management interface using TLS encryption.
-                            </li>
-                            <li>
-                                <strong>TCP/TLS:</strong> Encrypted client and server
-                                communication with certificate-based authentication.
-                            </li>
-                            <li>
-                                <strong>MQTT over TLS:</strong> Secure MQTT communication
-                                using CA certificates and TLS credentials.
-                            </li>
-                            <li>
-                                <strong>DDS Security:</strong> Secure DDS communication
-                                using identity, permissions, governance, and certificate
-                                authorities.
-                            </li>
-                            <li>
-                                <strong>OPC UA Security:</strong> Secure OPC UA
-                                communication using application certificates, private
-                                keys, and trusted server certificates.
-                            </li>
-                            <li>
-                                <strong>802.1X / RADIUS:</strong> Network access
-                                authentication using enterprise authentication
-                                infrastructure.
-                            </li>
-                            <li>
-                                <strong>Certificate Management:</strong> Centralized
-                                management of certificates, private keys, CA certificates,
-                                trust information, and protocol-specific security files.
-                            </li>
-                            <li>
-                                <strong>Authentication and Access Control:</strong>
-                                Protected access to device configuration and management
-                                functions.
-                            </li>
+                            <li><strong>HTTPS:</strong> Secure web access using TLS encryption.</li>
+                            <li><strong>TCP/TLS:</strong> Encrypted tunnel communication with certificate-based authentication.</li>
+                            <li><strong>MQTT over TLS:</strong> Secure MQTT communication using CA certificates.</li>
+                            <li><strong>DDS Security:</strong> Secure DDS communication using identity, permissions, and governance files.</li>
+                            <li><strong>OPC UA Security:</strong> Secure OPC UA communication using application certificates and trustlists.</li>
+                            <li><strong>802.1X / RADIUS:</strong> Network access authentication.</li>
+                            <li><strong>Certificate Management:</strong> Centralized management of X.509 certificates, private keys, and trust information.</li>
+                            <li><strong>Authentication and Access Control:</strong> Protected access to device configuration and management functions.</li>
                         </ul>
-                
-                        These security mechanisms can be used independently or together
-                        to provide secure device access and protected communications in
-                        industrial and networked environments.
                     </div>
                 </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I enable HTTPS for the web interface?
-                    </div>
-                    <div class="faq-answer">
-                        HTTPS protects communication between the user's browser and the
-                        device by encrypting the web session with TLS.
-                
-                        Navigate to <strong>System → Web → HTTPS</strong> and enable the
-                        <strong>HTTPS</strong> option. Depending on the device
-                        configuration, you can use a custom server certificate and
-                        private key or generate a self-signed certificate.
-                
-                        After HTTPS is enabled, access the device using:
-                
-                        <div style="margin: 12px 0;">
-                            <code>https://&lt;device-ip&gt;</code>
-                        </div>
-                
-                        HTTPS is recommended whenever the device web interface is
-                        accessed over an untrusted or shared network.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How does TLS protect device communications?
-                    </div>
-                    <div class="faq-answer">
-                        <strong>TLS (Transport Layer Security)</strong> provides encrypted
-                        communication between the device and remote systems. TLS helps
-                        protect sensitive configuration data, control messages, and
-                        protocol traffic from unauthorized interception or modification.
-                
-                        Depending on the protocol and configuration, TLS can provide:
-                
-                        <ul>
-                            <li><strong>Encryption</strong> to protect transmitted data.</li>
-                            <li><strong>Server authentication</strong> using certificates.</li>
-                            <li><strong>Client authentication</strong> using certificates
-                                where supported.</li>
-                            <li><strong>Certificate validation</strong> using trusted
-                                Certificate Authorities (CAs).</li>
-                            <li><strong>Data integrity</strong> to detect unauthorized
-                                modification of communications.</li>
-                        </ul>
-                
-                        TLS security can be configured independently for supported
-                        communication services.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Which protocols support secure communication?
-                    </div>
-                    <div class="faq-answer">
-                        The Smart Series II platform supports security mechanisms across
-                        multiple communication services.
-                
-                        <ul>
-                            <li>
-                                <strong>Web Interface:</strong> HTTPS / TLS
-                            </li>
-                            <li>
-                                <strong>TCP Tunnel:</strong> TCP/TLS encrypted
-                                communication
-                            </li>
-                            <li>
-                                <strong>MQTT:</strong> MQTT over TLS with certificate
-                                validation and authentication
-                            </li>
-                            <li>
-                                <strong>DDS:</strong> DDS Security with authentication,
-                                access control, and cryptographic protection
-                            </li>
-                            <li>
-                                <strong>OPC UA:</strong> Application authentication and
-                                encrypted OPC UA sessions using security policies and
-                                certificates
-                            </li>
-                            <li>
-                                <strong>HTTPS REST API:</strong> Secure REST API access
-                                through HTTPS
-                            </li>
-                        </ul>
-                
-                        Security settings are configured according to the requirements
-                        of each individual protocol.
-                    </div>
-                </div>
-                
+
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How do I manage certificates for secure protocols?
                     </div>
                     <div class="faq-answer">
-                        Go to
-                        <strong>System → Maintenance → Certificates</strong> to manage
-                        certificates and trust information used by the device's secure
-                        communication services.
-                
-                        The certificate configuration supports protocol-specific security
-                        requirements, including:
-                
+                        Go to <strong>System → Maintenance → Certificates</strong> to manage certificates and trust information used by the device's secure communication services.
                         <ul>
-                            <li>
-                                <strong>TCP/TLS:</strong>
-                                Server/client certificates, private keys, and CA
-                                certificates as required by the configured TLS mode.
-                            </li>
-                            <li>
-                                <strong>MQTT Subscriber:</strong>
-                                CA certificates and TLS credentials used to establish a
-                                trusted connection to the MQTT broker.
-                            </li>
-                            <li>
-                                <strong>DDS Subscriber:</strong>
-                                Identity CA, permissions CA, governance, permissions,
-                                certificates, and private keys required by DDS Security.
-                            </li>
-                            <li>
-                                <strong>OPC UA Client:</strong>
-                                Client application certificate, private key, and trusted
-                                server certificates or trustlist.
-                            </li>
-                            <li>
-                                <strong>Web Interface:</strong>
-                                HTTPS server certificate and corresponding private key.
-                            </li>
+                            <li><strong>TCP/TLS:</strong> Server/client certificates, private keys, and CA certificates.</li>
+                            <li><strong>MQTT Subscriber:</strong> CA certificates and TLS credentials.</li>
+                            <li><strong>DDS Subscriber:</strong> Identity CA, permissions CA, governance, permissions, certificates, and private keys.</li>
+                            <li><strong>OPC UA Client/Server:</strong> Application certificates, private keys, and trusted server/client certificates (trustlist).</li>
+                            <li><strong>Web Interface:</strong> HTTPS server certificate and corresponding private key.</li>
                         </ul>
-                
-                        Proper certificate and trust configuration is required for
-                        certificate-based authentication and secure communication.
                     </div>
                 </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What is the difference between a certificate and a CA certificate?
-                    </div>
-                    <div class="faq-answer">
-                        A device or client <strong>certificate</strong> identifies an
-                        application, device, or service during a secure connection. The
-                        associated <strong>private key</strong> proves ownership of that
-                        certificate.
-                
-                        A <strong>Certificate Authority (CA) certificate</strong> is used
-                        to establish which certificates the device trusts. When a remote
-                        certificate is signed by a trusted CA, the device can validate
-                        the remote identity according to the configured trust model.
-                
-                        For this reason, both the device's own identity credentials and
-                        its trusted CA certificates must be configured correctly when
-                        certificate-based authentication is enabled.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Does the device support mutual TLS authentication?
-                    </div>
-                    <div class="faq-answer">
-                        Where supported by the configured service, the device can use
-                        <strong>mutual TLS (mTLS)</strong> to authenticate both sides of
-                        a connection.
-                
-                        With mutual TLS, the device verifies the remote system's
-                        certificate while the remote system also verifies the device's
-                        certificate. This provides stronger authentication than
-                        server-only certificate validation and is particularly useful
-                        for machine-to-machine and industrial network communication.
-                
-                        Mutual TLS should be used when both the device and the remote
-                        service require certificate-based identity verification.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How does MQTT security work?
-                    </div>
-                    <div class="faq-answer">
-                        MQTT communication can be protected using <strong>TLS</strong>.
-                        The device can validate the MQTT broker using a trusted CA
-                        certificate and use the configured TLS credentials to establish a
-                        secure connection.
-                
-                        Depending on the MQTT configuration, security can include:
-                
-                        <ul>
-                            <li>TLS-encrypted MQTT communication</li>
-                            <li>CA certificate validation</li>
-                            <li>Client certificates and private keys</li>
-                            <li>Username/password authentication where supported</li>
-                            <li>Secure MQTT Subscriber and broker connections</li>
-                        </ul>
-                
-                        TLS protects MQTT messages while they are transmitted between
-                        the device and the MQTT infrastructure.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What security does DDS provide?
-                    </div>
-                    <div class="faq-answer">
-                        DDS communication can use <strong>DDS Security</strong> to provide
-                        authentication, access control, encryption, and message
-                        integrity.
-                
-                        DDS Security uses several security artifacts, including:
-                
-                        <ul>
-                            <li><strong>Identity Certificate / Identity CA</strong> —
-                                establishes the identity of the DDS participant.</li>
-                            <li><strong>Permissions CA</strong> —
-                                validates the authority used for DDS permissions.</li>
-                            <li><strong>Governance File</strong> —
-                                defines security policies for DDS domains and topics.</li>
-                            <li><strong>Permissions File</strong> —
-                                defines which participants and topics are authorized.</li>
-                            <li><strong>Private Key</strong> —
-                                provides the private credential associated with the
-                                participant identity.</li>
-                        </ul>
-                
-                        This allows DDS communication to be secured at the middleware
-                        level rather than relying only on network isolation.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How is OPC UA communication secured?
-                    </div>
-                    <div class="faq-answer">
-                        <strong>OPC UA</strong> provides application-level security using
-                        certificates and security policies.
-                
-                        The device can use an OPC UA application certificate and private
-                        key to identify the client or application. Trusted server
-                        certificates are maintained in the configured trustlist so that
-                        the device can verify the identity of the OPC UA server.
-                
-                        OPC UA security can provide:
-                
-                        <ul>
-                            <li>Application authentication</li>
-                            <li>Certificate-based trust</li>
-                            <li>Message signing</li>
-                            <li>Message encryption</li>
-                            <li>Secure OPC UA sessions</li>
-                        </ul>
-                
-                        For secure OPC UA connections, the selected endpoint security
-                        policy must be compatible with the certificates and trust
-                        configuration installed on the device.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Does the device support 802.1X network authentication?
-                    </div>
-                    <div class="faq-answer">
-                        Yes. The device supports <strong>IEEE 802.1X</strong> network
-                        access authentication with <strong>RADIUS</strong> infrastructure.
-                
-                        802.1X provides port-based network access control. Before network
-                        access is granted, the connected device must authenticate through
-                        the configured authentication infrastructure.
-                
-                        This is especially useful in enterprise and industrial networks
-                        where network administrators require authenticated devices before
-                        allowing access to the protected network.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How does certificate-based authentication improve security?
-                    </div>
-                    <div class="faq-answer">
-                        Certificate-based authentication provides a cryptographic method
-                        for establishing device and application identity.
-                
-                        Instead of relying only on a username and password, certificates
-                        allow a device to prove its identity using a private key while
-                        the remote system verifies the certificate against a trusted CA.
-                
-                        This helps prevent unauthorized devices or applications from
-                        establishing trusted connections and is particularly valuable
-                        for machine-to-machine communication, industrial automation,
-                        cloud connectivity, and distributed control systems.
-                    </div>
-                </div>
-                
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What should I check if a secure connection fails?
-                    </div>
-                    <div class="faq-answer">
-                        If a TLS, MQTT, DDS, OPC UA, or HTTPS connection cannot be
-                        established, check the following:
-                
-                        <ol>
-                            <li>
-                                Verify that the required certificate and private key are
-                                installed on the device.
-                            </li>
-                            <li>
-                                Verify that the required CA certificate or trust
-                                information is installed.
-                            </li>
-                            <li>
-                                Check that certificates are valid and have not expired.
-                            </li>
-                            <li>
-                                Verify that the certificate identity matches the expected
-                                application, server, or hostname where required.
-                            </li>
-                            <li>
-                                Confirm that the selected TLS or protocol security policy
-                                is supported by both endpoints.
-                            </li>
-                            <li>
-                                Verify that the device date and time are correct because
-                                certificate validation depends on certificate validity
-                                periods.
-                            </li>
-                            <li>
-                                Check that the required network ports are reachable and
-                                not blocked by a firewall.
-                            </li>
-                            <li>
-                                Review the device event or system logs for certificate,
-                                authentication, or connection errors.
-                            </li>
-                        </ol>
-                
-                        Certificate problems are commonly caused by an expired
-                        certificate, an incorrect trust chain, a mismatched certificate
-                        identity, or an incorrect device system time.
-                    </div>
-                </div>
-                
+
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         Why is correct device time important for security?
                     </div>
                     <div class="faq-answer">
-                        Accurate system time is important for certificate-based security.
-                        TLS, HTTPS, MQTT, DDS, and OPC UA certificates normally contain
-                        validity periods that specify when the certificate becomes valid
-                        and when it expires.
-                
-                        If the device clock is significantly incorrect, a valid
-                        certificate may be rejected because it appears to be either
-                        <strong>not yet valid</strong> or <strong>expired</strong>.
-                
-                        For reliable secure communication, configure the device with the
-                        correct date, time, and time zone and, where appropriate, enable
-                        <strong>NTP</strong> synchronization.
+                        Accurate system time is important for certificate-based security. TLS, HTTPS, MQTT, DDS, and OPC UA certificates normally contain validity periods that specify when the certificate becomes valid and when it expires. If the device clock is significantly incorrect, a valid certificate may be rejected because it appears to be either <strong>not yet valid</strong> or <strong>expired</strong>. For reliable secure communication, configure the device with the correct date, time, and time zone and, where appropriate, enable <strong>NTP</strong> synchronization.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM MAINTENANCE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I backup my configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration (JSON format). You can also upload a backup file to restore a previous configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file (a <code>*.ext4</code> image) and follow the on-screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view system logs?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Event Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
                     </div>
                 </div>
             </div>
@@ -1412,7 +830,7 @@
                     </div>
                     <div class="faq-answer">
                         <ol>
-                            <li>Verify the device IP address is correct (<code>192.168.1.202</code> for Copper, <code>192.168.2.202</code> for Fiber).</li>
+                            <li>Verify the device IP address is correct (<code>192.168.1.203</code> for Copper, <code>192.168.2.203</code> for Fiber).</li>
                             <li>Check that your computer is on the same network subnet.</li>
                             <li>Try using a different browser or clearing your browser cache.</li>
                             <li>Check if the device is powered on and network cables are connected.</li>
@@ -1429,7 +847,7 @@
                     <div class="faq-answer">
                         You can check service status in two ways:
                         <ul>
-                            <li>Navigate to <strong>Configuration → Monitoring → Protocol Status</strong> in the web interface.</li>
+                            <li>Navigate to <strong>Connection Monitoring → Protocol Status</strong> in the web interface.</li>
                             <li>Use the Linux Console and run <code>systemctl status SERVICE_NAME</code>.</li>
                         </ul>
                     </div>
@@ -1456,81 +874,21 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I restart a service from the Linux Console?
+                        Why are my inputs not showing the correct status?
                     </div>
                     <div class="faq-answer">
-                        Use the command <code>systemctl restart SERVICE_NAME</code>. For example, to restart the Modbus server: <code>systemctl restart rlh-modbus-server</code>. Always check the status afterwards with <code>systemctl status SERVICE_NAME</code>.
-                    </div>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            SYSTEM MAINTENANCE QUESTIONS
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
-                </h4>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I backup my configuration?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>System → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration (JSON format). You can also upload a backup file to restore a previous configuration.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I upgrade the firmware?
-                    </div>
-                    <div class="faq-answer">
-                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware
-                        file (a <code>*.ext4</code> image) and follow the on-screen instructions. The device
-                        will restart after the upgrade is complete. Ensure you have a backup of your
-                        configuration before performing a firmware upgrade.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I manage certificates?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>System → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        Possible causes:
                         <ul>
-                            <li><strong>MQTT Subscriber:</strong> CA certificate for TLS.</li>
-                            <li><strong>TCP/TLS Tunnel:</strong> Server or client certificates.</li>
-                            <li><strong>DDS Subscriber:</strong> Identity CA, permissions CA, governance, and permissions signed files.</li>
-                            <li><strong>OPC UA Client:</strong> Client certificate and private key (DER/PEM), and server trustlist.</li>
+                            <li>Check the wiring: ensure the input is properly connected to a voltage source (typically 24V DC).</li>
+                            <li>Verify the input mode (Normally Open / Normally Closed) matches your sensor type.</li>
+                            <li>Check the debounce setting: if set too high, fast transitions may be missed.</li>
+                            <li>Look at the input LED on the device; if it does not light, the physical input may not be receiving a signal.</li>
+                            <li>Review the system logs for any input‑related errors.</li>
                         </ul>
                     </div>
                 </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I view system logs?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>System → Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Can I schedule automatic backups?
-                    </div>
-                    <div class="faq-answer">
-                        The web interface does not currently offer a built‑in scheduler for automatic backups. However, you can use an external script to periodically download the backup via the API or by using a curl command to retrieve the backup file.
-                    </div>
-                </div>
             </div>
+
         </section>
 
     </div>

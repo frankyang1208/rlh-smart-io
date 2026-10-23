@@ -43,7 +43,7 @@ $result = mysqli_query($con, $query);
 $config = mysqli_fetch_assoc($result);
 
 if (!$config) {
-    // Insert default if not exists
+    // Insert default if not exists – include monitor_opcua
     mysqli_query($con, "INSERT INTO system_alarm_config (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua) VALUES (1, 0, 1, 1, 1, 1)");
     $config = ['enable_alarm' => 0, 'monitor_tcp' => 1, 'monitor_mqtt' => 1, 'monitor_dds' => 1, 'monitor_opcua' => 1,
                 'email_notifications' => 0, 'snmp_trap_notifications' => 0, 'alarm_cooldown_minutes' => 5];
@@ -60,8 +60,6 @@ $monitor_mqtt = $config['monitor_mqtt'] ?? 1;
 $monitor_dds = $config['monitor_dds'] ?? 1;
 $monitor_opcua = $config['monitor_opcua'] ?? 1;
 $email_notifications = $config['email_notifications'] ?? 0;
-$snmp_notifications = $config['snmp_trap_notifications'] ?? 0;
-// $alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
 
 $alarm_active = $status['alarm_active'] ?? 0;
 $triggered_protocols = $status['triggered_protocols'] ?? '';
@@ -73,7 +71,6 @@ $checked_mqtt = $monitor_mqtt ? 'checked="checked"' : '';
 $checked_dds = $monitor_dds ? 'checked="checked"' : '';
 $checked_opcua = $monitor_opcua ? 'checked="checked"' : '';
 $checked_email = $email_notifications ? 'checked="checked"' : '';
-$checked_snmp = $snmp_notifications ? 'checked="checked"' : '';
 
 require '_assets/includes/head-include.php'; 
 ?>
@@ -93,6 +90,11 @@ require '_assets/includes/head-include.php';
     .status-inactive {
         background-color: #28a745;
         color: white;
+    }
+    .status-disabled-badge {
+        background-color: #e9ecef;
+        color: #495057;
+        border: 1px solid #dee2e6;
     }
     .info-message {
         font-size: 0.85rem;
@@ -135,62 +137,6 @@ require '_assets/includes/head-include.php';
         border: 1px solid #dee2e6;
         opacity: 0.65;
     }
-    /* Compact Bit Visualization */
-    #tcp_bits, #mqtt_bits, #dds_bits, #opcua_bits {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-top: 8px;
-    }
-    .bit {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 38px;
-        height: 32px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: bold;
-        padding: 0 6px;
-    }
-    .bit-connected {
-        background-color: #28a745;
-        color: white;
-    }
-    .bit-disconnected {
-        background-color: #dc3545;
-        color: white;
-    }
-    .bit-not-configured {
-        background-color: #e9ecef;
-        color: #adb5bd;
-        border: 1px dashed #dee2e6;
-    }
-    .bit-disabled {
-        background-color: #f8f9fa;
-        color: #ced4da;
-        border: 1px solid #dee2e6;
-        opacity: 0.5;
-    }
-    .channel-section {
-        margin-bottom: 12px;
-    }
-    .channel-section-title {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #6c757d;
-        margin-bottom: 6px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    .channel-section-title.disabled {
-        color: #adb5bd;
-    }
-    .channel-bits {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
     .monitor-badge {
         font-size: 0.7rem;
         padding: 2px 6px;
@@ -208,6 +154,13 @@ require '_assets/includes/head-include.php';
     .disabled-text {
         color: #adb5bd;
     }
+    .overall-status {
+        font-size: 1.1rem;
+        margin-top: 10px;
+        padding: 8px;
+        border-radius: 4px;
+        text-align: center;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -220,10 +173,11 @@ require '_assets/includes/head-include.php';
     <div class="content p-4">
         <h2 class="mb-4">Connection Alarm Configuration
         <!-- Help link to manual -->
-                <a href="manual.php?page=connection-alarm.html" class="btn btn-sm btn-outline-info ml-2">
-                    <i class="fas fa-question-circle"></i> Help
-                </a>
+            <a href="manual.php?page=connection-alarm.html" class="btn btn-sm btn-outline-info ml-2">
+                <i class="fas fa-question-circle"></i> Help
+            </a>
         </h2>
+        
         <!-- Current Alarm Status Card -->
         <div class="card mb-4">
             <div class="card-header bg-white font-weight-bold">
@@ -232,13 +186,25 @@ require '_assets/includes/head-include.php';
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
-                        <div id="alarmStatusBadge" class="status-badge status-inactive">
-                            <i class="fas fa-check-circle"></i> Loading...
-                        </div>
+                        <?php if (!$enable_alarm): ?>
+                            <div id="alarmStatusBadge" class="status-badge status-disabled-badge">
+                                <i class="fas fa-bell-slash"></i> Alarm Disabled
+                            </div>
+                        <?php else: ?>
+                            <div id="alarmStatusBadge" class="status-badge status-inactive">
+                                <i class="fas fa-check-circle"></i> Loading...
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <div class="col-md-6">
                         <div id="alarmDetails">
-                            <div class="small text-muted">Loading alarm status...</div>
+                            <?php if (!$enable_alarm): ?>
+                                <div class="small text-muted">
+                                    Enable <em>Connection Failure Alarm</em> above to activate monitoring.
+                                </div>
+                            <?php else: ?>
+                                <div class="small text-muted">Loading alarm status...</div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -301,7 +267,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     TCP/TLS Tunnel
                                 </label>
-                                <div class="small-help">Monitor output channel connections via TCP/TLS</div>
+                                <div class="small-help">Monitor all INPUT connections via TCP/TLS</div>
                             </div>
                         </div>
                     </div>
@@ -315,7 +281,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     MQTT Communication
                                 </label>
-                                <div class="small-help">Monitor MQTT subscriber connection to broker and output channels</div>
+                                <div class="small-help">Monitor all INPUT connections via MQTT</div>
                             </div>
                         </div>
                     </div>
@@ -329,7 +295,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     DDS Communication
                                 </label>
-                                <div class="small-help">Monitor output channel connections via DDS</div>
+                                <div class="small-help">Monitor all INPUT connections via DDS</div>
                             </div>
                         </div>
                     </div>
@@ -373,10 +339,9 @@ require '_assets/includes/head-include.php';
                         <i class="fas fa-info-circle"></i>
                         <strong>How It Works:</strong>
                         <ul class="mt-2 mb-0">
-                            <li>Each protocol provides connections for output channels (1-4)</li>
-                            <li>MQTT also monitors the publisher connection to the broker</li>
-                            <li>The physical alarm activates when ANY monitored protocol loses connection</li>
-                            <li>The alarm automatically clears when ALL monitored connections are restored</li>
+                            <li>All INPUT channels share the same protocol connection status</li>
+                            <li>The physical alarm activates when ANY monitored protocol is disconnected</li>
+                            <li>The alarm automatically clears when ALL monitored protocols are connected</li>
                             <li>Email notifications are sent only when the alarm state changes</li>
                         </ul>
                     </div>
@@ -390,22 +355,20 @@ require '_assets/includes/head-include.php';
             </div>
         </div>
         
-        <!-- Protocol Connection Status - Only Output Channels (1-4) -->
+        <!-- Protocol Connection Status - Simple View for Inputs -->
         <div class="card">
             <div class="card-header bg-white font-weight-bold py-2">
-                <i class="fas fa-microchip"></i> Protocol Connection Status (Output Channels 1-4)
-                <!--
+                <i class="fas fa-microchip"></i> Protocol Connection Status (All INPUT Channels)
                 <span class="small text-muted float-right" id="updateTimestamp">Waiting...</span>
-                -->
             </div>
             <div class="card-body p-3">
                 <div class="row">
                     <!-- TCP Status -->
                     <div class="col-md-3">
-                        <div class="compact-status p-2" id="tcp_status" data-protocol="tcp">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="compact-status p-3" id="tcp_status" data-protocol="tcp">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
-                                    <i class="fas fa-network-wired"></i> TCP/TLS
+                                    <i class="fas fa-network-wired"></i> TCP/TLS INPUT
                                     <span id="tcp_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
                                 </strong>
                                 <div id="tcp_indicator">
@@ -414,26 +377,16 @@ require '_assets/includes/head-include.php';
                                     </div>
                                 </div>
                             </div>
-                            <div id="tcp_details" class="small text-muted">Loading...</div>
-                            
-                            <!-- Output Channels 1-4 -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="tcp_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
-                                </div>
-                                <div id="tcp_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
+                            <div id="tcp_details" class="text-center">Loading...</div>
                         </div>
                     </div>
                     
                     <!-- MQTT Status -->
                     <div class="col-md-3">
-                        <div class="compact-status p-2" id="mqtt_status" data-protocol="mqtt">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="compact-status p-3" id="mqtt_status" data-protocol="mqtt">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
-                                    <i class="fas fa-share-alt"></i> MQTT
+                                    <i class="fas fa-share-alt"></i> MQTT INPUT
                                     <span id="mqtt_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
                                 </strong>
                                 <div id="mqtt_indicator">
@@ -442,26 +395,16 @@ require '_assets/includes/head-include.php';
                                     </div>
                                 </div>
                             </div>
-                            <div id="mqtt_details" class="small text-muted">Loading...</div>
-                            
-                            <!-- Output Channels 1-4 -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="mqtt_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
-                                </div>
-                                <div id="mqtt_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
+                            <div id="mqtt_details" class="text-center">Loading...</div>
                         </div>
                     </div>
                     
                     <!-- DDS Status -->
                     <div class="col-md-3">
-                        <div class="compact-status p-2" id="dds_status" data-protocol="dds">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="compact-status p-3" id="dds_status" data-protocol="dds">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
-                                    <i class="fas fa-share-alt"></i> DDS
+                                    <i class="fas fa-share-alt"></i> DDS INPUT
                                     <span id="dds_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
                                 </strong>
                                 <div id="dds_indicator">
@@ -470,26 +413,16 @@ require '_assets/includes/head-include.php';
                                     </div>
                                 </div>
                             </div>
-                            <div id="dds_details" class="small text-muted">Loading...</div>
-                            
-                            <!-- Output Channels 1-4 -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="dds_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
-                                </div>
-                                <div id="dds_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
+                            <div id="dds_details" class="text-center">Loading...</div>
                         </div>
                     </div>
                     
                     <!-- OPC UA Status -->
                     <div class="col-md-3">
-                        <div class="compact-status p-2" id="opcua_status" data-protocol="opcua">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="compact-status p-3" id="opcua_status" data-protocol="opcua">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
-                                    <i class="fas fa-cogs"></i> OPC UA
+                                    <i class="fas fa-cogs"></i> OPC UA INPUT
                                     <span id="opcua_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
                                 </strong>
                                 <div id="opcua_indicator">
@@ -498,17 +431,7 @@ require '_assets/includes/head-include.php';
                                     </div>
                                 </div>
                             </div>
-                            <div id="opcua_details" class="small text-muted">Loading...</div>
-                            
-                            <!-- OPC UA Client Connections -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="opcua_output_title">
-                                    <i class="fas fa-users"></i> Clients (OPC UA)
-                                </div>
-                                <div id="opcua_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
+                            <div id="opcua_details" class="text-center">Loading...</div>
                         </div>
                     </div>
                 </div>
@@ -527,342 +450,331 @@ const monitorSettings = {
     opcua: <?php echo $monitor_opcua ? 'true' : 'false'; ?>
 };
 
+// Master alarm enable state from PHP
+const alarmEnabled = <?php echo $enable_alarm ? 'true' : 'false'; ?>;
+
 let lastUpdateTime = null;
 let pollingInterval = null;
 
-function updateBitmaskSection(containerId, configuredChannels, bitmask, isMonitored) {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    
-    // If not monitored, show disabled state
-    if (!isMonitored) {
-        if (!configuredChannels || configuredChannels.length === 0) {
-            container.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
-        } else {
-            let html = '';
-            const sortedChannels = [...configuredChannels].sort((a, b) => a - b);
-            for (const channel of sortedChannels) {
-                html += `<div class="bit bit-disabled">CH${channel}</div>`;
-            }
-            container.innerHTML = html;
-        }
-        return;
-    }
-    
-    if (!configuredChannels || configuredChannels.length === 0) {
-        container.innerHTML = '<span class="text-muted small">Not configured</span>';
-        return;
-    }
-    
-    let html = '';
-    const sortedChannels = [...configuredChannels].sort((a, b) => a - b);
-    
-    for (const channel of sortedChannels) {
-        const channelId = channel - 1;
-        // Output bits are in positions 0-7 (for channels 0-7)
-        const isConnected = (bitmask >> channelId) & 1;
-        const statusClass = isConnected ? 'bit-connected' : 'bit-disconnected';
-        html += `<div class="bit ${statusClass}">CH${channel}</div>`;
-    }
-    
-    container.innerHTML = html;
-}
-
-// Function to update UI based on monitor checkbox state immediately
-function updateProtocolMonitorUI(protocol, isMonitored) {
-    // Update badge immediately
-    const monitorBadge = document.getElementById(`${protocol}_monitor_badge`);
-    if (monitorBadge) {
-        if (isMonitored) {
-            monitorBadge.className = 'monitor-badge badge-monitored';
-            monitorBadge.textContent = 'Monitored';
-        } else {
-            monitorBadge.className = 'monitor-badge badge-not-monitored';
-            monitorBadge.textContent = 'Not Monitored';
-        }
-    }
-    
-    // Update titles style
-    const outputTitle = document.getElementById(`${protocol}_output_title`);
-    if (outputTitle) {
-        if (!isMonitored) outputTitle.classList.add('disabled-text');
-        else outputTitle.classList.remove('disabled-text');
-    }
-    
-    // Update the protocol display immediately
-    const statusDiv = document.getElementById(`${protocol}_status`);
-    const indicatorDiv = document.getElementById(`${protocol}_indicator`);
-    const detailsDiv = document.getElementById(`${protocol}_details`);
-    
-    if (!isMonitored) {
-        if (statusDiv) {
-            statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-            statusDiv.classList.add('status-disabled');
-        }
-        if (indicatorDiv) indicatorDiv.innerHTML = ``;
-        if (detailsDiv) detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
-        
-        // Show disabled channel boxes
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, false);
-    } else {
-        if (statusDiv) {
-            statusDiv.classList.remove('status-disabled');
-        }
-        // Fetch current status to restore the display
-        fetchProtocolStatus();
-    }
-}
-
-function updateProtocolWithMonitoring(protocol, protocolData) {
-    const isMonitored = monitorSettings[protocol];
-    const statusDiv = document.getElementById(`${protocol}_status`);
-    const indicatorDiv = document.getElementById(`${protocol}_indicator`);
-    const detailsDiv = document.getElementById(`${protocol}_details`);
-    
-    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
-    
-    // If not monitored, show disabled UI and return
-    if (!isMonitored) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-        statusDiv.classList.add('status-disabled');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
-        
-        // Show disabled state for output sections
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, false);
-        return;
-    }
-    
-    // Check if we have valid data
-    if (!protocolData || protocolData === null) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
-        statusDiv.classList.add('status-error');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-warning">Waiting for data...</span>`;
-        
-        // Clear the output sections
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, isMonitored);
-        return;
-    }
-    
-    // Extract data safely
-    const bitmask = protocolData.bitmask !== undefined ? protocolData.bitmask : 0;
-    const isProtocolConnected = protocolData.connected === true;
-    
-    // Get output channels (1-4 only)
-    let outputChannels = [];
-    if (protocolData.outputs && protocolData.outputs.configured_channels) {
-        outputChannels = protocolData.outputs.configured_channels.filter(ch => ch >= 1 && ch <= 8);
-    }
-    
-    const totalConfigured = outputChannels.length;
-    let connectedCount = 0;
-    
-    // Count connected outputs (bits 12-19 for channels 0-7)
-    for (const channel of outputChannels) {
-        const channelId = channel - 1;
-        if ((bitmask >> channelId) & 1) {
-            connectedCount++;
-        }
-    }
-    
-    // Remove existing classes
-    statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
-    
-    // Build the details HTML based on protocol type
-    let detailsHtml = '';
-    
-    if (protocol === 'mqtt') {
-        // For MQTT: Show broker connection status first
-        if (isProtocolConnected) {
-            statusDiv.classList.add('status-connected');
-            detailsHtml = `<div class="mb-1"><strong class="text-success">✓ MQTT Subscriber Connected to Broker</strong></div>`;
-        } else {
-            statusDiv.classList.add('status-disconnected');
-            detailsHtml = `<div class="mb-1"><strong class="text-danger">✗ MQTT Subscriber NOT Connected to Broker</strong></div>`;
-        }
-        
-        // Then show output channel status
-        if (totalConfigured === 0) {
-            detailsHtml += `<div class="small text-warning mt-1">⚠ No output channels configured for MQTT</div>`;
-        } else if (connectedCount === totalConfigured) {
-            detailsHtml += `<div class="small text-success mt-1">✓ All ${totalConfigured} output channel(s) active</div>`;
-        } else if (connectedCount > 0) {
-            detailsHtml += `<div class="small text-warning mt-1">⚠ ${connectedCount}/${totalConfigured} output channels active</div>`;
-        } else {
-            detailsHtml += `<div class="small text-danger mt-1">✗ No output channels active (0/${totalConfigured})</div>`;
-        }
-    } else {
-        // For TCP/TLS and DDS: Only show output channel status
-        if (totalConfigured === 0) {
-            statusDiv.classList.add('status-error');
-            detailsHtml = `<span class="text-warning">No output channels configured for ${protocol.toUpperCase()}</span>`;
-        } else if (connectedCount === totalConfigured) {
-            statusDiv.classList.add('status-connected');
-            detailsHtml = `<span class="text-success">✓ All ${totalConfigured} output channel(s) connected</span>`;
-        } else if (connectedCount > 0) {
-            statusDiv.classList.add('status-disconnected');
-            detailsHtml = `<span class="text-warning">⚠ Partial connection (${connectedCount}/${totalConfigured})</span>`;
-        } else {
-            statusDiv.classList.add('status-disconnected');
-            detailsHtml = `<span class="text-danger">✗ No connections (0/${totalConfigured})</span>`;
-        }
-    }
-    
-    detailsDiv.innerHTML = detailsHtml;
-    indicatorDiv.innerHTML = ``;
-    
-    // Update output bit sections
-    updateBitmaskSection(`${protocol}_output_bits`, outputChannels, bitmask, isMonitored);
-}
-
-function updateOPCUAStatus(opcuaData) {
-    const isMonitored = monitorSettings.opcua;
-    const statusDiv = document.getElementById('opcua_status');
-    const indicatorDiv = document.getElementById('opcua_indicator');
-    const detailsDiv = document.getElementById('opcua_details');
-    const outputBits = document.getElementById('opcua_output_bits');
-    
-    if (!statusDiv || !indicatorDiv || !detailsDiv || !outputBits) return;
-    
-    // If not monitored, show disabled UI
-    if (!isMonitored) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-        statusDiv.classList.add('status-disabled');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
-        outputBits.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
-        return;
-    }
-    
-    // Check if we have valid data
-    if (!opcuaData || opcuaData === null) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
-        statusDiv.classList.add('status-error');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-warning">Waiting for data...</span>`;
-        outputBits.innerHTML = '<span class="text-muted small">Waiting...</span>';
-        return;
-    }
-    
-    const enabled = opcuaData.enabled !== undefined ? opcuaData.enabled : 0;
-    const bitmask = opcuaData.bitmask !== undefined ? opcuaData.bitmask : 0;
-    const onlineCount = opcuaData.online_count !== undefined ? opcuaData.online_count : 0;
-    
-    // Remove existing classes
-    statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
-    
-    let detailsHtml = '';
-    
-    // If server is disabled
-    if (enabled == 0) {
-        statusDiv.classList.add('status-disabled');
-        detailsHtml = `<span class="text-muted">OPC UA Server is disabled</span>`;
-        outputBits.innerHTML = '<span class="text-muted small">Server disabled</span>';
-        detailsDiv.innerHTML = detailsHtml;
-        indicatorDiv.innerHTML = ``;
-        return;
-    }
-    
-    // Server enabled, check connectivity
-    if (bitmask !== 0) {
-        statusDiv.classList.add('status-connected');
-        detailsHtml = `<span class="text-success">✓ Connected (${onlineCount} client${onlineCount !== 1 ? 's' : ''})</span>`;
-    } else {
-        statusDiv.classList.add('status-disconnected');
-        detailsHtml = `<span class="text-danger">✗ No clients connected</span>`;
-    }
-    
-    detailsDiv.innerHTML = detailsHtml;
-    indicatorDiv.innerHTML = ``;
-    
-    // For OPC UA, show the list of connected clients (application names) if available
-    if (opcuaData.clients && opcuaData.clients.length > 0) {
-        let clientHtml = '<div class="opcua-client-list">';
-        opcuaData.clients.forEach(client => {
-            clientHtml += `<span class="badge badge-success mr-1">${client}</span>`;
-        });
-        clientHtml += '</div>';
-        outputBits.innerHTML = clientHtml;
-    } else if (bitmask !== 0) {
-        // Shouldn't happen if bitmask is set, but fallback
-        outputBits.innerHTML = `<span class="text-success small">${onlineCount} client(s) connected</span>`;
-    } else {
-        outputBits.innerHTML = `<span class="text-muted small">No clients</span>`;
-    }
-}
-
-function updateAlarmStatus(alarm) {
+function updateAlarmStatus(overallBitmask) {
     const badgeDiv = document.getElementById('alarmStatusBadge');
     const detailsDiv = document.getElementById('alarmDetails');
     
     if (!badgeDiv || !detailsDiv) return;
     
-    // Check if any protocol is being monitored
-    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
-    
-    // If no protocols are being monitored, always show "No Alarm"
-    if (!anyProtocolMonitored) {
-        badgeDiv.className = 'status-badge status-inactive';
-        badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
-        detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+    // 1) Master alarm disabled — highest priority.
+    if (!alarmEnabled) {
+        badgeDiv.className = 'status-badge status-disabled-badge';
+        badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+        detailsDiv.innerHTML =
+            '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> above to activate monitoring.</div>';
         return;
     }
     
-    // Normal alarm status logic when protocols are monitored
-    if (alarm && alarm.active) {
-        badgeDiv.className = 'status-badge status-active';
-        badgeDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ALARM ACTIVE';
-        let triggeredText = '';
-        if (alarm.triggered_protocols) {
-            const protocols = alarm.triggered_protocols.split(',');
-            triggeredText = `<div class="small mt-1">Triggered by: ${protocols.join(', ')}</div>`;
-        }
-        detailsDiv.innerHTML = triggeredText;
-    } else {
+    // 2) If overall_bitmask != 0, show "No Alarm", else show "Alarm Active"
+    if (overallBitmask !== 0) {
         badgeDiv.className = 'status-badge status-inactive';
         badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
         detailsDiv.innerHTML = '';
+    } else {
+        badgeDiv.className = 'status-badge status-active';
+        badgeDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ALARM ACTIVE';
+        detailsDiv.innerHTML = '<div class="small mt-1">Connection failure detected</div>';
     }
 }
 
-function showNoProtocolsMonitored() {
-    // Update alarm status to show No Alarm
-    const badgeDiv = document.getElementById('alarmStatusBadge');
-    const detailsDiv = document.getElementById('alarmDetails');
+function updateTCPStatus(link, tcpBitmask) {
+    const statusDiv = document.getElementById('tcp_status');
+    const indicatorDiv = document.getElementById('tcp_indicator');
+    const detailsDiv = document.getElementById('tcp_details');
+    const badgeDiv = document.getElementById('tcp_monitor_badge');
     
+    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
+    
+    // Check if monitoring is enabled for TCP
+    if (!monitorSettings.tcp) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+        if (badgeDiv) {
+            badgeDiv.className = 'monitor-badge badge-not-monitored';
+            badgeDiv.textContent = 'Not Monitored';
+        }
+        return;
+    }
+    
+    // Update badge to show monitored
     if (badgeDiv) {
-        badgeDiv.className = 'status-badge status-inactive';
-        badgeDiv.innerHTML = '<i class="fas fa-check-circle"></i> No Alarm';
+        badgeDiv.className = 'monitor-badge badge-monitored';
+        badgeDiv.textContent = 'Monitored';
     }
     
-    if (detailsDiv) {
-        detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+    // If link == 0, show disabled
+    if (link == 0) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">TCP/TLS is disabled</span>';
+        return;
     }
     
-    // Update timestamp
-    // const timestampElem = document.getElementById('updateTimestamp');
-    // if (timestampElem) {
-    //     timestampElem.innerHTML = '<i class="fas fa-ban"></i> No protocols monitored';
-    // }
+    // If link == 1, check tcp_bitmask
+    if (link == 1) {
+        if (tcpBitmask !== 0) {
+            statusDiv.classList.remove('status-disconnected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-connected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-success">CONNECTED</strong></div>`;
+        } else {
+            statusDiv.classList.remove('status-connected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-disconnected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-danger">DISCONNECTED</strong></div>`;
+        }
+        return;
+    }
     
-    // Clear any polling intervals if no protocols monitored
-    if (pollingInterval) {
-        clearInterval(pollingInterval);
-        pollingInterval = null;
+    // Fallback for unexpected link value
+    statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
+    statusDiv.classList.add('status-error');
+    indicatorDiv.innerHTML = '';
+    detailsDiv.innerHTML = '<span class="text-warning">Unknown status</span>';
+}
+
+function updateMQTTStatus(enable, mqttBitmask) {
+    const statusDiv = document.getElementById('mqtt_status');
+    const indicatorDiv = document.getElementById('mqtt_indicator');
+    const detailsDiv = document.getElementById('mqtt_details');
+    const badgeDiv = document.getElementById('mqtt_monitor_badge');
+    
+    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
+    
+    // Check if monitoring is enabled for MQTT
+    if (!monitorSettings.mqtt) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+        if (badgeDiv) {
+            badgeDiv.className = 'monitor-badge badge-not-monitored';
+            badgeDiv.textContent = 'Not Monitored';
+        }
+        return;
+    }
+    
+    // Update badge to show monitored
+    if (badgeDiv) {
+        badgeDiv.className = 'monitor-badge badge-monitored';
+        badgeDiv.textContent = 'Monitored';
+    }
+    
+    // If enable == 0, show disabled
+    if (enable == 0) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">MQTT Publisher is disabled</span>';
+        return;
+    }
+    
+    // If enable == 1, check mqtt_bitmask
+    if (enable == 1) {
+        if (mqttBitmask !== 0) {
+            statusDiv.classList.remove('status-disconnected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-connected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-success">CONNECTED</strong></div>`;
+        } else {
+            statusDiv.classList.remove('status-connected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-disconnected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-danger">DISCONNECTED</strong></div>`;
+        }
+        return;
+    }
+    
+    // Fallback for unexpected enable value
+    statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
+    statusDiv.classList.add('status-error');
+    indicatorDiv.innerHTML = '';
+    detailsDiv.innerHTML = '<span class="text-warning">Unknown status</span>';
+}
+
+function updateDDSStatus(enable, ddsBitmask) {
+    const statusDiv = document.getElementById('dds_status');
+    const indicatorDiv = document.getElementById('dds_indicator');
+    const detailsDiv = document.getElementById('dds_details');
+    const badgeDiv = document.getElementById('dds_monitor_badge');
+    
+    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
+    
+    // Check if monitoring is enabled for DDS
+    if (!monitorSettings.dds) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+        if (badgeDiv) {
+            badgeDiv.className = 'monitor-badge badge-not-monitored';
+            badgeDiv.textContent = 'Not Monitored';
+        }
+        return;
+    }
+    
+    // Update badge to show monitored
+    if (badgeDiv) {
+        badgeDiv.className = 'monitor-badge badge-monitored';
+        badgeDiv.textContent = 'Monitored';
+    }
+    
+    // If enable == 0, show disabled
+    if (enable == 0) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">DDS Publisher is disabled</span>';
+        return;
+    }
+    
+    // If enable == 1, check dds_bitmask
+    if (enable == 1) {
+        if (ddsBitmask !== 0) {
+            statusDiv.classList.remove('status-disconnected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-connected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-success">CONNECTED</strong></div>`;
+        } else {
+            statusDiv.classList.remove('status-connected', 'status-error', 'status-disabled');
+            statusDiv.classList.add('status-disconnected');
+            indicatorDiv.innerHTML = '';
+            detailsDiv.innerHTML = `<div><i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i></div>
+                                   <div class="mt-2"><strong class="text-danger">DISCONNECTED</strong></div>`;
+        }
+        return;
+    }
+    
+    // Fallback for unexpected enable value
+    statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
+    statusDiv.classList.add('status-error');
+    indicatorDiv.innerHTML = '';
+    detailsDiv.innerHTML = '<span class="text-warning">Unknown status</span>';
+}
+
+function updateOPCUAStatus(bitmask, enabled) {
+    const statusDiv = document.getElementById('opcua_status');
+    const indicatorDiv = document.getElementById('opcua_indicator');
+    const detailsDiv = document.getElementById('opcua_details');
+    const badgeDiv = document.getElementById('opcua_monitor_badge');
+    
+    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
+    
+    // If monitoring is disabled, show disabled state
+    if (!monitorSettings.opcua) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+        if (badgeDiv) {
+            badgeDiv.className = 'monitor-badge badge-not-monitored';
+            badgeDiv.textContent = 'Not Monitored';
+        }
+        return;
+    }
+    
+    // Update badge to show monitored
+    if (badgeDiv) {
+        badgeDiv.className = 'monitor-badge badge-monitored';
+        badgeDiv.textContent = 'Monitored';
+    }
+    
+    // If the OPC UA server is not enabled, show disabled
+    if (enabled == 0) {
+        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disabled');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = '<span class="text-muted">OPC UA Server is disabled</span>';
+        return;
+    }
+    
+    // Normal status based on bitmask (1 = online, 0 = offline)
+    if (bitmask !== 0) {
+        statusDiv.classList.remove('status-disconnected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-connected');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = `<div><i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i></div>
+                               <div class="mt-2"><strong class="text-success">CONNECTED</strong></div>`;
+    } else {
+        statusDiv.classList.remove('status-connected', 'status-error', 'status-disabled');
+        statusDiv.classList.add('status-disconnected');
+        indicatorDiv.innerHTML = '';
+        detailsDiv.innerHTML = `<div><i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i></div>
+                               <div class="mt-2"><strong class="text-danger">DISCONNECTED</strong></div>`;
     }
 }
 
 function fetchProtocolStatus() {
     // Check if any protocol is being monitored
-    const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
+    const anyMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
     
-    // If no protocols monitored, don't even fetch
-    if (!anyProtocolMonitored) {
-        showNoProtocolsMonitored();
+    if (!anyMonitored) {
+        // No protocols monitored - show appropriate message (respect master alarm switch)
+        const badgeDiv = document.getElementById('alarmStatusBadge');
+        const detailsDiv = document.getElementById('alarmDetails');
+        if (badgeDiv) {
+            if (!alarmEnabled) {
+                badgeDiv.className = 'status-badge status-disabled-badge';
+                badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+            } else {
+                badgeDiv.className = 'status-badge status-inactive';
+                badgeDiv.innerHTML = '<i class="fas fa-info-circle"></i> No Alarm';
+            }
+        }
+        if (detailsDiv) {
+            if (!alarmEnabled) {
+                detailsDiv.innerHTML =
+                    '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> above to activate monitoring.</div>';
+            } else {
+                detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+            }
+        }
+        
+        // Update all status cards to show disabled
+        ['tcp', 'mqtt', 'dds', 'opcua'].forEach(protocol => {
+            const statusDiv = document.getElementById(`${protocol}_status`);
+            const indicatorDiv = document.getElementById(`${protocol}_indicator`);
+            const detailsDiv = document.getElementById(`${protocol}_details`);
+            const badgeDiv = document.getElementById(`${protocol}_monitor_badge`);
+            
+            if (statusDiv) {
+                statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+                statusDiv.classList.add('status-disabled');
+            }
+            if (indicatorDiv) {
+                indicatorDiv.innerHTML = '';
+            }
+            if (detailsDiv) {
+                detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+            }
+            if (badgeDiv) {
+                badgeDiv.className = 'monitor-badge badge-not-monitored';
+                badgeDiv.textContent = 'Not Monitored';
+            }
+        });
+        
+        const timestampElem = document.getElementById('updateTimestamp');
+        if (timestampElem) {
+            timestampElem.innerHTML = '<i class="fas fa-info-circle"></i> Not monitoring';
+        }
         return;
     }
     
+    // At least one protocol is monitored - fetch status
     fetch('_assets/admin/get-protocol-status.php')
         .then(response => {
             if (!response.ok) {
@@ -874,25 +786,39 @@ function fetchProtocolStatus() {
             console.log('Status received:', data);
             
             // Store last update time
-            // if (data.last_update) {
-            //     const updateDate = new Date(data.last_update);
-            //     lastUpdateTime = updateDate.toLocaleTimeString();
-            //     const timestampElem = document.getElementById('updateTimestamp');
-            //     if (timestampElem) {
-            //         timestampElem.innerHTML = `<i class="fas fa-clock"></i> ${lastUpdateTime}`;
-            //     }
-            // }
-            
-            // Update alarm status
-            if (data.alarm) {
-                updateAlarmStatus(data.alarm);
+            if (data.last_update) {
+                const updateDate = new Date(data.last_update);
+                lastUpdateTime = updateDate.toLocaleTimeString();
+                const timestampElem = document.getElementById('updateTimestamp');
+                if (timestampElem) {
+                    timestampElem.innerHTML = `<i class="fas fa-clock"></i> ${lastUpdateTime}`;
+                }
             }
             
-            // Update protocol statuses based on monitor settings
-            updateProtocolWithMonitoring('tcp', data.protocols ? data.protocols.tcp : null);
-            updateProtocolWithMonitoring('mqtt', data.protocols ? data.protocols.mqtt : null);
-            updateProtocolWithMonitoring('dds', data.protocols ? data.protocols.dds : null);
-            updateProtocolWithMonitoring('opcua', data.protocols ? data.protocols.opcua : null);
+            // Update alarm status based on overall_bitmask
+            if (data.overall_bitmask !== undefined) {
+                updateAlarmStatus(data.overall_bitmask);
+            }
+            
+            // Update TCP status
+            if (data.tcp_link !== undefined && data.tcp_bitmask !== undefined) {
+                updateTCPStatus(data.tcp_link, data.tcp_bitmask);
+            }
+            
+            // Update MQTT status
+            if (data.mqtt_enable !== undefined && data.mqtt_bitmask !== undefined) {
+                updateMQTTStatus(data.mqtt_enable, data.mqtt_bitmask);
+            }
+            
+            // Update DDS status
+            if (data.dds_enable !== undefined && data.dds_bitmask !== undefined) {
+                updateDDSStatus(data.dds_enable, data.dds_bitmask);
+            }
+            
+            // Update OPC UA status
+            if (data.opcua_enable !== undefined && data.opcua_bitmask !== undefined) {
+                updateOPCUAStatus(data.opcua_bitmask, data.opcua_enable);
+            }
         })
         .catch(error => {
             console.error('Error fetching status:', error);
@@ -901,83 +827,11 @@ function fetchProtocolStatus() {
 }
 
 function showError() {
-    const protocols = ['tcp', 'mqtt', 'dds', 'opcua'];
-    protocols.forEach(protocol => {
-        const isMonitored = monitorSettings[protocol];
-        const indicatorDiv = document.getElementById(`${protocol}_indicator`);
-        const detailsDiv = document.getElementById(`${protocol}_details`);
-        const statusDiv = document.getElementById(`${protocol}_status`);
-        const outputBits = document.getElementById(`${protocol}_output_bits`);
-        
-        if (indicatorDiv && detailsDiv && statusDiv) {
-            if (!isMonitored) {
-                statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-                statusDiv.classList.add('status-disabled');
-                indicatorDiv.innerHTML = ``;
-                detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
-                if (outputBits) {
-                    outputBits.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
-                }
-            } else {
-                statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-disabled');
-                statusDiv.classList.add('status-error');
-                indicatorDiv.innerHTML = ``;
-                detailsDiv.innerHTML = `<span class="text-warning">Error</span><br><small>Retrying...</small>`;
-                if (outputBits) {
-                    outputBits.innerHTML = '<div class="text-muted small">Connection error</div>';
-                }
-            }
-        }
-    });
-    
     const timestampElem = document.getElementById('updateTimestamp');
     if (timestampElem) {
-        const hasMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
-        if (hasMonitored) {
-            timestampElem.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error';
-        } else {
-            timestampElem.innerHTML = '<i class="fas fa-ban"></i> No protocols monitored';
-        }
+        timestampElem.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error';
     }
 }
-
-// Add event listeners to monitor checkboxes to update display dynamically
-document.querySelectorAll('.monitor-checkbox').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-        const protocol = this.dataset.protocol;
-        if (protocol) {
-            const isMonitored = this.checked;
-            monitorSettings[protocol] = isMonitored;
-            
-            // Immediately update the UI including the badge
-            updateProtocolMonitorUI(protocol, isMonitored);
-            
-            // Check if we need to start/stop polling
-            const anyProtocolMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
-            
-            if (anyProtocolMonitored) {
-                // If polling is not active, start it
-                if (!pollingInterval) {
-                    fetchProtocolStatus();
-                    pollingInterval = setInterval(fetchProtocolStatus, 5000);
-                } else {
-                    // Just fetch the latest status
-                    fetchProtocolStatus();
-                }
-            } else {
-                // No protocols monitored, stop polling and show appropriate message
-                if (pollingInterval) {
-                    clearInterval(pollingInterval);
-                    pollingInterval = null;
-                }
-                showNoProtocolsMonitored();
-            }
-            
-            // Also update alarm status based on new monitoring settings
-            updateAlarmStatus({ active: false });
-        }
-    });
-});
 
 // Initialize badge states on page load
 function initializeBadges() {
@@ -992,23 +846,80 @@ function initializeBadges() {
                 monitorBadge.textContent = 'Not Monitored';
             }
         }
-        // Update titles style
-        const outputTitle = document.getElementById(`${protocol}_output_title`);
-        if (outputTitle) {
-            if (!monitorSettings[protocol]) outputTitle.classList.add('disabled-text');
-            else outputTitle.classList.remove('disabled-text');
-        }
     });
+    
+    // If no protocols are monitored, update all status cards
+    const anyMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
+    if (!anyMonitored) {
+        ['tcp', 'mqtt', 'dds', 'opcua'].forEach(protocol => {
+            const statusDiv = document.getElementById(`${protocol}_status`);
+            const indicatorDiv = document.getElementById(`${protocol}_indicator`);
+            const detailsDiv = document.getElementById(`${protocol}_details`);
+            
+            if (statusDiv) {
+                statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
+                statusDiv.classList.add('status-disabled');
+            }
+            if (indicatorDiv) {
+                indicatorDiv.innerHTML = '';
+            }
+            if (detailsDiv) {
+                detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
+            }
+        });
+        
+        const badgeDiv = document.getElementById('alarmStatusBadge');
+        const detailsDiv = document.getElementById('alarmDetails');
+        if (badgeDiv) {
+            if (!alarmEnabled) {
+                badgeDiv.className = 'status-badge status-disabled-badge';
+                badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+            } else {
+                badgeDiv.className = 'status-badge status-inactive';
+                badgeDiv.innerHTML = '<i class="fas fa-info-circle"></i> No Alarm';
+            }
+        }
+        if (detailsDiv) {
+            if (!alarmEnabled) {
+                detailsDiv.innerHTML =
+                    '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> above to activate monitoring.</div>';
+            } else {
+                detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+            }
+        }
+    }
 }
 
 // Start polling only if at least one protocol is monitored
-if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua) {
+const anyMonitored = monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua;
+
+if (anyMonitored) {
     initializeBadges();
     fetchProtocolStatus();
     pollingInterval = setInterval(fetchProtocolStatus, 5000);
 } else {
-    // Show "No protocols monitored" state
-    showNoProtocolsMonitored();
+    // No protocols monitored - show appropriate state
+    initializeBadges();
+    // Show no protocols monitored state (respect master alarm switch)
+    const badgeDiv = document.getElementById('alarmStatusBadge');
+    const detailsDiv = document.getElementById('alarmDetails');
+    if (badgeDiv) {
+        if (!alarmEnabled) {
+            badgeDiv.className = 'status-badge status-disabled-badge';
+            badgeDiv.innerHTML = '<i class="fas fa-bell-slash"></i> Alarm Disabled';
+        } else {
+            badgeDiv.className = 'status-badge status-inactive';
+            badgeDiv.innerHTML = '<i class="fas fa-info-circle"></i> No Alarm';
+        }
+    }
+    if (detailsDiv) {
+        if (!alarmEnabled) {
+            detailsDiv.innerHTML =
+                '<div class="small text-muted">Enable <em>Connection Failure Alarm</em> above to activate monitoring.</div>';
+        } else {
+            detailsDiv.innerHTML = '<div class="small text-muted">No protocols are being monitored</div>';
+        }
+    }
 }
 </script>
 

@@ -375,8 +375,10 @@
                         systemctl status modbus<br><br>
                         <span class="comment"># Check MQTT subscriber service</span><br>
                         systemctl status rlh-mqtt-subscriber<br><br>
-                        <span class="comment"># Check analog output pairing service</span><br>
+                        <span class="comment"># Check output pairing service</span><br>
                         systemctl status rlh-pairing-output<br><br>
+                        <span class="comment"># Check input pairing service</span><br>
+                        systemctl status rlh-pairing-input<br><br>
                         <span class="comment"># All essential services at once (quick check)</span><br>
                         systemctl status check-system-updated modbus rlh-mqtt-subscriber rlh-pairing-output
                     </div>
@@ -495,7 +497,6 @@
                 <div class="warn-box">
                     <h4>Important Notes</h4>
                     <ul>
-                        <li><strong>/var/www Protected:</strong> Access to <code>/var/www</code> and all subdirectories is completely blocked.</li>
                         <li><strong>Interactive Commands Blocked:</strong> <code>top</code>, <code>htop</code>, <code>iotop</code> and similar interactive monitors are blocked.</li>
                         <li><strong>Network Read-Only:</strong> All network configuration commands are read-only (view only).</li>
                         <li><strong>Command Chaining Blocked:</strong> <code>&amp;&amp;</code>, <code>||</code>, <code>;</code> are not allowed.</li>
@@ -547,6 +548,15 @@
                             </td>
                         </tr>
                         <tr>
+                            <td><strong>MQTT messages not published</strong></td>
+                            <td>MQTT publisher service issue</td>
+                            <td>
+                                <code>systemctl status rlh-mqtt-publisher</code><br>
+                                <code>systemctl restart rlh-mqtt-publisher</code><br>
+                                Check MQTT broker connectivity: <code>ping &lt;broker-ip&gt;</code>
+                            </td>
+                        </tr>
+                        <tr>
                             <td><strong>Modbus communication failure</strong></td>
                             <td>Modbus service stopped or configuration error</td>
                             <td>
@@ -560,6 +570,14 @@
                             <td>
                                 <code>systemctl status opendnp3-outstation</code><br>
                                 <code>systemctl restart opendnp3-outstation</code><br>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC-UA server not working</strong></td>
+                            <td>OPC-UA service stopped or server unreachable</td>
+                            <td>
+                                <code>systemctl status rlh-opcua-server</code><br>
+                                <code>systemctl restart rlh-opcua-server</code><br>
                             </td>
                         </tr>
                         <tr>
@@ -579,6 +597,14 @@
                             </td>
                         </tr>
                         <tr>
+                            <td><strong>DDS publisher not sending out data</strong></td>
+                            <td>DDS service stopped or network issue</td>
+                            <td>
+                                <code>systemctl status rlh-dds-publisher</code><br>
+                                <code>systemctl restart rlh-dds-publisher</code><br>
+                            </td>
+                        </tr>
+                        <tr>
                             <td><strong>System update check failing</strong></td>
                             <td>Network connectivity or update service issue</td>
                             <td>
@@ -588,11 +614,15 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><strong>Analog output pairing not working</strong></td>
+                            <td><strong>Input or output pairing not working</strong></td>
                             <td>Pairing service stopped or misconfigured</td>
                             <td>
-                                <code>systemctl status rlh-pairing-analog-output</code><br>
-                                <code>systemctl restart rlh-pairing-analog-output</code><br>
+                                <code>systemctl status rlh-pairing-output</code><br>
+                                <code>systemctl restart rlh-pairing-output</code><br>
+                                <code>systemctl status rlh-pairing-input</code><br>
+                                <code>systemctl restart rlh-pairing-input</code><br>
+                                <code>systemctl status rlh-pairing-io</code><br>
+                                <code>systemctl restart rlh-pairing-io</code><br>
                             </td>
                         </tr>
                         <tr>
@@ -642,8 +672,10 @@
                         systemctl restart rlh-dds-subscriber<br><br>
                         <span class="comment"># MQTT subscriber service</span><br>
                         systemctl restart rlh-mqtt-subscriber<br><br>
-                        <span class="comment"># Analog output pairing service</span><br>
+                        <span class="comment"># Output pairing service</span><br>
                         systemctl restart rlh-pairing-output<br><br>
+                        <span class="comment"># Input pairing service</span><br>
+                        systemctl restart rlh-pairing-intput<br><br>
                         <span class="comment"># System update check service</span><br>
                         systemctl restart check-system-updated
                     </div>

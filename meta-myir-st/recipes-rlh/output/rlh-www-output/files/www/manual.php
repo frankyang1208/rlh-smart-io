@@ -511,7 +511,7 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
                         </li>
                         <li>
                             <a href="manual.php?page=cle.html" class="<?php echo $doc_page == 'cle.html' ? 'active' : ''; ?>">
-                                <i class="fa fa-cog"></i>
+                                <i class="fa fa-code-branch"></i>
                                 Conditional Logic Controller
                                 <span class="chapter-number">Ch. 8</span>
                             </a>
@@ -561,7 +561,7 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
                         <li>
                             <a href="manual.php?page=dds.html" class="<?php echo $doc_page == 'dds.html' ? 'active' : ''; ?>">
                                 <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
-                                DDS (Data Distribution Service) 
+                                DDS Subscriber 
                                 <span class="chapter-number">Ch.14</span>
                             </a>
                         </li> 

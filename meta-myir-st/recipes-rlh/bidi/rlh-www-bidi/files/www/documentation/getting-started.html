@@ -66,9 +66,9 @@
                 <h2>Getting Started</h2>
             </div>
 
-            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                This chapter guides you through the initial setup of your Smart Output device. Before you can
-                begin controlling relays and managing outputs, you need to configure four essential components:
+             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This chapter guides you through the initial setup of your <strong>Smart 4 In / 4 Out Bidi I/O Controller</strong>. 
+                Before you can begin monitoring inputs and controlling relay outputs, you need to configure four essential components:
                 <strong>Network Connectivity</strong>, <strong>Access Control</strong>,
                 <strong>Date &amp; Time</strong>, and <strong>Web Setup</strong>.
             </p>
@@ -154,8 +154,8 @@
 
                 <p>
                     <strong>Default IP addresses:</strong> When the device is powered on for the first time,
-                    the Copper Port (RJ45) is assigned <code>192.168.1.202</code> and the Fiber Port (SFP)
-                    is assigned <code>192.168.2.202</code>. Use these addresses to access the web interface
+                    the Copper Port (RJ45) is assigned <code>192.168.1.203</code> and the Fiber Port (SFP)
+                    is assigned <code>192.168.2.203</code>. Use these addresses to access the web interface
                     initially. You can change them at any time.
                 </p>
 
@@ -213,7 +213,7 @@
                         <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>Auto, 10 Half, 10 Full, 100 Half, 100 Full, 1000 Full</td></tr>
                         <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
                         <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
-                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.1.202</strong></td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.1.203</strong></td></tr>
                         <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
                         <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.1.1</td></tr>
                         <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.1.15</td></tr>
@@ -224,7 +224,7 @@
                 <p>
                     The Fiber Port configuration page is nearly identical to the Copper Port page, with the
                     same settings for 802.1X, Boot Method, IP address, and related fields. The only difference
-                    is the default IP address (<code>192.168.2.202</code>) and the port speed options
+                    is the default IP address (<code>192.168.2.203</code>) and the port speed options
                     (100 Full‑Duplex or 1000 Full). Follow the same steps as for the Copper Port to configure
                     the Fiber Port.
                 </p>
@@ -237,7 +237,7 @@
                         <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>100 Full-Duplex · 1000 Full</td></tr>
                         <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
                         <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
-                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.2.202</strong></td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.2.203</strong></td></tr>
                         <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
                         <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.2.1</td></tr>
                         <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.2.15</td></tr>
@@ -837,7 +837,9 @@
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=overview.html">Overview</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=configuration.html">Output Configuration</a>
+                <a href="manual.php?page=input_conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=output_conf.html">Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
 				<a href="manual.php?page=email.html">Email Configuration</a>
 				&nbsp;&nbsp;|&nbsp;&nbsp;

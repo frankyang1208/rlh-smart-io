@@ -135,8 +135,7 @@ $portO_safe  = ($portO  > 0 && $portO  <= 65535) ? $portO  : 1;
                                 <strong>Legacy: Single Smart IO Pairing</strong>
                             </label>
                             <small id="legacyModeHelp" class="form-text text-muted d-block mt-1" style="max-width: 900px;">
-                                Applies to all INPUT and OUTPUT channels. Uses legacy two-device
-                                communication with automatic Client/Server role selection.
+                                Applies to all INPUT and OUTPUT channels. Uses legacy two-device communication.
                             </small>
                         </div>
 

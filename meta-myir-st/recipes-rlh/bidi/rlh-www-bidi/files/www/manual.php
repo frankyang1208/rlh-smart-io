@@ -98,8 +98,8 @@ $allowed_pages = [
     'overview.html',
     'getting-started.html',
     'networking.html',
-    'input_conf.html',
-    'output_conf.html',
+    'input-conf.html',
+    'output-conf.html',
     'cle.html',
     'email.html', 
     'console.html',
@@ -108,14 +108,18 @@ $allowed_pages = [
     'snmp.html',
     'modbus.html',
     'dnp.html',
-    'mqtt_sub.html',
+    'mqtt-sub.html',
+    'mqtt-pub.html',
     'mqtt-broker.html',
-    'dds_sub.html',
-    'opcua_client.html',
+    'dds-pub.html',
+    'dds-sub.html',
+    'opcua-client.html',
+    'opcua-server.html',
     'rest-api.html',
     'firmwareupgrade.html',
     'connection-alarm.html',
     'protocol-status.html',
+    'protocol-selection-guide.html',
     'release-note.html',
     'faq.html'
 ];
@@ -137,7 +141,7 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
 
 <html>
 <head>
-    <title>Smart Output Series - Manual</title>
+    <title>Smart Bidi Series - Manual</title>
     <!-- Local Font Awesome -->
     <link rel="stylesheet" href="_assets/font-awesome/css/font-awesome.min.css">
     
@@ -497,115 +501,144 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=certificate.html" class="<?php echo $doc_page == 'certificate.html' ? 'active' : ''; ?>">
-                                <i class="fa fa-certificate"></i>
-                                Certificate Management
+                            <a href="manual.php?page=protocol-selection-guide.html" class="<?php echo $doc_page == 'protocol-selection-guide.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-sitemap"></i>
+                                Protocol Selection Guide
                                 <span class="chapter-number">Ch.6</span>
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=output_conf.html" class="<?php echo $doc_page == 'output_conf.html' ? 'active' : ''; ?>">
-                                <i class="fa fa-cog"></i>
-                                Output Configuration
-                                <span class="chapter-number">Ch. 7</span>
+                            <a href="manual.php?page=certificate.html" class="<?php echo $doc_page == 'certificate.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-certificate"></i>
+                                Certificate Management
+                                <span class="chapter-number">Ch.7</span>
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=input_conf.html" class="<?php echo $doc_page == 'input_conf.html' ? 'active' : ''; ?>">
+                            <a href="manual.php?page=input-conf.html" class="<?php echo $doc_page == 'input-conf.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-cog"></i>
                                 Input Configuration
-                                <span class="chapter-number">Ch. 7</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="manual.php?page=cle.html" class="<?php echo $doc_page == 'cle.html' ? 'active' : ''; ?>">
-                                <i class="fa fa-cog"></i>
-                                Conditional Logic Controller
                                 <span class="chapter-number">Ch. 8</span>
                             </a>
                         </li>
                         <li>
+                            <a href="manual.php?page=output-conf.html" class="<?php echo $doc_page == 'output-conf.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-cog"></i>
+                                Output Configuration
+                                <span class="chapter-number">Ch. 9</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="manual.php?page=cle.html" class="<?php echo $doc_page == 'cle.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-code-branch"></i>
+                                Conditional Logic Engine
+                                <span class="chapter-number">Ch. 10</span>
+                            </a>
+                        </li>
+                        
+                        <li>
                             <a href="manual.php?page=tunnel.html" class="<?php echo $doc_page == 'tunnel.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-network-wired"></i>
                                 TCP/TLS Tunnel
-                                <span class="chapter-number">Ch. 9</span>
+                                <span class="chapter-number">Ch. 11</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=snmp.html" class="<?php echo $doc_page == 'snmp.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-bug"></i>
                                 SNMP 
-                                <span class="chapter-number">Ch. 10</span>
+                                <span class="chapter-number">Ch. 12</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=modbus.html" class="<?php echo $doc_page == 'modbus.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-plug"></i>
                                 Modbus
-                                <span class="chapter-number">Ch.10</span>
+                                <span class="chapter-number">Ch.13</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=dnp.html" class="<?php echo $doc_page == 'dnp.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-bolt"></i>
                                 DNPv3
-                                <span class="chapter-number">Ch.11</span>
+                                <span class="chapter-number">Ch.14</span>
                             </a>
-                        </li>
+                        </li>  
                         <li>
                             <a href="manual.php?page=mqtt-broker.html" class="<?php echo $doc_page == 'mqtt-broker.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-project-diagram"></i>
                                 MQTT Broker
-                                <span class="chapter-number">Ch.12</span>
+                                <span class="chapter-number">Ch.15</span>
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=mqtt.html" class="<?php echo $doc_page == 'mqtt.html' ? 'active' : ''; ?>">
+                            <a href="manual.php?page=mqtt-pub.html" class="<?php echo $doc_page == 'mqtt-pub.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-project-diagram"></i>
+                                MQTT Publisher
+                                <span class="chapter-number">Ch.16</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="manual.php?page=mqtt-sub.html" class="<?php echo $doc_page == 'mqtt-sub.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-project-diagram"></i>
                                 MQTT Subscriber
-                                <span class="chapter-number">Ch.13</span>
+                                <span class="chapter-number">Ch.17</span>
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=dds.html" class="<?php echo $doc_page == 'dds.html' ? 'active' : ''; ?>">
+                            <a href="manual.php?page=dds-pub.html" class="<?php echo $doc_page == 'dds-pub.html' ? 'active' : ''; ?>">
                                 <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
-                                DDS (Data Distribution Service) 
-                                <span class="chapter-number">Ch.14</span>
+                                DDS Publisher 
+                                <span class="chapter-number">Ch.18</span>
                             </a>
                         </li> 
                         <li>
-                            <a href="manual.php?page=opcua.html" class="<?php echo $doc_page == 'opcua.html' ? 'active' : ''; ?>">
+                            <a href="manual.php?page=dds-sub.html" class="<?php echo $doc_page == 'dds-sub.html' ? 'active' : ''; ?>">
+                                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
+                                DDS Subscriber
+                                <span class="chapter-number">Ch.19</span>
+                            </a>
+                        </li> 
+                        <li>
+                            <a href="manual.php?page=opcua-server.html" class="<?php echo $doc_page == 'opcua-server.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-industry"></i>
+                                OPC UA Server 
+                                <span class="chapter-number">Ch.20</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="manual.php?page=opcua-client.html" class="<?php echo $doc_page == 'opcua-client.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-industry"></i>
                                 OPC UA Client 
-                                <span class="chapter-number">Ch.15</span>
+                                <span class="chapter-number">Ch.21</span>
                             </a>
-                        </li>  
+                        </li>                         
                         <li>
                             <a href="manual.php?page=rest-api.html" class="<?php echo $doc_page == 'rest-api.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-cloud"></i>
                                 REST API 
-                                <span class="chapter-number">Ch.16</span>
+                                <span class="chapter-number">Ch.22</span>
                             </a>
                         </li>  
                         <li>
                             <a href="manual.php?page=connection-alarm.html" class="<?php echo $doc_page == 'connection-alarm.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-network-wired"></i>
                                 Connection monitor & Alarm
-                                <span class="chapter-number">Ch.17</span>
+                                <span class="chapter-number">Ch.23</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=protocol-status.html" class="<?php echo $doc_page == 'protocol-status.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-network-wired"></i>
                                 Protocol Status monitor 
-                                <span class="chapter-number">Ch.18</span>
+                                <span class="chapter-number">Ch.24</span>
                             </a>
                         </li>                          
                         <li>
                             <a href="manual.php?page=firmwareupgrade.html" class="<?php echo $doc_page == 'firmwareupgrade.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-wrench"></i>
                                 Fimware Upgrade   
-                                <span class="chapter-number">Ch.19</span>
+                                <span class="chapter-number">Ch.25</span>
                             </a>
                         </li>
                     </ul>

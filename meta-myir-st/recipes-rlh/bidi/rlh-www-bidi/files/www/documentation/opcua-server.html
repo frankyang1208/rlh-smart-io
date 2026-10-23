@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPC UA Server — Smart Input Series</title>
+    <title>OPC UA Server — Bidi IO (4 Input Channels)</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -343,7 +343,6 @@
         .cert-item ul li {
             margin-bottom: 0.2rem;
         }
-        /* Publish badge style */
         .publish-badge {
             display: inline-block;
             padding: 2px 10px;
@@ -359,6 +358,89 @@
             background: #f8d7da;
             color: #721c24;
         }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript)
+           ============================================================ */
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -373,16 +455,27 @@
         ============================================================ -->
         <section class="chapter" id="chapter-opcua">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 15</span>
-                <h2>OPC UA Server</h2>
+                <span class="chapter-number-badge">Chapter 20</span>
+                <h2>OPC UA Server — Bidi IO (4 Input Channels)</h2>
             </div>
 
             <p>
                 The <strong>OPC UA Server</strong> (Open Platform Communications Unified Architecture) provides
-                a standardized interface for industrial automation systems to read the device's 8 digital input
-                channels. The server implements the OPC UA specification using <strong>open62541</strong>,
-                a popular open-source OPC UA stack, and supports <strong>multiple concurrent client connections</strong>.
+                a standardized interface for industrial automation systems to read the device's <strong>4 input
+                channels</strong> on a <strong>Bidi IO</strong> device. The server implements the OPC UA specification
+                using <strong>open62541</strong>, a popular open-source OPC UA stack, and supports
+                <strong>multiple concurrent client connections</strong>.
             </p>
+
+            <div class="info-box">
+                <h4>Which Protocol Should I Use?</h4>
+                <p>
+                    This chapter covers <strong>OPC UA Server</strong> configuration. For a comparison of MQTT,
+                    DDS, OPC UA, Modbus TCP, DNP3, TCP/TLS Tunnel, SNMP, and REST API — and guidance on which
+                    protocol to choose for your application — see
+                    <a href="manual.php?page=protocol-selection-guide.html"><strong>Chapter 6 — Protocol Selection Guide</strong></a>.
+                </p>
+            </div>
 
             <!-- ============================================================
             WHAT IS OPC UA
@@ -424,7 +517,7 @@
                         <li><strong>Security Modes:</strong> None, Sign, SignAndEncrypt</li>
                         <li><strong>Authentication:</strong> Anonymous or Username/Password</li>
                         <li><strong>Certificate Management:</strong> Server certificates and client trustlist</li>
-                        <li><strong>8 Digital Input Channels:</strong> With configurable data types</li>
+                        <li><strong>4 Input Channels:</strong> With configurable data types</li>
                         <li><strong>Proactive Client Health Monitoring:</strong> Automatic detection and cleanup of dead clients</li>
                         <li><strong>Multiple Concurrent Clients:</strong> Supports multiple simultaneous connections</li>
                     </ul>
@@ -432,136 +525,26 @@
             </div>
 
             <!-- ============================================================
-            PROTOCOL COMPARISON
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Protocol Comparison — MQTT vs DDS vs OPC UA</h2>
-
-                <p>
-                    The device supports <strong>MQTT</strong>, <strong>DDS</strong>, and <strong>OPC UA</strong>
-                    for data distribution. Here's a comparison to help you choose the right protocol:
-                </p>
-
-                <div style="overflow-x: auto;">
-                    <table class="config-table" style="margin-bottom: 0;">
-                        <thead>
-                            <tr>
-                                <th style="width: 18%;">Feature</th>
-                                <th style="width: 27%;">MQTT</th>
-                                <th style="width: 27%;">DDS</th>
-                                <th style="width: 28%;">OPC UA</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Architecture</strong></td>
-                                <td>Broker-based</td>
-                                <td>Brokerless (P2P)</td>
-                                <td><strong>Client-Server</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Communication Model</strong></td>
-                                <td>Message-centric</td>
-                                <td>Data-centric</td>
-                                <td><strong>Service-oriented</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Security</strong></td>
-                                <td>TLS/SSL, username/password</td>
-                                <td>Built-in (RTPS_SECURE)</td>
-                                <td><strong>Certificates, encryption, signing</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Data Modeling</strong></td>
-                                <td>None (raw JSON)</td>
-                                <td>IDL-based</td>
-                                <td><strong>Rich object-oriented address space</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Real-Time</strong></td>
-                                <td>Limited</td>
-                                <td><strong>Yes</strong></td>
-                                <td>Yes (with proper QoS)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Complexity</strong></td>
-                                <td><strong>Simple</strong></td>
-                                <td>Complex</td>
-                                <td>Moderate</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Best For</strong></td>
-                                <td>IoT, Cloud</td>
-                                <td>Industrial Control</td>
-                                <td><strong>SCADA, Automation, Interoperability</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Multi-Client</strong></td>
-                                <td>Yes (via broker)</td>
-                                <td>Yes (P2P)</td>
-                                <td><strong>Yes (native server)</strong></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="feature-grid">
-                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
-                        <h4>When to Use MQTT</h4>
-                        <ul>
-                            <li>Simple, lightweight data publishing</li>
-                            <li>IoT and cloud integration (AWS IoT Core)</li>
-                            <li>Limited network bandwidth</li>
-                            <li>Mobile and web applications</li>
-                        </ul>
-                    </div>
-                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
-                        <h4>When to Use DDS</h4>
-                        <ul>
-                            <li>Real-time, deterministic communication</li>
-                            <li>Large-scale distributed systems</li>
-                            <li>No central broker required</li>
-                            <li>Fine-grained QoS control</li>
-                        </ul>
-                    </div>
-                    <div class="feature-item" style="border-left: 4px solid #1565c0;">
-                        <h4>When to Use OPC UA</h4>
-                        <ul>
-                            <li>SCADA and industrial automation</li>
-                            <li>Rich data modeling and address space</li>
-                            <li>Enterprise-grade security</li>
-                            <li>Interoperability with existing systems</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="info-box">
-                    <h4>Recommendation</h4>
-                    <ul>
-                        <li><strong>Choose MQTT</strong> for cloud integration, mobile apps, and simple IoT data publishing.</li>
-                        <li><strong>Choose DDS</strong> for industrial control systems requiring real-time, deterministic communication.</li>
-                        <li><strong>Choose OPC UA</strong> for SCADA integration, rich data modeling, and enterprise-grade security.</li>
-                        <li>All three protocols can be used simultaneously for different purposes in the same system.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            OPC UA ARCHITECTURE DIAGRAM
+            OPC UA ARCHITECTURE DIAGRAM (ZOOMABLE)
             ============================================================ -->
             <div class="section-block">
                 <h2>OPC UA Server Architecture</h2>
                 <p>
-                    The diagram below illustrates the OPC UA Server architecture with the Smart Input device
-                    acting as an OPC UA Server, serving 8 digital input channels to multiple OPC UA clients
-                    (SCADA, HMIs, monitoring tools) over a secure connection.
+                    The diagram below illustrates the OPC UA Server architecture with the Bidi IO device
+                    acting as an OPC UA Server, serving <strong>4 input channels</strong> to multiple OPC UA clients
+                    (SCADA, HMIs, monitoring tools, RLH Smart Output devices) over a secure connection.
                 </p>
-                <div class="diagram-container">
-                    <img src="/documentation/assets/images/opcua-server-architecture.png"
-                         alt="OPC UA Server Architecture"
-                         style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                <div class="diagram-container" style="text-align: center;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-opcua-arch" class="zoom-input">
+                        <label for="zoom-opcua-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/opcua-server-architecture.png"
+                                 alt="OPC UA Server Architecture">
+                        </label>
+                    </div>
                     <p class="diagram-caption">
-                        <strong>Figure:</strong> OPC UA Server Architecture — Multi-Client Support
+                        <strong>Figure:</strong> OPC UA Server Architecture — Multi-Client Support (4 Input Channels)
                     </p>
                 </div>
             </div>
@@ -745,19 +728,19 @@
                     </ul>
                 </div>
             </div>
-            
+
             <!-- ============================================================
             GENERATING CERTIFICATES USING THE PROVIDED SCRIPT
             ============================================================ -->
             <div class="section-block">
                 <h2>Generating Certificates Using the Provided Script</h2>
-            
+
                 <p>
                     The device provides a ready‑to‑use Python script <code>create_self‑signed.py</code> and an OpenSSL configuration
                     file <code>localhost.cnf</code>. These tools generate self‑signed X.509 certificates in the required
                     <strong>DER</strong> format.
                 </p>
-            
+
                 <div class="info-box">
                     <h4>Alternative: Built‑in Generation</h4>
                     <p>
@@ -767,12 +750,12 @@
                         need to customise the certificate (e.g., key size, SubjectAltName) or generate certificates on an external machine.
                     </p>
                 </div>
-            
+
                 <p>
                     You can <strong>download both files</strong> (<code>create_self‑signed.py</code> and <code>localhost.cnf</code>)
-                    from the <strong>Certificate Management</strong> page (under the <em> OPCUA Certificate Generation Tool</em> section).
+                    from the <strong>Certificate Management</strong> page (under the <em>OPCUA Certificate Generation Tool</em> section).
                 </p>
-            
+
                 <div class="warn-box">
                     <h4>Prerequisites</h4>
                     <ul>
@@ -780,7 +763,7 @@
                         <li>The machine must have network interfaces that the script can read to automatically populate <strong>SubjectAltName</strong> (IP addresses and hostname).</li>
                     </ul>
                 </div>
-            
+
                 <h4>1. Generate the Server Certificate</h4>
                 <p>
                     Run the script with the following options:
@@ -807,7 +790,7 @@
                     <li><code>server_cert.der</code> – the server certificate (DER format).</li>
                     <li><code>server_key.der</code> – the corresponding private key (DER format).</li>
                 </ul>
-            
+
                 <div class="warn-box">
                     <h4>Critical: Application URI Must Match</h4>
                     <p>
@@ -816,7 +799,7 @@
                         connections will fail. Regenerate the certificate whenever you change the Application URI.
                     </p>
                 </div>
-                
+
                 <h4>2. Obtain Client Certificates and Upload to Trustlist</h4>
                 <p>
                     For each OPC UA client that will connect securely to this server, you need its certificate in DER format.
@@ -827,12 +810,12 @@
                     <li><strong>Rename the certificate</strong> – The server’s trustlist accepts files named <code>client_*.der</code>.
                         Give the certificate a meaningful name that identifies the client, e.g., <code>client_plc.der</code>, <code>client_scada.der</code>.</li>
                     <li><strong>Upload the renamed certificate</strong> – Go to <strong>Certificate Management</strong> → <strong>Certificate File Upload</strong>,
-                     check the <strong>OPCUA Server</strong> checkbox, click the <strong>Upload</strong> button, and upload the renamed certificate file.</li>
+                        check the <strong>OPCUA Server</strong> checkbox, click the <strong>Upload</strong> button, and upload the renamed certificate file.</li>
                 </ol>
                 <p>
                     Repeat this process for every client that needs to authenticate with a certificate.
                 </p>
-                
+
                 <div class="info-box">
                     <h4>Generating Client Certificates (if needed)</h4>
                     <p>
@@ -846,7 +829,7 @@
                         and rename <code>client_cert.der</code> to a meaningful <code>client_*.der</code> name before uploading to the server.
                     </p>
                 </div>
-            
+
                 <h4>What to Do Next</h4>
                 <p>
                     Once you have generated the required certificate files:
@@ -854,19 +837,19 @@
                 <ul>
                     <li>
                         <strong>Upload the server certificate and key</strong> – Follow the upload procedure described in the
-                        <a href="#certificate-management">Certificate Management</a> section.
+                        <a href="manual.php?page=certificate.html">Certificate Management</a> section.
                     </li>
                     <li>
                         <strong>Upload client certificates to the trustlist</strong> – Also covered in the
-                        <a href="#certificate-management">Certificate Management</a> section.
+                        <a href="manual.php?page=certificate.html">Certificate Management</a> section.
                     </li>
                     <li>
                         <strong>Exchange certificates between server and clients</strong> – For mutual trust, install the server
                         certificate on each client. See the
-                        <a href="#certificate-exchange">Certificate Exchange for Secure Connection</a> section for detailed steps.
+                        <a href="#certificate-management">Certificate Exchange for Secure Connection</a> section for detailed steps.
                     </li>
                 </ul>
-            
+
                 <div class="info-box">
                     <h4>Manual Generation (Advanced)</h4>
                     <p>
@@ -880,7 +863,7 @@
             <!-- ============================================================
             CERTIFICATE EXCHANGE
             ============================================================ -->
-            <div class="section-block">
+            <div class="section-block" id="certificate-management">
                 <h2>Certificate Exchange for Secure Connection</h2>
 
                 <p>
@@ -992,14 +975,14 @@
             </div>
 
             <!-- ============================================================
-            CHANNEL CONFIGURATION (UPDATED WITH PUBLISH COLUMN)
+            CHANNEL CONFIGURATION (4 CHANNELS)
             ============================================================ -->
             <div class="section-block">
                 <h2>Channel Configuration</h2>
 
                 <p>
-                    Each of the 8 digital input channels can be individually configured for the OPC UA server.
-                    The <strong>Node ID</strong> field defines how clients access each channel.
+                    Each of the <strong>4 input channels</strong> on the Bidi IO device can be individually configured
+                    for the OPC UA server. The <strong>Node ID</strong> field defines how clients access each channel.
                     The <strong>Publish</strong> column indicates whether the channel is enabled for publishing
                     (e.g., in the OPC UA Publisher mode). This setting is controlled via the
                     <strong>Input Configuration</strong> page and is displayed here for reference.
@@ -1048,38 +1031,6 @@
                             <td>Boolean</td>
                             <td><span class="publish-badge publish-badge-no">No</span></td>
                             <td>Digital Input Channel 4</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">05</td>
-                            <td><code>Input 5</code></td>
-                            <td><code>ns=2;s=Channel5</code></td>
-                            <td>Boolean</td>
-                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
-                            <td>Digital Input Channel 5</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">06</td>
-                            <td><code>Input 6</code></td>
-                            <td><code>ns=2;s=Channel6</code></td>
-                            <td>Boolean</td>
-                            <td><span class="publish-badge publish-badge-no">No</span></td>
-                            <td>Digital Input Channel 6</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">07</td>
-                            <td><code>Input 7</code></td>
-                            <td><code>ns=2;s=Channel7</code></td>
-                            <td>Boolean</td>
-                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
-                            <td>Digital Input Channel 7</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">08</td>
-                            <td><code>Input 8</code></td>
-                            <td><code>ns=2;s=Channel8</code></td>
-                            <td>Boolean</td>
-                            <td><span class="publish-badge publish-badge-no">No</span></td>
-                            <td>Digital Input Channel 8</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1194,10 +1145,6 @@
                         <tr><td>Channel 2</td><td><code>ns=2;s=Channel2</code></td><td>Digital Input Channel 2</td></tr>
                         <tr><td>Channel 3</td><td><code>ns=2;s=Channel3</code></td><td>Digital Input Channel 3</td></tr>
                         <tr><td>Channel 4</td><td><code>ns=2;s=Channel4</code></td><td>Digital Input Channel 4</td></tr>
-                        <tr><td>Channel 5</td><td><code>ns=2;s=Channel5</code></td><td>Digital Input Channel 5</td></tr>
-                        <tr><td>Channel 6</td><td><code>ns=2;s=Channel6</code></td><td>Digital Input Channel 6</td></tr>
-                        <tr><td>Channel 7</td><td><code>ns=2;s=Channel7</code></td><td>Digital Input Channel 7</td></tr>
-                        <tr><td>Channel 8</td><td><code>ns=2;s=Channel8</code></td><td>Digital Input Channel 8</td></tr>
                     </tbody>
                 </table>
 
@@ -1236,7 +1183,7 @@
             </div>
 
             <!-- ============================================================
-            MULTI-CLIENT SUPPORT
+            MULTI-CLIENT SUPPORT & MONITORING
             ============================================================ -->
             <div class="section-block">
                 <h2>Multi-Client Support</h2>
@@ -1254,14 +1201,65 @@
                 </ul>
 
                 <div class="info-box">
-                     <h4>Client Health Monitoring</h4>
-                     <ul>
-                         <li>The server automatically detects <strong>dead or disconnected clients</strong>.</li>
-                         <li>Stale sessions are cleaned up after a <strong>30-second inactivity timeout</strong>.</li>
-                         <li>Each client connection is tracked with its own <strong>session ID</strong>.</li>
-                         <li>Up to <strong>32 concurrent client connections</strong> are supported.</li>
-                     </ul>
-                 </div>
+                    <h4>Client Health Monitoring</h4>
+                    <ul>
+                        <li>The server automatically detects <strong>dead or disconnected clients</strong>.</li>
+                        <li>Stale sessions are cleaned up after a <strong>30-second inactivity timeout</strong>.</li>
+                        <li>Each client connection is tracked with its own <strong>session ID</strong>.</li>
+                        <li>Up to <strong>32 concurrent client connections</strong> are supported.</li>
+                    </ul>
+                </div>
+
+                <h4>Client Status</h4>
+                <p>
+                    The OPC UA Server tracks client applications that establish a session. Each client is identified by its
+                    <strong>Client Application Name</strong> (e.g., "UaExpert", "MyHMI"). Its status is updated in real time 
+                    by the server's internal session callbacks and health check thread.
+                </p>
+                <p>
+                    To view which clients are currently connected, open the <a href="manual.php?page=protocol-status.html"><strong>Protocol Status</strong></a> page. It shows each client's application name, last seen time, and online/stale status.
+                    Additionally, the <a href="manual.php?page=connection-alarm.html"><strong>Connection Alarm</strong></a> page provides an overview of historical connection alerts.
+                </p>
+
+                <h4>Online vs. Stale</h4>
+                <ul>
+                    <li>
+                        <span class="status-indicator connected">Online</span> — The client has established an active OPC UA session. 
+                        If it disconnects gracefully (e.g., user closes the application), the session ends, and the server records it as <strong>offline</strong>.
+                    </li>
+                    <li>
+                        <span class="status-indicator disconnected">Stale</span> — The client disconnected abruptly (e.g., power loss or network failure) 
+                        and the server has not received a proper session close. The health check thread will detect this inactivity 
+                        within <strong>30 seconds</strong> and automatically mark the client as <strong>offline</strong> to free up resources.
+                    </li>
+                </ul>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Client Status</th>
+                            <th style="width: 30%;">How It Is Detected</th>
+                            <th style="width: 50%;">What It Means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-indicator connected">Online</span></td>
+                            <td>Client activated a session via <code>sessionActivated()</code>.</td>
+                            <td>The client is connected, authenticated, and reading/writing data normally.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-indicator inactive">Offline</span></td>
+                            <td>Client closed the session gracefully via <code>sessionClosed()</code>.</td>
+                            <td>The client disconnected intentionally (e.g., user closed UaExpert).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-indicator disconnected">Stale (Timed Out)</span></td>
+                            <td>Health check thread detected no activity for <code>MAX_HEALTH_FAILURES * 5s</code> (15s) or > 30s inactivity.</td>
+                            <td>The client lost power or network connection abruptly. The server has automatically cleaned up the session and marked it offline to free resources.</td>
+                        </tr>
+                    </tbody>
+                </table>
 
                 <div class="warn-box">
                     <h4>Performance Considerations</h4>
@@ -1314,7 +1312,6 @@
                     <li>Download the new <code>server_cert.der</code>.</li>
                     <li>Re-install the new server certificate on all clients.</li>
                 </ol>
-                
             </div>
 
             <!-- ============================================================
@@ -1398,7 +1395,7 @@
                         <ul>
                             <li>Connect → Add Server → Enter URL: <code>opc.tcp://[DEVICE_IP]:4840</code></li>
                             <li>If using security, install the server certificate in UaExpert's trust store.</li>
-                            <li>Browse to Objects → Channel1..Channel8 to read input states.</li>
+                            <li>Browse to Objects → Channel1..Channel4 to read input states.</li>
                         </ul>
                     </li>
                 </ul>
@@ -1408,16 +1405,16 @@
                     If you prefer a lightweight, scriptable client, you can use the <strong>opcua-asyncio</strong>
                     Python library. Install it on your test machine:
                 </p>
-                
+
                 <div class="code-block">
                     <span class="comment"># Install the library (requires Python 3.7+)</span><br>
                     pip install opcua-asyncio
                 </div>
-                
+
                 <p>
                     <strong>Read a channel value (simple script):</strong>
                 </p>
-                
+
                 <div class="code-block">
                     <span class="comment"># save as read_value.py and run: python read_value.py</span><br>
                     import asyncio<br>
@@ -1425,18 +1422,18 @@
                     async def main():<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;client = Client("opc.tcp://192.168.1.100:4840")<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;await client.connect()<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;node = client.get_node("ns=2;s=AnalogInput1")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;node = client.get_node("ns=2;s=Channel1")<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;value = await node.read_value()<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;print(f"AnalogInput1 = {value}")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;print(f"Channel1 = {value}")<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;await client.disconnect()<br><br>
                     if __name__ == "__main__":<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;asyncio.run(main())
                 </div>
-                
+
                 <p>
                     <strong>Browse the address space (interactive):</strong>
                 </p>
-                
+
                 <div class="code-block">
                     <span class="comment"># Run this in a Python shell or script</span><br>
                     from opcua import Client<br>
@@ -1447,7 +1444,7 @@
                     &nbsp;&nbsp;&nbsp;&nbsp;print(child)<br>
                     client.disconnect()
                 </div>
-                
+
                 <p>
                     <strong>Key methods:</strong>
                 </p>
@@ -1459,7 +1456,7 @@
                     <li><strong><code>get_objects_node()</code></strong> – get the root Objects folder</li>
                     <li><strong><code>disconnect()</code></strong> – close the connection</li>
                 </ul>
-                
+
                 <p>
                     For more examples, see the <a href="https://github.com/FreeOpcUa/opcua-asyncio" target="_blank">opcua-asyncio documentation</a>.
                 </p>
@@ -1488,10 +1485,11 @@
                     <ul>
                         <li><span style="color: #28a745;">✓</span> The OPC UA Server service is <strong>active (running)</strong>.</li>
                         <li><span style="color: #28a745;">✓</span> The client successfully connects to the endpoint URL.</li>
-                        <li><span style="color: #28a745;">✓</span> The address space contains <strong>Channel1..Channel8</strong> variables.</li>
+                        <li><span style="color: #28a745;">✓</span> The address space contains <strong>Channel1..Channel4</strong> variables.</li>
                         <li><span style="color: #28a745;">✓</span> Reading a channel returns the correct input state (TRUE/FALSE).</li>
                         <li><span style="color: #28a745;">✓</span> Values update when inputs change (scan interval).</li>
                         <li><span style="color: #28a745;">✓</span> Multiple clients can connect simultaneously.</li>
+                        <li><span style="color: #28a745;">✓</span> The web interface's <strong>Protocol Status</strong> page shows the OPC UA connection active.</li>
                     </ul>
                 </div>
 
@@ -1720,6 +1718,12 @@
                             <li>Verify client certificate is in trustlist.</li>
                         </ul>
                     </li>
+                    <li><strong>Check client connections:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Status → Protocol Status</strong> to see if the bitmask indicates active connections.</li>
+                            <li>Navigate to <strong>Status → Connection Alarm</strong> to see the exact client application names (e.g., "UaExpert") and their status.</li>
+                        </ul>
+                    </li>
                     <li><strong>Check service status via Linux Console:</strong>
                         <ul>
                             <li>Navigate to the <strong>Linux Console</strong> page.</li>
@@ -1738,85 +1742,6 @@
                     </li>
                 </ol>
             </div>
-
-            <!-- ============================================================
-            INTEGRATION WITH MQTT (NEW)
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Integration with MQTT</h2>
-
-                <p>
-                    The OPC UA Server can be complemented by the platform’s built-in <strong>MQTT Publisher</strong>
-                    and <strong>MQTT Subscriber</strong> capabilities. This allows you to bridge OPC UA data
-                    with MQTT-based cloud services (such as AWS IoT Core) and to implement command‑and‑control
-                    scenarios using a flexible rules engine.
-                </p>
-
-                <h4>1. Publishing Input States via MQTT</h4>
-                <p>
-                    The platform includes an <strong>MQTT Publisher</strong> that can publish the 8 digital
-                    input states to any MQTT broker (general-purpose broker, AWS IoT Core, etc.).
-                </p>
-                <ul>
-                    <li><strong>Configuration:</strong> Go to <code>System → MQTT → Publisher</code>.</li>
-                    <li>Set the broker connection details (host, port, credentials, TLS settings).</li>
-                    <li>Define the topic and QoS Level.</li>
-                    <li>The publisher automatically reads the input states at the configured scan interval and sends them.</li>
-                    <li>This is independent of the OPC UA Server – both can run simultaneously.</li>
-                </ul>
-                <div class="info-box">
-                    <h4>Use Case</h4>
-                    <p>
-                        Send real‑time input status to the cloud for dashboarding, analytics, or alarming.
-                        With <strong>AWS IoT Core</strong>, you can use the built‑in rules engine to forward
-                        data to S3, Lambda, or DynamoDB.
-                    </p>
-                </div>
-
-                <h4>2. Receiving Commands via MQTT on an OUTPUT Device</h4>
-                <p>
-                    A RLH Smart OUTPUT Device (or any device running the same platform) can act as an <strong>MQTT Subscriber</strong>.
-                    It can subscribe to any topic, accept messages in <strong>any JSON format</strong>, and store
-                    the incoming payload. Users can then configure <strong>CLE (Conditional Logic Engine)</strong>
-                    rules to parse these messages and take appropriate actions.
-                </p>
-                <ul>
-                    <li><strong>Subscriber Configuration:</strong> Refer to the <strong>RLH Smart Output Manual</strong> for MQTT Subscriber setup.</li>
-                    <li>Subscribe to one topic and store the received JSON payloads.</li>
-                    <li><strong>CLE Rules:</strong> Create rules that trigger on new messages, extract values from the
-                        JSON (using JSONPath), and perform actions.
-                    </li>
-                    <li>This is particularly useful for <strong>OPC UA JSON payloads</strong> – the same data model
-                        used by OPC UA can be transported over MQTT, allowing seamless interoperability.</li>
-                </ul>
-
-                <h4>Combining OPC UA and MQTT</h4>
-                <p>
-                    You can use both protocols simultaneously for different purposes:
-                </p>
-                <ul>
-                    <li><strong>OPC UA Server</strong> → Expose the 8 inputs and outputs to local SCADA/HMI systems with rich data modeling and security.</li>
-                    <li><strong>MQTT Publisher</strong> → Send the same input states to the cloud for remote monitoring and analytics.</li>
-                    <li><strong>MQTT Subscriber + CLE</strong> → Receive cloud‑originated commands and execute them on the OUTPUT Device.</li>
-                </ul>
-                <p>
-                    This architecture provides a flexible and scalable IIoT solution, combining the strengths of
-                    OPC UA (interoperability, security, data modeling) with the lightweight, cloud‑friendly
-                    nature of MQTT.
-                </p>
-                <div class="warn-box">
-                    <h4>Important</h4>
-                    <ul>
-                        <li>Each protocol has its own configuration page and can be enabled/disabled independently.</li>
-                        <li>The <strong>Input Configuration</strong> page defines which channels are published via MQTT and OPC UA (see the “Publish” column).</li>
-                        <li>For detailed MQTT settings, refer to the <strong>MQTT Publisher</strong> and <strong>MQTT Subscriber</strong> chapters.</li>
-                        <li>CLE rules are configured in the <strong>Configuration Logic Engine</strong> section.</li>
-                    </ul>
-                </div>
-            </div>
-            <!-- ============================================================
-            END INTEGRATION WITH MQTT
-            ============================================================ -->
 
             <!-- ============================================================
             QUICK REFERENCE
@@ -1838,7 +1763,7 @@
                             <tr><td><strong>Application URI</strong></td><td>Must match certificate</td></tr>
                             <tr><td><strong>Scan Interval</strong></td><td>1000 ms (recommended)</td></tr>
                             <tr><td><strong>Session Timeout</strong></td><td>10000 ms</td></tr>
-                            <tr><td><strong>Max Clients</strong></td><td>10 concurrent connections</td></tr>
+                            <tr><td><strong>Max Clients</strong></td><td>32 concurrent connections</td></tr>
                         </tbody>
                     </table>
 
@@ -1882,7 +1807,7 @@
                         ns=2;s=Channel1  <span class="comment">// Input 1</span><br>
                         ns=2;s=Channel2  <span class="comment">// Input 2</span><br>
                         ns=2;s=Channel3  <span class="comment">// Input 3</span><br>
-                        ns=2;s=Channel8  <span class="comment">// Input 8</span>
+                        ns=2;s=Channel4  <span class="comment">// Input 4</span>
                     </div>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
@@ -1907,44 +1832,6 @@
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
                         <strong>Note:</strong> Certificate regeneration is required when Application URI changes.
                     </p>
-
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Protocol Selection Summary</h4>
-                    <table class="config-table" style="margin: 0;">
-                        <thead>
-                            <tr>
-                                <th style="width: 25%;">Criteria</th>
-                                <th style="width: 25%;">MQTT</th>
-                                <th style="width: 25%;">DDS</th>
-                                <th style="width: 25%;">OPC UA</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Architecture</strong></td>
-                                <td>Broker-based</td>
-                                <td>Brokerless</td>
-                                <td><strong>Client-Server</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Complexity</strong></td>
-                                <td><strong>Simple</strong></td>
-                                <td>Complex</td>
-                                <td>Moderate</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Security</strong></td>
-                                <td>TLS</td>
-                                <td>Built-in</td>
-                                <td><strong>Certificates + Encryption</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Best For</strong></td>
-                                <td>IoT, Cloud</td>
-                                <td>Industrial Control</td>
-                                <td><strong>SCADA, Automation</strong></td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
 
@@ -1953,17 +1840,19 @@
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
-                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dds.html">DDS</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                <a href="manual.php?page=protocol-selection-guide.html">Protocol Selection Guide</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds-pub.html">DDS Publisher</a>
             </div>
 
         </section>

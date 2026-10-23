@@ -244,6 +244,105 @@
             margin: 0;
             line-height: 1.6;
         }
+        
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+        
     </style>
 </head>
 <body>
@@ -372,11 +471,17 @@
                     (RLH Smart INPUT device and external sources) and the RLH Smart OUTPUT device (Subscriber).
                 </p>
 
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/mqtt.png" 
-                         alt="MQTT Communication Architecture" 
-                         style="width: 90%; max-width: 1000px; height: auto; display: block; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-tunnel-input-arch" class="zoom-input">
+                        <label for="zoom-tunnel-input-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                             <img src="/documentation/assets/images/mqtt.png" 
+                         alt="MQTT Communication Architecture"
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
                         <strong>Figure:</strong> MQTT Publish-Subscribe Communication Architecture
                     </p>
                 </div>
@@ -614,20 +719,20 @@
             ============================================================ -->
             <div class="section-block">
                 <h2>Message Format</h2>
-
+            
                 <p>
-                    The MQTT Subscriber accepts JSON messages in any format. However, to control relays via these MQTT subscriber,
-                    the message must contain the <strong>GPIO Control format</strong> with the following valid fields:
+                    The MQTT Subscriber accepts JSON messages in any format. However, to control outputs via the MQTT
+                    subscriber, the message must contain the <strong>GPIO Control format</strong> with the following fields:
                 </p>
-
+            
                 <div class="code-block">
                     {<br>
                     &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
                     }
                 </div>
-
+            
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
@@ -636,55 +741,137 @@
                         <tr>
                             <td><strong>from</strong></td>
                             <td>IP address or identifier of the publisher.</td>
-                            <td><code>192.168.1.212</code></td>
+                            <td><code>"192.168.1.212"</code></td>
                         </tr>
                         <tr>
                             <td><strong>status</strong></td>
-                            <td>Bitmask of input states (1=ON, 0=OFF).</td>
-                            <td><code>"10101010"</code></td>
+                            <td>
+                                Bitmask of input states (1=ON, 0=OFF), one character per input channel,
+                                left to right = Input 1 → Input N. <strong>Length can be 4, 8, or 16 bits</strong>.
+                            </td>
+                            <td><code>"1010"</code> (4-bit)<br><code>"10101010"</code> (8-bit)<br><code>"1010101010101010"</code> (16-bit)</td>
                         </tr>
                         <tr>
                             <td><strong>mask</strong></td>
-                            <td>Bitmask indicating which inputs are active/paired.</td>
-                            <td><code>"11111111"</code></td>
+                            <td>
+                                Bitmask indicating which inputs are active/paired, one character per input channel,
+                                left to right = Input 1 → Input N. Must be the <strong>same length as status</strong>.
+                            </td>
+                            <td><code>"1111"</code> (4-bit)<br><code>"11111111"</code> (8-bit)<br><code>"1111111111111111"</code> (16-bit)</td>
                         </tr>
                     </tbody>
                 </table>
-
+            
                 <div class="info-box">
-                    <h4>Two Types of Messages</h4>
+                    <h4>Variable Bit Length (4, 8, or 16 Bits)</h4>
+                    <p>
+                        The subscriber accepts GPIO Control messages of <strong>any length</strong> from 4 to 16 bits.
+                        The length is determined by the number of characters in the <code>status</code> and <code>mask</code> strings:
+                    </p>
                     <ul>
-                        <li><strong>GPIO Control Messages:</strong> Contains <code>from</code>, <code>status</code>, and <code>mask</code>. These are processed for relay control.</li>
-                        <li><strong>Other JSON Messages:</strong> Any other valid JSON format. These are saved to the CLE database for processing by the Conditional Logic Engine.</li>
+                        <li><strong>4 bits</strong> — 4-channel publishers (e.g. RLH Bidi IO)</li>
+                        <li><strong>8 bits</strong> — 8-channel publishers (e.g. RLH Smart 8 Input)</li>
+                        <li><strong>16 bits</strong> — 16-channel publishers</li>
                     </ul>
-                    <p style="margin-top: 8px;">
-                        <strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes). Larger messages are rejected.
+                    <p style="margin: 6px 0 0 0;">
+                        The subscriber reads only the bits it needs — based on the <strong>Selected Input</strong> mapping
+                        for each output. An 8-channel publisher can therefore drive a 4-output device: only the 4 bits
+                        mapped to the outputs are used, the remaining bits are ignored.
                     </p>
                 </div>
-
+            
+                <div class="info-box">
+                    <h4>Bitmask Length &amp; Processing</h4>
+                    <ul>
+                        <li>Both <code>status</code> and <code>mask</code> are string representations of binary values.</li>
+                        <li>You can send anywhere from <strong>4 to 16 bits</strong>. The string length determines how many inputs are controlled by this message.</li>
+                        <li>The <strong>leftmost character is Input 1</strong>, and the rightmost character is Input N (where N is the string length).</li>
+                        <li>Example: <code>"1010"</code> → Input 1 = ON, Input 2 = OFF, Input 3 = ON, Input 4 = OFF.</li>
+                        <li>Example: <code>"10101010"</code> → Input 1 = ON, Input 2 = OFF, ..., Input 7 = ON, Input 8 = OFF.</li>
+                    </ul>
+                </div>
+            
+                <h4>Status String Position Mapping</h4>
                 <p>
-                    <strong>Status String Format:</strong> The status and mask strings use the following character positions (left to right):
+                    The <code>status</code> and <code>mask</code> strings use character positions (left to right), where
+                    the first character is Input 1. The number of positions is the length of the string.
+                </p>
+            
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Length</th>
+                            <th style="width: 30%;">Position 1 (leftmost)</th>
+                            <th style="width: 50%;">Position N (rightmost)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>4-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 4 (e.g. <code>"1010"</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>8-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 8 (e.g. <code>"10101010"</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>16-bit</strong></td>
+                            <td>Input 1</td>
+                            <td>Input 16 (e.g. <code>"1010101010101010"</code>)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            
+                <h4>How the Subscriber Reads the Bits</h4>
+                <p>
+                    For each output channel, the subscriber uses the <strong>Selected Input</strong> mapping to pick
+                    <strong>one character</strong> from the <code>status</code> and <code>mask</code> strings:
                 </p>
                 <ul>
-                    <li><strong>Character 1 (first):</strong> Input 1</li>
-                    <li><strong>Character 2:</strong> Input 2</li>
-                    <li><strong>Character 3:</strong> Input 3</li>
-                    <li><strong>Character 4:</strong> Input 4</li>
-                    <li><strong>Character 5:</strong> Input 5</li>
-                    <li><strong>Character 6:</strong> Input 6</li>
-                    <li><strong>Character 7:</strong> Input 7</li>
-                    <li><strong>Character 8 (last):</strong> Input 8</li>
+                    <li>If <strong>Selected Input = 1</strong> → reads character at position 1 (leftmost)</li>
+                    <li>If <strong>Selected Input = 3</strong> → reads character at position 3</li>
+                    <li>If <strong>Selected Input = 16</strong> → reads character at position 16</li>
                 </ul>
-                <p>For example, <code>"10101010"</code> means:</p>
+                <p>
+                    If the selected position is beyond the length of the string (e.g. Selected Input = 8 but the publisher
+                    only sent 4 bits), that output is <strong>not controlled</strong> by this message.
+                </p>
+            
+                <h4>Example — 8-bit Publisher Driving a 4-Output Device</h4>
+                <p>
+                    An 8-channel RLH Smart Input device publishes:
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10100101"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    }
+                </div>
+                <p>
+                    An output configured with <strong>Selected Input = 3</strong> reads position 3 of the status string
+                    (<code>'1'</code> → ON), and an output with <strong>Selected Input = 5</strong> reads position 5
+                    (<code>'0'</code> → OFF).
+                </p>
+            
+                <h4>Example — 4-bit Publisher (4 Output Channels)</h4>
+                <p>
+                    A 4-channel publisher sends a 4-bit message. The subscriber reads positions 1–4:
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"1010"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"1111"</span><br>
+                    }
+                </div>
                 <ul>
-                    <li>Input 1 = <strong>1</strong> (ON)</li>
-                    <li>Input 2 = <strong>0</strong> (OFF)</li>
-                    <li>Input 3 = <strong>1</strong> (ON)</li>
-                    <li>Input 4 = <strong>0</strong> (OFF)</li>
-                    <li>Input 5 = <strong>1</strong> (ON)</li>
-                    <li>Input 6 = <strong>0</strong> (OFF)</li>
-                    <li>Input 7 = <strong>1</strong> (ON)</li>
-                    <li>Input 8 = <strong>0</strong> (OFF)</li>
+                    <li>Position 1 (<code>'1'</code>) → Input 1 = <strong>ON</strong></li>
+                    <li>Position 2 (<code>'0'</code>) → Input 2 = <strong>OFF</strong></li>
+                    <li>Position 3 (<code>'1'</code>) → Input 3 = <strong>ON</strong></li>
+                    <li>Position 4 (<code>'0'</code>) → Input 4 = <strong>OFF</strong></li>
                 </ul>
             </div>
 

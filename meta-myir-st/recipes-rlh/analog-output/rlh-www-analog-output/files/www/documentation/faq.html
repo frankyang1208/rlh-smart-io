@@ -6,9 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAQ — RLH Smart Analog Output Series</title>
 
-<!-- Font Awesome 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
--->
 <!-- Main Styles -->
 <link rel="stylesheet" href="assets/css/style.css">
 
@@ -1430,6 +1427,166 @@ MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
 
 
         <!-- ============================================================
+        PROTOCOL SELECTION GUIDE (NEW SECTION)
+        ============================================================ -->
+        <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                    border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+            <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                <i class="fas fa-balance-scale" style="color: #5a6c7d;"></i>
+                Protocol Selection Guide
+            </h4>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Which protocol should I choose for my application?
+                </div>
+                <div class="faq-answer">
+                    <p>
+                        The Smart Analog Output supports a broad set of protocols across three tiers.
+                        Use the table below as a quick decision guide.
+                    </p>
+
+                    <table class="config-table" style="margin: 12px 0 0 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 60%;">If you need to…</th>
+                                <th style="width: 40%;">Use…</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 1 — Industrial Messaging &amp; Information</td></tr>
+                            <tr><td>Integrate with cloud/IoT platforms with minimal overhead</td><td><strong>MQTT</strong></td></tr>
+                            <tr><td>Exchange data deterministically with low latency and no broker</td><td><strong>DDS</strong></td></tr>
+                            <tr><td>Provide a structured, browsable information model for SCADA/HMI/MES</td><td><strong>OPC UA (Client)</strong></td></tr>
+                            <tr><td>Use a RLH Smart Analog Input subscriber on the same DDS domain</td><td><strong>DDS</strong></td></tr>
+                            <tr><td>Ensure vendor-neutral industrial interoperability</td><td><strong>OPC UA (Client)</strong></td></tr>
+
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 2 — Industrial Fieldbus, SCADA &amp; Device Pairing</td></tr>
+                            <tr><td>Integrate with a PLC or sensor using simple register-based I/O</td><td><strong>Modbus TCP</strong></td></tr>
+                            <tr><td>Send event-driven telemetry to a utility SCADA master</td><td><strong>DNP3</strong></td></tr>
+                            <tr><td>Securely pair an RLH Smart INPUT to an RLH Smart OUTPUT</td><td><strong>TCP/TLS Tunnel (RLH Pairing)</strong></td></tr>
+
+                            <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 3 — Management &amp; Programmable I/O</td></tr>
+                            <tr><td>Configure the device, manage certificates, or view status</td><td><strong>Web UI</strong></td></tr>
+                            <tr><td>Read I/O values or control analog outputs programmatically</td><td><strong>SNMP or REST API</strong></td></tr>
+                            <tr><td>Send JSON data to the Conditional Logic Engine (CLE)</td><td><strong>REST API</strong></td></tr>
+                            <tr><td>Monitor device health and network status</td><td><strong>SNMP</strong></td></tr>
+                            <tr><td>Build a web/mobile app or integrate with IT systems</td><td><strong>REST API</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    Can multiple protocols be used at the same time?
+                </div>
+                <div class="faq-answer">
+                    <strong>Yes.</strong> All supported protocols can run simultaneously on the device.
+                    A typical deployment pattern is:
+                    <ul>
+                        <li><strong>DDS</strong> — real-time control and same-domain subscribers.</li>
+                        <li><strong>OPC UA (Client)</strong> — SCADA/HMI/MES integration with a structured address space.</li>
+                        <li><strong>MQTT</strong> — cloud telemetry and mobile/web dashboards.</li>
+                        <li><strong>Modbus TCP</strong> — direct PLC/sensor register access on the local network.</li>
+                        <li><strong>DNP3</strong> — event-driven telemetry to a utility SCADA master.</li>
+                        <li><strong>TCP/TLS Tunnel</strong> — secure RLH Smart INPUT → OUTPUT pairing.</li>
+                        <li><strong>Web UI</strong> — the primary management interface.</li>
+                        <li><strong>SNMP</strong> — control analog outputs, receive traps.</li>
+                        <li><strong>REST API</strong> — read or control analog output, send JSON to the CLE, integrate with IT systems.</li>
+                    </ul>
+                    <p>
+                        Each protocol exposes the same underlying device data, so you can pick the best protocol
+                        per consumer without changing the device's behavior.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What is the difference between MQTT, DDS, and OPC UA?
+                </div>
+                <div class="faq-answer">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Feature</th>
+                                <th style="width: 25%;">MQTT</th>
+                                <th style="width: 25%;">DDS</th>
+                                <th style="width: 25%;">OPC UA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Architecture</strong></td><td>Broker-based</td><td>Brokerless (P2P)</td><td><strong>Client-Server</strong></td></tr>
+                            <tr><td><strong>Data Model</strong></td><td>None (opaque)</td><td>IDL-typed topics</td><td><strong>Rich typed address space</strong></td></tr>
+                            <tr><td><strong>Real-Time</strong></td><td>Limited</td><td><strong>Yes</strong></td><td>Moderate (SCADA-grade)</td></tr>
+                            <tr><td><strong>Security</strong></td><td>TLS, user/pass</td><td>Built-in (RTPS_SECURE)</td><td><strong>X.509, signing, encryption</strong></td></tr>
+                            <tr><td><strong>Complexity</strong></td><td><strong>Simple</strong></td><td>Complex</td><td>Moderate</td></tr>
+                            <tr><td><strong>Best For</strong></td><td>IoT, Cloud</td><td>Industrial Control</td><td><strong>SCADA, Automation, Interoperability</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What is the difference between Modbus TCP, DNP3, and the TCP/TLS Tunnel?
+                </div>
+                <div class="faq-answer">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Feature</th>
+                                <th style="width: 25%;">Modbus TCP</th>
+                                <th style="width: 25%;">DNP3</th>
+                                <th style="width: 25%;">TCP/TLS Tunnel</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Model</strong></td><td>Client/Server</td><td>Master/Outstation</td><td><strong>Peer-to-peer secure tunnel</strong></td></tr>
+                            <tr><td><strong>Use Case</strong></td><td>Simple local I/O</td><td>Utility SCADA</td><td><strong>RLH-to-RLH pairing</strong></td></tr>
+                            <tr><td><strong>Security</strong></td><td>None built-in</td><td>SA, TLS optional</td><td><strong>TLS 1.2/1.3 + X.509</strong></td></tr>
+                            <tr><td><strong>Complexity</strong></td><td><strong>Very simple</strong></td><td>Medium</td><td>Low–Medium</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    What is the difference between the Web UI, SNMP, and REST API?
+                </div>
+                <div class="faq-answer">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Role</th>
+                                <th style="width: 26%;">Web UI</th>
+                                <th style="width: 26%;">SNMP</th>
+                                <th style="width: 28%;">REST API</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Purpose</strong></td><td><strong>Primary management interface</strong></td><td>Programmable I/O + monitoring</td><td>Programmable I/O + CLE + IT integration</td></tr>
+                            <tr><td><strong>Configuration</strong></td><td>✔ Full</td><td>Limited</td><td>✔ Full CRUD</td></tr>
+                            <tr><td><strong>Read I/O</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+                            <tr><td><strong>Control Outputs</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+                            <tr><td><strong>CLE Integration</strong></td><td>✔ (rule management)</td><td>—</td><td>✔ (POST JSON)</td></tr>
+                            <tr><td><strong>Security</strong></td><td>HTTPS + session</td><td>SNMPv3</td><td>HTTPS + tokens</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ============================================================
         NOTIFICATIONS & ALERTS
         ============================================================ -->
         <div style="background: white; border-radius: 12px; padding: 24px 28px;
@@ -2207,30 +2364,6 @@ MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
             </div>
 
         </div>
-        
-        <!-- ============================================================
-        NEXT STEPS
-        ============================================================ -->
-        <div class="quick-nav">
-            <h4>Related Topics</h4>
-            <a href="manual.php?page=getting-started.html">Getting Started</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=overview.html">Overview</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=rest-api.html">REST API</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=dds.html">DDS Subscriber</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=opcua.html">OPC-UA Client</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
-            &nbsp;&nbsp;|&nbsp;&nbsp;
-            <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
-        </div>
     </section>
 
 </div>
@@ -2445,7 +2578,6 @@ MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
 }
 
 </style>
-```
 
 </body>
 </html>

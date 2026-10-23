@@ -143,7 +143,7 @@ require '_assets/includes/head-include.php';
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">MQTT Subscriber
                     <!-- Help link to manual -->
-                    <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
+                    <a href="manual.php?page=mqtt-sub.html" class="btn btn-sm btn-outline-info ml-2">
                         <i class="fas fa-question-circle"></i> Help
                     </a>
                 </h2>
