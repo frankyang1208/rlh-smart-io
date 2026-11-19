@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Management — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CERTIFICATE MANAGEMENT
+        ============================================================ -->
+        <section class="chapter" id="chapter-certificates">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 6</span>
+                <h2>Certificate Management</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Certs Management</strong> page allows you to manage the SSL/TLS certificates
+                used by the device's secure services. All file operations are handled automatically through
+                the web interface — no command-line or file-system access is required.
+            </p>
+
+            <!-- ============================================================
+            CRITICAL WARNING
+            ============================================================ -->
+            <table class="config-table" style="margin-bottom: 24px;">
+                <thead>
+                    <tr>
+                        <th style="width: 30%; color: #d9534f;">
+                            <i class="fas fa-exclamation-triangle"></i> CRITICAL
+                        </th>
+                        <th style="width: 70%;">Date &amp; Time Requirement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Before generating or uploading</strong></td>
+                        <td>Ensure the device's <strong>Date &amp; Time</strong> is set correctly. Certificates contain
+                            validity periods — if the system clock is wrong, they may be rejected as
+                            <em>"not yet valid"</em> or <em>"expired"</em>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Recommended first step</strong></td>
+                        <td>Configure the system time (see the <strong>Date &amp; Time</strong> manual) before
+                            working with certificates.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Accessing the Page</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Log in to the web interface with <strong>administrator</strong> privileges.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>In the left‑hand navigation menu, expand <strong>Admin</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Expand <strong>Maintenance</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>Click <strong>Certificates</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Note</strong></td>
+                            <td>Guest users are <strong>redirected to the Overview Dashboard</strong> and cannot access
+                                this page. Only administrators can manage certificates.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            CERTIFICATE FILES STATUS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Certificate Files Status</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The top of the page displays the current state of certificates for each service. Each line
+                    is either green (present) or red (missing):
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">Service</th>
+                            <th style="width: 42%;">Checked Files</th>
+                            <th style="width: 30%;">Status Display</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>HTTPS</strong></td>
+                            <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+                            <td><span style="color:#2c7a4a;">*** HTTPS server certificates are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>System Pairing</strong></td>
+                            <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+                            <td><span style="color:#2c7a4a;">*** System Pairing certificates are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP Outstation</strong></td>
+                            <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+                            <td><span style="color:#2c7a4a;">*** DNP Outstation (server) certificates are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Radius Client</strong></td>
+                            <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+                            <td><span style="color:#2c7a4a;">*** Radius Client certificates are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>802.1x Supplicant</strong></td>
+                            <td><code>client.crt</code>, <code>client.key</code>, <code>ca.crt</code></td>
+                            <td><span style="color:#2c7a4a;">*** 802.1x Supplicant certificates are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Publisher</strong></td>
+                            <td><code>ca.crt</code></td>
+                            <td><span style="color:#2c7a4a;">*** MQTT Publisher CA certificate are present</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Broker</strong></td>
+                            <td><code>broker-server.crt</code>, <code>server.key</code>, <code>ca.crt</code></td>
+                            <td><span style="color:#2c7a4a;">*** MQTT Broker certificates are present</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Indicator</th>
+                            <th style="width: 75%;">Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span style="color: #2c7a4a;">*** ... are present</span></td>
+                            <td>All required certificate files exist for that service.</td>
+                        </tr>
+                        <tr>
+                            <td><span style="color: #d9534f;">* ... are not present</span></td>
+                            <td>One or more required certificate files are missing for that service.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SERVICES & CERTIFICATE REQUIREMENTS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Services &amp; Certificate Requirements</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Service</th>
+                            <th style="width: 40%;">Required Files</th>
+                            <th style="width: 20%;">Certificate Type</th>
+                            <th style="width: 15%;">Storage Path</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>HTTPS</strong></td>
+                            <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+                            <td>Server</td>
+                            <td><code>/etc/nginx/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>System Pairing</strong></td>
+                            <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+                            <td>Client</td>
+                            <td><code>/etc/ssl/input/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP Outstation</strong></td>
+                            <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+                            <td>Server</td>
+                            <td><code>/etc/ssl/dnp/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Radius Client</strong></td>
+                            <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+                            <td>Client</td>
+                            <td><code>/etc/ssl/radius/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>802.1x Supplicant</strong></td>
+                            <td><code>client.crt</code>, <code>client.key</code>, <code>ca.crt</code></td>
+                            <td>Client</td>
+                            <td><code>/etc/ssl/supplicant/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Publisher</strong></td>
+                            <td><code>ca.crt</code></td>
+                            <td>CA</td>
+                            <td><code>/etc/ssl/mqtt/certs/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Broker</strong></td>
+                            <td><code>broker-server.crt</code>, <code>server.key</code>, <code>ca.crt</code></td>
+                            <td>Server &amp; CA</td>
+                            <td><code>/etc/ssl/mqtt/certs/</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p style="font-size: 0.9rem; color: #495057; margin-top: 8px;">
+                    <strong>Note:</strong> The MQTT Publisher and MQTT Broker share the same <code>ca.crt</code> file
+                    in <code>/etc/ssl/mqtt/certs/</code>. Generating, uploading, or deleting the CA certificate for
+                    one service affects both.
+                </p>
+            </div>
+
+                        <!-- ============================================================
+            DOWNLOAD
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Download Certificates</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The <strong>Download Certificates</strong> card has a single <strong>Download</strong> button.
+                    Clicking it opens a page that lists each available file as an individual download link.
+                    Click any file name to download that file.
+                </p>
+
+                <h4 style="margin-top: 20px;">Downloadable Files</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">File Name</th>
+                            <th style="width: 78%;">Type / Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>ca.crt</code></td>
+                            <td>CA certificate</td>
+                        </tr>
+                        <tr>
+                            <td><code>ca.key</code></td>
+                            <td>CA private key</td>
+                        </tr>
+                        <tr>
+                            <td><code>client.crt</code></td>
+                            <td>Client certificate</td>
+                        </tr>
+                        <tr>
+                            <td><code>client.key</code></td>
+                            <td>Client private key</td>
+                        </tr>
+                        <tr>
+                            <td><code>server.crt</code></td>
+                            <td>Server certificate</td>
+                        </tr>
+                        <tr>
+                            <td><code>server.key</code></td>
+                            <td>Server private key</td>
+                        </tr>
+                        <tr>
+                            <td><code>broker-server.cnf</code></td>
+                            <td>OpenSSL configuration used for MQTT Broker certificate generation</td>
+                        </tr>
+                        <tr>
+                            <td><code>RLH-INPUT.mib</code></td>
+                            <td>SNMP MIB file for the input device</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Download Steps</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>In the <strong>Download Certificates</strong> card, click the
+                                <strong>Download</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>A new page opens listing each available file as a link.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Click any file name to download that file individually.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>Repeat for each file you need.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Notes</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Private keys included</strong></td>
+                            <td>Downloaded files include <code>ca.key</code>, <code>client.key</code>, and
+                                <code>server.key</code>. Treat them as <strong>highly sensitive</strong> — store
+                                securely and never share.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MIB extension</strong></td>
+                            <td>The MIB is downloaded as <code>RLH-INPUT.mib</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>No bundled archive</strong></td>
+                            <td>Files are served one at a time. Download each file individually if you need a full
+                                backup.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            GENERATE SELF-SIGNED
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Self-signed Certificate Generate</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This card creates a new self‑signed CA and uses it to sign certificates for the services you
+                    select. Generating new certificates <strong>overwrites</strong> any existing certificates for
+                    the selected services.
+                </p>
+
+                <h4>Available Service Checkboxes</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Checkbox Label</th>
+                            <th style="width: 65%;">What It Generates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>HTTPS (Server)</strong></td>
+                            <td>New CA + server certificate and key for the web server.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pairing TLS (Client)</strong></td>
+                            <td>New CA + client certificate and key for System Pairing.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP TLS (Outstation/Server)</strong></td>
+                            <td>New CA + server certificate and key for DNP TLS.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Access By Radius Client</strong></td>
+                            <td>New CA + client certificate and key for RADIUS.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>802.1x Supplicant (Client)</strong></td>
+                            <td>New CA + client certificate and key for 802.1x supplicant.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Publisher (ca.crt)</strong></td>
+                            <td>New CA certificate for MQTT Publisher.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Broker (Server &amp; ca.crt)</strong></td>
+                            <td>New CA + server certificate and key for MQTT Broker.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Generation Steps</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>In the <strong>Self-signed Certificate Generate</strong> card, tick the checkboxes
+                                for the services that should receive new certificates.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Click the <strong>Generate</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>A popup appears with the result message when the process completes.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>The page displays a warning: <em>"Generate a new set of self-signed certificates and
+                                will replace the previous ones, it will take a few seconds."</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Important</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Overwrite</strong></td>
+                            <td>Existing certificates for selected services are replaced. Back up first using
+                                <strong>Download</strong> if needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT shared CA</strong></td>
+                            <td>The MQTT Publisher (<code>ca.crt</code>) and MQTT Broker (<code>ca.crt</code>) share
+                                the same CA file. Generating for one updates both.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            UPLOAD CERTIFICATES
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Certificate File Upload</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Use this card to upload your own externally-issued certificates (e.g., from a commercial CA or
+                    corporate PKI). Files are placed into the correct storage location based on the checkboxes you
+                    tick.
+                </p>
+
+                <h4>Required File Names</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">File</th>
+                            <th style="width: 75%;">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>ca.crt</code></td><td>CA certificate</td></tr>
+                        <tr><td><code>ca.key</code></td><td>CA private key</td></tr>
+                        <tr><td><code>server.crt</code></td><td>Server certificate</td></tr>
+                        <tr><td><code>server.key</code></td><td>Server private key</td></tr>
+                        <tr><td><code>client.crt</code></td><td>Client certificate</td></tr>
+                        <tr><td><code>client.key</code></td><td>Client private key</td></tr>
+                        <tr><td><code>broker-server.crt</code></td><td>MQTT Broker server certificate</td></tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Upload Steps</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>In the <strong>Certificate File Upload</strong> card, click <strong>Choose Files</strong>
+                                and select the certificate files from your local machine. Multiple files can be selected
+                                at once (<code>accept=".crt,.key"</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>The selected file names will appear below the file input for confirmation.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Tick the checkboxes for the services where the uploaded certificates should be installed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>Click the <strong>Upload</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5</strong></td>
+                            <td>A popup shows the result — either one message or a per-file message list.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Warning</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Overwrite</strong></td>
+                            <td>Uploading files <strong>replaces</strong> existing certificates for the selected
+                                services without further confirmation.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>File naming</strong></td>
+                            <td>File names must match the table above exactly. Files with other names will be rejected
+                                or ignored.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            DELETE CERTIFICATES
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Certificate Files Delete</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Permanently removes certificate files from the device's secure storage for the selected services.
+                    Use this to clean up old certificates or prepare for a fresh installation.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Tick the checkboxes for the services whose certificates you wish to remove.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Click the <strong>Delete</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td> A popup confirms the result.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Important</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Permanent</strong></td>
+                            <td>Deleted certificates <strong>cannot be recovered</strong> unless you have a backup.
+                                Use <strong>Download</strong> first if needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT shared CA</strong></td>
+                            <td>Deleting the CA for MQTT Publisher or MQTT Broker removes it for both services.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            IMPORTANT NOTES
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Important Notes</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Topic</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Date/Time</strong></td>
+                            <td>Always set the correct date and time before generating or uploading certificates to
+                                avoid validity errors.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Backup</strong></td>
+                            <td>Use the <strong>Download</strong> function before making any changes to preserve
+                                your current working certificates.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>No file system access</strong></td>
+                            <td>All operations are handled through the web interface — no SSH, FTP, or physical access
+                                is required.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Service restarts</strong></td>
+                            <td>After changing certificates, some services (e.g., web server, MQTT broker) may need
+                                to be restarted for the changes to take effect.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Guest role</strong></td>
+                            <td>Guest users are redirected to the Overview Dashboard and cannot access this page.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Issue</th>
+                            <th style="width: 65%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>"Certificate not yet valid" / "Certificate expired"</strong></td>
+                            <td>Check the system Date &amp; Time, correct it, and regenerate/re-upload fresh
+                                certificates.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Upload fails with "Invalid file name"</strong></td>
+                            <td>Use the exact file names listed above (<code>ca.crt</code>, <code>ca.key</code>,
+                                <code>server.crt</code>, <code>server.key</code>, <code>client.crt</code>,
+                                <code>client.key</code>, <code>broker-server.crt</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Service not using new certificates</strong></td>
+                            <td>Restart the service manually (e.g., via the System menu) or reboot the device.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Checkbox selections not saving</strong></td>
+                            <td>Ensure you click the action button (<strong>Generate</strong>, <strong>Upload</strong>,
+                                or <strong>Delete</strong>) after ticking the checkboxes.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT CA certificate conflict</strong></td>
+                            <td>MQTT Publisher and Broker share the same <code>ca.crt</code>. Changes to one affect
+                                the other.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Download page shows "Invalid file request."</strong></td>
+                            <td>Only the 8 whitelisted file names are downloadable. Do not modify the
+                                <code>?file=</code> value.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Download page shows "File not found."</strong></td>
+                            <td>The file exists in the whitelist but not on disk. Regenerate or re-upload the
+                                certificate, then retry.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cannot download <code>broker-server.crt</code></strong></td>
+                            <td>This file is intentionally not in the download list — only <code>broker-server.cnf</code>
+                                is available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Operation</th>
+                            <th style="width: 40%;">Action</th>
+                            <th style="width: 38%;">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Download</strong></td>
+                            <td>Click <em>Download</em> → click a file link</td>
+                            <td>Downloads that one file (8 available).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Generate Self‑signed</strong></td>
+                            <td>Tick services → click <em>Generate</em></td>
+                            <td>New certificates installed for selected services.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Upload</strong></td>
+                            <td>Choose files → tick services → click <em>Upload</em></td>
+                            <td>Uploaded certificates installed for selected services.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Delete</strong></td>
+                            <td>Tick services → click <em>Delete</em></td>
+                            <td>Certificates removed for selected services.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

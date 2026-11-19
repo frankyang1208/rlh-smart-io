@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Output Configuration — Smart Bidi Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing and clean design -->
+    <style>
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.5rem; line-height: 1.8; color: #2c3a4a; }
+        .doc-content-wrapper .section-block { margin-bottom: 4.5rem; }
+        .doc-content-wrapper h3 { font-size: 1.2rem; font-weight: 600; color: #1e2a36; margin: 0 0 0.8rem 0; }
+        .doc-content-wrapper h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol { margin-bottom: 1.5rem; padding-left: 1.8rem; color: #2c3a4a; }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .doc-content-wrapper .chapter > p:first-of-type { font-size: 1.05rem; margin-bottom: 2rem; }
+        .doc-content-wrapper .info-box-custom { background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .info-box-custom h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .doc-content-wrapper .info-box-custom ul { margin-bottom: 0; }
+        .doc-content-wrapper .warn-box { background: #fff8e6; border-left: 4px solid #e6a700; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .doc-content-wrapper .warn-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .success-box { background: #e6f5e6; border-left: 4px solid #2a7a3a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .success-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a5a2a; }
+        .doc-content-wrapper .success-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .config-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.5rem 0; }
+        .doc-content-wrapper .config-table thead th { background: #2c3e50; color: white; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .doc-content-wrapper .config-table tbody td { padding: 8px 14px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .doc-content-wrapper .config-table tbody tr:hover { background-color: #e3f2fd; }
+        .doc-content-wrapper .code-inline { background: #eef2f5; padding: 1px 6px; border-radius: 3px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; color: #2c3e50; }
+        .doc-content-wrapper .card { background: white; border-radius: 12px; border: 1px solid #e9ecef; overflow: hidden; margin-bottom: 1.8rem; }
+        .doc-content-wrapper .card-header { padding: 1rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e9ecef; font-weight: 600; color: #1e2a36; display: flex; justify-content: space-between; align-items: center; }
+        .doc-content-wrapper .card-body { padding: 0; }
+        .doc-content-wrapper .quick-nav { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 1.2rem 2rem; margin-top: 2rem; }
+        .doc-content-wrapper .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .doc-content-wrapper .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .doc-content-wrapper .quick-nav a:hover { text-decoration: underline; }
+        .status-indicator { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .status-indicator.inactive { background: #e9ecef; color: #6c757d; }
+        .step-list { padding-left: 1.8rem; margin-bottom: 1.5rem; }
+        .step-list li { margin-bottom: 0.3rem; line-height: 1.7; }
+    </style>
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 8: RELAY CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 8</span>
+                <h2>Output Configuration</h2>
+            </div>
+
+            <p>
+                The <strong>Output Configuration</strong> page allows you to customize each of the 4 relay output
+                channels on the device. You can set a friendly name, add a description, select how the
+                relay is controlled, enable alerts, retain the relay state on disconnect, and configure SNMP
+                trap-based on/off triggers.
+            </p>
+
+            <!-- OVERVIEW -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    Each relay output channel is configured individually through the web interface. The configuration
+                    page provides fields for naming the relay, adding a descriptive note, and choosing the control
+                    source from three options: <strong>Turn off the relay</strong>, <strong>Turn on the relay</strong>,
+                    or <strong>Mapping to the Input</strong> — the latter is the <strong>System Pairing</strong> method,
+                    where the relay follows a selected input channel.
+                </p>
+                <p>
+                    In addition to the control method, you can enable email alerts, SNMP traps on state change,
+                    and <strong>Retain Relay State on Disconnect</strong>, which keeps the relay in its last known
+                    state if the <strong>System Pairing</strong> connection to the controller is lost. You can also
+                    configure separate <strong>Trap Alarm On</strong> and <strong>Trap Alarm Off</strong> conditions
+                    so that incoming SNMP traps can switch the relay.
+                </p>
+
+                <div class="info-box-custom">
+                    <h4>💡 What Is System Pairing?</h4>
+                    <p>
+                        <strong>System Pairing</strong> is our custom protocol, built on TCP/TLS. On this page it
+                        appears as the <strong>Mapping to the Input</strong> control option: the relay follows the
+                        state of a selected input channel, and the link between the two is maintained by the
+                        System Pairing connection. The <strong>Retain Relay State on Disconnect</strong> setting
+                        also relates to System Pairing — it controls what happens to the relay when that
+                        System Pairing connection is lost.
+                    </p>
+                </div>
+
+                <div class="warn-box">
+                    <h4>⚠️ One Active Control Method at a Time</h4>
+                    <p>
+                        <strong>Deterministic behavior requires only one active control method.</strong>
+                        To achieve Deterministic Control, you must <strong>manually disable the other methods</strong>
+                        and keep <strong>only one active</strong>. If multiple control sources are enabled, the relay
+                        may respond to more than one source, and its behavior will not be predictable.
+                    </p>
+                </div>
+            </div>
+
+            <!-- CONFIGURATION FIELDS -->
+            <div class="card">
+                <div class="card-header">Configuration Fields</div>
+                <div class="card-body">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Field</th>
+                                <th style="width: 50%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>A friendly, descriptive name for the relay channel (max 50 characters).</td>
+                                <td><code>Main Gate</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed description or notes about the relay (max 200 characters).</td>
+                                <td><code>Front gate actuator control</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relay control</strong></td>
+                                <td>Select one of three options: <strong>Turn off the relay</strong>, <strong>Turn on the relay</strong>, or <strong>Mapping to the Input</strong> (<strong>System Pairing</strong>, with an Input 1 – Input 4 dropdown).</td>
+                                <td>Mapping to the Input (System Pairing) → Input 3</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email notification is sent when the relay state changes.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps on State Change</strong></td>
+                                <td>When enabled, an SNMP trap is sent when the relay state changes.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Retain Relay State on Disconnect</strong></td>
+                                <td>When enabled, the relay keeps its last known state if the <strong>System Pairing connection</strong> to the controller is lost.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trap Alarm On</strong></td>
+                                <td>Enable an SNMP trap condition that turns the relay <strong>ON</strong> when a matching trap is received.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trap Alarm Off</strong></td>
+                                <td>Enable an SNMP trap condition that turns the relay <strong>OFF</strong> when a matching trap is received.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RELAY CONTROL OPTIONS -->
+            <div class="section-block">
+                <h2>Relay Control Options</h2>
+                <p>
+                    Each relay is controlled by <strong>exactly one</strong> of the following three options, selected
+                    in the <strong>Relay control</strong> section of the page:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">Option</th>
+                            <th style="width: 72%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Turn off the relay</strong></td>
+                            <td>Forces the relay to the <strong>OFF</strong> state. Use this when you want the relay
+                            held off regardless of input state.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Turn on the relay</strong></td>
+                            <td>Forces the relay to the <strong>ON</strong> state. Use this when you want the relay
+                            held on regardless of input state.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mapping to the Input</strong><br><em>(System Pairing)</em></td>
+                            <td>The relay follows the state of the selected input channel over the
+                            <strong>System Pairing</strong> connection — our custom TCP/TLS-based protocol.
+                            Use the adjacent <strong>Input 1 – Input 4</strong> dropdown to choose which input
+                            drives this relay.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box-custom">
+                    <h4>💡 Deterministic Control — Keep Only One Method Active</h4>
+                    <p>
+                        To achieve <strong>Deterministic Control</strong>, you must <strong>manually disable the
+                        other control methods</strong> and keep <strong>only one active</strong> for the relay.
+                        When only one method is enabled, the relay state is determined solely by that method and
+                        its behavior is fully predictable. If additional control sources (such as Trap Alarm On/Off)
+                        are enabled at the same time, the relay may respond to more than one source, and its
+                        behavior is no longer deterministic.
+                    </p>
+                </div>
+            </div>
+
+            <!-- MAPPING TO INPUT (SYSTEM PAIRING) -->
+            <div class="section-block">
+                <h2>Mapping to Input (System Pairing)</h2>
+                <p>
+                    When <strong>Mapping to the Input</strong> is selected, the relay state is determined by the
+                    state of the input channel chosen in the dropdown, using <strong>System Pairing</strong> —
+                    our custom protocol, built on TCP/TLS. The dropdown lists <strong>Input 1 through Input 4</strong>,
+                    so a relay can follow any of the eight input channels supported by the controller.
+                </p>
+
+                <div class="info-box-custom">
+                    <h4>💡 How It Works</h4>
+                    <ul>
+                        <li>Select <strong>Mapping to the Input (System Pairing)</strong>.</li>
+                        <li>Choose the input channel from the dropdown (Input 1 – Input 4).</li>
+                        <li>Save the form. The relay now follows the selected input's ON/OFF state over the System Pairing connection.</li>
+                        <li>When the input changes state, the relay changes state accordingly.</li>
+                        <li>Optionally enable <strong>Retain Relay State on Disconnect</strong> to keep the relay in its last state if the System Pairing connection is lost.</li>
+                        <li>For deterministic behavior, make sure no other control source (e.g., Trap Alarm On/Off) is enabled at the same time.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="section-block">
+                <h2>Settings</h2>
+                <p>
+                    The <strong>Settings</strong> section contains three checkboxes that control notifications and
+                    disconnect behavior:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 34%;">Setting</th>
+                            <th style="width: 66%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Send Email Alerts on State Change</strong></td>
+                            <td>Sends an email to the configured recipients whenever the relay state changes.
+                            Requires email server configuration (see <strong>Email Notifications</strong>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Traps on State Change</strong></td>
+                            <td>Sends an SNMP trap to the configured trap receivers whenever the relay state
+                            changes. Requires SNMP configuration.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Retain Relay State on Disconnect</strong></td>
+                            <td>Keeps the relay in its last known state if the <strong>System Pairing connection</strong>
+                            to the controller is lost. When disabled, the relay falls back to its default state on disconnect.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>⚠️ Important</h4>
+                    <ul>
+                        <li>Email alerts and SNMP traps are sent only when the relay state <strong>changes</strong> (from ON to OFF or OFF to ON). They are not sent repeatedly for the same state.</li>
+                        <li><strong>Retain Relay State on Disconnect</strong> applies only to <strong>System Pairing</strong> communication loss — it does not override the selected relay control option while the connection is healthy.</li>
+                        <li>To keep control deterministic, ensure only one control method is active — the relay control option, Trap Alarm On, and Trap Alarm Off should not be enabled together.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TRAP ALARM ON / OFF -->
+            <div class="section-block" id="trap-receiver">
+                <h2>Trap Alarm On / Trap Alarm Off</h2>
+                <p>
+                    The page provides two independent SNMP trap-based controls: <strong>Trap Alarm On</strong> and
+                    <strong>Trap Alarm Off</strong>. Each has its own enable checkbox and its own set of matching
+                    conditions. When a received trap matches the <em>On</em> conditions, the relay is turned
+                    <strong>ON</strong>; when a trap matches the <em>Off</em> conditions, the relay is turned
+                    <strong>OFF</strong>.
+                </p>
+
+                <div class="warn-box">
+                    <h4>⚠️ Deterministic Control Note</h4>
+                    <p>
+                        Trap Alarm On/Off are themselves control sources. If you want deterministic control from
+                        the <strong>Relay control</strong> option (Turn off / Turn on / Mapping to the Input),
+                        make sure the Trap Alarm On and Trap Alarm Off checkboxes are <strong>unchecked</strong>.
+                        Likewise, if Trap Alarm On/Off should be the sole control source, do not enable any other
+                        method. Keep <strong>only one</strong> active method per relay.
+                    </p>
+                </div>
+
+                <h4>Trap Alarm On — Fields</h4>
+                <ul>
+                    <li><strong>Enable SNMP Trap to Turn On the Relay</strong> — Master checkbox for this section. The fields below appear only when it is checked.</li>
+                    <li><strong>SNMP Version</strong> — <code>SNMPv1</code> or <code>SNMPv2c/SNMPv3</code>.</li>
+                    <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty to match any source).</li>
+                    <li><strong>Generic Trap Type</strong> — Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, or Enterprise Specific.</li>
+                    <li><strong>Specific</strong> <em>(SNMPv1 only)</em> — Specific trap number for Enterprise Specific traps.</li>
+                    <li><strong>Enterprise OID</strong> <em>(SNMPv1 only)</em> — Enterprise OID to match (e.g., <code>.1.3.6.1.4.1.xxxx</code>).</li>
+                    <li><strong>Agent Address</strong> <em>(SNMPv1 only)</em> — Agent IP address or hostname.</li>
+                    <li><strong>Special OID</strong> <em>(SNMPv2c/v3 only)</em> — Specific OID to match within the trap.</li>
+                    <li><strong>Trap OID</strong> — Optional specific OID to match within the trap.</li>
+                    <li><strong>Trap Value</strong> — Optional expected value(s) to match (comma-separated for multiple).</li>
+                </ul>
+
+                <h4>Trap Alarm Off — Fields</h4>
+                <ul>
+                    <li><strong>Enable SNMP Trap to Turn Off the Relay</strong> — Master checkbox for this section. The fields below appear only when it is checked.</li>
+                    <li><strong>SNMP Version</strong> — <code>SNMPv1</code> or <code>SNMPv2c/SNMPv3</code>.</li>
+                    <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty to match any source).</li>
+                    <li><strong>Generic Trap Type</strong> — Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, or Enterprise Specific.</li>
+                    <li><strong>Specific</strong> <em>(SNMPv1 only)</em> — Specific trap number for Enterprise Specific traps.</li>
+                    <li><strong>Enterprise OID</strong> <em>(SNMPv1 only)</em> — Enterprise OID to match.</li>
+                    <li><strong>Agent Address</strong> <em>(SNMPv1 only)</em> — Agent IP address or hostname.</li>
+                    <li><strong>Special OID</strong> <em>(SNMPv2c/v3 only)</em> — Specific OID to match within the trap.</li>
+                    <li><strong>Trap OID</strong> — Optional specific OID to match within the trap.</li>
+                    <li><strong>Trap Value</strong> — Optional expected value(s) to match.</li>
+                </ul>
+
+                <p>
+                    <strong>Operation:</strong> When a trap is received that matches the configured conditions,
+                    the relay turns <strong>ON</strong> (if it matches the <em>On</em> conditions) or <strong>OFF</strong>
+                    (if it matches the <em>Off</em> conditions). Leave optional fields blank to match any trap of
+                    the selected type.
+                </p>
+            </div>
+
+            <!-- STEP-BY-STEP GUIDE -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Access the Configuration Page</h4>
+                <ul class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Select the relay channel you want to configure (Relay 1 through Relay 4).</li>
+                </ul>
+
+                <h4>2. Set the Relay Name</h4>
+                <ul class="step-list">
+                    <li>Locate the <strong>Name</strong> field.</li>
+                    <li>Enter a descriptive name for the relay (e.g., "Main Gate", "Siren Control").</li>
+                    <li>The name appears on the Overview Dashboard and in event logs.</li>
+                </ul>
+
+                <h4>3. Add a Description (Optional)</h4>
+                <ul class="step-list">
+                    <li>Locate the <strong>Description</strong> text area.</li>
+                    <li>Enter any additional information about the relay (e.g., location, purpose, wiring details).</li>
+                    <li>This description is displayed on the Overview Dashboard for quick reference.</li>
+                </ul>
+
+                <h4>4. Select the Relay Control Option</h4>
+                <ul class="step-list">
+                    <li>Choose one of the three radio options under <strong>Relay control</strong>:
+                        <ul style="padding-left: 24px; margin: 6px 0;">
+                            <li><strong>Turn off the relay</strong> — force the relay OFF.</li>
+                            <li><strong>Turn on the relay</strong> — force the relay ON.</li>
+                            <li><strong>Mapping to the Input (System Pairing)</strong> — relay follows the input channel selected in the dropdown (Input 1 – Input 4) over the System Pairing connection.</li>
+                        </ul>
+                    </li>
+                    <li>If you selected <strong>Mapping to the Input</strong>, pick the input channel from the dropdown.</li>
+                </ul>
+
+                <h4>5. Configure Settings (Optional)</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Send Email Alerts on State Change</strong> if you want email notifications.</li>
+                    <li>Check <strong>Send Traps on State Change</strong> if you want SNMP trap notifications.</li>
+                    <li>Check <strong>Retain Relay State on Disconnect</strong> if the relay should keep its last state when the <strong>System Pairing connection</strong> is lost.</li>
+                </ul>
+
+                <h4>6. Configure Trap Alarm On / Off (Optional)</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Enable SNMP Trap to Turn On the Relay</strong> and fill in the matching conditions for the <em>On</em> trap.</li>
+                    <li>Check <strong>Enable SNMP Trap to Turn Off the Relay</strong> and fill in the matching conditions for the <em>Off</em> trap.</li>
+                    <li>Leave optional fields blank to match any trap of the selected type.</li>
+                </ul>
+
+                <h4>7. Save Configuration</h4>
+                <ul class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                    <li>A success message confirms that the configuration has been updated.</li>
+                    <li>The changes take effect immediately.</li>
+                </ul>
+
+                <div class="info-box-custom">
+                    <h4>💡 Deterministic Control — Before You Save</h4>
+                    <p>
+                        If you want the relay to behave deterministically, confirm that <strong>only one</strong>
+                        control method is enabled before saving. Specifically:
+                    </p>
+                    <ul>
+                        <li>Keep the desired method active (one of the three <strong>Relay control</strong> options, or Trap Alarm On/Off if you are using trap-based control).</li>
+                        <li>Manually disable any other control sources (uncheck the Trap Alarm On/Off checkboxes if you are not using them).</li>
+                    </ul>
+                </div>
+
+                <p>
+                    Upon a successful save, you will see: <em>"You successfully updated Relay X."</em>
+                </p>
+            </div>
+
+            <!-- TROUBLESHOOTING -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access the configuration page</td>
+                            <td>Ensure you are logged in as an <strong>administrator</strong>. Guest users do not have access.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay not responding to the selected control option</td>
+                            <td>Verify that one of the three relay control options is selected. If <strong>Mapping to the Input (System Pairing)</strong> is selected, confirm the dropdown is set to the correct input channel.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay behavior is unpredictable</td>
+                            <td>More than one control method may be active. To get deterministic control, manually disable the other methods and keep <strong>only one</strong> active (for example, uncheck Trap Alarm On/Off if you are using Relay control).</td>
+                        </tr>
+                        <tr>
+                            <td>Mapping to Input (System Pairing) not working</td>
+                            <td>Verify the input channel selected in the dropdown is active and publishing its state. Confirm the relay is saved with <strong>Mapping to the Input</strong> selected and that the System Pairing connection is established.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay state not retained after System Pairing connection loss</td>
+                            <td>Check the <strong>Retain Relay State on Disconnect</strong> checkbox. Enable it to keep the relay in its last known state when the System Pairing connection is lost.</td>
+                        </tr>
+                        <tr>
+                            <td>Trap Alarm On / Off not working</td>
+                            <td>Check that the corresponding enable checkbox is ticked. Verify the SNMP version, generic trap type, and any OID/value filters match the incoming traps.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Check the <strong>Email Notifications</strong> configuration. Ensure the email server settings are correct.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Check the <strong>SNMP</strong> configuration. Ensure trap receivers are properly configured.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- QUICK REFERENCE -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>Friendly name for the relay (max 50 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes about the relay (max 200 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relay control</strong></td>
+                                <td>Turn off the relay · Turn on the relay · Mapping to the Input (System Pairing, Input 1 – Input 4)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>Sends an email notification on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps</strong></td>
+                                <td>Sends an SNMP trap on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Retain Relay State on Disconnect</strong></td>
+                                <td>Keeps the relay in its last state when the System Pairing connection is lost</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trap Alarm On</strong></td>
+                                <td>SNMP trap condition that turns the relay ON</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trap Alarm Off</strong></td>
+                                <td>SNMP trap condition that turns the relay OFF</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deterministic Control</strong></td>
+                                <td>Manually disable all other methods and keep only one active</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NEXT STEPS -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

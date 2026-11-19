@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modbus TCP — Smart Analog Input</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing (aligned with MQTT Publisher style) -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        /* ── SECTION CARD ── */
+        .section-card {
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 3rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .section-card:last-child {
+            margin-bottom: 0;
+        }
+        .section-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 0.2rem 0;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+        .section-card h3 i {
+            margin-right: 8px;
+        }
+        .section-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .section-card h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .section-card ul,
+        .section-card ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+        }
+        .section-card ul li,
+        .section-card ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .info-box ul {
+            margin-bottom: 0;
+        }
+        .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .warn-box ul {
+            margin-bottom: 0;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .quick-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        MODBUS TCP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-modbus">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 10</span>
+                <h2>Modbus TCP</h2>
+            </div>
+
+            <p>
+                The <strong>Modbus TCP</strong> feature allows the Smart Analog Input device to act as a Modbus TCP slave server,
+                exposing all <strong>4 analog input values</strong> to Modbus clients (masters) over the network. This enables
+                integration with SCADA systems, PLCs, and other industrial automation equipment. The server provides
+                <strong>read-only</strong> access to the current analog measurements (mA or V) using 32‑bit floating‑point values.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <h2>Overview</h2>
+            <div class="section-card">
+                
+                <p>
+                    The Smart Analog Input device implements a Modbus TCP slave server that provides read-only access to
+                    all 4 analog input channels. Each channel's value is represented as a <strong>32-bit floating-point
+                    number</strong> stored across two consecutive 16-bit registers. The server supports reading
+                    <strong>Holding Registers (4x)</strong> via Function Code 03 and <strong>Input Registers (3x)</strong>
+                    via Function Code 04. Write operations (Function Codes 06, 16, etc.) are <strong>not supported</strong>
+                    and will return an exception response.
+                </p>
+
+                <div class="info-box">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>4 Analog Inputs</strong> – Channels 1 through 4 (4–20 mA or 0–10 V depending on device type).</li>
+                        <li><strong>32‑bit Float Values</strong> – Each channel is represented as a single‑precision IEEE 754 float.</li>
+                        <li><strong>Configurable Byte Order</strong> – Choose from 4 different endianness formats to match your client.</li>
+                        <li><strong>Configurable Addresses</strong> – Set base addresses for Holding and Input registers independently.</li>
+                        <li><strong>Read‑Only</strong> – All registers are read‑only; write requests are rejected.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MODBUS ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <h2>Modbus TCP Architecture</h2>
+            <div class="section-card">
+                
+                <p>
+                    The Smart Analog Input device acts as a Modbus TCP slave server, providing read‑only access to its
+                    4 analog inputs through two data types: <strong>Holding Registers</strong> and <strong>Input Registers</strong>.
+                    <strong>Any Modbus master client</strong> (PLC, SCADA, HMI, or generic tool) can read the analog values
+                    using Function Code 03 or 04.
+                </p>
+                <div class="diagram-container">
+                    <img src="/documentation/assets/images/modbus-architecture.png" 
+                         alt="Modbus TCP Architecture for Analog Input">
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> Modbus TCP Communication Architecture — Smart Analog Input as Slave Server
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <h2>Accessing the Configuration Page</h2>
+            <div class="section-card">
+                
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>Modbus TCP</strong>.</li>
+                    <li>The Modbus TCP Slave configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM OVERVIEW & CONFIGURATION FIELDS
+            ============================================================ -->
+            <h2>Configuration Fields</h2>
+            <div class="section-card">
+                
+
+                <p>
+                    The following parameters are available on the Modbus TCP configuration page. All settings are
+                    applied immediately after clicking <strong>Save</strong>.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Default / Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Modbus TCP</strong></td>
+                            <td>Enables or disables the Modbus TCP slave server.</td>
+                            <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>TCP Port</strong></td>
+                            <td>Port number for the Modbus server to listen on.</td>
+                            <td><code>502</code> (1-65535)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Display Format</strong></td>
+                            <td>Byte order for 32‑bit floating‑point values.</td>
+                            <td><code>32 Bit Float Big‑endian</code> (4 options)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Holding Registers Address (4x)</strong></td>
+                            <td>Base address for Holding Registers (Function Code 03). <br> <strong>Quantity:</strong> 8 registers (2 per channel).</td>
+                            <td><code>300</code> (PLC: 40301)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Input Registers Address (3x)</strong></td>
+                            <td>Base address for Input Registers (Function Code 04). <br> <strong>Quantity:</strong> 8 registers (2 per channel).</td>
+                            <td><code>400</code> (PLC: 30401)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4>Display Format Options</h4>
+                    <p>The following byte orders are supported:</p>
+                    <ul>
+                        <li><strong>0 – Big‑endian (ABCD):</strong> [High Word][Low Word] → A B C D</li>
+                        <li><strong>1 – Big‑endian byte swap (BADC):</strong> [Low Word][High Word] → B A D C</li>
+                        <li><strong>2 – Little‑endian (DCBA):</strong> [High Word][Low Word] → D C B A</li>
+                        <li><strong>3 – Little‑endian byte swap (CDAB):</strong> [Low Word][High Word] → C D A B</li>
+                    </ul>
+                    <p>Select the format that matches your Modbus client’s configuration. For most standard implementations, <strong>Format 0 (Big‑endian)</strong> is recommended.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            REGISTER MAPPING
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Register Mapping</h2>
+
+                <p>
+                    Each analog input channel occupies <strong>two consecutive 16‑bit registers</strong> to store a single
+                    32‑bit floating‑point value. The mapping is identical for both Holding Registers and Input Registers.
+                </p>
+
+                <h4>Default Register Mapping (Example with Base Address 300)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Channel</th>
+                            <th style="width: 25%;">Holding Register (4x)</th>
+                            <th style="width: 25%;">Input Register (3x)</th>
+                            <th style="width: 30%;">PLC Address Format</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>AI1</strong></td><td>300 – 301</td><td>400 – 401</td><td>40301 – 40302</td></tr>
+                        <tr><td><strong>AI2</strong></td><td>302 – 303</td><td>402 – 403</td><td>40303 – 40304</td></tr>
+                        <tr><td><strong>AI3</strong></td><td>304 – 305</td><td>404 – 405</td><td>40305 – 40306</td></tr>
+                        <tr><td><strong>AI4</strong></td><td>306 – 307</td><td>406 – 407</td><td>40307 – 40308</td></tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    The first register (e.g., 300) holds the <strong>high word</strong> (bits 31–16) and the second (e.g., 301) holds the <strong>low word</strong> (bits 15–0), regardless of the byte order. The byte order setting determines how these words are interpreted by the client.
+                </p>
+
+                <div class="info-box">
+                    <h4>Channel Offsets</h4>
+                    <ul>
+                        <li><strong>AI1:</strong> Base + 0 (High), Base + 1 (Low)</li>
+                        <li><strong>AI2:</strong> Base + 2 (High), Base + 3 (Low)</li>
+                        <li><strong>AI3:</strong> Base + 4 (High), Base + 5 (Low)</li>
+                        <li><strong>AI4:</strong> Base + 6 (High), Base + 7 (Low)</li>
+                    </ul>
+                    <p>This applies to both Holding and Input registers.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP CONFIGURATION
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Step-by-Step Configuration</h2>
+            
+                <div class="step-item">
+                    <h4>1. Enable Modbus TCP</h4>
+                    <p style="margin: 2px 0; padding-left: 20px;">(1) Check the box <strong>Enable Modbus TCP</strong>.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(2) When enabled, all configuration fields become editable.</p>
+                </div>
+            
+                <div class="step-item">
+                    <h4>2. Configure TCP Port</h4>
+                    <p style="margin: 2px 0; padding-left: 20px;">(1) Enter the <strong>TCP Port</strong> number (default: 502).</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(2) Valid range is 1‑65535.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(3) Ensure the port is not already in use by another service.</p>
+                </div>
+            
+                <div class="step-item">
+                    <h4>3. Select Display Format</h4>
+                    <p style="margin: 2px 0; padding-left: 20px;">(1) Choose the appropriate <strong>Display Format</strong> from the dropdown.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(2) Match this to the byte order expected by your Modbus client.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(3) For most applications, <strong>Big‑endian (Format 0)</strong> is recommended.</p>
+                </div>
+            
+                <div class="step-item">
+                    <h4>4. Configure Register Addresses</h4>
+                    <p style="margin: 2px 0; padding-left: 20px;">(1) Enter the <strong>Holding Registers Address</strong> – base address for Function Code 03.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(2) Enter the <strong>Input Registers Address</strong> – base address for Function Code 04.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(3) The PLC address format is displayed next to each field for reference.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(4) Allowed range: 0 – 500 (the quantity is fixed at 8 registers).</p>
+            
+                    <div class="info-box" style="margin-top: 8px; margin-left: 20px;">
+                        <h4>PLC Address Format</h4>
+                        <ul style="margin: 4px 0; padding-left: 20px;">
+                            <li><strong>Holding Registers (4x):</strong> 4 + 4‑digit/5‑digit address (e.g., 40301)</li>
+                            <li><strong>Input Registers (3x):</strong> 3 + 4‑digit/5‑digit address (e.g., 30401)</li>
+                        </ul>
+                    </div>
+                </div>
+            
+                <div class="step-item">
+                    <h4>5. Save Configuration</h4>
+                    <p style="margin: 2px 0; padding-left: 20px;">(1) After making all changes, click the <strong>Save</strong> button.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(2) A success message will confirm the configuration has been updated.</p>
+                    <p style="margin: 2px 0; padding-left: 20px;">(3) The Modbus server will restart with the new settings automatically.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            FUNCTION CODE REFERENCE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Function Code Reference</h2>
+                <p>The Smart Analog Input Modbus server is <strong>read‑only</strong>. Write operations (Function Codes 05, 06, 15, 16) are not supported and will return an exception response.</p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Function Code</th><th style="width: 30%;">Name</th><th style="width: 45%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>0x03 (03)</strong></td><td>Read Holding Registers</td><td>Read analog values as holding registers (4x).</td></tr>
+                        <tr><td><strong>0x04 (04)</strong></td><td>Read Input Registers</td><td>Read analog values as input registers (3x).</td></tr>
+                        <tr><td><strong>0x05 (05)</strong></td><td>Write Single Coil</td><td>Not supported (read-only).</td></tr>
+                        <tr><td><strong>0x06 (06)</strong></td><td>Write Single Register</td><td>Not supported (read-only).</td></tr>
+                        <tr><td><strong>0x0F (15)</strong></td><td>Write Multiple Coils</td><td>Not supported (read-only).</td></tr>
+                        <tr><td><strong>0x10 (16)</strong></td><td>Write Multiple Registers</td><td>Not supported (read-only).</td></tr>
+                        <tr><td><strong>0x17 (23)</strong></td><td>Read/Write Multiple Registers</td><td>Read only (write portion not supported).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            READING ANALOG VALUES
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Reading Analog Values</h2>
+
+                <h4>Using Modbus Client Tools</h4>
+                <p>
+                    You can use any Modbus TCP client tool to read the analog input values. Popular tools include:
+                </p>
+                <ul>
+                    <li><strong>Modbus Poll</strong> (Windows)</li>
+                    <li><strong>QModMaster</strong> (Cross-platform)</li>
+                    <li><strong>Simply Modbus TCP Client</strong> (Cross-platform)</li>
+                    <li><strong>casModbus</strong> (Linux/Windows)</li>
+                    <li><strong>libmodbus</strong> command-line tools (Linux)</li>
+                </ul>
+
+                <h4>Connection Parameters</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Parameter</th><th style="width: 70%;">Value</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Protocol</strong></td><td>TCP/IP</td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Device IP address</td></tr>
+                        <tr><td><strong>Port</strong></td><td>Configured TCP port (default: 502)</td></tr>
+                        <tr><td><strong>Timeout</strong></td><td>1000–3000 ms recommended</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Read Holding Registers (Function Code 03)</h4>
+                <p><strong>Purpose:</strong> Read the current analog values from the device.</p>
+                <div class="code-block">
+                    <span class="comment"># Read all 4 analog inputs from holding registers (base address 300)</span>
+                    modbus_client -m tcp -a [IP_ADDRESS] -p 502 -t 4x:float:ABCD -r 300 -c 8
+                </div>
+
+                <h4>Read Input Registers (Function Code 04)</h4>
+                <p><strong>Purpose:</strong> Read the current analog values from the input registers.</p>
+                <div class="code-block">
+                    <span class="comment"># Read all 4 analog inputs from input registers (base address 400)</span>
+                    modbus_client -m tcp -a [IP_ADDRESS] -p 502 -t 3x:float:ABCD -r 400 -c 8
+                </div>
+
+                <div class="note-box">
+                    <h4>Using Modbus Poll</h4>
+                    <ol>
+                        <li><strong>Connect:</strong> <em>Connection → Connect</em>, select <strong>TCP/IP</strong>, enter IP and port.</li>
+                        <li><strong>Configure read:</strong> Select Function Code 03 or 04, set Address to the base address, Quantity to <strong>8</strong>, Data Type to <strong>32‑bit Float</strong>, and choose the correct Byte Order.</li>
+                        <li><strong>Start polling:</strong> Click <em>OK</em> to begin reading. The tool will display the values for all 4 channels.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING SERVICE STATUS
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Checking Modbus Service Status via Web Console</h2>
+
+                <p>
+                    You can check the current status of the Modbus service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the Modbus service status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status modbus
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running Modbus server.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries, which can help identify errors.</li>
+                </ul>
+
+                <p>
+                    <strong>Example output when the service is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● modbus.service - Modbus TCP Server<br>
+                       Loaded: loaded (/etc/systemd/system/modbus.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (modbus_server)<br>
+                       Memory: 2.1M<br>
+                       CGroup: /system.slice/modbus.service<br>
+                               └─1234 /usr/local/bin/modbus_server
+                </div>
+
+                <p>
+                    <strong>Example output when the service is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● modbus.service - Modbus TCP Server<br>
+                       Loaded: loaded (/etc/systemd/system/modbus.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+
+                <h4>Other Useful Console Commands</h4>
+                <table class="config-table" style="margin: 0;">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start modbus</code></td>
+                            <td>Start the Modbus service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop modbus</code></td>
+                            <td>Stop the Modbus service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart modbus</code></td>
+                            <td>Restart the Modbus service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable modbus</code></td>
+                            <td>Enable the service to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable modbus</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u modbus -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the Modbus service</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Server not running</td>
+                            <td>Check if Modbus TCP is enabled in web interface</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Wrong port</td>
+                            <td>Verify TCP port number (default: 502)</td>
+                        </tr>
+                        <tr>
+                            <td>Invalid values</td>
+                            <td>Wrong byte order</td>
+                            <td>Configure the correct display format in your client</td>
+                        </tr>
+                        <tr>
+                            <td>Read returns all zeros</td>
+                            <td>No valid analog data</td>
+                            <td>Check physical sensor connections and calibration</td>
+                        </tr>
+                        <tr>
+                            <td>Write operation fails</td>
+                            <td>Read-only server</td>
+                            <td>Use read-only function codes (03, 04) only</td>
+                        </tr>
+                        <tr>
+                            <td>Slow response</td>
+                            <td>Network issues</td>
+                            <td>Check network connectivity and firewall settings</td>
+                        </tr>
+                        <tr>
+                            <td>Exception response</td>
+                            <td>Invalid address or quantity</td>
+                            <td>Ensure quantity is 8 and address is within valid range</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check server status:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>Modbus TCP</strong> page.</li>
+                            <li>Verify <strong>"Enable Modbus TCP"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test connectivity:</strong>
+                        <ul>
+                            <li>Use a simple Modbus client tool to attempt a connection.</li>
+                            <li>Try reading holding registers (Function Code 03) to verify you get a response.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Verify byte order:</strong>
+                        <ul>
+                            <li>Read a known value and check if it matches the expected format.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Connection Parameters</h4>
+                    <ul style="margin-bottom: 12px;">
+                        <li><strong>Protocol:</strong> TCP/IP</li>
+                        <li><strong>Default Port:</strong> 502</li>
+                        <li><strong>IP Address:</strong> Device IP address</li>
+                        <li><strong>Timeout:</strong> 1000-3000 ms recommended</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Register Address Reference (Example with Base = 300)</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Channel</th>
+                                <th style="width: 30%;">Holding Register</th>
+                                <th style="width: 30%;">Input Register</th>
+                                <th style="width: 20%;">PLC Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>AI1</td><td>300 – 301</td><td>400 – 401</td><td>40301 – 40302</td></tr>
+                            <tr><td>AI2</td><td>302 – 303</td><td>402 – 403</td><td>40303 – 40304</td></tr>
+                            <tr><td>AI3</td><td>304 – 305</td><td>404 – 405</td><td>40305 – 40306</td></tr>
+                            <tr><td>AI4</td><td>306 – 307</td><td>406 – 407</td><td>40307 – 40308</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px; margin-top: 12px;">Supported Function Codes</h4>
+                    <ul>
+                        <li><strong>0x03 (03):</strong> Read Holding Registers</li>
+                        <li><strong>0x04 (04):</strong> Read Input Registers</li>
+                    </ul>
+                    <p style="font-size: 0.9rem; color: #495057;">All other function codes are <strong>not supported</strong>.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Analog Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

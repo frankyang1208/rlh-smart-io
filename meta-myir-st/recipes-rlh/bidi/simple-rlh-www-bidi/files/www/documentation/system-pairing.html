@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Pairing — Smart Bidi Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        SYSTEM PAIRING CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-pairing">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 9</span>
+                <h2>System Pairing Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                <strong>System Pairing</strong> establishes a secure 1-to-1 TCP/TLS tunnel between the local
+                <strong>Smart Bidi device</strong> and another Smart Bidi device. Input and Output channels
+                are shared through a single connection, so both devices exchange input states and output commands
+                over one paired link. Only one pairing connection is supported per device.
+            </p>
+
+            <!-- ============================================================
+            SYSTEM PAIRING STATUS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>System Pairing Status</h2>
+                <p>
+                    At the top of the <strong>System Pairing</strong> page, the status line reports the current state of the
+                    tunnel with the paired Smart Bidi device. This indicator is read-only and updates automatically.
+                </p>
+                <ul class="step-list">
+                    <li><strong>Connected:</strong> The tunnel is established. Input states and output commands are being exchanged with the remote Smart Bidi device.</li>
+                    <li><strong>Not Connected:</strong> The tunnel is not active. Check that pairing is enabled, the remote IP/port are correct, and the remote device is reachable.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ENABLE SYSTEM PAIRING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Enable System Pairing</h2>
+                <p>
+                    Check the <strong>Enable System Pairing</strong> checkbox to activate the tunnel. When unchecked, all other
+                    fields on the page are disabled and no connection is attempted.
+                </p>
+                <div class="note-box" style="border-left-color: #0277bd; background: #e1f5fe;">
+                    <h4><i class="fas fa-info-circle"></i> Note</h4>
+                    <p>The remaining configuration fields can only be edited while <strong>Enable System Pairing</strong> is checked. Unchecking it disables the pairing mode, remote IP, remote port, and TLS options.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PAIRING MODE (CLIENT / SERVER)
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Pairing Mode (Client / Server)</h2>
+                <p>
+                    Select the role of this device in the pairing using the <strong>Client</strong> or <strong>Server</strong> radio buttons.
+                </p>
+                <ul class="step-list">
+                    <li><strong>Client:</strong> This device connects outbound to the remote Smart Bidi device. Enter the <strong>Remote IP</strong> and <strong>Remote Port</strong> of the remote unit.</li>
+                    <li><strong>Server:</strong> This device listens for an incoming connection from the remote Smart Bidi device. Enter the <strong>Remote IP</strong> (expected peer) and the <strong>Remote Port</strong> (listening port for incoming connections).</li>
+                </ul>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Only one side of the pair should be configured as <strong>Server</strong>; the other side must be configured as <strong>Client</strong>. Configuring both sides as Server, or both as Client, will prevent the tunnel from establishing.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            REMOTE IP & REMOTE PORT
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Remote IP &amp; Remote Port</h2>
+                <p>
+                    Enter the IP address and port used to reach the paired Smart Bidi device.
+                </p>
+                <ul class="step-list">
+                    <li><strong>Remote IP:</strong> In <strong>Client</strong> mode, the IP address of the remote device to connect to. In <strong>Server</strong> mode, the IP address of the expected peer.</li>
+                    <li><strong>Remote Port:</strong> In <strong>Client</strong> mode, the remote unit's listening port. In <strong>Server</strong> mode, the local listening port for the incoming pairing connection.</li>
+                </ul>
+                <div class="note-box" style="border-left-color: #0277bd; background: #e1f5fe;">
+                    <h4><i class="fas fa-lightbulb"></i> Tip</h4>
+                    <p>The on-page helper text below each field changes automatically based on the selected Client/Server mode to describe the expected value.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TLS ENCRYPTION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>TLS Encryption</h2>
+                <p>
+                    Check <strong>Enable TLS Encryption</strong> to secure the pairing tunnel with TLS/SSL. When enabled, the Smart Bidi
+                    device establishes a secure tunnel using the certificates configured in
+                    <strong>System → Maintenance → Certificates</strong>.
+                </p>
+                <ul class="step-list">
+                    <li><strong>Client Mode</strong> uses the Client Certificate (<code>client.crt</code>, <code>client.key</code>).</li>
+                    <li><strong>Server Mode</strong> uses the Server Certificate (<code>server.crt</code>, <code>server.key</code>).</li>
+                    <li>Both sides require the CA Certificate (<code>ca.crt</code>) to verify each other.</li>
+                </ul>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Certificate Requirement</h4>
+                    <p>Ensure the system Date &amp; Time is accurate and the correct certificates are uploaded <strong>before</strong> enabling TLS, or the handshake will fail. Previously saved certificates are reused; upload new ones if needed.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM ALARM & NOTIFICATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>System Alarm &amp; Notification on Link Failure</h2>
+                <p>
+                    Check <strong>Activate System Alarm &amp; Send Notification on Link Failure</strong> to raise a system alarm and
+                    send a notification if the pairing link fails. This helps operators detect a dropped tunnel between the two
+                    Smart Bidi devices.
+                </p>
+                <div class="note-box" style="border-left-color: #0277bd; background: #e1f5fe;">
+                    <h4><i class="fas fa-envelope"></i> Related</h4>
+                    <p>Notification delivery depends on the email settings configured under <strong>Email Configuration</strong>. See the related topic at the bottom of this page.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SAVING THE CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Saving the Configuration</h2>
+                <p>
+                    Click <strong>Save</strong> at the bottom of the form to apply the configuration. The tunnel service restarts with the
+                    new settings, and the <strong>System Pairing Status</strong> line updates to reflect the connection state.
+                </p>
+                <ul class="step-list">
+                    <li>On success, a confirmation message appears at the top of the page.</li>
+                    <li>If validation fails, an error message appears at the top of the page describing the problem.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot enable pairing</td>
+                            <td>Ensure the <strong>Enable System Pairing</strong> checkbox is checked and you have administrator privileges.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection fails in Client mode</td>
+                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote device is running and listening.</td>
+                        </tr>
+                        <tr>
+                            <td>Remote unit cannot connect in Server mode</td>
+                            <td>Verify the Remote IP matches the expected peer and that the Remote Port (listening port) is correct and not blocked by a network firewall. Ensure the peer is configured as Client.</td>
+                        </tr>
+                        <tr>
+                            <td>System Pairing Status shows "Not Connected"</td>
+                            <td>Check the Remote IP/Port, confirm the remote device is powered and reachable, and ensure only one side is configured as Server.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS handshake fails</td>
+                            <td>Ensure the correct certificates (Client vs Server) are uploaded and valid. Verify system time is accurate.</td>
+                        </tr>
+                        <tr>
+                            <td>Pairing service appears unresponsive</td>
+                            <td>
+                                Check if the background pairing services are running properly via the web Linux Console.
+                                Run the following command to check their status:
+                                <div style="background: #1e1e2f; color: #e0e0e0; padding: 8px 12px; border-radius: 4px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin-top: 6px;">
+                                    systemctl status rlh-pairing-io
+                                </div>
+                                <br>
+                                If any of these services are stopped or failed, try restarting them:
+                                <div style="background: #1e1e2f; color: #e0e0e0; padding: 8px 12px; border-radius: 4px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin-top: 6px;">
+                                    sudo systemctl restart rlh-pairing-io
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=output-conf.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

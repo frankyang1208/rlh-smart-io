@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analog Overview — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+
+        /* ── SECTION CARD ── */
+        .section-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 3rem;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .section-card:last-child {
+            margin-bottom: 0;
+        }
+        .section-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin: 0 0 0.2rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #2a5a7a;
+            display: inline-block;
+        }
+        .section-card h3 i {
+            color: #2a5a7a;
+            margin-right: 8px;
+        }
+        .section-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .section-card h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .section-card ul,
+        .section-card ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .section-card ul li,
+        .section-card ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .info-box ul {
+            margin-bottom: 0;
+        }
+        .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .warn-box ul {
+            margin-bottom: 0;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .quick-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .broker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .broker-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .broker-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .broker-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (loaded via PHP, no header/sidebar/footer)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 2: ANALOG INPUT OVERVIEW
+        ============================================================ -->
+        <section class="chapter" id="chapter-overview">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 2</span>
+                <h2>Analog Input Overview</h2>
+            </div>
+
+            <p style="margin: 0; font-size: 1.05rem;">
+                    The <strong>Analog Overview Dashboard</strong> is the central monitoring page for the Smart Analog Input device.
+                    It displays real‑time values of all 4 analog input channels (4–20 mA or 0–10 V) with 
+                    <strong>visual gauges</strong> and a <strong>detailed table</strong>. 
+                    For the live, interactive version, please visit the 
+                    <a href="overview.php" target="_blank" style="font-weight: bold;">Overview Dashboard</a>.
+            </p>
+            
+            <br>
+
+            <!-- ============================================================
+            SECTION 1: KEY FEATURES
+            ============================================================ -->
+            <h2>Key Features</h2>
+            <div class="section-card">
+                
+                <ul>
+                    <li><strong>Live Gauges</strong> – each channel is shown as a donut gauge with colour‑coded zones (Normal, Warning, Invalid).</li>
+                    <li><strong>Table View</strong> – switch to a table that lists all channels with current value, hex representation, and alert status.</li>
+                    <li><strong>Threshold Alerts</strong> – if enabled, the gauge will show red zones and a blinking badge when a value exceeds the configured low/high thresholds.</li>
+                    <li><strong>History Chart</strong> – the last 24 recorded values are plotted on a line chart, with each channel in a different colour.</li>
+                    <li><strong>Adjustable Refresh</strong> – the dashboard can be set to update automatically every 500–5000 ms (default 1000 ms).</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3: EVENT LOG SNAPSHOT
+            ============================================================ -->
+            <h2>Event Log Snapshot</h2>
+            <div class="section-card">
+                
+                <div class="table-responsive">
+                    <table class="config-table">
+                        <thead>
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- EVENT_LOG_ROWS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 1.2rem; display: flex; gap: 12px; flex-wrap: wrap;">
+                    <a href="event-log.php" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-fw fa-file-alt"></i> See Full Log
+                    </a>
+                    <a href="export-event-log.php" class="btn btn-sm btn-outline-success">
+                        <i class="fa fa-download"></i> Save Log (CSV)
+                    </a>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Analog Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

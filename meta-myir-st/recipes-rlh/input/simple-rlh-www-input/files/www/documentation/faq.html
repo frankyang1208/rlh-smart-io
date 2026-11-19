@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — Smart Input Series</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <section class="chapter" id="chapter-faq">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This page provides answers to the most commonly asked questions about the
+                <strong>Smart 8 Input Sensor Web Interface</strong>. If you don't find the answer
+                you're looking for, please contact our support team.
+            </p>
+
+            <!-- ============================================================
+            GENERAL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-question-circle" style="color: #5a6c7d;"></i> General Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Smart 8 Input Sensor?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart 8 Input Sensor is a programmable Ethernet I/O controller that monitors
+                        <strong>8 digital input channels</strong>. It interfaces with field devices such as sensors,
+                        push buttons, switches, alarms, and proximity detectors. The web interface lets you configure,
+                        monitor, and manage the device from any modern browser, and it can publish input states via
+                        MQTT, Modbus TCP, DNP TCP, SNMP, and REST API.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Open a web browser and enter the device's IP address:
+                        <ul>
+                            <li><strong>Copper Port (RJ45):</strong> <code>192.168.1.201</code></li>
+                            <li><strong>Fiber Port (SFP):</strong> <code>192.168.2.201</code></li>
+                        </ul>
+                        <p style="margin-top: 6px;">Log in with the default credentials:
+                            <strong>Username:</strong> <code>admin</code> |
+                            <strong>Password:</strong> <code>admin</code></p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What browsers are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface supports all modern browsers:
+                        Google Chrome 80+, Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the default login credentials?
+                    </div>
+                    <div class="faq-answer">
+                        The default username and password are both <strong><code>admin</code></strong>.
+                        Change the default password immediately after first login — especially before placing
+                        the device on any production or untrusted network.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What authentication methods are supported for device login?
+                    </div>
+                    <div class="faq-answer">
+                        Two authentication methods are supported:
+                        <ul>
+                            <li><strong>Local User</strong> — User accounts and passwords are managed locally
+                                on the device.</li>
+                            <li><strong>RADIUS Server for Centralized Authentication</strong> — User authentication
+                                is performed through a configured RADIUS server, allowing centralized management
+                                by a network administrator.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Guest role?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports two roles:
+                        <ul>
+                            <li><strong>Administrator</strong> — Full access to all configuration, monitoring,
+                                and management pages.</li>
+                            <li><strong>Guest</strong> — Read-only access. Guests are redirected to the
+                                <strong>Overview Dashboard</strong> and cannot open configuration pages
+                                (Input Configuration, System Pairing, MQTT Publisher, Certificates, Linux Console,
+                                etc.).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change a local user's password?
+                    </div>
+                    <div class="faq-answer">
+                        When <strong>Local User</strong> authentication is used, open the
+                        <strong>Local User</strong> configuration page, select the account, enter the new
+                        password, confirm it, and click <strong>Save</strong>.
+                        <p style="margin-top: 6px;">Use a strong, unique password for each local account,
+                        especially before deploying the device on an untrusted network.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I change the hostname of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Go to <strong>Admin → Network → Hostname</strong> and enter a new hostname in the
+                        <strong>Host Name</strong> field. Click <strong>Save</strong> to apply. The new hostname
+                        will be used by the network and can be resolved through DNS if configured.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I reset the device to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        There are two ways:
+                        <ol>
+                            <li>
+                                <strong>Hardware Reset (Physical Button):</strong>
+                                <ul>
+                                    <li>Locate the <strong>RESET</strong> button on the device.</li>
+                                    <li>Press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong>.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Software Reset (Web Interface):</strong>
+                                <ul>
+                                    <li>Navigate to <strong>Admin → Maintenance → Backup &amp; Export</strong>.</li>
+                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <div class="note-box warning" style="margin-top: 8px;">
+                            <p><i class="fas fa-exclamation-triangle"></i>
+                            <strong>Warning:</strong> Resetting to factory defaults erases all custom
+                            configurations including IP settings, user accounts, certificates, and protocol
+                            configurations. Back up your configuration first.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What happens when I reset to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        The following settings are restored:
+                        <ul>
+                            <li>IP addresses revert to <code>192.168.1.201</code> (Copper) and <code>192.168.2.201</code> (Fiber)</li>
+                            <li>Username and password reset to <code>admin</code>/<code>admin</code></li>
+                            <li>All 8 input configurations are cleared (Name, Description, System Link Syncing, Email Alerts, SNMP Traps, Invert)</li>
+                            <li>System Pairing, MQTT Publisher, MQTT Broker, Modbus TCP, DNP TCP, SNMP, and REST API settings are reset</li>
+                            <li>All network settings are restored to default</li>
+                            <li>All certificates and security settings are removed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            OVERVIEW DASHBOARD
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tachometer-alt" style="color: #5a6c7d;"></i> Overview Dashboard
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What does the Overview Dashboard show?
+                    </div>
+                    <div class="faq-answer">
+                        The Overview Dashboard is the landing page after login. It displays:
+                        <ul>
+                            <li>A <strong>live status table</strong> of all 8 input channels
+                                (Input number, Status ON/OFF, Name, Description)</li>
+                            <li>An <strong>Event Log Snapshot</strong> card showing the 10 most recent events
+                                (hidden for guest users)</li>
+                            <li>Buttons to open the full event log and export it as CSV</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How often does the input status refresh?
+                    </div>
+                    <div class="faq-answer">
+                        Input states refresh automatically every <strong>2 seconds</strong>. Only the Status
+                        column updates — Name and Description remain static until the page is reloaded.
+                        No manual refresh is needed.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why don't I see the Event Log Snapshot?
+                    </div>
+                    <div class="faq-answer">
+                        The Event Log Snapshot is only visible to <strong>administrator</strong> users.
+                        If you're logged in as a guest, you're redirected to the Overview page but the
+                        snapshot card is hidden.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            INPUT CONFIGURATION
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-microchip" style="color: #5a6c7d;"></i> Input Configuration
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure a digital input channel?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Input 1</strong> (through <strong>Input 8</strong>).
+                        Each input has its own page titled <em>"Input X Configuration"</em> where you can set:
+                        <ul>
+                            <li><strong>Name</strong> — Friendly label, up to 50 characters (e.g. "Door Sensor")</li>
+                            <li><strong>Description</strong> — Notes, up to 280 characters</li>
+                            <li><strong>Enable System Link Syncing</strong> — Include this input in MQTT and System Pairing messages</li>
+                            <li><strong>Send Email Alerts on State Change</strong></li>
+                            <li><strong>Send Traps on State Change</strong> — SNMP traps</li>
+                            <li><strong>Invert Input State</strong> — For NC contacts or active-low signals</li>
+                        </ul>
+                        Click <strong>Save</strong> to apply. Changes take effect immediately.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is System Link Syncing?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>Enable System Link Syncing</strong> is a per-input toggle that controls whether
+                        an input's state is propagated to:
+                        <ul>
+                            <li>The paired <strong>Smart 8 Relay Output</strong> device (via System Pairing)</li>
+                            <li>The <strong>MQTT Publisher</strong> — only synced inputs are included in MQTT messages</li>
+                        </ul>
+                        If System Link Syncing is disabled for an input, its state changes are still visible on
+                        the Overview Dashboard and logged, but they are <strong>not</strong> published or synced.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I test if an input is working correctly?
+                    </div>
+                    <div class="faq-answer">
+                        Open the <strong>Overview Dashboard</strong> and watch the Status column for that input.
+                        Toggle the physical input (apply or remove voltage) and you should see the status
+                        change from <span class="text-success">✓ ON</span> to <span class="text-danger">✗ OFF</span>
+                        within 2 seconds (auto-refresh).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why are my inputs not showing the correct status?
+                    </div>
+                    <div class="faq-answer">
+                        Possible causes:
+                        <ul>
+                            <li>Check the wiring — is the input properly connected to a voltage source?</li>
+                            <li>Check whether <strong>Invert Input State</strong> is enabled (this flips ON/OFF).</li>
+                            <li>Check the input LED on the device — if it doesn't light, the physical input
+                                may not be receiving a signal.</li>
+                            <li>Review the Event Log for input-related entries.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Invert Input State option used for?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>Invert Input State</strong> reverses the logical ON/OFF state. Use it when:
+                        <ul>
+                            <li>Connecting a <strong>normally closed (NC)</strong> sensor or switch</li>
+                            <li>The signal is <strong>active-low</strong> (0 V = active)</li>
+                            <li>Downstream systems expect the opposite polarity</li>
+                        </ul>
+                        When invert is enabled, the inverted value is what gets published over MQTT and paired
+                        to the output device.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM PAIRING
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-link" style="color: #5a6c7d;"></i> System Pairing
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is System Pairing used for?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>System Pairing</strong> allows the Smart Input device to communicate securely
+                        with a paired <strong>Smart 8 Relay Output</strong> device. Input state changes are
+                        transmitted to the output device, which switches its relays accordingly. This enables
+                        remote I/O control across a network.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Client and Server mode?
+                    </div>
+                    <div class="faq-answer">
+                        <ul>
+                            <li><strong>Client mode</strong> — This device connects <em>out</em> to a single
+                                remote unit (point-to-point pairing).</li>
+                            <li><strong>Server mode</strong> — This device <em>listens</em> for incoming connections
+                                from multiple remote units (central monitoring).</li>
+                        </ul>
+                        The two devices must operate in <strong>complementary modes</strong> — one must be
+                        Server, the other must be Client.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure System Pairing?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → System Pairing</strong>. Steps:
+                        <ol>
+                            <li>Check <strong>Enable System Pairing</strong>.</li>
+                            <li>Select the <strong>Operation Mode</strong> (Client or Server).</li>
+                            <li>Client mode: enter <strong>Remote IP</strong> and <strong>Remote Port</strong>.</li>
+                            <li>Server mode: set <strong>Listen Port</strong> and add allowed client IPs to the
+                                <strong>Accept IP List</strong>.</li>
+                            <li>Optionally enable <strong>TLS Encryption</strong> and ensure the required
+                                certificates are present.</li>
+                            <li>Click <strong>Save</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How should I configure the network interfaces when using System Pairing?
+                    </div>
+                    <div class="faq-answer">
+                        <p>
+                            When a network interface is used for a direct <strong>System Pairing</strong>
+                            connection and another interface is used for normal <strong>LAN access</strong>,
+                            it is recommended to configure the two interfaces on <strong>different IP subnets</strong>.
+                            This helps prevent routing and ARP conflicts when both interfaces are active.
+                        </p>
+
+                        <div class="system-pairing-diagram">
+                            <div class="system-pairing-diagram-title">
+                                <i class="fas fa-network-wired"></i>
+                                Recommended System Pairing Network Configuration
+                            </div>
+
+                            <svg
+                                viewBox="0 0 1000 390"
+                                width="100%"
+                                role="img"
+                                aria-label="System Pairing network configuration diagram">
+
+                                <rect x="5" y="5" width="990" height="380" rx="14"
+                                      fill="#f8f9fa" stroke="#e9ecef" stroke-width="2"/>
+
+                                <rect x="35" y="125" width="190" height="125" rx="12"
+                                      fill="#eaf4ff" stroke="#b8daf8" stroke-width="2"/>
+                                <text x="130" y="155" text-anchor="middle" font-size="19"
+                                      font-weight="700" fill="#1a1a2e">LAN</text>
+                                <text x="130" y="179" text-anchor="middle" font-size="13"
+                                      fill="#495057">Your Network</text>
+
+                                <rect x="78" y="195" width="105" height="30" rx="5" fill="#5a6c7d"/>
+                                <rect x="87" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                                <rect x="101" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                                <rect x="115" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                                <rect x="129" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                                <rect x="143" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                                <rect x="157" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+
+                                <text x="130" y="244" text-anchor="middle" font-size="12"
+                                      fill="#495057">LAN Switch / Router</text>
+
+                                <line x1="225" y1="210" x2="370" y2="210"
+                                      stroke="#2c7da0" stroke-width="5"/>
+                                <polygon points="365,202 380,210 365,218" fill="#2c7da0"/>
+
+                                <rect x="235" y="145" width="150" height="55" rx="8"
+                                      fill="#ffffff" stroke="#b8daf8" stroke-width="2"/>
+                                <text x="310" y="165" text-anchor="middle" font-size="15"
+                                      font-weight="700" fill="#2c7da0">SFP (eth1)</text>
+                                <text x="310" y="184" text-anchor="middle" font-size="13"
+                                      fill="#495057">192.168.1.x/24</text>
+
+                                <rect x="380" y="115" width="230" height="145" rx="14"
+                                      fill="#ffffff" stroke="#ced4da" stroke-width="2"/>
+                                <rect x="380" y="115" width="230" height="38" rx="14" fill="#343a40"/>
+                                <rect x="380" y="135" width="230" height="18" fill="#343a40"/>
+                                <text x="495" y="140" text-anchor="middle" font-size="17"
+                                      font-weight="700" fill="#ffffff">RLH Smart Device</text>
+                                <text x="495" y="180" text-anchor="middle" font-size="15"
+                                      font-weight="700" fill="#1a1a2e">Module A</text>
+
+                                <rect x="405" y="205" width="70" height="28" rx="4" fill="#2c7da0"/>
+                                <text x="440" y="224" text-anchor="middle" font-size="12"
+                                      font-weight="700" fill="#ffffff">SFP</text>
+
+                                <rect x="505" y="205" width="70" height="28" rx="4" fill="#198754"/>
+                                <text x="540" y="224" text-anchor="middle" font-size="12"
+                                      font-weight="700" fill="#ffffff">RJ45</text>
+
+                                <line x1="610" y1="219" x2="745" y2="219"
+                                      stroke="#198754" stroke-width="5"/>
+                                <polygon points="740,211 755,219 740,227" fill="#198754"/>
+
+                                <rect x="600" y="145" width="175" height="60" rx="8"
+                                      fill="#ffffff" stroke="#9bd5b7" stroke-width="2"/>
+                                <text x="687" y="165" text-anchor="middle" font-size="15"
+                                      font-weight="700" fill="#198754">RJ45 (eth0)</text>
+                                <text x="687" y="184" text-anchor="middle" font-size="13"
+                                      fill="#495057">192.168.2.x/24</text>
+                                <text x="687" y="199" text-anchor="middle" font-size="11"
+                                      fill="#198754">System Pairing</text>
+
+                                <rect x="755" y="135" width="205" height="125" rx="14"
+                                      fill="#ffffff" stroke="#ced4da" stroke-width="2"/>
+                                <rect x="755" y="135" width="205" height="38" rx="14" fill="#343a40"/>
+                                <rect x="755" y="155" width="205" height="18" fill="#343a40"/>
+                                <text x="857" y="160" text-anchor="middle" font-size="16"
+                                      font-weight="700" fill="#ffffff">RLH Smart Device</text>
+                                <text x="857" y="198" text-anchor="middle" font-size="15"
+                                      font-weight="700" fill="#1a1a2e">Module B</text>
+
+                                <rect x="820" y="215" width="75" height="28" rx="4" fill="#198754"/>
+                                <text x="857" y="234" text-anchor="middle" font-size="12"
+                                      font-weight="700" fill="#ffffff">RJ45</text>
+
+                                <line x1="310" y1="275" x2="310" y2="325"
+                                      stroke="#2c7da0" stroke-width="2"/>
+                                <line x1="687" y1="275" x2="687" y2="325"
+                                      stroke="#198754" stroke-width="2"/>
+
+                                <rect x="90" y="315" width="440" height="48" rx="8"
+                                      fill="#eaf4ff" stroke="#b8daf8" stroke-width="1.5"/>
+                                <text x="310" y="336" text-anchor="middle" font-size="13"
+                                      font-weight="700" fill="#2c7da0">LAN / Web GUI</text>
+                                <text x="310" y="353" text-anchor="middle" font-size="12"
+                                      fill="#495057">192.168.1.0/24</text>
+
+                                <rect x="550" y="315" width="360" height="48" rx="8"
+                                      fill="#eaf8f1" stroke="#9bd5b7" stroke-width="1.5"/>
+                                <text x="730" y="336" text-anchor="middle" font-size="13"
+                                      font-weight="700" fill="#198754">System Pairing</text>
+                                <text x="730" y="353" text-anchor="middle" font-size="12"
+                                      fill="#495057">192.168.2.0/24</text>
+                            </svg>
+
+                            <div class="system-pairing-diagram-note">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Recommended:</strong>
+                                Use different IP subnets for the LAN interface and the direct
+                                System Pairing interface when both interfaces are active.
+                            </div>
+                        </div>
+
+                        <p>
+                            In this example, the <strong>SFP (eth1)</strong> interface is connected to the LAN
+                            and provides Web Interface access using the <code>192.168.1.0/24</code> network.
+                            The <strong>RJ45 (eth0)</strong> interface is connected directly to the paired
+                            RLH Smart Device using the separate <code>192.168.2.0/24</code> network.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does System Pairing support TLS encryption?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Enable <strong>TLS Encryption</strong> on the System Pairing page. You must first
+                        upload the required <strong>Client certificate, CA certificate, and Private key</strong>
+                        via <strong>Admin → Maintenance → Certificates</strong>. The certificate status on the
+                        System Pairing page will show whether the required files are present.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MQTT PUBLISHER
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-project-diagram" style="color: #5a6c7d;"></i> MQTT Publisher
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the MQTT Publisher?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → MQTT → Publisher</strong>. Configure:
+                        <ul>
+                            <li><strong>Broker IP</strong> — Valid IPv4 address</li>
+                            <li><strong>Port</strong> — 1883 (TCP) or 8883 (TLS)</li>
+                            <li><strong>Client Unique ID</strong></li>
+                            <li><strong>Login Broker</strong> — Optional username/password</li>
+                            <li><strong>Enable MQTT TLS</strong> — Requires CA certificate</li>
+                            <li><strong>QoS Level</strong> — 0, 1, or 2</li>
+                            <li><strong>Topic</strong> — Topic to publish to</li>
+                            <li><strong>Destination IP Filter</strong> — Up to 10 destination IPs</li>
+                            <li><strong>Publish Message Format</strong> — JSON or Plain Text</li>
+                        </ul>
+                        Click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is the MQTT Publisher not publishing messages?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+                        <ul>
+                            <li>Is <strong>Enable MQTT Publisher</strong> checked?</li>
+                            <li>Does the input you're testing have <strong>Enable System Link Syncing</strong> checked?</li>
+                            <li>Did the input actually <strong>change state</strong>? The publisher does not send
+                                periodic heartbeat messages — it only publishes on change.</li>
+                            <li>Is the Broker IP and Port correct?</li>
+                            <li>For TLS, is the CA certificate uploaded and present (green on the page)?</li>
+                            <li>For authentication, are the username and password correct?</li>
+                            <li>Check the <strong>live app log</strong> displayed on the MQTT Publisher page
+                                (refreshes every 1 second while the publisher is enabled).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What does the MQTT message look like?
+                    </div>
+                    <div class="faq-answer">
+                        The message contains <code>destination</code>, <code>source</code>, and only the inputs
+                        that changed in this cycle. Example (JSON format):
+                        <div style="background:#1e1e2f;color:#e0e0e0;padding:12px 16px;border-radius:6px;font-family:monospace;font-size:0.85rem;margin:8px 0;overflow-x:auto;">
+{<br>
+&nbsp;&nbsp;"destination": ["192.168.1.201", "192.168.1.202"],<br>
+&nbsp;&nbsp;"source": "192.168.1.212",<br>
+&nbsp;&nbsp;"INPUT3": 1<br>
+}
+                        </div>
+                        Only the changed inputs appear — unchanged inputs are omitted. The <code>destination</code>
+                        field matches the Destination IP Filter you configured. If no inputs change, no message
+                        is sent.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How many destination IPs can I configure?
+                    </div>
+                    <div class="faq-answer">
+                        Up to <strong>10 IP addresses</strong> in the Destination IP Filter. IPs are added via
+                        the <strong>Add</strong> button and removed via the <strong>Delete</strong> button next to
+                        each entry. Changes to the IP list are saved <strong>immediately</strong> — no need to click Save.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Which MQTT brokers are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The MQTT Publisher supports any <strong>standard MQTT broker</strong> —
+                        Mosquitto, EMQX, HiveMQ, and similar. TLS and username/password authentication are
+                        supported for any broker that provides them.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why do MQTT messages only include some of my inputs?
+                    </div>
+                    <div class="faq-answer">
+                        Two reasons:
+                        <ul>
+                            <li>The publisher only includes inputs that <strong>changed state</strong> in the
+                                current polling cycle. Unchanged inputs are omitted.</li>
+                            <li>Only inputs with <strong>Enable System Link Syncing</strong> are eligible for
+                                publication. If an input has syncing disabled, its changes are ignored by MQTT.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MODBUS TCP
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-plug" style="color: #5a6c7d;"></i> Modbus TCP
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure Modbus TCP?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Modbus TCP</strong> in the sidebar. Enable the server, set the
+                        port (default 502), and configure the holding registers that map to the input status.
+                        You can also set the unit ID and other parameters. Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How can I verify Modbus TCP is working?
+                    </div>
+                    <div class="faq-answer">
+                        From a Modbus master (PLC, HMI, or a Modbus tool such as <code>mbpoll</code> or
+                        <code>modpoll</code>), poll the configured holding registers. The values should reflect
+                        the current input states. If the values don't match, verify the unit ID and register
+                        mapping on the Modbus TCP page.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DNP TCP
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-bolt" style="color: #5a6c7d;"></i> DNPv3 TCP
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is DNP TCP used for?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>DNP3 (Distributed Network Protocol)</strong> is widely used in utility and power
+                        grid applications. The device acts as a DNP <strong>Outstation</strong> that reports
+                        input status changes to a DNP Master. TLS encryption is supported.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does DNP TCP support TLS?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Enable TLS on the DNPv3 TCP page. You must upload the
+                        <strong>server certificate, server key, and CA certificate</strong> via
+                        <strong>Admin → Maintenance → Certificates</strong>. The
+                        <strong>DNP Outstation</strong> row in the Certificate Files Status table shows
+                        whether the required files are present.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SNMP
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-bug" style="color: #5a6c7d;"></i> SNMP
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the Smart Input device support SNMP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. The device supports <strong>SNMPv1, v2c, and v3</strong> for monitoring and
+                        management. Network Management Systems (NMS) can poll the device for input statuses
+                        and system information, and the device can send <strong>trap notifications</strong>
+                        when input states change.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure SNMP?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>SNMP</strong> in the sidebar. You can:
+                        <ul>
+                            <li>Enable SNMP (v1/v2c/v3)</li>
+                            <li>Set the community string for SNMPv2c</li>
+                            <li>Configure SNMPv3 users with authentication (MD5/SHA) and privacy (DES/AES)</li>
+                            <li>Define trap receivers (IP + port) for state-change notifications</li>
+                        </ul>
+                        Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Where can I find the SNMP MIB file?
+                    </div>
+                    <div class="faq-answer">
+                        The MIB file (<code>RLH-INPUT.mib</code>) is available for download from
+                        <strong>Admin → Maintenance → Certificates</strong>. On the download page, click
+                        <code>RLH-INPUT.mib</code> to save it. Import it into your NMS or MIB browser to
+                        browse the enterprise OIDs.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable SNMP traps on input state change?
+                    </div>
+                    <div class="faq-answer">
+                        Two things are required:
+                        <ul>
+                            <li><strong>SNMP configuration</strong> — add at least one trap receiver in the
+                                SNMP settings.</li>
+                            <li><strong>Per-input setting</strong> — on each Input X Configuration page,
+                                check <strong>Send Traps on State Change</strong>.</li>
+                        </ul>
+                        Traps will then be sent to the configured receivers whenever that input changes state.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NETWORK QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the IP address of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Network</strong> and select either <strong>Fiber Port</strong>
+                        or <strong>Copper Port</strong>, depending on which interface you want to configure.
+                        Enter the new IP address, subnet mask, and gateway information, then click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use DHCP instead of a static IP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the <strong>Network</strong> settings, select <strong>DHCP</strong> from the
+                        IP assignment dropdown. The device will obtain an IP address automatically from your
+                        DHCP server. You may also specify a hostname to be sent to the DHCP server for DNS
+                        registration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view the current network configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Two ways:
+                        <ul>
+                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Fiber Port and Copper Port?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed
+                        connections with default IP <code>192.168.2.201</code>. The <strong>Copper Port</strong>
+                        uses standard Ethernet cabling (RJ45) for shorter distances with default IP
+                        <code>192.168.1.201</code>. Both ports can be configured independently with different
+                        IP addresses.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use both Fiber and Copper ports simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, both interfaces are independent and can be active at the same time. This allows
+                        separate networks (e.g., management on Copper and data on Fiber), and each port can
+                        have its own IP configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I set the default gateway and DNS servers?
+                    </div>
+                    <div class="faq-answer">
+                        In the <strong>Network</strong> settings for each port, you can specify a default
+                        gateway. DNS servers can be configured under <strong>System → Network → DNS</strong>
+                        or per interface. Enter the primary and secondary DNS server IP addresses and click
+                        <strong>Save</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → Maintenance → Linux Console</strong> from the sidebar menu.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What commands are allowed in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Type <code>help</code> in the console to see the full list. The console supports
+                        system commands (<code>ls</code>, <code>pwd</code>, <code>cd</code>),
+                        network tools (<code>ping</code>, <code>netstat</code>, <code>ss</code>,
+                        <code>nslookup</code>, <code>dig</code>, <code>traceroute</code>), and IP configuration
+                        viewers (<code>ip addr</code>, <code>ip route</code>, <code>ifconfig</code>).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I stop a running command in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Click the <strong>Stop</strong> button or press <strong>Ctrl+C</strong> on your keyboard.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why can't I read PHP or configuration files?
+                    </div>
+                    <div class="faq-answer">
+                        For security reasons, the Linux Console blocks access to source code files
+                        (PHP, Python, JavaScript, etc.) and system configuration files. This protects the
+                        system from unauthorized access and modification.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I restart services from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, using <code>systemctl restart SERVICE_NAME</code>. Example:
+                        <code>systemctl restart rlh-mqtt-publisher</code>.
+                        Use <code>systemctl status SERVICE_NAME</code> to check the status.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECURITY
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What security features does the device support?
+                    </div>
+                    <div class="faq-answer">
+                        <ul>
+                            <li><strong>HTTPS</strong> — TLS-encrypted web management access</li>
+                            <li><strong>System Pairing TLS</strong> — Encrypted client/server communication with certificate-based authentication</li>
+                            <li><strong>MQTT over TLS</strong> — CA certificate validation</li>
+                            <li><strong>DNP TLS</strong> — DNP3 protocol with TLS encryption</li>
+                            <li><strong>RADIUS / 802.1X</strong> — Centralized network authentication</li>
+                            <li><strong>Certificate Management</strong> — Download, Generate Self-signed, Upload, and Delete SSL/TLS certificates</li>
+                            <li><strong>Role-based access</strong> — Administrator and Guest roles</li>
+                            <li><strong>Session management</strong> — 10-minute idle timeout with automatic refresh</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable HTTPS for the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Web → HTTPS</strong> and enable the
+                        <strong>HTTPS</strong> option. You can use a custom server certificate and private key
+                        (uploaded via <strong>Admin → Maintenance → Certificates</strong>) or generate a
+                        self-signed certificate. After enabling, access the device using
+                        <code>https://&lt;device-ip&gt;</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → Maintenance → Certificates</strong>. The page has four
+                        sections:
+                        <ul>
+                            <li><strong>Download</strong> — Saves individual certificate files
+                                (<code>ca.crt</code>, <code>ca.key</code>, <code>client.crt</code>,
+                                <code>client.key</code>, <code>server.crt</code>, <code>server.key</code>,
+                                <code>broker-server.cnf</code>, and the <code>RLH-INPUT.mib</code> SNMP MIB).</li>
+                            <li><strong>Generate Self-signed</strong> — Creates new self-signed CA and
+                                server/client certificates for selected services.</li>
+                            <li><strong>Upload</strong> — Uploads your own certificates and keys.</li>
+                            <li><strong>Delete</strong> — Removes certificates for selected services.</li>
+                        </ul>
+                        The page also shows a <strong>Certificate Files Status</strong> table listing which
+                        services have valid certificates present (HTTPS, System Pairing, DNP Outstation,
+                        Radius Client, 802.1x Supplicant, MQTT Publisher, MQTT Broker).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What should I check if a secure connection fails?
+                    </div>
+                    <div class="faq-answer">
+                        <ol>
+                            <li>Verify the required certificate and private key are installed.</li>
+                            <li>Verify the CA certificate or trust information is installed.</li>
+                            <li>Check that certificates are valid and have not expired.</li>
+                            <li>Verify that the certificate identity matches the expected hostname or IP
+                                (for self-signed MQTT broker certs, the broker IP must be in the SAN field).</li>
+                            <li>Confirm the selected TLS security policy is supported by both endpoints.</li>
+                            <li>Check the device date and time — certificates are validated against the system clock.</li>
+                            <li>Confirm the required network ports are reachable.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is correct device time important for security?
+                    </div>
+                    <div class="faq-answer">
+                        Accurate system time is required for certificate validation. TLS, HTTPS, MQTT, and
+                        DNP certificates contain validity periods — if the device clock is wrong, a valid
+                        certificate may be rejected as <strong>"not yet valid"</strong> or
+                        <strong>"expired"</strong>. Configure the correct date, time, and time zone, and enable
+                        <strong>NTP</strong> synchronization if available.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the device support mutual TLS authentication?
+                    </div>
+                    <div class="faq-answer">
+                        Where supported by the configured service, the device can use
+                        <strong>mutual TLS (mTLS)</strong> to authenticate both sides of a connection. With
+                        mTLS, the device verifies the remote system's certificate while the remote system also
+                        verifies the device's certificate. This is supported for System Pairing and DNP TLS.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM MAINTENANCE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I backup my configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → Maintenance → Backup &amp; Export</strong>. Click
+                        <strong>Download Backup</strong> to save a copy of your current configuration.
+                        You can also upload a backup file to restore a previous configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>Admin → Maintenance → Upgrade Firmware</strong>. Upload the firmware
+                        package and follow the on-screen instructions. The device will restart after the
+                        upgrade. <strong>Always create a configuration backup before upgrading.</strong>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view system logs?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Event Log</strong> from the sidebar. The system log contains login
+                        attempts, configuration changes, service events, and errors. You can also export the
+                        full log as a CSV file from the Overview Dashboard or Event Log page. For more detailed
+                        logs, use the Linux Console and run <code>journalctl -f</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I schedule automatic backups?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface does not currently offer a built-in scheduler for automatic backups.
+                        You can use an external script to periodically download the backup file.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I export/import configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Use the <strong>Backup &amp; Export</strong> page. Click <strong>Download Backup</strong>
+                        to export the current configuration. To import, click <strong>Choose File</strong> and
+                        select a previously exported file, then click <strong>Restore</strong>. The device
+                        will apply the new configuration and reboot if necessary.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-wrench" style="color: #5a6c7d;"></i> Troubleshooting Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        I can't access the web interface. What should I do?
+                    </div>
+                    <div class="faq-answer">
+                        <ol>
+                            <li>Verify the device IP address:
+                                <code>192.168.1.201</code> (Copper) or <code>192.168.2.201</code> (Fiber).</li>
+                            <li>Check that your computer is on the same network subnet.</li>
+                            <li>Try a different browser or clear the browser cache.</li>
+                            <li>Check the device is powered on and network cables are connected.</li>
+                            <li>If all else fails, hold the <strong>RESET</strong> button for <strong>3 seconds</strong>
+                                to restore factory defaults.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I check the status of services?
+                    </div>
+                    <div class="faq-answer">
+                        Use the Linux Console and run <code>systemctl status SERVICE_NAME</code>.
+                        For example: <code>systemctl status rlh-mqtt-publisher</code> or
+                        <code>systemctl status nginx</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is the MQTT Publisher not connecting to my broker?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+                        <ul>
+                            <li>Is <strong>Enable MQTT Publisher</strong> checked?</li>
+                            <li>Verify Broker IP (valid IPv4) and Port are correct.</li>
+                            <li>For TLS, ensure the CA certificate is uploaded and present (green).</li>
+                            <li>For authentication, verify the username and password.</li>
+                            <li>Check the broker is running and reachable from the device (ping the broker IP).</li>
+                            <li>Check the <strong>live app log</strong> on the MQTT Publisher page (refresh every 1 s).</li>
+                            <li>From the Linux Console: <code>journalctl -u rlh-mqtt-publisher -n 50 --no-pager</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why aren't SNMP traps being sent?
+                    </div>
+                    <div class="faq-answer">
+                        Two things are required for SNMP traps:
+                        <ul>
+                            <li><strong>SNMP is configured with at least one trap receiver</strong> in the
+                                <strong>SNMP</strong> settings.</li>
+                            <li><strong>Send Traps on State Change</strong> is enabled on the specific
+                                Input X Configuration page you want to monitor.</li>
+                        </ul>
+                        If both are configured, verify that the trap receiver is reachable and not blocked
+                        by a firewall.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I restart a service from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Use <code>systemctl restart SERVICE_NAME</code>. Examples:
+                        <ul>
+                            <li><code>systemctl restart rlh-mqtt-publisher</code> — MQTT Publisher</li>
+                            <li><code>systemctl restart nginx</code> — Web server</li>
+                        </ul>
+                        Always check the status afterwards with
+                        <code>systemctl status SERVICE_NAME</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What do the LED indicators on the device mean?
+                    </div>
+                    <div class="faq-answer">
+                        <ul>
+                            <li><strong>PWR (Power):</strong> Solid green = power connected.</li>
+                            <li><strong>STS (Status):</strong> Flashing green = normal operation;
+                                solid red = system error.</li>
+                            <li><strong>Input LEDs (1–8):</strong> Each input has a dedicated LED that lights
+                                when the input is active (ON).</li>
+                            <li><strong>LINK/ACT:</strong> For each network port, indicates link status and activity.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div class="faq-footer">
+                <div class="faq-meta">
+                    <span><strong>Last Updated:</strong> Nov 11, 2026</span>
+                    <span><strong>Version:</strong> 1.0.0</span>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <style>
+    .faq-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        border: 1px solid #e9ecef;
+        transition: box-shadow 0.2s;
+    }
+    .faq-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .faq-item:last-child { margin-bottom: 0; }
+
+    .faq-question {
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .faq-question i { color: #2c7da0; font-size: 0.75rem; }
+
+    .faq-answer {
+        color: #495057;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        padding-left: 22px;
+    }
+    .faq-answer ul { margin: 4px 0 0 0; padding-left: 20px; }
+    .faq-answer ul li { margin-bottom: 4px; }
+    .faq-answer ol { margin: 4px 0 0 0; padding-left: 20px; }
+    .faq-answer ol li { margin-bottom: 4px; }
+    .faq-answer code {
+        background: #f1f3f5;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #e83e8c;
+    }
+
+    .faq-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+    .faq-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+    .faq-meta strong { color: #a0a0b8; margin-right: 4px; }
+
+    .note-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin: 4px 0;
+    }
+    .note-box.warning { background: #fff3cd; border-left-color: #ffc107; }
+    .note-box p { margin: 0; font-size: 0.9rem; color: #856404; }
+    .note-box i { margin-right: 6px; color: #856404; }
+
+    .system-pairing-diagram {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+    }
+    .system-pairing-diagram-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .system-pairing-diagram-title i { color: #2c7da0; margin-right: 6px; }
+    .system-pairing-diagram-note {
+        background: #eaf4ff;
+        border-left: 3px solid #2c7da0;
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #1a3a5a;
+        margin-top: 12px;
+    }
+    .system-pairing-diagram-note i { color: #2c7da0; margin-right: 6px; }
+    </style>
+
+</body>
+</html>

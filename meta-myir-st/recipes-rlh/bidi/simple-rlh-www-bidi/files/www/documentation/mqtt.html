@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Publisher &amp; Subscriber — Smart Bidi Series</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.5rem; line-height: 1.8; color: #2c3a4a; }
+        .section-card { background: #ffffff; border-radius: 12px; padding: 28px 32px; margin-bottom: 3rem; border: 1px solid #e9ecef; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+        .section-card:last-child { margin-bottom: 0; }
+        .section-card h3 { font-size: 1.25rem; font-weight: 700; color: #1a2a3a; margin: 0 0 0.2rem 0; padding-bottom: 0.5rem; border-bottom: 3px solid #2a5a7a; display: inline-block; }
+        .section-card h3 i { color: #2a5a7a; margin-right: 8px; }
+        .section-card h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
+        .section-card h5 { font-size: 0.95rem; font-weight: 600; color: #1e2a36; margin: 1.2rem 0 0.4rem 0; }
+        .section-card ul, .section-card ol { margin-bottom: 1.5rem; padding-left: 1.8rem; color: #2c3a4a; }
+        .section-card ul li, .section-card ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .section-divider { border: 0; border-top: 2px dashed #dce0e6; margin: 1.5rem 0 2.5rem 0; }
+
+        .info-box { background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .info-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .info-box ul { margin-bottom: 0; }
+        .warn-box { background: #fff8e6; border-left: 4px solid #e6a700; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .warn-box ul { margin-bottom: 0; }
+
+        .config-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.5rem 0; }
+        .config-table thead th { background: #2c3e50; color: white; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .config-table tbody td { padding: 8px 14px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .config-table tbody tr:hover { background-color: #e3f2fd; }
+
+        .quick-nav { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 1.2rem 2rem; margin-top: 2rem; }
+        .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .quick-nav a:hover { text-decoration: underline; }
+
+        .step-list { padding-left: 4.5rem; margin-bottom: 1.8rem; }
+        .step-list li { margin-bottom: 0.6rem; line-height: 1.8; padding-left: 0.6rem; }
+
+        .code-block { background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 0.5rem 0 1.5rem 0; overflow-x: auto; }
+        .code-block .comment { color: #75715e; }
+        .code-block .key { color: #f92672; }
+        .code-block .string { color: #e6db74; }
+        .code-inline { background: #eef2f5; padding: 1px 6px; border-radius: 3px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; color: #2c3e50; }
+
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-present { background: #d4edda; color: #155724; }
+        .badge-missing { background: #f8d7da; color: #721c24; }
+
+        .status-indicator { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .status-indicator.inactive { background: #e9ecef; color: #6c757d; }
+        .status-indicator.warning { background: #fff3cd; color: #856404; }
+
+        .broker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 1rem 0 1.5rem 0; }
+        .broker-item { background: #f8fafc; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; }
+        .broker-item h4 { margin-top: 0; margin-bottom: 0.4rem; font-size: 0.95rem; font-weight: 700; }
+        .broker-item p { font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6; }
+
+        .diagram-container { background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto; margin: 1rem 0 1.5rem 0; }
+        .diagram-container img { width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto; }
+        .diagram-caption { font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center; }
+
+        .ref-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.5rem 0 1rem 0; }
+        .ref-table tbody td { padding: 6px 12px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .ref-table tbody tr:last-child td { border-bottom: none; }
+        .ref-table td:first-child { width: 30%; font-weight: 600; }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript)
+           ============================================================ */
+        .diagram-zoom { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
+        .diagram-zoom .zoom-input { display: none; }
+        .diagram-zoom .zoom-label { display: block; cursor: zoom-in; position: relative; transition: transform 0.2s ease; margin: 0; }
+        .diagram-zoom .zoom-label:hover { transform: scale(1.01); }
+        .diagram-zoom .zoom-label img { display: block; max-width: 640px; width: 100%; height: auto; border-radius: 6px; margin: 0 auto; }
+        .diagram-zoom .zoom-hint { position: absolute; top: 10px; right: 10px; background: rgba(44, 58, 74, 0.85); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px; pointer-events: none; opacity: 0.9; transition: opacity 0.2s ease, background 0.2s ease; z-index: 2; }
+        .diagram-zoom .zoom-label:hover .zoom-hint { opacity: 1; background: rgba(102, 126, 234, 0.95); }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 99999; background: rgba(10, 14, 20, 0.94); display: flex; align-items: center; justify-content: center; padding: 30px; cursor: zoom-out; transform: none; border-radius: 0; margin: 0; }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img { max-width: 96vw; max-height: 96vh; width: auto; height: auto; border-radius: 4px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint { top: 20px; right: 20px; background: rgba(220, 53, 69, 0.95); font-size: 13px; padding: 6px 14px; opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+        <section class="chapter" id="chapter-mqtt-pub-sub">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 14</span>
+                <h2>MQTT Publisher &amp; Subscriber</h2>
+            </div>
+
+            <p>
+                The <strong>MQTT Publisher/Subscriber</strong> is a combined service on the Smart Bidi device.
+                It reads the device's <strong>4 digital input states</strong> and publishes them to a general MQTT
+                broker when a state change occurs, while simultaneously subscribing to a topic to receive
+                GPIO Control messages from other devices and drive its 4 relay outputs.
+            </p>
+            <p>
+                Both roles share a single MQTT connection to a <strong>general MQTT broker</strong> (Mosquitto,
+                EMQX, HiveMQ, etc.) over TCP or TLS, with optional username/password authentication. The service
+                is implemented as a Python application (<code>mqtt_app.py</code>) that polls the GPIO inputs every
+                500 ms, publishes on change, and processes incoming messages through the Paho MQTT client.
+            </p>
+
+            <!-- OVERVIEW -->
+            <div class="section-card">
+                <h2>Overview</h2>
+                <p>
+                    The service performs two complementary functions over a single MQTT connection:
+                </p>
+                <ul>
+                    <li><strong>Publishing:</strong> Polls the 4 digital input GPIOs every <strong>500 ms</strong>.
+                        When any input state changes (after applying the configured <em>invert</em> and <em> Enable System Link Syncing </em>
+                        settings), it builds a message containing the changed bits and publishes it to the configured
+                        topic. The message includes a <code>destination</code> list (from the <em>INPUT — Dest IP Filter</em>),
+                        a <code>source</code> (the device's local IP), and <code>INPUTn</code> fields for each changed
+                        paired input.</li>
+                    <li><strong>Subscribing:</strong> Listens on the same topic. When a message arrives, the subscriber
+                        parses it (JSON or plain text) and validates that:
+                        <ul>
+                            <li>The device's <strong>local IP</strong> appears in the message's <code>destination</code> list, <strong>and</strong></li>
+                            <li>The message's <code>source</code> is in the <em>OUTPUT — Src IP Filter</em> allow-list.</li>
+                        </ul>
+                        If both conditions pass, the <code>INPUTn</code> values are applied to the 4 relay GPIOs and
+                        logged to the database. All other messages are ignored.
+                    </li>
+                </ul>
+                <p>
+                    The service supports:
+                </p>
+                <ul>
+                    <li><strong>General MQTT Brokers</strong> — Mosquitto, EMQX, HiveMQ, etc.</li>
+                    <li><strong>TLS Encryption</strong> — Optional, using a CA certificate (<code>ca.crt</code>)</li>
+                    <li><strong>Authentication</strong> — Optional username/password login</li>
+                    <li><strong>Configurable QoS</strong> — 0, 1, or 2 (applied to both publish and subscribe)</li>
+                    <li><strong>JSON or Plain Text</strong> — Selectable publish message format</li>
+                    <li><strong>IP Filtering</strong> — Destination allow-list for outgoing messages; source allow-list for incoming messages</li>
+                    <li><strong>Automatic Reconnect</strong> — Paho reconnect delay 1–120 s; the app retries the initial connection every 5 s</li>
+                </ul>
+                <div class="warn-box">
+                    <h4>Message Size</h4>
+                    <p>
+                        The publisher generates compact messages — a JSON message is typically well under 200 bytes.
+                        Subscribers should still be prepared for payloads up to <strong>1 KB</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ARCHITECTURE -->
+            <div class="section-card">
+                <h2>MQTT Publisher/Subscriber Architecture</h2>
+                <p>
+                    The Smart Bidi device publishes its digital input states to an MQTT broker and subscribes to the
+                    same topic for incoming GPIO Control messages. The RLH Smart Output device (or another Bidi device)
+                    can subscribe to the published messages to receive real-time status updates and trigger its relays,
+                    while any other MQTT client can also subscribe to the topic for monitoring. Conversely, this device
+                    subscribes to messages from RLH Smart Input devices (or any compatible publisher) to control its
+                    own relay outputs.
+                </p>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-mqtt-arch" class="zoom-input">
+                        <label for="zoom-mqtt-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/mqtt-arch.png"
+                                 alt="MQTT Publisher/Subscriber Architecture">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> MQTT Publisher/Subscriber Architecture — Smart Bidi Device
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ACCESSING THE PAGE -->
+            <div class="section-card">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>MQTT</strong> → <strong>Pub/Sub</strong>.</li>
+                    <li>The combined MQTT Publisher/Subscriber configuration page will load with current settings.</li>
+                </ol>
+                <div class="info-box">
+                    <h4>Single Configuration Page</h4>
+                    <p>
+                        Publisher and subscriber share the same configuration page and the same MQTT connection.
+                        Enabling the service activates both roles. The <strong>Topic</strong> field is used for both
+                        publishing and subscribing. All other settings (broker, credentials, TLS, QoS, message format)
+                        apply to both roles.
+                    </p>
+                </div>
+            </div>
+
+            <!-- CONFIGURATION FIELDS -->
+            <div class="section-card">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT Publisher/Subscriber</strong></td>
+                            <td>Enables or disables both the publisher and subscriber. When disabled, all related fields are greyed out and the Python service exits at startup.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Connection Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Broker IP / Hostname</strong></td>
+                            <td>IP address or hostname of the MQTT broker. Validated as an IPv4 address in the web form.</td>
+                            <td><code>192.168.1.100</code> or <code>my-broker.example.com</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Broker listening port (default: 1883 for TCP, 8883 for TLS).</td>
+                            <td><code>1883</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Unique ID</strong></td>
+                            <td>Unique client identifier passed to the Paho client (used for both publishing and subscribing).</td>
+                            <td><code>rlhrelay</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Login Broker</strong></td>
+                            <td>Enable username/password authentication. If enabled but credentials are empty, a warning is logged and the connection proceeds without auth.</td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Username for broker authentication.</td>
+                            <td><code>mqtt_user</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for broker authentication.</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable MQTT TLS</strong></td>
+                            <td>Enable TLS encryption. Requires <code>/etc/ssl/mqtt/certs/ca.crt</code> to exist; if missing, the service logs an error and exits.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Status of the CA certificate used for TLS verification.</td>
+                            <td><span class="badge badge-present">✔ Present</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>QoS Level</strong></td>
+                            <td>Quality of Service applied to both publish and subscribe.</td>
+                            <td>QoS 0 · QoS 1 · QoS 2</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>Topic used for both publishing outgoing messages and subscribing to incoming messages.</td>
+                            <td><code>input/status</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publish Message Format</strong></td>
+                            <td><strong>JSON</strong> (default) or <strong>Plain Text</strong>. Applies to outgoing messages only — the subscriber auto-detects the incoming format.</td>
+                            <td>JSON · Plain Text</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>IP Filtering</h4>
+                <p>
+                    The combined page provides IP allow-lists for both directions:
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>INPUT — Dest IP Filter</strong></td>
+                            <td>List of destination IPs inserted into the <code>destination</code> field of every outgoing message. Maximum 10 IPs. An empty list means no one is targeted.</td>
+                            <td><code>192.168.1.201</code>, <code>192.168.1.202</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>OUTPUT — Src IP Filter</strong></td>
+                            <td>Allow-list of source IPs. An incoming message is processed only if its <code>source</code> field matches one of these IPs. Maximum 10 IPs.</td>
+                            <td><code>192.168.1.212</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- MESSAGE FORMAT -->
+            <div class="section-card">
+                <h2>Message Format</h2>
+
+                <p>
+                    The publisher generates messages based on the configured <strong>Publish Message Format</strong>
+                    (JSON or plain text). The subscriber <strong>auto-detects</strong> the format: if the payload starts
+                    with <code>{</code>, it is parsed as JSON; otherwise it is parsed as plain text.
+                </p>
+
+                <h4>JSON Format (Default)</h4>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.201"</span>, <span class="string">"192.168.1.202"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT1"</span>: <span class="string">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT2"</span>: <span class="string">0</span><br>
+                    }
+                </div>
+
+                <h4>Plain Text Format</h4>
+                <div class="code-block">
+                    destination: 192.168.1.201, 192.168.1.202<br>
+                    source: 192.168.1.212<br>
+                    INPUT1: 1<br>
+                    INPUT2: 0
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 20%;">Field</th><th style="width: 45%;">Description</th><th style="width: 35%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>destination</strong></td>
+                            <td>List of destination IPs (from the <em>INPUT — Dest IP Filter</em>). JSON: array of strings. Plain text: comma-separated.</td>
+                            <td><code>["192.168.1.201","192.168.1.202"]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>source</strong></td>
+                            <td>Local IP address of the publishing device (obtained from the MQTT socket).</td>
+                            <td><code>"192.168.1.212"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>INPUTn</strong></td>
+                            <td>State of input <em>n</em> (<code>1</code> = ON, <code>0</code> = OFF). Only <strong>changed</strong> inputs whose <em>pair</em> flag is <code>1</code> are included. Up to 4 fields: <code>INPUT1</code>–<code>INPUT4</code>.</td>
+                            <td><code>"INPUT1": 1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Only Changed, Paired Inputs Are Published</h4>
+                    <p>
+                        The publisher compares the current GPIO input state against the previous state every
+                        <strong>500 ms</strong>. A bit is added to the outgoing message only if:
+                    </p>
+                    <ul>
+                        <li>Its state <strong>changed</strong> since the last poll, <strong>and</strong></li>
+                        <li>Its <strong>Enable System Link Syncing</strong> is checked in the <strong>Input Configuration</strong>.</li>
+                    </ul>
+                    <p>
+                        Unpaired inputs are read but never published. The <em>invert</em> flag in the <code>input</code>
+                        table is applied before comparison, so an inverted input reports its logical (inverted) state.
+                    </p>
+                </div>
+            </div>
+
+            <!-- HOW SUBSCRIBERS PROCESS MESSAGES -->
+            <div class="section-card">
+                <h2>How Subscribers Process Messages</h2>
+
+                <p>
+                    Messages published by the Smart Bidi device can be consumed by any MQTT subscriber.
+                    A receiving device subscribes to the topic and parses each incoming message (JSON or plain text).
+                    It then checks:
+                </p>
+                <ul>
+                    <li>Does its <strong>local IP</strong> appear in the message's <code>destination</code> list?</li>
+                    <li>Is the message's <code>source</code> in its <em>OUTPUT — Src IP Filter</em> allow-list?</li>
+                </ul>
+                <p>
+                    If both pass, it reads the <code>INPUTn</code> fields and drives the corresponding relay GPIOs
+                    to the given values, and logs each change to <code>event_log</code>. Messages whose
+                    <code>destination</code> does not include the local IP, or whose <code>source</code> is not
+                    allow-listed, are <strong>ignored</strong>.
+                </p>
+                <p>
+                    This enables <strong>peer-to-peer automation</strong> — a receiving device reacts to input
+                    changes from one or more publishers without a central controller.
+                </p>
+
+                <div class="info-box">
+                    <h4>Format Auto-Detection</h4>
+                    <p>
+                        The subscriber does not require a specific format. If the payload starts with <code>{</code>
+                        it is parsed as JSON; otherwise it is parsed as plain text. Both parsers extract the same
+                        logical fields: <code>destination</code>, <code>source</code>, and <code>INPUT1</code>–<code>INPUT4</code>.
+                    </p>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important for Subscriber Developers</h4>
+                    <ul>
+                        <li>Only messages whose <code>destination</code> includes the receiver's local IP <strong>and</strong> whose <code>source</code> is allow-listed are acted upon.</li>
+                        <li>Missing <code>INPUTn</code> fields are treated as "no change" (<code>None</code>) — the corresponding relay is left untouched.</li>
+                        <li>Malformed JSON or plain text is logged and ignored; the service does not crash.</li>
+                        <li>Payloads larger than <strong>1 KB</strong> should be rejected.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- RELAY CONTROL LOGIC -->
+            <div class="section-card">
+                <h2>Relay Control Logic</h2>
+                <p>
+                    When a valid GPIO Control message is received, the subscriber applies each <code>INPUTn</code>
+                    value to the corresponding relay only if the value differs from the current GPIO state.
+                </p>
+                <p>
+                    Each change is written to the <code>event_log</code> table (with the source IP and the relay
+                    number) and the <code>output</code> table is updated to reflect the new status. The
+                    <code>event_log</code> keeps the latest 150 entries; older rows are pruned automatically.
+                </p>
+                <div class="info-box">
+                    <h4>No Relay Mapping Configuration Required</h4>
+                    <p>
+                        Unlike <strong>System Pairing</strong>, the MQTT subscriber does not use per-relay "Selected Input"
+                        mapping. The <code>INPUTn</code> field number directly corresponds to relay <em>n</em>
+                        (1–4). The <code>pair</code> flag on the <em>publisher</em> side controls which inputs are
+                        sent; the <code>destination</code> and <code>source</code> IP filters control whether the
+                        receiver accepts the message.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TLS CERTIFICATE MANAGEMENT -->
+            <div class="section-card">
+                <h2>TLS Certificate Management</h2>
+                <p>
+                    When TLS is enabled, the device requires a CA certificate to verify the broker's identity.
+                    Only the <strong>CA certificate</strong> is used — no client certificate or private key is
+                    needed for a general MQTT broker.
+                </p>
+                <div class="info-box">
+                    <h4>What You Need</h4>
+                    <ul>
+                        <li><strong>CA Certificate</strong> — must be uploaded</li>
+                        <li><strong>No client certificate or key</strong> — the code only loads <code>ca.crt</code></li>
+                        <li>If TLS is enabled but <code>ca.crt</code> is missing, the service logs an error and exits</li>
+                    </ul>
+                </div>
+                <div class="warn-box">
+                    <h4>Self-Signed Certificates</h4>
+                    <p>
+                        For self-signed certificates, the broker's certificate must include the broker's IP in the
+                        SAN field. Download <code>ca.crt</code>/<code>ca.key</code>/<code>broker-server.cnf</code>
+                        from the <a href="certificates.php">Certificates Page</a> and generate <code>server.crt</code>
+                        using the provided OpenSSL commands.
+                    </p>
+                </div>
+            </div>
+
+            <!-- PUBLISHING BEHAVIOR -->
+            <div class="section-card">
+                <h2>Publishing Behavior</h2>
+                <p>
+                    The publisher is <strong>event-driven</strong>: it polls the GPIO inputs every <strong>500 ms</strong>
+                    and publishes only when a change is detected on at least one paired input.
+                </p>
+                <div class="info-box">
+                    <h4>Configuration Refresh</h4>
+                    <p>
+                        The <code>invert</code> and <code>pair</code> flags are re-read from the <code>input</code>
+                        table every <strong>5 seconds</strong>, so changes made in the web UI take effect without
+                        restarting the service. Broker connection settings are read once at startup — changing the
+                        broker, port, credentials, TLS, QoS, topic, or message format requires a service restart
+                        (performed automatically when you save the configuration page).
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- STEP-BY-STEP GUIDE -->
+            <div class="section-card">
+                <h2>Step-by-Step Configuration</h2>
+                <p>
+                    Follow these steps to configure the MQTT Publisher/Subscriber. Steps 1–5 configure the shared
+                    connection and messaging behavior; Steps 6–7 configure the publisher-side input pairing and
+                    save the settings.
+                </p>
+            
+                <h4>1. Enable the Service</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable MQTT Publisher/Subscriber</strong> to activate both the publisher and subscriber roles.</li>
+                    <li>When unchecked, all connection and message fields are disabled and the Python service exits at startup.</li>
+                </ol>
+            
+                <h4>2. Configure the Broker Connection</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Broker IP / Hostname</strong> (IPv4 address or hostname) and <strong>Port</strong> (default <code>1883</code> for TCP, <code>8883</code> for TLS).</li>
+                    <li>Enter a unique <strong>Client Unique ID</strong> (e.g. <code>rlhrelay</code>) — used as the Paho client ID for both publishing and subscribing.</li>
+                    <li>Optionally enable <strong>Login Broker</strong> and provide the <strong>Username</strong> and <strong>Password</strong>. If enabled with empty credentials, a warning is logged and the connection proceeds without authentication.</li>
+                </ol>
+            
+                <h4>3. Configure TLS (if required)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable MQTT TLS</strong> to encrypt the connection.</li>
+                    <li>Upload the broker's CA certificate. Only the CA certificate is required — no client certificate or private key.</li>
+                    <li>If TLS is enabled but <code>ca.crt</code> is missing, the service logs an error and exits at startup.</li>
+                </ol>
+            
+                <h4>4. Configure Messaging</h4>
+                <ol class="step-list">
+                    <li>Select the <strong>QoS Level</strong> (<code>0</code>, <code>1</code>, or <code>2</code>) — applied to both publish and subscribe.</li>
+                    <li>Enter the <strong>Topic</strong> — used for both publishing outgoing messages and subscribing to incoming messages.</li>
+                    <li>Select the <strong>Publish Message Format</strong>: <strong>JSON</strong> (default) or <strong>Plain Text</strong>. This affects outgoing messages only; the subscriber auto-detects the incoming format.</li>
+                </ol>
+            
+                <h4>5. Configure IP Filters</h4>
+                <ol class="step-list">
+                    <li><strong>INPUT — Dest IP Filter:</strong> Add destination IPs (max 10) that are inserted into the <code>destination</code> field of every outgoing message.</li>
+                    <li><strong>OUTPUT — Src IP Filter:</strong> Add source IPs (max 10) allowed to control this device's relays. Incoming messages from other sources are ignored.</li>
+                </ol>
+            
+                <h4>6. Configure Input Pairing (Publisher)</h4>
+                <ol class="step-list">
+                    <li>Open the <strong>Input Configuration</strong> page.</li>
+                    <li>For each input that should be published over MQTT, check its <em> Enable System Link Syncing </em>.</li>
+                    <li>Unpaired inputs are read but never included in outgoing messages.</li>
+                </ol>
+            
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Save</strong> button.</li>
+                    <li>A success message confirms the update.</li>
+                    <li>The MQTT Publisher/Subscriber service restarts automatically with the new settings.</li>
+                </ol>
+            </div>
+
+            <!-- TESTING -->
+<div class="section-card">
+    <h2>Testing and Verification</h2>
+
+    <h4>Verify the Service Is Running</h4>
+    <p>
+        Before testing message flow, confirm that the MQTT Publisher/Subscriber service started successfully.
+        Open the <strong>Web Console</strong> and run:
+    </p>
+    <div class="code-block">
+        <span class="comment"># Check the MQTT Publisher/Subscriber service status</span><br>
+        systemctl status rlh-mqtt-subscriber-publisher.service
+    </div>
+    <p>
+        A healthy service reports <code>Active: active (running)</code>. For example:
+    </p>
+    <div class="code-block" style="color: #e0e0e0;">
+        ● rlh-mqtt-subscriber-publisher.service - RLH MQTT Subscriber/Publisher<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Loaded: loaded (/etc/systemd/system/rlh-mqtt-subscriber-publisher.service; enabled)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Active: <span style="color: #6fdc6f;">active (running)</span> since ...<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;Main PID: 1234 (python3)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tasks: 1 (limit: 4915)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Memory: 12.3M<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CGroup: /system.slice/rlh-mqtt-subscriber-publisher.service
+    </div>
+    <p>Additional useful commands:</p>
+    <ul>
+        <li><code>systemctl restart rlh-mqtt-subscriber-publisher.service</code> — restart the service manually.</li>
+        <li><code>journalctl -u rlh-mqtt-subscriber-publisher.service -f</code> — follow the live service log.</li>
+        <li><code>tail -f /var/log/mqtt_app.log</code> — follow the application log written by the Python script.</li>
+    </ul>
+    <div class="info-box">
+        <h4>If the Service Is Not Running</h4>
+        <ul>
+            <li>Check the status output for the error message (e.g. missing <code>ca.crt</code> when TLS is enabled, or an invalid broker address).</li>
+            <li>Review <code>/var/log/mqtt_app.log</code> for connection or configuration errors.</li>
+            <li>Confirm the configuration was saved successfully in the web interface — the service restarts automatically on save.</li>
+        </ul>
+    </div>
+
+    <h4>Verifying the Publisher</h4>
+    <p>
+        Subscribe with <strong>mosquitto_sub</strong> to the configured topic, then toggle a paired input:
+    </p>
+    <div class="code-block">
+        <span class="comment"># Subscribe to the MQTT topic</span><br>
+        mosquitto_sub -h 192.168.1.100 -p 1883 -t "input/status" -v
+    </div>
+    <p>
+        When the input changes, the message appears (JSON example):
+    </p>
+    <div class="code-block" style="color: #e0e0e0;">
+        input/status {<br>
+        &nbsp;&nbsp;"destination": ["192.168.1.201"],<br>
+        &nbsp;&nbsp;"source": "192.168.1.212",<br>
+        &nbsp;&nbsp;"INPUT1": 1<br>
+        }
+    </div>
+    <ul>
+        <li>The <code>source</code> field should match the device's IP.</li>
+        <li>Only <strong>changed, paired</strong> inputs appear in the message.</li>
+        <li>No message is sent while the input state is stable.</li>
+    </ul>
+
+    <h4>Verifying the Subscriber</h4>
+    <p>
+        Publish a test message whose <code>destination</code> includes the target device's IP and whose
+        <code>source</code> is in its <em>OUTPUT — Src IP Filter</em>:
+    </p>
+    <div class="code-block">
+        <span class="comment"># Turn relay 1 ON and relay 4 ON</span><br>
+        mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" -m '{"destination":["192.168.1.212"],"source":"192.168.1.200","INPUT1":1,"INPUT4":1}'
+    </div>
+    <p>
+        If <code>192.168.1.200</code> is in the target's source allow-list, relays 1 and 4 turn ON, and
+        entries appear in <code>event_log</code> and the <code>output</code> table. A message from a
+        non-allow-listed source, or one whose <code>destination</code> does not include the local IP,
+        is ignored (logged as "Source or destination mismatch").
+    </p>
+
+    <div class="warn-box">
+        <h4>Troubleshooting Tips</h4>
+        <ul>
+            <li>Ensure the MQTT Publisher/Subscriber is <strong>enabled</strong> in the web interface.</li>
+            <li>Verify broker IP, port, and topic match the configuration.</li>
+            <li>Check the device can reach the broker (ping the broker IP).</li>
+            <li>If TLS is enabled, confirm <code>ca.crt</code> exists.</li>
+            <li>If relays don't respond, confirm the message <code>source</code> is in the target's <em>OUTPUT — Src IP Filter</em> and the <code>destination</code> includes the target's IP.</li>
+            <li>If nothing is published, confirm the relevant inputs have checked <em>Enable System Link Syncing</em> and their state actually changes.</li>
+            <li>Check <code>/var/log/mqtt_app.log</code> for connection or parsing errors.</li>
+        </ul>
+    </div>
+</div>
+
+            <hr class="section-divider">
+
+            <!-- QUICK REFERENCE -->
+            <div class="section-card">
+                <h2>Quick Reference</h2>
+
+                <h4>Navigation</h4>
+                <ul>
+                    <li><strong>Path:</strong> <code>Admin</code> → <code>MQTT</code> → <code>Pub/Sub</code></li>
+                </ul>
+
+                <h4>Connection Settings</h4>
+                <table class="ref-table">
+                    <tbody>
+                        <tr><td><strong>Broker IP</strong></td><td>MQTT broker address</td></tr>
+                        <tr><td><strong>Port</strong></td><td>1883 (TCP) · 8883 (TLS)</td></tr>
+                        <tr><td><strong>Client ID</strong></td><td>Unique publisher/subscriber identifier</td></tr>
+                        <tr><td><strong>TLS</strong></td><td>Requires /etc/ssl/mqtt/certs/ca.crt</td></tr>
+                        <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate only</strong> (ca.crt)</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Format</h4>
+                <div class="code-block" style="margin: 0 0 16px 0;">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.201"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT1"</span>: <span class="string">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT4"</span>: <span class="string">0</span><br>
+                    }
+                </div>
+
+                <h4>Message Acceptance Rules</h4>
+                <table class="ref-table">
+                    <tbody>
+                        <tr><td><strong>Local IP in destination</strong></td><td>Required</td></tr>
+                        <tr><td><strong>Source in OUTPUT Src IP Filter</strong></td><td>Required</td></tr>
+                        <tr><td><strong>INPUTn fields</strong></td><td>Applied to relays 1–4; missing fields = no change</td></tr>
+                        <tr><td><strong>Incoming format</strong></td><td>Auto-detected (JSON if starts with <code>{</code>, else plain text)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RELATED TOPICS -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=output-conf.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+            </div>
+
+        </section>
+    </div>
+
+</body>
+</html>

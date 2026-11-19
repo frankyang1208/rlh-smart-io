@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — Smart Analog Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        FAQ
+        ============================================================ -->
+        <section class="chapter" id="chapter-faq">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This page provides answers to the most commonly asked questions about the
+                <strong>Smart Analog Input Series Web Interface</strong>. The device provides
+                four analog input channels AI1–AI4 for monitoring industrial signals, with
+                support for 4–20 mA and 0–10 V input types, advanced configuration,
+                monitoring, communication, alarming, and secure network connectivity.
+            </p>
+
+            <!-- ============================================================
+            GENERAL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-question-circle" style="color: #5a6c7d;"></i> General Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Smart Analog Input Series?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Smart Analog Input Series</strong> is a family of industrial
+                        I/O devices designed to acquire analog signals from field equipment,
+                        sensors, transmitters, and control systems. The device provides
+                        <strong>four analog input channels, AI1–AI4</strong>, supporting
+                        <strong>4–20 mA</strong> and <strong>0–10 V</strong> input types,
+                        depending on the hardware model.
+                        The web interface provides configuration, real-time monitoring,
+                        alarming, calibration, protocol communication, and system management.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How many analog input channels does the device provide?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart Analog Input device provides four analog input channels:
+                        <strong>AI1, AI2, AI3, and AI4</strong>.
+                        Each channel can be identified by a configurable name and description
+                        in the web interface.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What analog input types are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart Analog Input Series supports:
+                        <ul>
+                            <li><strong>4–20 mA</strong> current input</li>
+                            <li><strong>0–10 V</strong> voltage input</li>
+                        </ul>
+                        The supported input type is determined by the hardware model.
+                        The input type should match the signal provided by the connected
+                        sensor or transmitter.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Open a supported web browser and enter the device IP address:
+                        <ul>
+                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.204</code></li>
+                            <li><strong>Fiber Port:</strong> <code>192.168.2.204</code></li>
+                        </ul>
+
+                        <p style="margin-top: 6px;">
+                            Log in using the default credentials:
+                            <strong>Username:</strong> <code>admin</code> |
+                            <strong>Password:</strong> <code>admin</code>
+                        </p>
+
+                        <p>
+                            For security, change the default password before deploying
+                            the device in a production network.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What browsers are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface supports modern versions of:
+                        <ul>
+                            <li>Google Chrome 80+</li>
+                            <li>Mozilla Firefox 75+</li>
+                            <li>Microsoft Edge 80+</li>
+                            <li>Apple Safari 13+</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What does the firmware version number mean?
+                    </div>
+                    <div class="faq-answer">
+                        The firmware version uses a timestamp-based format:
+                        <p><code><strong>YYYYMMDDHHMM</strong></code></p>
+
+                        <ul>
+                            <li><strong>YYYY</strong> – Year</li>
+                            <li><strong>MM</strong> – Month</li>
+                            <li><strong>DD</strong> – Day</li>
+                            <li><strong>HH</strong> – Hour in 24-hour format</li>
+                            <li><strong>MM</strong> – Minute</li>
+                        </ul>
+
+                        <p>
+                            For example, version
+                            <code>202608112113</code> represents a firmware build created
+                            on <strong>August 11, 2026 at 21:13</strong>.
+                        </p>
+
+                        <p>
+                            The timestamp format makes it easy to identify firmware build
+                            dates and track firmware versions across multiple devices.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the default login credentials?
+                    </div>
+                    <div class="faq-answer">
+                        The factory-default credentials are:
+                        <p>
+                            <strong>Username:</strong> <code>admin</code><br>
+                            <strong>Password:</strong> <code>admin</code>
+                        </p>
+
+                        <p>
+                            For security reasons, change the default password immediately
+                            after the first login.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What authentication methods are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart Analog Input Series supports two authentication methods:
+                        <ul>
+                            <li>
+                                <strong>Local User</strong> – User accounts and passwords
+                                are managed locally on the device.
+                            </li>
+                            <li>
+                                <strong>RADIUS Server for Centralized Authentication</strong> –
+                                User authentication can be handled by a centralized RADIUS
+                                server for enterprise deployments.
+                            </li>
+                        </ul>
+
+                        <p>
+                            The configured authentication method determines how web-interface
+                            login credentials are verified.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the admin password?
+                    </div>
+                    <div class="faq-answer">
+                        For local authentication, navigate to
+                        <strong>Admin → Web → Local User</strong>.
+                        Select the administrator account and use the password-change
+                        function to enter and confirm the new password.
+
+                        <p style="margin-top: 8px;">
+                            Use a strong, unique password containing a combination of
+                            uppercase and lowercase letters, numbers, and special characters.
+                        </p>
+
+                        <p>
+                            If the device is configured for
+                            <strong>RADIUS Server for Centralized Authentication</strong>,
+                            user credentials are managed by the configured RADIUS system.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure RADIUS authentication?
+                    </div>
+                    <div class="faq-answer">
+                        RADIUS allows the device to authenticate users against a centralized
+                        authentication server instead of maintaining independent credentials
+                        on every device.
+
+                        <p>Configure the RADIUS settings provided by your network administrator,
+                        including the RADIUS server address and shared secret. Depending on
+                        firmware and deployment requirements, additional authentication
+                        parameters may be available.</p>
+
+                        <p>
+                            Common enterprise RADIUS implementations include
+                            <strong>Microsoft NPS</strong>, <strong>FreeRADIUS</strong>,
+                            and other commercial RADIUS platforms.
+                        </p>
+
+                        <div class="note-box" style="margin-top: 8px;">
+                            <p>
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Important:</strong>
+                                RADIUS authorization and user privilege mapping must be
+                                configured consistently between the device and the RADIUS
+                                server.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I change the hostname of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Go to <strong>Admin → Network → Hostname</strong> and
+                        enter a new hostname in the <strong>Host Name</strong>
+                        field. Click <strong>Save</strong> to apply.
+                        The new hostname will be used by the network and can be
+                        resolved through DNS if configured.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How many users can access the web interface simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface supports multiple concurrent sessions, subject to
+                        the device firmware and available system resources.
+                        User privileges depend on the configured local-user or centralized
+                        authentication configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I reset the device to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        There are two ways to restore factory defaults:
+
+                        <ol>
+                            <li>
+                                <strong>Hardware Reset:</strong>
+                                <ul>
+                                    <li>Locate the <strong>RESET</strong> button.</li>
+                                    <li>Press and hold it for approximately <strong>3 seconds</strong>.</li>
+                                    <li>The device will restore factory-default settings.</li>
+                                </ul>
+                            </li>
+
+                            <li>
+                                <strong>Software Reset:</strong>
+                                <ul>
+                                    <li>Navigate to
+                                        <strong>Admin → Maintenance → Backup & Export</strong>.
+                                    </li>
+                                    <li>Select the factory-default/reset option.</li>
+                                    <li>Confirm the operation.</li>
+                                </ul>
+                            </li>
+                        </ol>
+
+                        <div class="note-box warning" style="margin-top: 8px;">
+                            <p>
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Warning:</strong>
+                                Factory reset removes customized configuration.
+                                Back up the configuration before performing a reset.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What happens when I reset to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        Factory reset restores the device to its default configuration.
+                        This may include:
+                        <ul>
+                            <li>Default network configuration</li>
+                            <li>Default login credentials</li>
+                            <li>Analog input configuration</li>
+                            <li>Protocol configuration</li>
+                            <li>Alarm and threshold settings</li>
+                            <li>Network and identification settings</li>
+                            <li>Security and certificate configuration</li>
+                        </ul>
+
+                        <p>
+                            Any custom configuration should be backed up before performing
+                            a factory reset.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ANALOG INPUT QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-microchip" style="color: #5a6c7d;"></i> Analog Input Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure an analog input channel?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration</strong>
+                        and select the desired input channel.
+
+                        <p>You can configure parameters such as:</p>
+
+                        <ul>
+                            <li><strong>Name</strong> – A descriptive channel name, such as "Tank Pressure".</li>
+                            <li><strong>Description</strong> – Additional information about the input.</li>
+                            <li><strong>Enable Publish</strong> – Determines whether the input is included in published protocol data.</li>
+                            <li><strong>Send Email Alerts</strong> – Enables email notifications for configured threshold conditions.</li>
+                            <li><strong>Send Traps</strong> – Enables SNMP trap notifications for configured threshold conditions.</li>
+                            <li><strong>Low Threshold</strong> – Low warning/alarm threshold.</li>
+                            <li><strong>High Threshold</strong> – High warning/alarm threshold.</li>
+                            <li><strong>Warning Threshold Time Frame</strong> – Defines when threshold monitoring is active.</li>
+                            <li><strong>Calibration</strong> – Provides calibration functions for the analog input.</li>
+                        </ul>
+
+                        <p>
+                            Click <strong>Save</strong> to apply the configuration.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between the analog input value and the raw value?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>raw value</strong> represents the electrical measurement
+                        obtained from the analog input hardware. The
+                        <strong>Analog Input Value</strong> is the processed/scaled value
+                        presented by the device for monitoring and communication.
+
+                        <p>
+                            Calibration and signal scaling allow the device to convert the
+                            hardware measurement into the corresponding engineering value.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I calibrate an analog input?
+                    </div>
+                    <div class="faq-answer">
+                        Use the calibration function on the input configuration page.
+
+                        <ol>
+                            <li>Open the desired input channel under
+                                <strong>Configuration</strong>, and select the desired input channel.
+                            </li>
+                            <li>Enable <strong>Calibration</strong>.</li>
+                            <li>Apply the low-end reference signal.</li>
+                            <li>Wait for the real-time reading to stabilize.</li>
+                            <li>Record the low calibration value.</li>
+                            <li>Apply the high-end reference signal.</li>
+                            <li>Wait for the reading to stabilize.</li>
+                            <li>Record the high calibration value.</li>
+                            <li>Save the configuration.</li>
+                        </ol>
+
+                        <p>
+                            For a 4–20 mA input, typical reference points are
+                            <strong>4 mA</strong> and <strong>20 mA</strong>.
+                            For a 0–10 V input, typical reference points are
+                            <strong>0 V</strong> and <strong>10 V</strong>.
+                        </p>
+
+                        <div class="note-box" style="margin-top: 8px;">
+                            <p>
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Tip:</strong>
+                                Use a calibrated signal source when performing calibration.
+                                Allow the signal to stabilize before recording each point.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I test whether an analog input is working correctly?
+                    </div>
+                    <div class="faq-answer">
+                        The easiest method is to apply a known signal to the input and
+                        compare the measured value with the expected value.
+
+                        <ol>
+                            <li>Connect the sensor or calibrated signal source.</li>
+                            <li>Open the <strong>Dashboard</strong>.</li>
+                            <li>Locate the corresponding AI channel.</li>
+                            <li>Verify the displayed <strong>Analog Input Value</strong>.</li>
+                            <li>Compare the displayed value with the known input signal.</li>
+                        </ol>
+
+                        <p>
+                            Protocol Status can also be used to verify that the input value
+                            is being published through the configured communication protocol.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I configure alarms based on analog input values?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Each analog input can have configurable low and high thresholds.
+
+                        <p>
+                            When the measured Analog Input Value crosses a configured
+                            threshold during the active warning time frame, the device can
+                            perform the configured notification actions, such as:
+                        </p>
+
+                        <ul>
+                            <li>Recording an event</li>
+                            <li>Sending an email notification</li>
+                            <li>Sending an SNMP trap</li>
+                        </ul>
+
+                        <p>
+                            Threshold monitoring is independent of protocol connectivity.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What happens if the analog signal is outside the expected range?
+                    </div>
+                    <div class="faq-answer">
+                        If the measured signal is outside the expected operating range,
+                        the displayed value may indicate an abnormal condition depending
+                        on the input hardware and configuration.
+
+                        <p>Check the following:</p>
+                        <ul>
+                            <li>Verify that the sensor uses the correct signal type.</li>
+                            <li>Check the field wiring.</li>
+                            <li>Check the power supply to the transmitter.</li>
+                            <li>Verify calibration settings.</li>
+                            <li>Check the configured low and high thresholds.</li>
+                            <li>Review system and protocol logs if necessary.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ANALOG INPUT MESSAGE FORMAT
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-code" style="color: #5a6c7d;"></i> Analog Input Message Format
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Analog Input Value message format?
+                    </div>
+                    <div class="faq-answer">
+                        When analog input values are published through supported protocols,
+                        the message contains the source device and the available input
+                        channel/value pairs.
+
+                        <p>For example:</p>
+
+<pre style="background:#f1f3f5; padding:14px 16px; border-radius:6px; overflow-x:auto;"><code>{
+    "source": "192.168.1.204",
+    "AI1": "01.234",
+    "AI2": "12.345",
+    "AI3": "03.456",
+    "AI4": "13.567"
+}</code></pre>
+
+                        <ul>
+                            <li><strong>source</strong> – Identifies the publishing device.</li>
+                            <li><strong>AI1</strong> – Analog Input Channel 1 value.</li>
+                            <li><strong>AI2</strong> – Analog Input Channel 2 value.</li>
+                            <li><strong>AI3</strong> – Analog Input Channel 3 value.</li>
+                            <li><strong>AI4</strong> – Analog Input Channel 4 value.</li>
+                        </ul>
+
+                        <p>
+                            The exact transport and topic depend on the configured protocol.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NETWORK QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the IP address?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → Network</strong> and select the
+                        <strong>Fiber Port</strong> or <strong>Copper Port</strong>.
+                        Enter the required IP address, subnet mask, and gateway information,
+                        then click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use DHCP instead of a static IP address?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, if DHCP is enabled for the selected network interface.
+                        Select DHCP in the network configuration and save the settings.
+                        The device will obtain its network configuration from the DHCP server.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view the current network configuration?
+                    </div>
+                    <div class="faq-answer">
+                        You can view the network configuration through the web interface
+                        or Linux Console.
+
+                        <ul>
+                            <li><strong>Web Interface:</strong> Admin → Network → Details</li>
+                            <li><strong>Linux Console:</strong> <code>ip addr show</code></li>
+                            <li><strong>Alternative:</strong> <code>ifconfig</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between the Fiber Port and Copper Port?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Copper Port</strong> provides standard Ethernet
+                        connectivity through an RJ-45 interface.
+
+                        <p>
+                            The <strong>Fiber Port</strong> provides Ethernet connectivity
+                            through a compatible fiber/SFP interface and is suitable for
+                            applications requiring fiber-based network connections.
+                        </p>
+
+                        <p>
+                            The two interfaces can be configured independently.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use the Fiber and Copper ports simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Both network interfaces can be active simultaneously,
+                        allowing the device to communicate with separate networks.
+
+                        <p>
+                            For example, one interface can be used for a LAN/management
+                            network while the other is used for a dedicated device-to-device
+                            communication network.
+                        </p>
+                    </div>
+                </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    How should I configure the network interfaces when using System Pairing?
+                </div>
+            
+                <div class="faq-answer">
+                    <p>
+                        When a network interface is used for a direct
+                        <strong>System Pairing</strong> connection and another interface is used
+                        for normal <strong>LAN access</strong>, it is recommended to configure
+                        the two interfaces on <strong>different IP subnets</strong>. This helps
+                        prevent routing and ARP conflicts when both interfaces are active.
+                    </p>
+            
+                    <!-- ============================================================
+                    SYSTEM PAIRING NETWORK DIAGRAM
+                    ============================================================ -->
+                    <div class="system-pairing-diagram">
+                        <div class="system-pairing-diagram-title">
+                            <i class="fas fa-network-wired"></i>
+                            Recommended System Pairing Network Configuration
+                        </div>
+            
+                        <svg
+                            viewBox="0 0 1000 390"
+                            width="100%"
+                            role="img"
+                            aria-label="System Pairing network configuration diagram">
+            
+                            <!-- Background -->
+                            <rect
+                                x="5"
+                                y="5"
+                                width="990"
+                                height="380"
+                                rx="14"
+                                fill="#f8f9fa"
+                                stroke="#e9ecef"
+                                stroke-width="2"/>
+            
+                            <!-- =====================================================
+                                 LAN SWITCH / ROUTER
+                                 ===================================================== -->
+                            <rect
+                                x="35"
+                                y="125"
+                                width="190"
+                                height="125"
+                                rx="12"
+                                fill="#eaf4ff"
+                                stroke="#b8daf8"
+                                stroke-width="2"/>
+            
+                            <text
+                                x="130"
+                                y="155"
+                                text-anchor="middle"
+                                font-size="19"
+                                font-weight="700"
+                                fill="#1a1a2e">
+                                LAN
+                            </text>
+            
+                            <text
+                                x="130"
+                                y="179"
+                                text-anchor="middle"
+                                font-size="13"
+                                fill="#495057">
+                                Your Network
+                            </text>
+            
+                            <!-- Switch -->
+                            <rect
+                                x="78"
+                                y="195"
+                                width="105"
+                                height="30"
+                                rx="5"
+                                fill="#5a6c7d"/>
+            
+                            <rect x="87" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                            <rect x="101" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                            <rect x="115" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                            <rect x="129" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                            <rect x="143" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+                            <rect x="157" y="202" width="10" height="8" rx="1" fill="#ffffff"/>
+            
+                            <text
+                                x="130"
+                                y="244"
+                                text-anchor="middle"
+                                font-size="12"
+                                fill="#495057">
+                                LAN Switch / Router
+                            </text>
+            
+                            <!-- =====================================================
+                                 LAN CONNECTION
+                                 ===================================================== -->
+                            <line
+                                x1="225"
+                                y1="210"
+                                x2="370"
+                                y2="210"
+                                stroke="#2c7da0"
+                                stroke-width="5"/>
+            
+                            <polygon
+                                points="365,202 380,210 365,218"
+                                fill="#2c7da0"/>
+            
+                            <!-- LAN label -->
+                            <rect
+                                x="235"
+                                y="145"
+                                width="150"
+                                height="55"
+                                rx="8"
+                                fill="#ffffff"
+                                stroke="#b8daf8"
+                                stroke-width="2"/>
+            
+                            <text
+                                x="310"
+                                y="165"
+                                text-anchor="middle"
+                                font-size="15"
+                                font-weight="700"
+                                fill="#2c7da0">
+                                SFP (eth1)
+                            </text>
+            
+                            <text
+                                x="310"
+                                y="184"
+                                text-anchor="middle"
+                                font-size="13"
+                                fill="#495057">
+                                192.168.1.x/24
+                            </text>
+            
+                            <!-- =====================================================
+                                 MODULE A
+                                 ===================================================== -->
+                            <rect
+                                x="380"
+                                y="115"
+                                width="230"
+                                height="145"
+                                rx="14"
+                                fill="#ffffff"
+                                stroke="#ced4da"
+                                stroke-width="2"/>
+            
+                            <rect
+                                x="380"
+                                y="115"
+                                width="230"
+                                height="38"
+                                rx="14"
+                                fill="#343a40"/>
+            
+                            <rect
+                                x="380"
+                                y="135"
+                                width="230"
+                                height="18"
+                                fill="#343a40"/>
+            
+                            <text
+                                x="495"
+                                y="140"
+                                text-anchor="middle"
+                                font-size="17"
+                                font-weight="700"
+                                fill="#ffffff">
+                                RLH Smart Device
+                            </text>
+            
+                            <text
+                                x="495"
+                                y="180"
+                                text-anchor="middle"
+                                font-size="15"
+                                font-weight="700"
+                                fill="#1a1a2e">
+                                Module A
+                            </text>
+            
+                            <!-- SFP port -->
+                            <rect
+                                x="405"
+                                y="205"
+                                width="70"
+                                height="28"
+                                rx="4"
+                                fill="#2c7da0"/>
+            
+                            <text
+                                x="440"
+                                y="224"
+                                text-anchor="middle"
+                                font-size="12"
+                                font-weight="700"
+                                fill="#ffffff">
+                                SFP
+                            </text>
+            
+                            <!-- RJ45 port -->
+                            <rect
+                                x="505"
+                                y="205"
+                                width="70"
+                                height="28"
+                                rx="4"
+                                fill="#198754"/>
+            
+                            <text
+                                x="540"
+                                y="224"
+                                text-anchor="middle"
+                                font-size="12"
+                                font-weight="700"
+                                fill="#ffffff">
+                                RJ45
+                            </text>
+            
+                            <!-- =====================================================
+                                 SYSTEM PAIRING CONNECTION
+                                 ===================================================== -->
+                            <line
+                                x1="610"
+                                y1="219"
+                                x2="745"
+                                y2="219"
+                                stroke="#198754"
+                                stroke-width="5"/>
+            
+                            <polygon
+                                points="740,211 755,219 740,227"
+                                fill="#198754"/>
+            
+                            <!-- Pairing label -->
+                            <rect
+                                x="600"
+                                y="145"
+                                width="175"
+                                height="60"
+                                rx="8"
+                                fill="#ffffff"
+                                stroke="#9bd5b7"
+                                stroke-width="2"/>
+            
+                            <text
+                                x="687"
+                                y="165"
+                                text-anchor="middle"
+                                font-size="15"
+                                font-weight="700"
+                                fill="#198754">
+                                RJ45 (eth0)
+                            </text>
+            
+                            <text
+                                x="687"
+                                y="184"
+                                text-anchor="middle"
+                                font-size="13"
+                                fill="#495057">
+                                192.168.2.x/24
+                            </text>
+            
+                            <text
+                                x="687"
+                                y="199"
+                                text-anchor="middle"
+                                font-size="11"
+                                fill="#198754">
+                                System Pairing
+                            </text>
+            
+                            <!-- =====================================================
+                                 MODULE B
+                                 ===================================================== -->
+                            <rect
+                                x="755"
+                                y="135"
+                                width="205"
+                                height="125"
+                                rx="14"
+                                fill="#ffffff"
+                                stroke="#ced4da"
+                                stroke-width="2"/>
+            
+                            <rect
+                                x="755"
+                                y="135"
+                                width="205"
+                                height="38"
+                                rx="14"
+                                fill="#343a40"/>
+            
+                            <rect
+                                x="755"
+                                y="155"
+                                width="205"
+                                height="18"
+                                fill="#343a40"/>
+            
+                            <text
+                                x="857"
+                                y="160"
+                                text-anchor="middle"
+                                font-size="16"
+                                font-weight="700"
+                                fill="#ffffff">
+                                RLH Smart Device
+                            </text>
+            
+                            <text
+                                x="857"
+                                y="198"
+                                text-anchor="middle"
+                                font-size="15"
+                                font-weight="700"
+                                fill="#1a1a2e">
+                                Module B
+                            </text>
+            
+                            <rect
+                                x="820"
+                                y="215"
+                                width="75"
+                                height="28"
+                                rx="4"
+                                fill="#198754"/>
+            
+                            <text
+                                x="857"
+                                y="234"
+                                text-anchor="middle"
+                                font-size="12"
+                                font-weight="700"
+                                fill="#ffffff">
+                                RJ45
+                            </text>
+            
+                            <!-- =====================================================
+                                 DIFFERENT SUBNETS INDICATOR
+                                 ===================================================== -->
+                            <line
+                                x1="310"
+                                y1="275"
+                                x2="310"
+                                y2="325"
+                                stroke="#2c7da0"
+                                stroke-width="2"/>
+            
+                            <line
+                                x1="687"
+                                y1="275"
+                                x2="687"
+                                y2="325"
+                                stroke="#198754"
+                                stroke-width="2"/>
+            
+                            <rect
+                                x="90"
+                                y="315"
+                                width="440"
+                                height="48"
+                                rx="8"
+                                fill="#eaf4ff"
+                                stroke="#b8daf8"
+                                stroke-width="1.5"/>
+            
+                            <text
+                                x="310"
+                                y="336"
+                                text-anchor="middle"
+                                font-size="13"
+                                font-weight="700"
+                                fill="#2c7da0">
+                                LAN / Web GUI
+                            </text>
+            
+                            <text
+                                x="310"
+                                y="353"
+                                text-anchor="middle"
+                                font-size="12"
+                                fill="#495057">
+                                192.168.1.0/24
+                            </text>
+            
+                            <rect
+                                x="550"
+                                y="315"
+                                width="360"
+                                height="48"
+                                rx="8"
+                                fill="#eaf8f1"
+                                stroke="#9bd5b7"
+                                stroke-width="1.5"/>
+            
+                            <text
+                                x="730"
+                                y="336"
+                                text-anchor="middle"
+                                font-size="13"
+                                font-weight="700"
+                                fill="#198754">
+                                System Pairing
+                            </text>
+            
+                            <text
+                                x="730"
+                                y="353"
+                                text-anchor="middle"
+                                font-size="12"
+                                fill="#495057">
+                                192.168.2.0/24
+                            </text>
+            
+                        </svg>
+            
+                        <div class="system-pairing-diagram-note">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Recommended:</strong>
+                            Use different IP subnets for the LAN interface and the direct
+                            System Pairing interface when both interfaces are active.
+                        </div>
+                    </div>
+            
+                    <p>
+                        In this example, the <strong>SFP (eth1)</strong> interface is connected
+                        to the LAN and provides Web Interface access using the
+                        <code>192.168.1.0/24</code> network. The <strong>RJ45 (eth0)</strong>
+                        interface is connected directly to the paired RLH Smart Device using
+                        the separate <code>192.168.2.0/24</code> network.
+                    </p>
+            
+                    <p>
+                        Keeping the two connections on separate subnets helps keep
+                        <strong>System Pairing traffic</strong> separate from normal LAN
+                        traffic and reduces the possibility of routing or ARP conflicts.
+                    </p>
+            
+                </div>
+            </div>
+        </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the default gateway and DNS?
+                    </div>
+                    <div class="faq-answer">
+                        Network gateway and DNS parameters are configured through the
+                        network settings provided by the device firmware.
+
+                        <p>
+                            Enter the appropriate gateway and DNS server addresses for
+                            your network and click <strong>Save</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Admin → Maintenance → Linux Console</strong>
+                        from the web interface.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What commands are available in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Enter <code>help</code> to display the commands supported by the
+                        console.
+
+                        <p>Common diagnostic commands include:</p>
+
+                        <ul>
+                            <li><code>ls</code></li>
+                            <li><code>pwd</code></li>
+                            <li><code>cd</code></li>
+                            <li><code>ping</code></li>
+                            <li><code>ss</code></li>
+                            <li><code>netstat</code></li>
+                            <li><code>ip addr</code></li>
+                            <li><code>ip route</code></li>
+                            <li><code>ifconfig</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I stop a running Linux command?
+                    </div>
+                    <div class="faq-answer">
+                        Click the <strong>Stop</strong> button or press
+                        <strong>Ctrl+C</strong> to terminate a running command.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I view system files from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        The Linux Console provides controlled access to supported system
+                        commands and diagnostic information.
+
+                        <p>
+                            Access to sensitive system files and write operations may be
+                            restricted by the device firmware to protect the system from
+                            unintended modification.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I restart services from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        If permitted by the device console, services can be restarted using:
+
+                        <p><code>systemctl restart SERVICE_NAME</code></p>
+
+                        <p>
+                            The service status can be checked with:
+                        </p>
+
+                        <p><code>systemctl status SERVICE_NAME</code></p>
+
+                        <p>
+                            For example, protocol services can be restarted when
+                            troubleshooting a communication problem.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What communication protocols are supported?
+                    </div>
+                    <div class="faq-answer">
+                        Depending on the firmware and hardware configuration, the Smart
+                        Analog Input Series supports industrial and network communication
+                        protocols including:
+
+                        <ul>
+                            <li>System Pairing</li>
+                            <li>MQTT</li>
+                            <li>Modbus TCP</li>
+                            <li>DNPv3 TCP</li>
+                            <li>SNMP</li>
+                            <li>REST API</li>
+                        </ul>
+
+                        <p>
+                            Protocols can be configured through the web interface.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure MQTT Publisher?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → MQTT → Publisher</strong>.
+
+                        <p>
+                            Configure the MQTT broker address, port, topic, QoS, and
+                            authentication/security parameters required by the broker.
+                        </p>
+
+                        <ul>
+                            <li>
+                                <strong>General MQTT Brokers</strong> – Configure the
+                                broker address and authentication/security settings.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the System Pairing used for?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>System Pairing</strong> provides secure TCP communication
+                        between compatible RLH Smart Series devices.
+
+                        <p>
+                            It can be used for device-to-device communication and for
+                            transporting application data through a TLS-protected connection.
+                        </p>
+
+                        <p>
+                            Depending on the configuration, the device can operate as a
+                            client or server.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How does Modbus TCP work with analog inputs?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart Analog Input device can provide analog input information
+                        through Modbus TCP according to the configured register mapping.
+
+                        <p>
+                            A Modbus TCP client can connect to the device and read the
+                            corresponding registers containing the analog input data.
+                        </p>
+
+                        <p>
+                            Refer to the Modbus register map in the device documentation
+                            for the exact register addresses and data formats.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the device support SNMP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. SNMP can be used for network monitoring and management.
+                        Depending on the configured SNMP version and firmware features,
+                        network management systems can retrieve device information and
+                        analog input information and receive notifications.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between SNMP polling and SNMP traps?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>SNMP polling</strong> allows a network management system
+                        to periodically request information from the device.
+
+                        <p>
+                            <strong>SNMP traps</strong> allow the device to actively send
+                            event notifications to a configured SNMP management system.
+                        </p>
+
+                        <p>
+                            For analog inputs, traps can be used for configured alarm or
+                            threshold conditions when enabled.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL SELECTION GUIDE (NEW SECTION)
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-balance-scale" style="color: #5a6c7d;"></i> Protocol Selection Guide
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Which protocol should I choose for my application?
+                    </div>
+                    <div class="faq-answer">
+                        <p>
+                            The device supports a broad set of protocols across three tiers. Use the
+                            table below as a quick decision guide.
+                        </p>
+
+                        <table class="config-table" style="margin: 12px 0 0 0;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60%;">If you need to…</th>
+                                    <th style="width: 40%;">Use…</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Integrate with cloud/IoT platforms with minimal overhead</td><td><strong>MQTT</strong></td></tr>
+
+                                <tr><td>Integrate with a PLC or sensor using simple register-based I/O</td><td><strong>Modbus TCP</strong></td></tr>
+                                <tr><td>Send event-driven telemetry to a utility SCADA master</td><td><strong>DNP3</strong></td></tr>
+                                <tr><td>Securely pair an RLH Smart Analog INPUT to an RLH Smart Analog OUTPUT</td><td><strong>System Pairing (RLH Pairing)</strong></td></tr>
+
+                                <tr><td>Configure the device, manage certificates, or view status</td><td><strong>Web UI</strong></td></tr>
+                                <tr><td>Read I/O values or control outputs programmatically</td><td><strong>SNMP or REST API</strong></td></tr>
+                                <tr><td>Monitor device health and network status</td><td><strong>SNMP</strong></td></tr>
+                                <tr><td>Build a web/mobile app or integrate with IT systems</td><td><strong>REST API</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can multiple protocols be used at the same time?
+                    </div>
+                    <div class="faq-answer">
+                        <strong>Yes.</strong> All supported protocols can run simultaneously on the device.
+                        A typical deployment pattern is:
+                        <ul>
+                            <li><strong>MQTT</strong> — cloud telemetry and mobile/web dashboards.</li>
+                            <li><strong>Modbus TCP</strong> — direct PLC/sensor register access on the local network.</li>
+                            <li><strong>DNP3</strong> — event-driven telemetry to a utility SCADA master.</li>
+                            <li><strong>System Pairing</strong> — secure RLH Smart INPUT → OUTPUT pairing.</li>
+                            <li><strong>Web UI</strong> — the primary management interface.</li>
+                            <li><strong>SNMP</strong> — read I/O values, control outputs, receive traps.</li>
+                            <li><strong>REST API</strong> — read I/O values, integrate with IT systems.</li>
+                        </ul>
+                        <p>
+                            Each protocol exposes the same underlying device data, so you can pick the best protocol
+                            per consumer without changing the device's behavior.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Modbus TCP, DNP3, and the System Pairing?
+                    </div>
+                    <div class="faq-answer">
+                        <table class="config-table" style="margin: 0;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">Feature</th>
+                                    <th style="width: 25%;">Modbus TCP</th>
+                                    <th style="width: 25%;">DNP3</th>
+                                    <th style="width: 25%;">System Pairing</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Model</strong></td><td>Client/Server</td><td>Master/Outstation</td><td><strong>Peer-to-peer secure tunnel</strong></td></tr>
+                                <tr><td><strong>Use Case</strong></td><td>Simple local I/O</td><td>Utility SCADA</td><td><strong>RLH-to-RLH pairing</strong></td></tr>
+                                <tr><td><strong>Security</strong></td><td>None built-in</td><td>SA, TLS optional</td><td><strong>TLS 1.2/1.3 + X.509</strong></td></tr>
+                                <tr><td><strong>Complexity</strong></td><td><strong>Very simple</strong></td><td>Medium</td><td>Low–Medium</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between the Web UI, SNMP, and REST API?
+                    </div>
+                    <div class="faq-answer">
+                        <table class="config-table" style="margin: 0;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">Role</th>
+                                    <th style="width: 26%;">Web UI</th>
+                                    <th style="width: 26%;">SNMP</th>
+                                    <th style="width: 28%;">REST API</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Purpose</strong></td><td><strong>Primary management interface</strong></td><td>Programmable I/O + monitoring</td><td>Programmable I/O + CLE + IT integration</td></tr>
+                                <tr><td><strong>Configuration</strong></td><td>✔ Full</td><td>Limited</td><td>✔ Full CRUD</td></tr>
+                                <tr><td><strong>Read I/O values</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+                                <tr><td><strong>Control Outputs</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+                                <tr><td><strong>CLE Integration</strong></td><td>✔ (rule management)</td><td>—</td><td>✔ (POST JSON)</td></tr>
+                                <tr><td><strong>Security</strong></td><td>HTTPS + session</td><td>SNMPv3</td><td>HTTPS + tokens</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ALARMS & NOTIFICATIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-bell" style="color: #5a6c7d;"></i> Alarms & Notifications
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do analog input threshold alarms work?
+                    </div>
+                    <div class="faq-answer">
+                        Each input can have low and high threshold values.
+
+                        <p>
+                            When the Analog Input Value crosses the configured threshold
+                            during the active warning time frame, the device can generate
+                            the configured notification or event.
+                        </p>
+
+                        <p>
+                            This allows analog signals such as pressure, temperature,
+                            level, flow, or other process measurements to be monitored
+                            continuously.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can the device send email alerts for analog input alarms?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, if email notification is configured and enabled.
+                        For each input, the <strong>Send Email Alerts</strong> option can
+                        be used together with the configured threshold settings.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can the device send SNMP traps for analog input alarms?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. The <strong>Send Traps</strong> option can be enabled for
+                        an analog input so that configured threshold events can generate
+                        SNMP notifications.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Connection Alarm?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Connection Alarm</strong> monitors the communication
+                        status of configured protocols.
+
+                        <p>
+                            It is independent of the analog input threshold alarm.
+                            An analog threshold alarm indicates a process-value condition,
+                            while a connection alarm indicates a communication condition.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECURITY
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What security features does the Smart Analog Input Series provide?
+                    </div>
+                    <div class="faq-answer">
+                        Security is a core feature of the Smart Analog Input Series.
+
+                        <p>
+                            Depending on the firmware and configured protocols, security
+                            features include:
+                        </p>
+
+                        <ul>
+                            <li>HTTPS secure web interface</li>
+                            <li>System Pairing TLS communication</li>
+                            <li>MQTT over TLS</li>
+                            <li>RADIUS centralized authentication</li>
+                            <li>User authentication and access control</li>
+                            <li>Certificate management</li>
+                            <li>Secure certificate-based authentication where supported</li>
+                        </ul>
+
+                        <p>
+                            These features help protect device configuration, authentication
+                            credentials, industrial data, and network communications.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the device support built-in certificate generation?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. The device provides certificate-management functions that can
+                        be used to generate or install certificates required by supported
+                        secure services.
+
+                        <p>
+                            Navigate to
+                            <strong>Admin → Maintenance → Certificates</strong>
+                            to view the certificate-management functions available in
+                            your firmware.
+                        </p>
+
+                        <p>
+                            Production deployments can use certificates issued by an
+                            organization's trusted Certificate Authority (CA).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between a certificate and a CA certificate?
+                    </div>
+                    <div class="faq-answer">
+                        A <strong>device/application certificate</strong> identifies the
+                        device or application during secure communication.
+
+                        <p>
+                            A <strong>CA certificate</strong> identifies a trusted
+                            Certificate Authority and is used to verify certificates
+                            presented by remote systems.
+                        </p>
+
+                        <p>
+                            Secure communication may require one or both depending on
+                            whether the connection uses server authentication,
+                            client authentication, or mutual authentication.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable HTTPS?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to the web security/HTTPS configuration page provided
+                        by your firmware.
+
+                        <p>
+                            Enable HTTPS and configure the required server certificate
+                            and private key. After HTTPS is enabled, access the web
+                            interface using:
+                        </p>
+
+                        <p><code>https://&lt;device-ip&gt;</code></p>
+
+                        <p>
+                            A browser may display a certificate warning when a
+                            self-signed certificate is used.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → Maintenance → Certificates</strong>.
+
+                        <p>
+                            The certificate-management page provides access to the
+                            certificates and keys required by supported secure services.
+                            Depending on the protocol, these may include:
+                        </p>
+
+                        <ul>
+                            <li>CA certificates</li>
+                            <li>Client certificates</li>
+                            <li>Server certificates</li>
+                            <li>Private keys</li>
+                        </ul>
+
+                        <p>
+                            Always ensure that the certificate, private key, CA,
+                            hostname/IP identity, and security policy are compatible
+                            with the remote system.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is an accurate system date and time important for security?
+                    </div>
+                    <div class="faq-answer">
+                        An accurate system clock is important for certificate-based
+                        security and reliable system operation.
+
+                        <p>
+                            Digital certificates contain validity periods. If the device
+                            clock is significantly incorrect, a valid certificate may
+                            appear to be expired or not yet valid.
+                        </p>
+
+                        <p>
+                            Accurate time is also important for:
+                        </p>
+
+                        <ul>
+                            <li>Certificate validation</li>
+                            <li>System and security logs</li>
+                            <li>Event timestamps</li>
+                            <li>Network troubleshooting</li>
+                            <li>Correlation of events between multiple devices</li>
+                        </ul>
+
+                        <p>
+                            Configure NTP whenever possible so the device maintains
+                            an accurate system clock.
+                        </p>
+
+                        <div class="note-box" style="margin-top: 8px;">
+                            <p>
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Tip:</strong>
+                                If secure connections fail unexpectedly after startup
+                                or a factory reset, check the device date and time
+                                before troubleshooting certificates.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I troubleshoot a certificate connection failure?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+
+                        <ol>
+                            <li>Verify the device date and time.</li>
+                            <li>Check that the certificate is not expired.</li>
+                            <li>Verify that the certificate is issued for the expected identity.</li>
+                            <li>Verify that the private key matches the certificate.</li>
+                            <li>Verify that the required CA certificate is installed.</li>
+                            <li>Check that the selected security policy matches the remote system.</li>
+                            <li>Verify the remote IP address and port.</li>
+                            <li>Check firewall and network connectivity.</li>
+                            <li>Review the relevant service logs.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MAINTENANCE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I back up the device configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → Maintenance → Backup & Export</strong>
+                        and select <strong>Download Backup</strong>.
+
+                        <p>
+                            Store the backup file in a secure location so it can be used
+                            for configuration recovery when required.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I restore a configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → Maintenance → Backup & Export</strong>.
+                        Select the previously saved configuration file and use the
+                        restore function provided by the firmware.
+
+                        <div class="note-box warning" style="margin-top: 8px;">
+                            <p>
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Warning:</strong>
+                                Restoring a configuration can overwrite the current
+                                network, protocol, security, and analog input settings.
+                                Verify the backup file before restoring it.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → Maintenance → Upgrade Firmware</strong>.
+
+                        <p>
+                            Upload a valid firmware image supported by your device model
+                            and follow the on-screen instructions.
+                        </p>
+
+                        <p>
+                            Back up the configuration before performing a firmware upgrade.
+                            Do not remove power while the firmware upgrade is in progress.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to
+                        <strong>Admin → Maintenance → Certificates</strong>.
+
+                        <p>
+                            Depending on the firmware, certificates can be installed,
+                            generated, replaced, or managed for services such as:
+                        </p>
+
+                        <ul>
+                            <li>HTTPS</li>
+                            <li>MQTT</li>
+                            <li>System Pairing/li>
+                            <li>Other supported secure services</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view system logs?
+                    </div>
+                    <div class="faq-answer">
+                        System logs can be accessed through the Linux Console.
+
+                        <p>Useful commands include:</p>
+
+                        <ul>
+                            <li><code>journalctl -f</code> – Follow logs in real time.</li>
+                            <li><code>journalctl -n 100</code> – Show recent log entries.</li>
+                            <li><code>journalctl --since "1 hour ago"</code> – Show recent entries.</li>
+                            <li><code>journalctl -u SERVICE_NAME</code> – Show logs for a specific service.</li>
+                        </ul>
+
+                        <p>
+                            Logs are useful for diagnosing protocol connections,
+                            authentication failures, service problems, and system errors.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I schedule automatic backups?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface does not currently provide a built-in scheduler
+                        for automatic configuration backups.
+
+                        <p>
+                            An external management system or script can be used to
+                            periodically retrieve and archive configuration backups
+                            if required.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-wrench" style="color: #5a6c7d;"></i> Troubleshooting Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        I cannot access the web interface. What should I check?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+
+                        <ol>
+                            <li>Verify the device IP address.</li>
+                            <li>Verify that your computer is on the correct subnet.</li>
+                            <li>Check the Ethernet/fiber connection.</li>
+                            <li>Verify that the device is powered on.</li>
+                            <li>Ping the device from your computer.</li>
+                            <li>Try another supported web browser.</li>
+                            <li>Check whether HTTPS is enabled and use the correct protocol.</li>
+                            <li>Check the network configuration from the Linux Console if available.</li>
+                        </ol>
+
+                        <p>
+                            If the configuration cannot be recovered, perform a factory
+                            reset as a last resort.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is an analog input not showing the expected value?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+
+                        <ol>
+                            <li>Verify the sensor/transmitter wiring.</li>
+                            <li>Verify that the sensor signal type matches the hardware.</li>
+                            <li>For current-loop devices, verify the loop power and wiring.</li>
+                            <li>For voltage inputs, verify the signal voltage.</li>
+                            <li>Check the calibration settings.</li>
+                            <li>Apply a known reference signal to the input.</li>
+                            <li>Check the input configuration and threshold settings.</li>
+                            <li>Review system logs for input-related errors.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why does the analog input value appear to be offset?
+                    </div>
+                    <div class="faq-answer">
+                        An offset can be caused by wiring, sensor accuracy, signal-source
+                        accuracy, calibration, or incorrect scaling.
+
+                        <p>
+                            Apply known low and high reference signals and compare the
+                            measured values. If necessary, perform the analog input
+                            calibration procedure again.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is an analog input marked inactive?
+                    </div>
+                    <div class="faq-answer">
+                        In protocol monitoring, an input is considered active based on
+                        whether its channel/value pair is present in the received message.
+
+                        <p>
+                            A value of zero does <strong>not</strong> mean the channel is
+                            inactive. For example, <code>"AI1":"00.000"</code> is still
+                            an active AI1 channel.
+                        </p>
+
+                        <p>
+                            If a channel is gray/inactive, verify that the corresponding
+                            <code>AIx</code> field is being published by the source.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is the MQTT Publisher not connecting?
+                    </div>
+                    <div class="faq-answer">
+                        Check:
+
+                        <ul>
+                            <li>Broker address and port</li>
+                            <li>Network connectivity</li>
+                            <li>MQTT topic configuration</li>
+                            <li>Authentication credentials</li>
+                            <li>CA certificate and client certificate if TLS is used</li>
+                            <li>Client private key if required</li>
+                            <li>Certificate validity and system time</li>
+                            <li>Broker-side authorization</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I restart a service from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Use:
+
+                        <p><code>systemctl restart SERVICE_NAME</code></p>
+
+                        <p>
+                            Then verify the service:
+                        </p>
+
+                        <p><code>systemctl status SERVICE_NAME</code></p>
+
+                        <p>
+                            Only restart services when necessary. A service restart may
+                            temporarily interrupt the associated communication protocol.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-book" style="color: #5a6c7d;"></i> Quick Reference
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the most important pages for daily operation?
+                    </div>
+                    <div class="faq-answer">
+                        The following pages are commonly used for Smart Analog Input
+                        operation and maintenance:
+
+                        <ul>
+                            <li><strong>Dashboard</strong> – Monitor current analog input values.</li>
+                            <li><strong>Input Configuration</strong> – Configure AI1–AI4.</li>
+                            <li><strong>Protocol Status</strong> – Monitor protocol communication.</li>
+                            <li><strong>Network</strong> – Configure network interfaces.</li>
+                            <li><strong>Certificates</strong> – Manage security certificates.</li>
+                            <li><strong>Backup & Export</strong> – Back up and restore configuration.</li>
+                            <li><strong>Linux Console</strong> – Perform system diagnostics.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What should I check first when troubleshooting an analog input?
+                    </div>
+                    <div class="faq-answer">
+                        Use the following basic troubleshooting sequence:
+
+                        <ol>
+                            <li>Check the sensor/transmitter wiring.</li>
+                            <li>Verify the input signal type.</li>
+                            <li>Verify the actual electrical signal with a meter or calibrator.</li>
+                            <li>Check the Dashboard Analog Input Value.</li>
+                            <li>Check calibration.</li>
+                            <li>Check threshold configuration.</li>
+                            <li>Check Protocol Status if communication is involved.</li>
+                            <li>Review system logs for additional information.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Analog Input</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=tunnel.html">System Pairing</a>
+            </div>
+
+        </section>
+    </div>
+    <style>
+    /* ============================================================
+       FAQ Styles
+       ============================================================ */
+
+    .faq-item {
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        transition: box-shadow 0.2s;
+    }
+
+    .faq-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .faq-question {
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .faq-question i {
+        color: #2c7da0;
+        font-size: 0.75rem;
+    }
+
+    .faq-answer {
+        color: #495057;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        padding-left: 22px;
+    }
+
+    .faq-answer ul {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ul li {
+        margin-bottom: 4px;
+    }
+
+    .faq-answer ol {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ol li {
+        margin-bottom: 4px;
+    }
+
+    .faq-answer code {
+        background: #f1f3f5;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #e83e8c;
+    }
+
+    .faq-answer pre code {
+        display: block;
+        padding: 0;
+        background: transparent;
+        color: #495057;
+        font-size: 0.85rem;
+    }
+
+    .faq-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .faq-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+
+    .faq-meta span {
+        padding: 4px 0;
+    }
+
+    .faq-meta strong {
+        color: #a0a0b8;
+        margin-right: 4px;
+    }
+
+    /* ============================================================
+       Note Box
+       ============================================================ */
+
+    .note-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin: 4px 0;
+    }
+
+    .note-box.warning {
+        background: #fff3cd;
+        border-left-color: #ffc107;
+    }
+
+    .note-box p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #856404;
+    }
+
+    .note-box i {
+        margin-right: 6px;
+        color: #856404;
+    }
+
+    /* ============================================================
+       Quick Navigation
+       ============================================================ */
+
+    .quick-nav-chapter {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 32px;
+        border: 1px solid #e9ecef;
+    }
+
+    .quick-nav-chapter h4 {
+        font-size: 1rem;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: #2c7da0;
+        text-decoration: none;
+        border: 1px solid #e9ecef;
+        transition: all 0.2s;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a:hover {
+        background: #2c7da0;
+        color: white;
+        border-color: #2c7da0;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a i {
+        font-size: 0.85rem;
+    }
+
+    /* ============================================================
+       Responsive
+       ============================================================ */
+
+    @media (max-width: 768px) {
+
+        .faq-item {
+            padding: 12px 16px;
+        }
+
+        .faq-question {
+            font-size: 0.9rem;
+        }
+
+        .faq-answer {
+            font-size: 0.85rem;
+        }
+
+        .faq-meta {
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .quick-nav-chapter .nav-links-chapter a {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+
+</body>
+</html>

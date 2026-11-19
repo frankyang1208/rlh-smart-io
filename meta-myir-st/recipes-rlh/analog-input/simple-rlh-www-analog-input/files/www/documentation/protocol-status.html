@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol Status — Smart Analog Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        PROTOCOL STATUS
+        ============================================================ -->
+        <section class="chapter" id="chapter-protocol-status">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 18</span>
+                <h2>Protocol Status</h2>
+            </div>
+
+            <div style="margin-bottom: 28px;">
+                <p style="font-size: 1.05rem; color: #1a1a2e; line-height: 1.8;">
+                    The <strong>Protocol Status</strong> dashboard provides a unified, real-time view of all active
+                    communication links — <strong>DDS subscribers</strong>, <strong>TCP/TLS tunnels</strong>, and
+                    <strong>OPC UA clients</strong>. It helps administrators quickly assess system health and
+                    pinpoint connectivity issues across the entire analog input infrastructure.
+                </p>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.7; margin-top: 6px;">
+                    The page automatically refreshes every 5 seconds to keep data current. Toggle auto-refresh on/off
+                    with the control at the top of the page (not shown in this documentation view).
+                </p>
+            </div>
+
+            <!-- ============================================================
+            OVERVIEW – What is displayed
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 28px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> What You See
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>DDS Subscribers</strong> — Lists all DDS subscribers that are actively reading data from the domain, showing their connection status, domain ID, and the topic they are listening to.</li>
+                    <li><strong>TCP/TLS Tunnel Connections</strong> — Shows every active tunnel session, including remote IP, port, role (server/client), encryption type, and the real‑time state of the connected analog inputs.</li>
+                    <li><strong>OPC UA Clients</strong> — Displays all OPC UA client applications that are or have been connected, with their current online/offline status and timestamps.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            DDS SUBSCRIBERS – CORRECTED
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-exchange-alt" style="color: #5a6c7d;"></i> DDS Subscribers</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This table enumerates all DDS subscribers that are currently <strong>reading data from the DDS domain</strong>.
+                    Each entry provides the following details:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Subscriber Name</strong></td>
+                            <td>Unique identifier of the DDS subscriber (e.g., <code>AnalogInputSubscriber_1</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span style="color: #2c7a4a;"><i class="fas fa-circle"></i> Online</span> — Actively receiving data<br>
+                                <span style="color: #856404;"><i class="fas fa-circle"></i> Stale</span> — No data received for ≥ 30 seconds
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Domain ID</strong></td>
+                            <td>The DDS domain the subscriber belongs to (usually 0–255).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>The DDS topic the subscriber is listening to.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Seen</strong></td>
+                            <td>Timestamp of the last received sample from this subscriber.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>First Seen</strong></td>
+                            <td>Timestamp when the subscriber first appeared in the domain.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-lightbulb"></i> Pro Tip</h4>
+                    <p>Use the “Stale” indicator to detect subscribers that have stopped receiving data — this often points to a disconnected publisher or network issue.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TCP/TLS TUNNEL CONNECTIONS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-lock" style="color: #5a6c7d;"></i> TCP/TLS Tunnel Connections</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This section lists all currently established tunnel sessions. Each row provides:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>IP Address</strong></td>
+                            <td>The remote endpoint’s IP address.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>The TCP port in use.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td><span style="color: #007bff;">Server</span> (listening) or <span style="color: #6f42c1;">Client</span> (outgoing).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Type</strong></td>
+                            <td><span style="color: #007bff;"><i class="fas fa-lock-open"></i> TCP</span> (plain) or <span style="color: #6f42c1;"><i class="fas fa-lock"></i> TLS</span> (encrypted).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td><span style="color: #2c7a4a;"><i class="fas fa-circle"></i> Online</span> — Session active.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Inputs</strong></td>
+                            <td>A visual bar showing the current state of each analog input (see legend below).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Seen</strong></td>
+                            <td>Time of the last received data packet.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>First Seen</strong></td>
+                            <td>Time when the session was initiated.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> Active Inputs Legend</h4>
+                    <ul>
+                        <li><span style="color: #2c7a4a;">●</span> <strong>Green</strong> — Input is reporting valid data (value within expected range).</li>
+                        <li><span style="color: #dc3545; opacity: 0.6;">●</span> <strong>Red</strong> — Input is not reporting or is out of range.</li>
+                        <li>Numbers below each indicator correspond to the analog input channel (1–8).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            OPC UA CLIENTS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-industry" style="color: #5a6c7d;"></i> OPC UA Clients</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This table records all OPC UA client applications that have connected to the built‑in OPC UA server.
+                    The following information is available:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Column</th>
+                            <th style="width: 80%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Application</strong></td>
+                            <td>Client application name (e.g., <code>UaExpert</code>, <code>SCADA_Client</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                <span style="color: #2c7a4a;"><i class="fas fa-circle"></i> Online</span> — Currently connected<br>
+                                <span style="color: #dc3545;"><i class="fas fa-circle"></i> Offline</span> — Disconnected (historical record)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>First Seen</strong></td>
+                            <td>Initial connection timestamp.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Seen</strong></td>
+                            <td>Last activity timestamp (or disconnect time).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> Offline Clients</h4>
+                    <p>Offline clients are retained in the table for audit purposes. The server automatically purges entries after 24 hours of inactivity.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STATUS LEGEND
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-th-list"></i> Status Legend</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px 40px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #2c7a4a; box-shadow: 0 0 5px rgba(44,122,74,0.4);"></span>
+                            <span><strong>Online / Connected</strong> — Protocol is active and communicating.</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #856404; box-shadow: 0 0 5px rgba(133,100,4,0.4);"></span>
+                            <span><strong>Stale</strong> — No data received for ≥ 30 seconds (DDS subscribers only).</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #dc3545;"></span>
+                            <span><strong>Offline</strong> — Client has disconnected (OPC UA only).</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="color: #2c7a4a; font-size: 20px;">●</span>
+                            <span><strong>Analog Input Active</strong> — Input is reporting valid analog data.</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="color: #dc3545; font-size: 20px; opacity: 0.6;">●</span>
+                            <span><strong>Analog Input Inactive</strong> — Input is not reporting or out of range.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            AUTO-REFRESH FEATURE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-sync-alt"></i> Auto‑Refresh</h3>
+
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Enabled by default</strong> — the page updates every 5 seconds.</li>
+                    <li><strong>Manual override</strong> — click the <strong>Refresh</strong> button to fetch the latest data immediately.</li>
+                    <li><strong>Toggle on/off</strong> — use the switch at the top of the page to pause automatic updates when analysing a specific state.</li>
+                </ul>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> Why Auto‑Refresh Matters</h4>
+                    <p>For critical analog input monitoring, timely visibility of connection status helps prevent data loss and speeds up troubleshooting. Leave it on for continuous oversight.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 35%;">Possible Cause</th>
+                            <th style="width: 35%;">Suggested Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No DDS subscribers listed</td>
+                            <td>No subscribers have been created, or the DDS domain is unreachable.</td>
+                            <td>Verify DDS configuration and ensure at least one subscriber is running.</td>
+                        </tr>
+                        <tr>
+                            <td>DDS subscriber shows “Stale”</td>
+                            <td>Publisher has stopped sending data (network issue, process crash).</td>
+                            <td>Check the corresponding publisher’s health, network connectivity, and domain configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>No TCP/TLS tunnels displayed</td>
+                            <td>Tunnel service is disabled, or no remote devices have connected.</td>
+                            <td>Enable the tunnel service and ensure remote clients are configured correctly.</td>
+                        </tr>
+                        <tr>
+                            <td>OPC UA client is “Offline”</td>
+                            <td>Client has disconnected gracefully; this is a historical entry.</td>
+                            <td>No action required. The server retains the record for reference.</td>
+                        </tr>
+                        <tr>
+                            <td>Page does not update automatically</td>
+                            <td>Auto‑Refresh is turned off.</td>
+                            <td>Toggle Auto‑Refresh on or click the Refresh button manually.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Quick Diagnostic Workflow</h4>
+                <ol class="step-list">
+                    <li><strong>Verify protocol enablement</strong> — each protocol has its own configuration page; ensure the relevant service is running.</li>
+                    <li><strong>Check network connectivity</strong> — firewalls, routing, and IP settings can all affect communication.</li>
+                    <li><strong>Observe status colours</strong> — green is good, yellow/red indicate a problem that needs investigation.</li>
+                    <li><strong>Review logs</strong> — if status persists, consult the system event log for detailed error messages.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; max-width: 700px;">
+                        <div>
+                            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
+                            <p><code>Configuration</code> → <code>Protocol Status</code></p>
+                        </div>
+                        <div>
+                            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Refresh</h4>
+                            <p>Auto‑refresh: 5 seconds &nbsp;|&nbsp; Manual: <i class="fas fa-sync-alt"></i> button</p>
+                        </div>
+                        <div>
+                            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Protocols</h4>
+                            <ul style="list-style: none; padding-left: 0; margin: 0;">
+                                <li><strong>DDS</strong> — Subscribers (reading data)</li>
+                                <li><strong>TCP/TLS</strong> — Tunnel connections</li>
+                                <li><strong>OPC UA</strong> — Client sessions</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Key Indicators</h4>
+                            <ul style="list-style: none; padding-left: 0; margin: 0;">
+                                <li><span style="color: #2c7a4a;">●</span> Online</li>
+                                <li><span style="color: #856404;">●</span> Stale</li>
+                                <li><span style="color: #dc3545;">●</span> Offline</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds.html">DDS Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua.html">OPC UA Server</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

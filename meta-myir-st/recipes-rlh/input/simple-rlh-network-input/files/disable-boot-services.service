@@ -1,0 +1,25 @@
+使用 systemd service（如果系统使用 systemd）
+
+sudo nano /etc/systemd/system/disable-boot-services.service
+
+
+[Unit]
+Description=Disable unnecessary boot services
+After=multi-user.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash -c '\
+systemctl disable systemd-timesyncd.service 2>/dev/null || true; \
+systemctl disable dnsmasq.service 2>/dev/null || true; \
+systemctl disable syslog.socket 2>/dev/null || true; \
+systemctl disable journald-audit.socket 2>/dev/null || true; \
+systemctl disable systemd-udev-trigger.service 2>/dev/null || true; \
+systemctl disable systemd-update-utmp.service 2>/dev/null || true; \
+systemctl stop systemd-timesyncd.service 2>/dev/null || true; \
+systemctl stop dnsmasq.service 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target

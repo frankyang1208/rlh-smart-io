@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNPv3 TCP — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 4.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        DNPv3 TCP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-dnp">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 11</span>
+                <h2>DNPv3 TCP Outstation</h2>
+            </div>
+
+            <p>
+                The <strong>DNPv3</strong> (Distributed Network Protocol Version 3) feature allows the Smart Output
+                device to act as a DNP3 outstation, accepting control commands from a DNP3 master station over TCP/IP.
+                This enables integration with SCADA systems, utility networks, and other industrial automation equipment
+                to remotely control the 8 relay outputs. The outstation also reports relay status, operation counters,
+                and system uptime events.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The Smart Output device implements a DNP3 outstation that provides <strong>binary output control</strong>
+                    for all 8 relay channels. A DNP3 master can send control commands to latch relays ON/OFF, pulse them,
+                    and read relay status, counters, and event data. The outstation supports both static and event reporting,
+                    with configurable object types and classes. Optional TLS encryption secures communication.
+                </p>
+
+                <div class="warn-box">
+                    <h4>⚠️ Important — DNP3 Shares the Relays With Other Control Sources</h4>
+                    <p>
+                        Once <strong>Enable DNPv3</strong> is checked, the outstation acts on the 8 relays directly,
+                        addressed by point index 0–7 (Relay 1–8). There is no per-relay lock, so a relay can be
+                        controlled by <strong>multiple sources simultaneously</strong> — DNP3, Modbus TCP, SNMP Set,
+                        SNMP Trap Alarm, REST API, System Pairing (Mapping to the Input), and the manual Turn On/Turn
+                        Off action. The <strong>last command received wins</strong>; there is no arbitration between sources.
+                    </p>
+                    <p style="margin-bottom: 0;">
+                        <strong>Want DNP3 to be the only controller?</strong> Disable the other control methods for the
+                        relays you want DNP3 to own exclusively — turn off Modbus TCP, SNMP Set, SNMP Trap Alarm, REST API,
+                        and System Pairing, and avoid using the manual Turn On/Turn Off. With the other paths disabled,
+                        the device is controlled solely by DNP3.
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>8 Binary Outputs</strong> — Control relays 1–8 via DNP3 commands</li>
+                        <li><strong>Command Modes</strong> — LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF</li>
+                        <li><strong>Select-Operate Model</strong> — Select validates the request, Operate performs the action</li>
+                        <li><strong>Event Counters</strong> — Tracks operations per output (LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF)</li>
+                        <li><strong>System Counter</strong> — Increments every 60 seconds for uptime monitoring</li>
+                        <li><strong>Binary Output Status</strong> — Reports current relay state (Object 10, Variation 2)</li>
+                        <li><strong>Binary Inputs</strong> — Reflects relay state as binary inputs (Object 1, Variation 2)</li>
+                        <li><strong>Unsolicited Messages</strong> — Automatic event reporting on state changes</li>
+                        <li><strong>TLS Encryption</strong> — Optional secure communication</li>
+                    </ul>
+                </div>
+
+                <h4>Supported DNP3 Objects</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Group</th><th style="width: 30%;">Variation</th><th style="width: 40%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>2</td><td>Binary Input (relay state)</td></tr>
+                        <tr><td>2</td><td>2</td><td>Binary Input Change Event</td></tr>
+                        <tr><td>10</td><td>2</td><td>Binary Output Status</td></tr>
+                        <tr><td>11</td><td>2</td><td>Binary Output Status Event</td></tr>
+                        <tr><td>12</td><td>2</td><td>Control Relay Output Block (CROB)</td></tr>
+                        <tr><td>20</td><td>5</td><td>Static Counter (32‑bit with flag)</td></tr>
+                        <tr><td>22</td><td>5</td><td>Event Counter (32‑bit with flag)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            DNP3 OUTSTATION ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>DNP3 Communication Architecture</h2>
+                <p>
+                    The diagram below illustrates the DNP3 communication architecture between the
+                    DNP3 Master (SCADA, RTU, or HMI) and the Smart Output device acting as a DNP3 Outstation.
+                    The master sends control commands (LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF) over DNP3/TCP,
+                    with optional TLS encryption, to control the 8 relay outputs. The outstation also reports
+                    relay status and operation counters back to the master.
+                </p>
+                <p>
+                    <strong>Key Features:</strong>
+                </p>
+                <ul>
+                    <li><strong>8 Relay Outputs:</strong> Each relay can be controlled via DNP3 commands.</li>
+                    <li><strong>Command Modes:</strong> LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF.</li>
+                    <li><strong>Operation Counters:</strong> Tracks commands per relay (Group 20/22).</li>
+                    <li><strong>Status Reporting:</strong> Reports relay states back to the master (Group 10/11).</li>
+                    <li><strong>Security:</strong> Optional TLS encryption for secure communication.</li>
+                    <li><strong>Shared Control:</strong> DNP3 shares the relays with other protocols — last command wins.</li>
+                </ul>
+				
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <img src="/documentation/assets/images/dnp.png"
+                              alt="DNP3 Outstation Communication Architecture"
+                              style="display: block; width: 100%; height: auto; margin: 0 auto;">
+                </div>
+               
+                <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                    <strong>Figure:</strong> DNP3 Outstation Communication Architecture
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>DNP TCP</strong>.</li>
+                    <li>The DNPv3 TCP Outstation configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable DNPv3</strong></td>
+                            <td>Master switch to enable/disable the outstation.</td>
+                            <td>Checkbox (Disabled by default)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP Port</strong></td>
+                            <td>TCP port for DNP3 communication.</td>
+                            <td>0–65535 (Default: 20000)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Encryption</strong></td>
+                            <td>TLS encryption option.</td>
+                            <td>None / TLS</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Data Link Layer Addressing</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Local</strong></td>
+                            <td>Outstation (source) address.</td>
+                            <td>0–65535 (Default: 3)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote</strong></td>
+                            <td>Master (destination) address.</td>
+                            <td>0–65535 (Default: 1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Communication Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Send Unsolicited Messages</strong></td>
+                            <td>Enable automatic event reporting when relay states change.</td>
+                            <td>Enable / Disable (Default: Disable)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Response Timeout (ms)</strong></td>
+                            <td>Time to wait for master responses.</td>
+                            <td>0–65535 (Default: 5000)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>DNP3 Addressing Note</h4>
+                    <p>The master station must be configured with:</p>
+                    <ul>
+                        <li><strong>Remote Address</strong> = Outstation's Local Address (default: 3)</li>
+                        <li><strong>Local Address</strong> = Master's own address (which should match the outstation's Remote Address, default: 1)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable DNPv3</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable DNPv3</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Configure TCP Port</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>DNP Port</strong> number (default: 20000).</li>
+                    <li>Valid range is 0-65535.</li>
+                    <li>Ensure the port is not already in use by another service.</li>
+                </ol>
+
+                <h4>3. Configure Encryption</h4>
+                <ol class="step-list">
+                    <li>Select <strong>None</strong> for unencrypted communication.</li>
+                    <li>Select <strong>TLS</strong> for encrypted communication (requires certificates).</li>
+                    <li>TLS certificates can be managed via the <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.</li>
+                </ol>
+
+                <h4>4. Configure Data Link Layer Addressing</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Local</strong> address (outstation address, default: 3).</li>
+                    <li>Set the <strong>Remote</strong> address (master address, default: 1).</li>
+                </ol>
+
+                <h4>5. Configure Communication Settings</h4>
+                <ol class="step-list">
+                    <li>Set <strong>Send Unsolicited Messages</strong> to <strong>Enable</strong> or <strong>Disable</strong>.</li>
+                    <li>Set <strong>Response Timeout (ms)</strong> (default: 5000).</li>
+                    <li>When unsolicited messages are enabled, the outstation will automatically send event reports when relay states change.</li>
+                </ol>
+
+                <h4>6. Relay Control</h4>
+                <p>
+                    Once <strong>Enable DNPv3</strong> is checked, the outstation can control all 8 relays directly,
+                    addressed by point index 0–7 (Relay 1–8). Just confirm the relays exist and are wired correctly.
+                </p>
+                <div class="warn-box">
+                    <h4>Shared Control Reminder</h4>
+                    <p>
+                        Because there is no per-relay lock, any other enabled protocol (Modbus TCP, SNMP Set,
+                        SNMP Trap Alarm, REST API, System Pairing mapping, or a manual Turn On/Turn Off) can also
+                        change the same relay. The <strong>most recent command wins</strong>.
+                    </p>
+                    <p style="margin-bottom: 0;">
+                        <strong>To make DNP3 the sole controller:</strong> disable the other control methods for the
+                        relays you want DNP3 to own exclusively (Modbus TCP, SNMP Set, SNMP Trap Alarm, REST API,
+                        System Pairing, and manual Turn On/Turn Off). With the other paths disabled, the device is
+                        controlled solely by DNP3.
+                    </p>
+                </div>
+
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The DNP3 outstation will restart with the new settings automatically.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Success</h4>
+                    <p>Upon successful save, the DNP3 outstation will be running with the new configuration.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            BINARY OUTPUT POINT MAP
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Binary Output Point Map</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Relay</th>
+                            <th style="width: 20%;">Point Index</th>
+                            <th style="width: 30%;">DNP3 Object</th>
+                            <th style="width: 30%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Relay 1</td><td>0</td><td>Group 10/11/12</td><td>Binary Output 1</td></tr>
+                        <tr><td>Relay 2</td><td>1</td><td>Group 10/11/12</td><td>Binary Output 2</td></tr>
+                        <tr><td>Relay 3</td><td>2</td><td>Group 10/11/12</td><td>Binary Output 3</td></tr>
+                        <tr><td>Relay 4</td><td>3</td><td>Group 10/11/12</td><td>Binary Output 4</td></tr>
+                        <tr><td>Relay 5</td><td>4</td><td>Group 10/11/12</td><td>Binary Output 5</td></tr>
+                        <tr><td>Relay 6</td><td>5</td><td>Group 10/11/12</td><td>Binary Output 6</td></tr>
+                        <tr><td>Relay 7</td><td>6</td><td>Group 10/11/12</td><td>Binary Output 7</td></tr>
+                        <tr><td>Relay 8</td><td>7</td><td>Group 10/11/12</td><td>Binary Output 8</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Command Modes</h4>
+                    <ul>
+                        <li><strong>LATCH_ON</strong> — Turn relay ON and keep it ON.</li>
+                        <li><strong>LATCH_OFF</strong> — Turn relay OFF and keep it OFF.</li>
+                        <li><strong>PULSE_ON</strong> — Turn relay ON for a specified duration (onTimeMS) and then OFF.</li>
+                        <li><strong>PULSE_OFF</strong> — Turn relay OFF for a specified duration (offTimeMS) and then ON.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            COUNTERS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Counters</h2>
+
+                <p>
+                    The DNP3 outstation maintains two types of counters:
+                </p>
+
+                <h4>Operation Counters</h4>
+                <ul>
+                    <li>Each relay (1–8) has a dedicated counter that increments on every successful command (LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF).</li>
+                    <li>Counters are stored in the <span class="code-inline">output</span> table and are persistent across reboots.</li>
+                    <li>They are reported to the master as <strong>Group 20 (Static Counter)</strong> and <strong>Group 22 (Event Counter)</strong>.</li>
+                </ul>
+
+                <h4>System Counter</h4>
+                <ul>
+                    <li>A single system counter increments every <strong>60 seconds</strong> while the outstation is running.</li>
+                    <li>It is stored in the <span class="code-inline">system_counter</span> table.</li>
+                    <li>Reported as a counter at point index <strong>8</strong> (Group 20/22).</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>Note</h4>
+                    <p>Counters are <strong>reset on outstation startup</strong>. </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            EVENT REPORTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Event Reporting</h2>
+
+                <p>
+                    The DNP3 outstation supports event reporting through unsolicited messages. When enabled,
+                    the outstation automatically sends event reports when relay states change.
+                </p>
+
+                <ul>
+                    <li><strong>When enabled:</strong> The outstation sends unsolicited event reports on state changes.</li>
+                    <li><strong>Event Classes:</strong> All binary outputs are assigned to Class 1 by default.</li>
+                    <li><strong>Retry Behavior:</strong> Automatic retry on failure with <strong>infinite retries</strong>.</li>
+                    <li><strong>Confirm Timeout:</strong> 10 seconds wait for confirmation from the master.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TLS ENCRYPTION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>TLS Encryption</h2>
+
+                <h4>Enabling TLS</h4>
+                <ol class="step-list">
+                    <li>Navigate to the DNP configuration page.</li>
+                    <li>Set <strong>Encryption</strong> to <strong>TLS</strong>.</li>
+                    <li>Click <strong>Save</strong>.</li>
+                </ol>
+
+                <h4>TLS Configuration Details</h4>
+                <p>
+                    The outstation uses TLS v1.2 (minimum) with server-side authentication only.
+                    Client certificates are optional. Certificate files are managed via the <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.
+                </p>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <p>TLS mode cannot be changed while the outstation is running. The service must be restarted after changing the encryption setting.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TESTING WITH DNP3 TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with DNP3 Tools</h2>
+
+                <p>
+                    To verify that your DNP3 outstation is correctly configured and responding to a master,
+                    you can use the following tools. These tools allow you to simulate a DNP3 master and
+                    test communication with the outstation.
+                </p>
+
+                <h4>Option 1: DNP3 Test Harness (Recommended)</h4>
+
+                <p>
+                    <strong>DNP3 Test Harness</strong> is a free tool that can simulate a DNP3 master
+                    and send control commands to the outstation. It is available from various sources
+                    including <a href="https://www.dnp3.org/" target="_blank">dnp3.org</a>.
+                </p>
+
+                <p>
+                    <strong>To test with DNP3 Test Harness:</strong>
+                </p>
+                <ul>
+                    <li>Configure the master with the outstation's IP address and port (default: 20000).</li>
+                    <li>Set the master's local and remote addresses to match the outstation configuration.</li>
+                    <li>Issue a <strong>Read Class 0</strong> request to retrieve all static data.</li>
+                    <li>Send a <strong>LATCH_ON</strong> command to Relay 1 (point 0) and observe the relay state.</li>
+                    <li>Verify that all 8 binary output points return the correct status.</li>
+                </ul>
+
+                <h4>Option 2: Python DNP3 Library</h4>
+
+                <p>
+                    For custom testing or automation, the Python <strong>pydnp3</strong> library
+                    can be used to create a simple DNP3 master.
+                </p>
+
+                <div class="code-block">
+                    <span class="comment"># Install pydnp3 on your test machine</span><br>
+                    pip install pydnp3<br><br>
+                    <span class="comment"># Sample Python script to send a LATCH_ON command</span><br>
+                    from pydnp3 import DNP3Manager, LogLevel<br><br>
+                    <span class="comment"># Configure master with outstation IP and addresses</span><br>
+                    # ... (full example available in the pydnp3 documentation)
+                </div>
+
+                <h4>Option 3: Commercial SCADA Software</h4>
+
+                <p>
+                    Most SCADA systems (e.g., Wonderware, Ignition, Schneider Electric, Siemens) include
+                    built-in DNP3 master drivers. Configure the driver with:
+                </p>
+                <ul>
+                    <li><strong>Outstation IP:</strong> The IP address of the device.</li>
+                    <li><strong>Port:</strong> 20000 (or your configured port).</li>
+                    <li><strong>Outstation Address:</strong> The Local address (default: 3).</li>
+                    <li><strong>Master Address:</strong> The Remote address (default: 1).</li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>Expected Results</h4>
+                    <ul>
+                        <li>The outstation should respond to a Class 0 read request.</li>
+                        <li>All 8 binary output points should return the correct state (ON/OFF).</li>
+                        <li>LATCH_ON/LATCH_OFF commands should change the relay state.</li>
+                        <li>If unsolicited messages are enabled, events should be sent when relay states change.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING OUTSTATION STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h4>Checking Outstation Status via Web Console</h4>
+
+                <p>
+                    You can check the current status of the DNP3 Outstation service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the outstation status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status opendnp3-outstation
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running outstation.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the outstation.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the outstation, which can help identify errors.</li>
+                </ul>
+
+                <p>
+                    <strong>Example output when the outstation is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● opendnp3-outstation.service - DNP3 Outstation Service<br>
+                       Loaded: loaded (/etc/systemd/system/opendnp3-outstation.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (opendnp3_outsta)<br>
+                       Memory: 4.2M<br>
+                       CGroup: /system.slice/opendnp3-outstation.service<br>
+                               └─1234 /usr/local/bin/opendnp3_outstation
+                </div>
+
+                <p>
+                    <strong>Example output when the outstation is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● opendnp3-outstation.service - DNP3 Outstation Service<br>
+                       Loaded: loaded (/etc/systemd/system/opendnp3-outstation.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+
+                <div class="warn-box">
+                    <h4>Command Not Found?</h4>
+                    <p>
+                        If you see <code>command not found</code>, you may need to use the full path:
+                    </p>
+                    <div class="code-block" style="margin: 0;">
+                        /usr/bin/systemctl status opendnp3-outstation
+                    </div>
+                </div>
+
+                <p>
+                    <strong>Other useful commands for managing the outstation:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start opendnp3-outstation</code></td>
+                            <td>Start the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop opendnp3-outstation</code></td>
+                            <td>Stop the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart opendnp3-outstation</code></td>
+                            <td>Restart the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable opendnp3-outstation</code></td>
+                            <td>Enable the outstation to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable opendnp3-outstation</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u opendnp3-outstation -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the outstation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Outstation disabled</td>
+                            <td>Enable DNPv3 in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Wrong port</td>
+                            <td>Verify port matches master configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Firewall blocking</td>
+                            <td>Open configured port (default: 20000).</td>
+                        </tr>
+                        <tr>
+                            <td>Master cannot control relay</td>
+                            <td>Another protocol changed the relay afterward</td>
+                            <td>DNP3 has no exclusive lock. Check that Modbus TCP, SNMP Set/Trap, REST API, System Pairing, or a manual Turn On/Off did not override the DNP3 command. The last command wins.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay changes unexpectedly</td>
+                            <td>Multiple control sources active</td>
+                            <td>Disable the other control paths for that relay where possible, or coordinate the controlling systems.</td>
+                        </tr>
+                        <tr>
+                            <td>Want DNP3 to be the only control source</td>
+                            <td>Other methods still enabled</td>
+                            <td>Disable Modbus TCP, SNMP Set, SNMP Trap Alarm, REST API, and System Pairing, and avoid manual Turn On/Turn Off. With the other paths disabled, the device is controlled solely by DNP3.</td>
+                        </tr>
+                        <tr>
+                            <td>No events received</td>
+                            <td>Unsolicited messages disabled</td>
+                            <td>Enable Send Unsolicited Messages in configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Missing or invalid certificates</td>
+                            <td>Check Certificate Management page for DNP TLS.</td>
+                        </tr>
+                        <tr>
+                            <td>Timeout errors</td>
+                            <td>Network latency</td>
+                            <td>Increase Response Timeout value.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check outstation status via web interface:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>DNP</strong> page.</li>
+                            <li>Verify <strong>"Enable DNPv3"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check service status via Linux Console:</strong>
+                        <ul>
+                            <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                            <li>Run <code>systemctl status opendnp3-outstation</code>.</li>
+                            <li>Verify the service is <code>active (running)</code>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check for competing control sources:</strong>
+                        <ul>
+                            <li>Confirm which other protocols (Modbus TCP, SNMP, REST API, System Pairing) are enabled.</li>
+                            <li>Remember that the most recent command to a relay wins — DNP3 does not lock the relay.</li>
+                            <li>If DNP3 should be the sole controller, disable the other methods.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test connectivity:</strong>
+                        <ul>
+                            <li>Use a DNP3 master tool to attempt a connection.</li>
+                            <li>Try reading static data (Class 0) to verify you get a response.</li>
+                            <li>Send a test LATCH_ON command to Relay 1 and observe the relay state.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+                <h4>Connection Parameters</h4>
+                <ul>
+                    <li><strong>Protocol:</strong> DNP3 over TCP/IP</li>
+                    <li><strong>Default Port:</strong> 20000</li>
+                    <li><strong>Local Address:</strong> 3 (configurable)</li>
+                    <li><strong>Remote Address:</strong> 1 (configurable)</li>
+                    <li><strong>Encryption:</strong> None / TLS</li>
+                    <li><strong>Relay Control:</strong> DNP3 acts on all 8 relays directly and shares them with other protocols (last command wins). To make DNP3 the sole controller, disable the other control methods.</li>
+                </ul>
+
+                <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Binary Output Points</h4>
+                <table class="config-table" style="margin: 0;">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Point</th>
+                            <th style="width: 25%;">Relay</th>
+                            <th style="width: 25%;">Object</th>
+                            <th style="width: 25%;">Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>0</td><td>Relay 1</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>1</td><td>Relay 2</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>2</td><td>Relay 3</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>3</td><td>Relay 4</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>4</td><td>Relay 5</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>5</td><td>Relay 6</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>6</td><td>Relay 7</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                        <tr><td>7</td><td>Relay 8</td><td>Group 10/11/12</td><td>Class 1</td></tr>
+                    </tbody>
+                </table>
+
+                <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
+                <table class="config-table" style="margin: 0;">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl status opendnp3-outstation</code></td>
+                            <td>Check service status</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl start opendnp3-outstation</code></td>
+                            <td>Start service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop opendnp3-outstation</code></td>
+                            <td>Stop service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart opendnp3-outstation</code></td>
+                            <td>Restart service</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- NEXT STEPS -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=system-pairing.html">System Pairing</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+</body>
+</html>

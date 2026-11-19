@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overview Dashboard — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <section class="chapter" id="chapter-overview">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 2</span>
+                <h2>Overview Dashboard</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Overview Dashboard</strong> is the landing page after login. It provides a real-time
+                snapshot of all 8 digital input channels and a live view of the most recent event log entries.
+                Input states refresh automatically, so no manual reload is required.
+            </p>
+
+            <!-- ============================================================
+            INPUT STATUS TABLE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Input Status Table</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The top of the dashboard displays a table listing all 8 input channels. Each row shows the
+                    input number, its current state, the configured name, and the configured description.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Column</th>
+                            <th style="width: 82%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Input</strong></td>
+                            <td>Input channel number (1 through 8).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status</strong></td>
+                            <td>
+                                Live state of the input:
+                                <span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span> (active) or
+                                <span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span> (inactive).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td>The friendly name configured for the input (set on the Input Configuration page).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Description</strong></td>
+                            <td>The descriptive note configured for the input (set on the Input Configuration page).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Auto-Refresh Behavior</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Behavior</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Automatic updates</strong></td>
+                            <td>Input status refreshes automatically while the page is open — no reload needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>What changes</strong></td>
+                            <td>Only the <strong>Status</strong> column (ON / OFF) updates live. Name and
+                                Description remain static until you reload the page.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>If a refresh fails</strong></td>
+                            <td>The page keeps working; the next refresh will automatically retry.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            EVENT LOG SNAPSHOT
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Event Log Snapshot</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Below the input table, the <strong>Event Log Snapshot</strong> card shows the 10 most recent
+                    event log entries (newest first). It provides a quick view of recent activity without leaving
+                    the dashboard.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Column</th>
+                            <th style="width: 78%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Date/Time</strong></td>
+                            <td>Timestamp when the event was recorded.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Message</strong></td>
+                            <td>Description of the logged event.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Card Header Buttons</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Button</th>
+                            <th style="width: 70%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>See Full Event Log</strong></td>
+                            <td>Opens the complete, paginated event log page.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Save Event Log (CSV)</strong></td>
+                            <td>Downloads the full event log as a CSV file you can open in Excel or any
+                                spreadsheet application.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Visibility</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Behavior</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Who can see it</strong></td>
+                            <td>Only <strong>administrator</strong> users see the Event Log Snapshot card.
+                                Guest users see only the input status table.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Empty log</strong></td>
+                            <td>If no events have been logged yet, the card shows
+                                <em>"No event log data available."</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NAVIGATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Accessing the Overview Page</h2>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Log in with valid credentials.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>After login, you are automatically taken to the Overview Dashboard.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Use the left-hand navigation menu to return to the Overview at any time.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Status column never updates</td>
+                            <td>Refresh the page. If it still does not update, verify the device is reachable
+                                on the network and check the browser console for errors.</td>
+                        </tr>
+                        <tr>
+                            <td>Input names or descriptions are blank</td>
+                            <td>Configure them on the <strong>Input Configuration</strong> page.</td>
+                        </tr>
+                        <tr>
+                            <td>Event Log Snapshot card is missing</td>
+                            <td>You are logged in as a guest. Only administrators see the snapshot card.</td>
+                        </tr>
+                        <tr>
+                            <td>"No event log data available"</td>
+                            <td>The event log is empty. Perform actions on the device to generate log entries,
+                                or verify that event logging is enabled.</td>
+                        </tr>
+                        <tr>
+                            <td>Event log shows "No event log data after repair"</td>
+                            <td>The event log could not be read. Check the database integrity, or perform a
+                                factory restore if the issue persists.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

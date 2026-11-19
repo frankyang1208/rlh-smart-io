@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Publisher — Smart Analog Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 0.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .section-card {
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 3rem;
+        }
+        .section-card:last-child {
+            margin-bottom: 0;
+        }
+        .section-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin: 0 0 0.2rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #2a5a7a;
+            display: inline-block;
+        }
+        .section-card h3 i {
+            color: #2a5a7a;
+            margin-right: 8px;
+        }
+        .section-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .section-card h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .section-card ul,
+        .section-card ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .section-card ul li,
+        .section-card ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .info-box ul {
+            margin-bottom: 0;
+        }
+        .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .warn-box ul {
+            margin-bottom: 0;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .quick-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .broker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .broker-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .broker-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .broker-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        MQTT PUBLISHER
+        ============================================================ -->
+        <section class="chapter" id="chapter-mqtt-publisher">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 13</span>
+                <h2>MQTT Publisher</h2>
+            </div>
+
+            <p>
+                The <strong>MQTT Publisher</strong> service reads the device's 4 analog input values and publishes
+                them to an MQTT network with a configurable topic. Subscribers on the network can receive real-time
+                analog measurements from the device. The publisher supports <strong>general MQTT brokers</strong>
+                with optional username/password authentication and TLS encryption.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <h2>Overview</h2>
+            <div class="section-card">
+                
+                <p>
+                    The MQTT Publisher service monitors the 4 analog input channels and publishes their values
+                    to an MQTT broker. Messages are published in JSON format with the device's IP address and
+                    the value of each analog input (only channels with "Publish enabled" are included).
+                    The service supports:
+                </p>
+                <ul>
+                    <li><strong>General MQTT Brokers</strong> — Connect to any standard MQTT broker (Mosquitto, EMQX, etc.)</li>
+                    <li><strong>TLS Encryption</strong> — Secure communication with the broker using a CA certificate</li>
+                    <li><strong>Authentication</strong> — Optional username/password authentication</li>
+                    <li><strong>Configurable QoS</strong> — Quality of Service levels 0, 1, or 2</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <h2>MQTT Publisher Architecture</h2>
+            <div class="section-card">
+                
+                <p>
+                    The Smart Analog Input device publishes its 4 analog input values to an MQTT broker in JSON format.
+                    Subscribers (SCADA, dashboards, or other MQTT clients) can subscribe to the configured topic to
+                    receive real‑time analog measurements.
+                </p>
+                <div class="diagram-container">
+                    <img src="/documentation/assets/images/mqtt-architecture-analog.png" 
+                         alt="MQTT Publisher Architecture for Analog Input">
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> MQTT Publisher Architecture — Smart Analog Input Device
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+             <h2>Accessing the Configuration Page</h2>
+            <div class="section-card">
+               
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>MQTT</strong> → <strong>Publisher</strong>.</li>
+                    <li>The MQTT Publisher configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <h2>Configuration Fields</h2>
+            <div class="section-card">
+                
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT Publisher</strong></td>
+                            <td>Enables or disables the MQTT publisher service.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>General MQTT Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Broker IP</strong></td>
+                            <td>IP address of the MQTT broker.</td>
+                            <td><code>192.168.1.100</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Broker listening port (default: 1883 for TCP, 8883 for TLS).</td>
+                            <td><code>1883</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publisher Unique ID</strong></td>
+                            <td>Unique identifier for this publisher client.</td>
+                            <td><code>rlh_analog_01</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Login Broker</strong></td>
+                            <td>Enable username/password authentication.</td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Username for broker authentication.</td>
+                            <td><code>mqtt_user</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for broker authentication.</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable MQTT TLS</strong></td>
+                            <td>Enable TLS encryption for the connection.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Status of the CA certificate for TLS verification.</td>
+                            <td><span class="badge badge-present">✔ Present</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>QoS Level</strong></td>
+                            <td>Quality of Service for message delivery.</td>
+                            <td>QoS 0 · QoS 1 · QoS 2</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>MQTT topic to publish messages to.</td>
+                            <td><code>analog/values</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Message Format</strong></td>
+                            <td>Fixed JSON format with 'source', 'AI1'–'AI4' fields.</td>
+                            <td>JSON (Fixed)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            MESSAGE FORMAT
+            ============================================================ -->
+            <h2>Message Format</h2>
+            <div class="section-card">
+                
+
+                <p>
+                    The MQTT Publisher publishes JSON messages with the following format.
+                    Only analog channels with "Enable Publish"  (enabled in configuration) are included.
+                </p>
+
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"23.567"</span><br>
+                    }
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>source</strong></td>
+                            <td>IP address of the device (first available interface).</td>
+                            <td><code>192.168.1.212</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI1</strong> … <strong>AI4</strong></td>
+                            <td>Analog value for channel <em>n</em>.<br>Format: two integer digits, decimal, three fractional digits (e.g., "01.234").</td>
+                            <td><code>"12.345"</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Channel Inclusion</h4>
+                    <p>
+                        Only channels with "Enable Publish" checked are published. Channels with with "Enable Publish" unchecked are omitted from the JSON message.
+                    </p>
+                    <p>
+                        <strong>Value Format:</strong> Analog values are formatted with two digits for the integer part
+                        and three digits for the fractional part (e.g., <code>"01.234"</code>). This ensures consistent
+                        string length for easier parsing.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TLS CERTIFICATE MANAGEMENT
+            ============================================================ -->
+            <h2>TLS Certificate Management</h2>
+            <div class="section-card">
+                
+                <p>
+                    When TLS encryption is enabled for the MQTT broker, the device requires a CA certificate to
+                    verify the broker's identity.
+                </p>
+
+                <h4>General MQTT Broker with TLS</h4>
+                <p>
+                    For general MQTT brokers with TLS enabled, the device requires a CA certificate to verify
+                    the broker's identity. The publisher only needs the <strong>CA certificate</strong> from the broker.
+                </p>
+                <div class="info-box">
+                    <h4>What You Need</h4>
+                    <ul>
+                        <li><strong>CA Certificate (ca.crt)</strong> — From your MQTT broker (internal or external)</li>
+                        <li><strong>No private key required</strong> — The publisher only needs to verify the broker, not authenticate itself</li>
+                    </ul>
+                </div>
+                <h5>Uploading the CA Certificate</h5>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
+                    <li>Click <strong>Choose Files</strong> and select your <code>ca.crt</code> file.</li>
+                    <li>In the <strong>Certificate File Upload</strong> section, check <strong>MQTT Publisher (ca.crt)</strong>.</li>
+                    <li>Click <strong>Upload</strong> to save the certificate.</li>
+                </ol>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>All certificates must be in <strong>PEM format</strong> (<code>.crt</code>, <code>.pem</code>, <code>.key</code>).</li>
+                        <li>After uploading, the MQTT Publisher will automatically use the new certificates upon restart.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PUBLISHING BEHAVIOR
+            ============================================================ -->
+            <h2>Publishing Behavior</h2>
+            <div class="section-card">
+                
+                <p>
+                    The MQTT Publisher service publishes messages based on three triggers:
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Trigger</th><th style="width: 45%;">Description</th><th style="width: 30%;">Interval</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>State Change</strong></td>
+                            <td>Immediate publish when any analog input value changes (detected by value comparison).</td>
+                            <td>Instant</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Rate</strong></td>
+                            <td>Periodic publish to keep subscribers updated even without changes.</td>
+                            <td>1.5 seconds</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Heartbeat</strong></td>
+                            <td>Periodic keep‑alive message.</td>
+                            <td>10 seconds</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="info-box">
+                    <h4>Priority</h4>
+                    <p>State changes are published <strong>immediately</strong> with the highest priority.
+                    Rate publishes occur every 1.5 seconds if no state changes occur.
+                    Heartbeats are sent every 10 seconds to keep the connection alive.</p>
+                </div>
+                <p>
+                    <strong>Detection:</strong> The service reads analog values from the database every 500 ms
+                    and compares them to the last published values. If any value differs, a state change event is triggered.
+                </p>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <h2>Step‑by‑Step Configuration</h2>
+            <div class="section-card">
+                <h4>1. Configure Connection</h4>
+                <p style="margin: 2px 0; padding-left: 20px;">(1) Enter the <strong>Broker IP</strong> and <strong>Port</strong> of your MQTT broker.</p>
+                <p style="margin: 2px 0; padding-left: 20px;">(2) Set a unique <strong>Publisher Unique ID</strong>.</p>
+                <p style="margin: 2px 0; padding-left: 20px;">(3) Optionally enable <strong>Login Broker</strong> and enter a username/password.</p>
+            
+                <h4>2. Enable TLS (if applicable)</h4>
+                <p style="margin: 2px 0; padding-left: 20px;">(1) Check <strong>Enable MQTT TLS</strong> and upload the CA certificate.</p>
+            
+                <h4>3. Configure Message Settings</h4>
+                <p style="margin: 2px 0; padding-left: 20px;">(1) Select the <strong>QoS Level</strong> (0, 1, or 2).</p>
+                <p style="margin: 2px 0; padding-left: 20px;">(2) Enter the <strong>Topic</strong> to publish messages to.</p>
+            
+                <h4>4. Save Configuration</h4>
+                <p style="margin: 2px 0; padding-left: 20px;">(1) After making all changes, click the <strong>Save</strong> button.</p>
+                <p style="margin: 2px 0; padding-left: 20px;">(2) A success message will confirm the configuration has been updated.</p>
+                <p style="margin: 2px 0; padding-left: 20px;">(3) The MQTT Publisher service will restart with the new settings automatically.</p>
+            </div>
+
+            <!-- ============================================================
+            TESTING AND VERIFICATION
+            ============================================================ -->
+            <h2>Testing and Verification</h2>
+            <div class="section-card">
+                
+                <p>
+                    To verify that your MQTT Publisher is working correctly, you can use the
+                    <strong>mosquitto_sub</strong> command-line tool to subscribe to the published topic
+                    and observe the incoming JSON messages.
+                </p>
+
+                <h4>Prerequisites</h4>
+                <ul>
+                    <li>A computer on the same network as the Smart Analog Input device and the MQTT broker.</li>
+                    <li><code>mosquitto_sub</code> installed (part of the <code>mosquitto-clients</code> package).</li>
+                </ul>
+                <div class="code-block">
+                    sudo apt-get install mosquitto-clients
+                </div>
+
+                <h4>Step 1: Subscribe to the Topic</h4>
+                <p>
+                    Open a terminal and run the following command to subscribe to the configured topic.
+                    Replace the placeholders with your actual broker IP, port, and topic.
+                </p>
+                <div class="code-block">
+                    <span class="comment"># Subscribe to the MQTT publisher topic</span><br>
+                    mosquitto_sub -h 192.168.1.100 -p 1883 -t "analog/values" -v
+                </div>
+                <p>
+                    <strong>Command Breakdown:</strong>
+                </p>
+                <ul>
+                    <li><strong>-h 192.168.1.100</strong> — The IP address of your MQTT broker</li>
+                    <li><strong>-p 1883</strong> — The port (default 1883 for TCP, 8883 for TLS)</li>
+                    <li><strong>-t "analog/values"</strong> — The topic the publisher is configured to publish to</li>
+                    <li><strong>-v</strong> — Verbose mode (shows the topic and payload)</li>
+                </ul>
+                <p>
+                    If you are using TLS, add the <strong>--cafile</strong> option:
+                </p>
+                <div class="code-block">
+                    mosquitto_sub -h 192.168.1.100 -p 8883 -t "analog/values" --cafile /etc/ssl/mqtt/certs/ca.crt -v
+                </div>
+                <p>
+                    If your broker requires authentication:
+                </p>
+                <div class="code-block">
+                    mosquitto_sub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "analog/values" -v
+                </div>
+
+                <h4>Step 2: Verify Messages</h4>
+                <p>
+                    With the subscriber running, you should see JSON messages appearing periodically
+                    (rate publish every 1.5 seconds, and immediately when values change). For example:
+                </p>
+                <div class="code-block" style="color: #e0e0e0;">
+                    analog/values { "source": "192.168.1.212", "AI1": "01.234", "AI2": "12.345", "AI3": "03.456", "AI4": "23.567" }
+                </div>
+                <ul>
+                    <li>The <strong>source</strong> field should match the device's IP address.</li>
+                    <li>Only channels with <code>pair = 1</code> will appear.</li>
+                    <li>Values are formatted as <code>"XX.YYY"</code>.</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>Troubleshooting Tips</h4>
+                    <ul>
+                        <li>Ensure the MQTT Publisher is <strong>enabled</strong> in the web interface.</li>
+                        <li>Verify the broker IP, port, and topic <strong>match</strong> the configuration.</li>
+                        <li>Check that the device can <strong>reach</strong> the broker (ping the broker IP).</li>
+                        <li>If using TLS, confirm the <strong>CA certificate</strong> is uploaded.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING MQTT PUBLISHER SERVICE STATUS
+            ============================================================ -->
+            <h2>Checking MQTT Publisher Service Status</h2>
+            <div class="section-card">
+                <p>
+                    You can check the current status of the MQTT Publisher service using the
+                    <strong>Linux Console</strong> page in the web interface or directly via SSH:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the publisher status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status rlh-mqtt-publisher
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running publisher.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the publisher.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the publisher, which can help identify errors.</li>
+                </ul>
+
+                <p>
+                    <strong>Example output when the publisher is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● rlh-mqtt-publisher.service - MQTT Publisher Service<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-mqtt-publisher.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (mqtt_publisher)<br>
+                       Memory: 4.2M<br>
+                       CGroup: /system.slice/rlh-mqtt-publisher.service<br>
+                               └─1234 /usr/local/bin/mqtt_publisher_analog
+                </div>
+
+                <p>
+                    <strong>Example output when the publisher is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● rlh-mqtt-publisher.service - MQTT Publisher Service<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-mqtt-publisher.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+
+                <p>
+                    <strong>Other useful commands for managing the publisher:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start rlh-mqtt-publisher</code></td>
+                            <td>Start the MQTT Publisher service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop rlh-mqtt-publisher</code></td>
+                            <td>Stop the MQTT Publisher service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart rlh-mqtt-publisher</code></td>
+                            <td>Restart the MQTT Publisher service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable rlh-mqtt-publisher</code></td>
+                            <td>Enable the publisher to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable rlh-mqtt-publisher</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u rlh-mqtt-publisher -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the publisher</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <h2>Troubleshooting</h2>
+            <div class="section-card">
+                
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection to broker</td>
+                            <td>Publisher disabled</td>
+                            <td>Enable MQTT Publisher in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection to broker</td>
+                            <td>Wrong IP/port</td>
+                            <td>Verify broker IP and port configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication fails</td>
+                            <td>Incorrect username/password</td>
+                            <td>Verify credentials in configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>CA certificate missing</td>
+                            <td>Upload CA certificate via Certificate Management page.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Wrong CA certificate</td>
+                            <td>Verify the CA certificate matches the broker.</td>
+                        </tr>
+                        <tr>
+                            <td>Messages not received</td>
+                            <td>Wrong topic or QoS</td>
+                            <td>Verify topic name and QoS level in configuration.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check publisher status:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>MQTT Pub</strong> page.</li>
+                            <li>Verify <strong>"Enable MQTT Publisher"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check required certificates:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Certificate Management</strong>.</li>
+                            <li>Verify the required <strong>CA certificate</strong> is present (if TLS is enabled).</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with a subscriber:</strong>
+                        <ul>
+                            <li>Use <code>mosquitto_sub</code> to listen to the topic.</li>
+                            <li>Observe messages appearing periodically.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check logs:</strong>
+                        <ul>
+                            <li>Use the <strong>Linux Console</strong> page to view the publisher logs:</li>
+                            <div class="code-block">
+                                journalctl -u rlh-mqtt-publisher -n 50 --no-pager
+                            </div>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <h2> Quick Reference</h2>
+            <div class="section-card">
+                
+
+                <h4>Navigation</h4>
+                <ul>
+                    <li><strong>Path:</strong> <code>Admin</code> → <code>MQTT</code> → <code>Publisher</code></li>
+                </ul>
+
+                <h4>General MQTT Settings</h4>
+                <table class="ref-table">
+                    <tbody>
+                        <tr><td><strong>Broker IP</strong></td><td>MQTT broker address</td></tr>
+                        <tr><td><strong>Port</strong></td><td>1883 (TCP) · 8883 (TLS)</td></tr>
+                        <tr><td><strong>Client ID</strong></td><td>Unique publisher identifier</td></tr>
+                        <tr><td><strong>TLS</strong></td><td>Requires ca.crt in /etc/ssl/mqtt/certs/</td></tr>
+                        <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate only</strong> (ca.crt)</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Format</h4>
+                <div class="code-block" style="margin: 0;">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"23.567"</span><br>
+                    }
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

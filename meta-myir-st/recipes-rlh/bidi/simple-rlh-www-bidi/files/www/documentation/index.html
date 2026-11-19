@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bidi Series — Introduction (4 Input / 4 Output)</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Pure-CSS Diagram Zoom (same method as Output Configuration page) -->
+    <style>
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 1100px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+
+        /* Expanded (zoomed) state */
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 1: INTRODUCTION / PROFILE
+        ============================================================ -->
+        <section class="chapter" id="chapter-introduction">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 1</span>
+                <h2>Introduction</h2>
+            </div>
+
+            <div class="profile-content">
+                <p class="hero-description">
+                    The <strong>Smart Bidi (4 Input / 4 Output)</strong> is a programmable Ethernet I/O controller
+                    that interfaces with field devices such as sensors, push buttons, alarms, locks, and motors.
+                    It combines <strong>4 digital input channels</strong> and <strong>4 relay output channels</strong>
+                    in a single bidirectional device. Both the inputs and the relay outputs are configurable through a
+                    built-in web management portal, and can be integrated with network management systems, industrial
+                    control systems, Internet of Things (IoT) frameworks, and script-driven automation platforms.
+                </p>
+
+                <p class="hero-description">
+                    The device can operate as a standalone unit, independently monitoring the state of its 4 inputs
+                    and controlling its 4 relay outputs. It can simultaneously <strong>publish input states</strong> and
+                    <strong>receive commands to control relays</strong> via multiple industry-standard protocols including
+                    <strong>MQTT</strong>, <strong>Modbus TCP</strong>,<strong>DNP TCP</strong>, <strong>SNMP</strong>, 
+                    and <strong>REST API</strong>. Any device or system that supports these protocols can receive and 
+                    process the input data <em>and</em> send commands to the relay outputs, enabling seamless bidirectional 
+                    integration with SCADA systems, PLCs, HMIs, cloud platforms, and custom applications.
+                </p>
+
+                <!-- Terminology Note -->
+                <div style="background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px;">
+                    <h4 style="margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; font-size: 1.05rem; font-weight: 600;">
+                        <i class="fas fa-info-circle" style="margin-right: 6px;"></i> Terminology Note
+                    </h4>
+                    <p style="margin: 0; font-size: 0.95rem; color: #2c3a4a; line-height: 1.7;">
+                        In this manual, the terms <strong>"output"</strong> and <strong>"relay"</strong> are used
+                        <strong>interchangeably</strong> and refer to the same physical element — one of the
+                        <strong>4 relay output channels</strong> on the device. Wherever you see "Output 1", "Relay 1",
+                        "relay output", or "output channel", they all describe the same controllable switching element.
+                        Likewise, <strong>"input"</strong> and <strong>"digital input"</strong> refer to one of the
+                        <strong>4 input channels</strong>.
+                    </p>
+                </div>
+
+                <!-- Key Points Grid -->
+                <div class="key-points">
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-arrow-down"></i></span>
+                        <h4>4 Configurable Inputs</h4>
+                        <p>Each input channel independently programmable via web interface for various sensor types and logic requirements.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-arrow-up"></i></span>
+                        <h4>4 Configurable Relays</h4>
+                        <p>Each relay output channel independently programmable via web interface for various output types and logic requirements.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-network-wired"></i></span>
+                        <h4>Dual Ethernet</h4>
+                        <p>Versatile 2-port interface with 1x RJ45 copper and 1x SFP fiber for network redundancy and segmentation.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-shield-alt"></i></span>
+                        <h4>Enterprise Security</h4>
+                        <p>End-to-end security with TLS/SSL encryption across all communications, IEEE 802.1X via RADIUS authentication (AAA), and Role-Based Access Control (RBAC).</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-plug"></i></span>
+                        <h4>Modbus TCP Slave</h4>
+                        <p>Industry-standard Modbus TCP slave support for seamless integration with SCADA, PLCs, and HMIs — inputs readable and relays writable.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-bolt"></i></span>
+                        <h4>DNP TCP Outstation</h4>
+                        <p>DNP3 protocol support for utility and power grid applications with TLS encryption, exposing inputs and relay control points.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-bug"></i></span>
+                        <h4>SNMP Agent &amp; Trap Receiver</h4>
+                        <p>Full SNMPv1, v2c, and v3 agent support with trap notifications sending and receiving capabilities for network management and monitoring.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
+                        <h4>MQTT Publisher &amp; Subscriber</h4>
+                        <p>Built-in MQTT publisher (input states in JSON) and subscriber (relay commands), with support for general brokers, AWS IoT Core, and Azure IoT.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
+                        <h4>Built-in MQTT Broker</h4>
+                        <p>Integrated MQTT broker with fallback capability, ensuring local communication continues when external broker is unavailable.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-upload"></i></span>
+                        <h4>OTA Firmware Upgrades</h4>
+                        <p>Over-The-Air firmware updates via web interface for seamless feature enhancements and security patches.</p>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                PROTOCOL CONNECTION DIAGRAM
+                ============================================================ -->
+                <div style="background: white; border-radius: 12px; border: 1px solid #e9ecef; padding: 28px 32px; margin: 24px 0 32px 0;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                        <i class="fas fa-sitemap" style="color: #5a6c7d;"></i> Protocol Connection Diagram
+                    </h4>
+                    <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 20px;">
+                        The Smart Bidi operates <strong>bidirectionally</strong>: it publishes
+                        input states to clients and systems, while simultaneously accepting commands to control its relay
+                        outputs — all via multiple industry-standard protocols. The diagram below illustrates the communication flow:
+                    </p>
+
+                    <div style="background: #f8f9fa; border-radius: 10px; padding: 24px; border: 1px solid #e9ecef; overflow-x: auto; min-width: 700px;">
+
+                        <!-- Central Device -->
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <div style="display: inline-block; background: linear-gradient(135deg, #1a1a2e, #2d2d44); color: white; padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 1.1rem; border: 2px solid #00d2ff;">
+                                <i class="fas fa-microchip" style="color: #00d2ff; margin-right: 10px;"></i>
+                                Smart Bidi
+                            </div>
+                            <div style="font-size: 0.8rem; color: #6c757d; margin-top: 4px;">
+                                4 Digital Inputs &nbsp;•&nbsp; 4 Relay Outputs
+                            </div>
+                        </div>
+
+                        <!-- Bidirectional Arrows -->
+                        <div style="text-align: center; font-size: 1.5rem; color: #6c757d; margin: 4px 0;">
+                            <i class="fas fa-arrows-alt-v"></i>
+                        </div>
+
+                        <!-- Protocol Connections -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 8px;">
+
+                            <!-- MQTT -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #2c7a4a;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-project-diagram" style="color: #2c7a4a;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">MQTT Pub / Sub</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">JSON</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> MQTT Broker (Internal/External)
+                                </div>
+                            </div>
+
+                            <!-- Modbus TCP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #6c757d;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-plug" style="color: #6c757d;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">Modbus TCP Slave</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #f5f5f5; color: #424242; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">PLC</span>
+                                    <span style="background: #f5f5f5; color: #424242; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">SCADA</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> PLCs / HMIs
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Industrial Controllers
+                                </div>
+                            </div>
+
+                            <!-- DNP TCP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #e67e22;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-bolt" style="color: #e67e22;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">DNP TCP Outstation</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fff3e0; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Utility</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Power Grid Systems
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Utility Networks
+                                </div>
+                            </div>
+
+                            <!-- SNMP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #8e24aa;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-bug" style="color: #8e24aa;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">SNMP Agent &amp; Trap Receiver</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #f3e5f5; color: #4a148c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">v1/v2c/v3</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Traps</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> NMS / Monitoring
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Trap Senders / Receivers
+                                </div>
+                            </div>
+
+                            <!-- REST API -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #d32f2f;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-cloud-upload-alt" style="color: #d32f2f;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">REST API</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fce4ec; color: #b71c1c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">JSON</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Bearer</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Web Applications
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Custom Integrations
+                                </div>
+                            </div>
+
+                            <!-- Secure Tunnel -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #00695c;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-lock" style="color: #00695c;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">System Pairing</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #e0f2f1; color: #004d40; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Pairing</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrows-alt-h" style="font-size: 0.6rem;"></i> Remote RLH Bidi device
+                                </div>
+                            </div>
+
+                            <!-- Email / SNMP Traps -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #f9a825;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-envelope" style="color: #f9a825;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">Notifications</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fff8e1; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Email</span>
+                                    <span style="background: #f3e5f5; color: #4a148c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">SNMP Traps</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Administrators
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Monitoring Systems
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ============================================================
+                    OUTPUT DIAGRAM (now zoomable — ONLY this part changed)
+                    ============================================================ -->
+                    <div style="text-align: center; margin: 1.5rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <div class="diagram-zoom">
+                            <input type="checkbox" id="zoom-protocol-output" class="zoom-input">
+                            <label for="zoom-protocol-output" class="zoom-label">
+                                <span class="zoom-hint">🔍 Click to zoom</span>
+                                <img src="/documentation/assets/images/protocol-connection-diagram-output.png"
+                                     alt="Protocol Connection Diagram"
+                                     style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+                            </label>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                            <strong>Figure:</strong> Protocol Connection Diagram — 4 Output Controller Communication Architecture
+                        </p>
+                    </div>
+
+                    <!-- ============================================================
+                    INPUT DIAGRAM (now zoomable — ONLY this part changed)
+                    ============================================================ -->
+                    <div style="text-align: center; margin: 1.5rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <div class="diagram-zoom">
+                            <input type="checkbox" id="zoom-protocol-input" class="zoom-input">
+                            <label for="zoom-protocol-input" class="zoom-label">
+                                <span class="zoom-hint">🔍 Click to zoom</span>
+                                <img src="/documentation/assets/images/protocol-connection-diagram-input.png"
+                                     alt="Protocol Connection Diagram"
+                                     style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+                            </label>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                            <strong>Figure:</strong> Protocol Connection Diagram — 4 Input Communication Architecture
+                        </p>
+                    </div>
+
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">
+                            <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Protocol Flexibility
+                        </h4>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #495057;">
+                            <li style="padding: 2px 0;">All protocols can be <strong>enabled or disabled</strong> independently via the web interface.</li>
+                            <li style="padding: 2px 0;">Multiple protocols can be used <strong>simultaneously</strong> for different applications.</li>
+                            <li style="padding: 2px 0;">Each protocol supports <strong>enterprise-grade security</strong> with TLS/SSL encryption where applicable.</li>
+                            <li style="padding: 2px 0;">Each protocol can be used <strong>bidirectionally</strong> — publishing input states and receiving relay commands.</li>
+                            <li style="padding: 2px 0;">Protocol configurations are <strong>persistent</strong> across reboots and firmware upgrades.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                MANAGEMENT FEATURES
+                ============================================================ -->
+                <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                    <h4 style="font-size: 1.05rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                        <i class="fas fa-tasks" style="color: #5a6c7d;"></i> Management &amp; Administration
+                    </h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f3f5;">
+                            <i class="fas fa-globe" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">Web-based GUI Management</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f3f5;">
+                            <i class="fas fa-terminal" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">Linux Console Access</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f3f5;">
+                            <i class="fas fa-database" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">Configuration Backup &amp; Export</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f3f5;">
+                            <i class="fas fa-user-lock" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">Local User &amp; RADIUS Auth</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f3f5;">
+                            <i class="fas fa-clock" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">NTP Time Synchronization</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0;">
+                            <i class="fas fa-file-alt" style="color: #5a6c7d; width: 20px;"></i>
+                            <span style="font-size: 0.9rem;">Event Logging &amp; Audit Trail</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                NEXT STEPS
+                ============================================================ -->
+                <div class="quick-nav">
+                    <h4>Related Topics</h4>
+                    <a href="manual.php?page=getting-started.html">Getting Started</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=overview.html">Overview</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=output-conf.html">Output Configuration</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt-pub.html">MQTT Pub</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

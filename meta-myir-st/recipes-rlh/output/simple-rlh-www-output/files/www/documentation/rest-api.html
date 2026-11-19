@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REST API — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-get {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-put {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-post {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .error-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #721c24;
+        }
+        .error-box ul {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        REST API
+        ============================================================ -->
+        <section class="chapter" id="chapter-rest-api">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 14</span>
+                <h2>REST API</h2>
+            </div>
+
+            <p>
+                The <strong>REST API</strong> allows external applications to read the status of the 8 relay
+                outputs, control individual relays, and control multiple relays simultaneously. All requests
+                must be authenticated with a Bearer token and return JSON responses.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The REST API provides programmatic access to the device's relay outputs. It is designed
+                    for integration with SCADA systems, custom applications, and automation platforms. The
+                    API supports:
+                </p>
+                <ul>
+                    <li><strong>Read Operations:</strong> Retrieve the current status of all 8 relays or a specific relay.</li>
+                    <li><strong>Single Relay Control:</strong> Turn an individual relay ON or OFF.</li>
+                    <li><strong>Multiple Relay Control:</strong> Turn multiple relays ON or OFF in a single request.</li>
+                    <li><strong>Device Status:</strong> Retrieve a summary of all relay states and a timestamp.</li>
+                </ul>
+                <p>
+                    All API responses are formatted in JSON.
+                </p>
+
+                <div class="info-box">
+                    <h4>Authentication Method</h4>
+                    <p>
+                        The API uses <strong>Bearer token authentication</strong> only. No session cookie or
+                        web login is required. Each request must include the <code>Authorization</code> header
+                        with the API token.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            REST API ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>REST API Architecture</h2>
+                <p>
+                    The diagram below illustrates the REST API architecture. External applications
+                    authenticate using a <strong>Bearer token</strong> and then interact with
+                    the API through the relay-control and status endpoints.
+                </p>
+                <ul>
+                    <li><strong>Read:</strong> <span class="code-inline">GET /relays</span>,
+                        <span class="code-inline">GET /relays/{id}</span>, <span class="code-inline">GET /status</span></li>
+                    <li><strong>Write:</strong> <span class="code-inline">PUT /relays/{id}</span>,
+                        <span class="code-inline">POST /relays</span></li>
+                </ul>
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <img src="/documentation/assets/images/rest-api.png"
+                         alt="REST API Architecture" 
+                         style="max-width: 100%; height: auto;">
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure:</strong> REST API Communication Architecture
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            AUTHENTICATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Authentication</h2>
+
+                <p>
+                    The REST API uses a single authentication method: <strong>Bearer Token</strong>.
+                </p>
+
+                <h4>Obtaining the API Token</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to <strong>Admin</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong>.</li>
+                    <li>The <strong>Key Token</strong> field displays the current API token.</li>
+                    <li>Copy the token for use in your API requests.</li>
+                    <li>Optionally, click <strong>Generate New Key</strong> to create a new token (this will invalidate the old one).</li>
+                </ol>
+
+                <h4>Using the Token</h4>
+                <p>
+                    Include the token in the <strong>Authorization</strong> header of every API request:
+                </p>
+                <div class="code-block">
+                    Authorization: Bearer YOUR_API_TOKEN
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important Security Notes</h4>
+                    <ul>
+                        <li><strong>No login required:</strong> The API does not use session cookies. Authentication is solely based on the Bearer token.</li>
+                        <li><strong>All endpoints require the token</strong> — including <code>GET /</code> and <code>GET /help</code>.</li>
+                        <li><strong>Keep it secret:</strong> Anyone with the token can control relays. Treat it like a password.</li>
+                        <li><strong>Regenerate if compromised:</strong> Use the web interface to generate a new token if the current one is exposed.</li>
+                        <li><strong>HTTPS recommended:</strong> Always use HTTPS in production to protect the token in transit.</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h4>Token Storage</h4>
+                    <p>
+                        The token is stored in the database table <span class="code-inline">web.key_token</span>.
+                        It is also displayed on the <strong>HTTP/HTTPS</strong> configuration page in the web interface.
+                        The REST API enable flag is stored in <span class="code-inline">web.rest_api</span>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ENABLING THE API
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Enabling the REST API</h2>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Web</strong>.</li>
+                    <li>Click <strong>HTTP/HTTPS</strong>.</li>
+                    <li>Check <strong>Enable External API Access</strong>.</li>
+                    <li>Note or generate the <strong>Key Token</strong> for API authentication.</li>
+                    <li>Click <strong>Save</strong> to apply the changes.</li>
+                </ol>
+
+                <p>
+                    If the REST API is disabled, all API requests will return a <code>403 Forbidden</code> error.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ENDPOINTS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Endpoints</h2>
+
+                <p>
+                    The API provides the following endpoints:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Method</th>
+                            <th style="width: 25%;">Endpoint</th>
+                            <th style="width: 40%;">Description</th>
+                            <th style="width: 25%;">Response</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/</code></td>
+                            <td>Get API help/documentation</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/help</code></td>
+                            <td>Get API help/documentation</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/relays</code></td>
+                            <td>Get status of all 8 relays</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/relays/{id}</code></td>
+                            <td>Get status of a specific relay (1–8)</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-put">PUT</span></td>
+                            <td><code>/relays/{id}</code></td>
+                            <td>Set a specific relay ON or OFF (1–8)</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-post">POST</span></td>
+                            <td><code>/relays</code></td>
+                            <td>Set multiple relays ON/OFF in a single request</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-get">GET</span></td>
+                            <td><code>/status</code></td>
+                            <td>Get device status with all relay values</td>
+                            <td>JSON</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>About the Help Endpoint</h4>
+                    <p>
+                        Both <span class="code-inline">GET /</span> and <span class="code-inline">GET /help</span>
+                        return the same JSON documentation, listing all endpoints, the authentication header format,
+                        and example requests. The <span class="code-inline">?help</span> query string on any path also
+                        returns the help output.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELAY CONTROL
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Relay Control</h2>
+
+                <p>
+                    Relays can be controlled with two endpoints:
+                </p>
+                <ul>
+                    <li><span class="code-inline">PUT /relays/{id}</span> — set a single relay (id 1–8)</li>
+                    <li><span class="code-inline">POST /relays</span> — set one or more relays in a single request</li>
+                </ul>
+                <p>
+                    Both accept a JSON body with the status <code>"ON"</code> or <code>"OFF"</code> (case-insensitive).
+                    Invalid relay IDs (outside 1–8) or invalid status values return <code>400 Bad Request</code>.
+                </p>
+
+                <div class="info-box">
+                    <h4>Relay Names</h4>
+                    <p>
+                        For <span class="code-inline">POST /relays</span>, the JSON keys must be the relay names
+                        <code>Relay-1</code> through <code>Relay-8</code> (case-insensitive). Any other key returns
+                        <em>"Invalid relay name"</em> for that entry.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            EXAMPLES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Examples</h2>
+
+                <p>
+                    All examples assume the token is <code>your-token</code> and the device IP is <code>192.168.1.202</code>.
+                </p>
+                <p>
+                    <strong>Note:</strong> No session cookie or login is required. Just the Bearer token.
+                </p>
+
+                <h4>1. Get Help / Documentation</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/help"
+                </div>
+
+                <h4>2. Get All Relays</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/relays"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"relays"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"id"</span>: <span class="number">1</span>, <span class="key">"name"</span>: <span class="string">"Relay-1"</span>, <span class="key">"status"</span>: <span class="string">"OFF"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"id"</span>: <span class="number">2</span>, <span class="key">"name"</span>: <span class="string">"Relay-2"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;...<br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                </div>
+
+                <h4>3. Get a Specific Relay</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/relays/1"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"id"</span>: <span class="number">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"name"</span>: <span class="string">"Relay-1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"OFF"</span><br>
+                    }
+                </div>
+
+                <h4>4. Turn a Single Relay ON</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         -H "Content-Type: application/json" \
+                         -X PUT \
+                         -d '{"status":"ON"}' \
+                         "http://192.168.1.202/relays/1"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"id"</span>: <span class="number">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"name"</span>: <span class="string">"Relay-1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"ON"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span><br>
+                    }
+                </div>
+
+                <h4>5. Control Multiple Relays Simultaneously</h4>
+                <p>
+                    Use <strong>POST /relays</strong> to control multiple relays in a single request. The keys must
+                    be the relay names <code>Relay-1</code> … <code>Relay-8</code> (case-insensitive).
+                </p>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         -H "Content-Type: application/json" \
+                         -X POST \
+                         -d '{"Relay-1":"ON","Relay-2":"OFF","Relay-3":"ON"}' \
+                         "http://192.168.1.202/relays"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"results"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-1"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-2"</span>, <span class="key">"status"</span>: <span class="string">"OFF"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<span class="key">"relay"</span>: <span class="string">"Relay-3"</span>, <span class="key">"status"</span>: <span class="string">"ON"</span>, <span class="key">"message"</span>: <span class="string">"Relay updated successfully"</span>}<br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                </div>
+
+                <h4>6. Get Device Status</h4>
+                <div class="code-block">
+                    curl -H "Authorization: Bearer your-token" \
+                         "http://192.168.1.202/status"
+                </div>
+
+                <p><strong>Response:</strong></p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"device"</span>: <span class="string">"RLH Smart BiDi"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"relays"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"Relay-1"</span>: <span class="string">"OFF"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"Relay-2"</span>: <span class="string">"ON"</span><br>
+                    &nbsp;&nbsp;},<br>
+                    &nbsp;&nbsp;<span class="key">"timestamp"</span>: <span class="string">"2026-07-24T14:40:00+00:00"</span><br>
+                    }
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ERROR RESPONSES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Error Responses</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Status Code</th>
+                            <th style="width: 30%;">Meaning</th>
+                            <th style="width: 55%;">Example Response</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>200</strong></td>
+                            <td>OK (success)</td>
+                            <td><code>{"data": ...}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>400</strong></td>
+                            <td>Bad Request</td>
+                            <td><code>{"error": "Invalid relay ID. Must be between 1-8"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>401</strong></td>
+                            <td>Unauthorized</td>
+                            <td><code>{"error": "Unauthorized"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>403</strong></td>
+                            <td>REST API disabled</td>
+                            <td><code>{"error": "REST API is disabled"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>404</strong></td>
+                            <td>Endpoint not found</td>
+                            <td><code>{"error": "Endpoint not found", "available_endpoints": [...]}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>405</strong></td>
+                            <td>Method not allowed</td>
+                            <td><code>{"error": "Method not allowed"}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>500</strong></td>
+                            <td>Internal server error</td>
+                            <td><code>{"error": "Database connection failed"}</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>401 Unauthorized</strong></td>
+                            <td>Your Bearer token is missing or invalid. Check that the token matches exactly the value in the <code>web.key_token</code> table. Regenerate the token if needed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>403 Forbidden</strong></td>
+                            <td>The REST API is disabled. Enable it via <strong>Admin</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>400 Bad Request</strong></td>
+                            <td>Ensure the relay ID is between 1 and 8. For PUT requests, ensure the status is "ON" or "OFF". For POST /relays, ensure relay names are "Relay-1" through "Relay-8".</td>
+                        </tr>
+                        <tr>
+                            <td><strong>404 Not Found</strong></td>
+                            <td>Verify the endpoint path. Use <code>/relays</code>, <code>/relays/{id}</code>, <code>/status</code>, <code>/help</code>, or <code>/</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>405 Method Not Allowed</strong></td>
+                            <td>Check that you are using the correct HTTP method (GET for reading, PUT for single relay, POST for multiple relays).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Relay not switching</strong></td>
+                            <td>Check the event log on the Overview Dashboard for the "Relay N was set to ON/OFF via HTTP API" entry. If it is missing, the request did not reach <code>setRelayStatus()</code> — re-check the endpoint, method, and JSON body.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Authentication</h4>
+                    <ul>
+                        <li><strong>Method:</strong> Bearer Token (no session/login required)</li>
+                        <li><strong>Header:</strong> <code>Authorization: Bearer YOUR_TOKEN</code></li>
+                        <li><strong>Get Token:</strong> Admin → Web → HTTP/HTTPS → Key Token</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">API Endpoints</h4>
+                    <table class="config-table" style="margin: 0 0 12px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><span class="badge badge-get">GET</span> <code>/</code></td><td>Get API documentation</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/help</code></td><td>Get API documentation</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/relays</code></td><td>Get all relays (1-8)</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/relays/{id}</code></td><td>Get specific relay (1-8)</td></tr>
+                            <tr><td><span class="badge badge-put">PUT</span> <code>/relays/{id}</code></td><td>Set single relay ON/OFF</td></tr>
+                            <tr><td><span class="badge badge-post">POST</span> <code>/relays</code></td><td>Set multiple relays ON/OFF</td></tr>
+                            <tr><td><span class="badge badge-get">GET</span> <code>/status</code></td><td>Get device status</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Relay Names (for POST /relays)</h4>
+                    <ul>
+                        <li><code>Relay-1</code>, <code>Relay-2</code>, … <code>Relay-8</code> (case-insensitive)</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Valid Status Values</h4>
+                    <ul>
+                        <li><code>"ON"</code> or <code>"OFF"</code> (case-insensitive)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=web.html">Web Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Dashboard</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Output</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

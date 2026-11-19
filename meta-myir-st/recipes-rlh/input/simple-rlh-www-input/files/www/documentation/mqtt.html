@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Publisher — Smart Input Series</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+
+        .section-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 3rem;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .section-card:last-child { margin-bottom: 0; }
+        .section-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin: 0 0 0.2rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #2a5a7a;
+            display: inline-block;
+        }
+        .section-card h3 i { color: #2a5a7a; margin-right: 8px; }
+        .section-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .section-card ul,
+        .section-card ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .section-card ul li,
+        .section-card ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .info-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .info-box ul { margin-bottom: 0; }
+
+        .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .warn-box ul { margin-bottom: 0; }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .config-table tbody tr:hover { background-color: #e3f2fd; }
+
+        .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .quick-nav a:hover { text-decoration: underline; }
+
+        .step-list { padding-left: 1.8rem; margin-bottom: 1.5rem; }
+        .step-list li { margin-bottom: 0.3rem; line-height: 1.7; }
+
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment { color: #75715e; }
+        .code-block .key { color: #f92672; }
+        .code-block .string { color: #e6db74; }
+        .code-block .number { color: #ae81ff; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present { background: #d4edda; color: #155724; }
+        .badge-missing { background: #f8d7da; color: #721c24; }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .status-indicator.inactive { background: #e9ecef; color: #6c757d; }
+        .status-indicator.disconnected { background: #f8d7da; color: #721c24; }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td { border-bottom: none; }
+        .ref-table td:first-child { width: 30%; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <section class="chapter" id="chapter-mqtt-publisher">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 13</span>
+                <h2>MQTT Publisher</h2>
+            </div>
+
+            <p>
+                The <strong>MQTT Publisher</strong> service publishes the device's digital input states to an
+                MQTT broker. Subscribers on the network receive a message <strong>only when an input changes
+                state</strong>. The publisher supports standard MQTT brokers (Mosquitto, EMQX, HiveMQ, etc.) with
+                optional TLS encryption and username/password authentication.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Overview</h2>
+                <p>
+                    The MQTT Publisher monitors all 8 digital inputs and sends a small message whenever one of them
+                    changes. Messages contain the device's IP address, the list of destination IPs you configured,
+                    and only the inputs that actually changed.
+                </p>
+                <ul>
+                    <li><strong>Change-only publishing</strong> — no periodic heartbeat</li>
+                    <li><strong>Per-input filtering</strong> — only inputs with "System Link Syncing" enabled are included</li>
+                    <li><strong>Two message formats</strong> — JSON (default) or Plain text</li>
+                    <li><strong>Destination IP Filter</strong> — up to 10 allowed destination IPs</li>
+                    <li><strong>Optional TLS</strong> — CA certificate only</li>
+                    <li><strong>Optional authentication</strong> — Username / password</li>
+                    <li><strong>Configurable QoS</strong> — 0, 1, or 2</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-card">
+                <h2>MQTT Publisher Architecture</h2>
+                <p>
+                    When an input changes, the device publishes a message to the MQTT broker on the configured
+                    topic. Subscribers (Smart Output device, Conditional Logic Engine, or any MQTT client) receive
+                    the message and can react.
+                </p>
+                <div class="diagram-container">
+                    <img src="/documentation/assets/images/mqtt-architecture.png"
+                         alt="MQTT Publisher Architecture">
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> MQTT Publisher — how input changes reach subscribers
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Expand <strong>MQTT</strong>.</li>
+                    <li>Click <strong>Publisher</strong>.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Configuration Fields</h2>
+
+                <h4>Enable MQTT Publisher</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Checkbox</th><th style="width: 70%;">Effect</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT Publisher</strong></td>
+                            <td>Master switch for the publisher service. All other fields are disabled while this
+                                is unchecked, and the live log panel is hidden.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Broker Connection</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Broker IP</strong></td>
+                            <td>IP address of the MQTT broker (max 50 characters). Must be a valid IPv4 address.</td>
+                            <td><code>192.168.1.100</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Broker listening port (0–65535).</td>
+                            <td><code>1883</code> (TCP) · <code>8883</code> (TLS)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Unique ID</strong></td>
+                            <td>Unique identifier for this publisher (max 50 characters).</td>
+                            <td><code>rlhrelay</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Broker Login (Optional)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Login Broker</strong></td>
+                            <td>Checkbox — enables username/password authentication. Shows the Username and
+                                Password fields when checked.</td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Username for broker authentication (max 50 characters).</td>
+                            <td><code>mqtt_user</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for broker authentication (max 240 characters).</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>MQTT TLS (Optional)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT TLS</strong></td>
+                            <td>Checkbox — enables TLS encryption. Shows the CA certificate status when checked.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Status of <code>ca.crt</code>:
+                                <span class="badge badge-present">** CA certificate is present</span> or
+                                <span class="badge badge-missing">* CA certificate is not present</span>.</td>
+                            <td>Green = present · Red = missing</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>QoS Level</strong></td>
+                            <td>Quality of Service for message delivery.</td>
+                            <td>QoS 0 · QoS 1 · QoS 2</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>MQTT topic to publish messages to (max 90 characters).</td>
+                            <td><code>input/status</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Destination IP Filter</strong></td>
+                            <td>IP addresses that will appear in the <code>destination</code> field of the message.
+                                Up to <strong>10 IPs</strong>. Added one at a time via the <em>Add</em> button and
+                                removed via the <em>Delete</em> button next to each entry.</td>
+                            <td><code>192.168.1.201</code>, <code>192.168.1.202</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publish Message Format</strong></td>
+                            <td>JSON (default) or Plain Text. The page shows a live preview of the format next to the
+                                dropdown.</td>
+                            <td>JSON · Plain Text</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Note on IP Filter</h4>
+                    <p>
+                        The Destination IP Filter is saved <strong>immediately</strong> when you click
+                        <strong>Add</strong> or <strong>Delete</strong> — it does <strong>not</strong> require
+                        clicking the Save button. Each added IP is stored in the database right away.
+                    </p>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            MESSAGE FORMAT
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Message Format</h2>
+
+                <p>
+                    The MQTT Publisher sends messages <strong>only when an input state changes</strong>.
+                    Each message contains:
+                </p>
+                <ul>
+                    <li><code>destination</code> — the list of IPs from the Destination IP Filter (may be one or more).</li>
+                    <li><code>source</code> — the device's local IP address.</li>
+                    <li><code>INPUT1</code>…<code>INPUT8</code> — only the inputs that <strong>changed</strong> AND are enabled for System Link Syncing.</li>
+                </ul>
+
+                <h4>JSON Format (Default)</h4>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.201"</span>, <span class="string">"192.168.1.202"</span>, <span class="string">"192.168.1.203"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT1"</span>: <span class="number">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT2"</span>: <span class="number">0</span><br>
+                    }
+                </div>
+
+                <h4>Plain Text Format</h4>
+                <div class="code-block">
+                    destination: 192.168.1.201, 192.168.1.202, 192.168.1.203<br>
+                    source: 192.168.2.1<br>
+                    INPUT1:1<br>
+                    INPUT2:0
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 20%;">Field</th><th style="width: 50%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>destination</strong></td>
+                            <td>Array of destination IPs from the Destination IP Filter. Always an array in JSON
+                                format; a comma-separated list in Plain Text.</td>
+                            <td><code>["192.168.1.201","192.168.1.202"]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>source</strong></td>
+                            <td>Local IP address of the publishing device.</td>
+                            <td><code>"192.168.1.212"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>INPUT1..INPUT8</strong></td>
+                            <td>Present <strong>only</strong> when that input's state changed AND that input
+                                has System Link Syncing enabled. Value is <code>1</code> (ON) or <code>0</code> (OFF).</td>
+                            <td><code>"INPUT3": 1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>What Gets Included in a Message</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Condition</th><th style="width: 60%;">Included?</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Input changed AND System Link Syncing enabled (pair = 1)</td>
+                            <td><strong>Yes</strong> — the field <code>INPUT&lt;n&gt;</code> appears with the new value.</td>
+                        </tr>
+                        <tr>
+                            <td>Input changed BUT System Link Syncing disabled</td>
+                            <td><strong>No</strong> — the change is ignored by MQTT.</td>
+                        </tr>
+                        <tr>
+                            <td>Input did not change in this cycle</td>
+                            <td><strong>No</strong> — omitted from the message.</td>
+                        </tr>
+                        <tr>
+                            <td>Multiple inputs changed together</td>
+                            <td>All appear in the same message.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Invert Interaction</h4>
+                <p>
+                    If <strong>Invert Input State</strong> is enabled on the Input Configuration page for an
+                    input, the inverted value is what gets published.
+                </p>
+
+                <div class="info-box">
+                    <h4>No Heartbeat</h4>
+                    <p>
+                        The publisher does <strong>not</strong> send periodic "I'm alive" messages. Subscribers
+                        only receive messages when input states change. If nothing changes, nothing is sent.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TLS SELF-SIGNED CERTIFICATE NOTE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>TLS Certificate Requirements</h2>
+                <p>
+                    When TLS is enabled, the publisher only needs the broker's <strong>CA certificate</strong>
+                    (<code>ca.crt</code>). No client certificate or private key is required — the publisher
+                    verifies the broker, it does not authenticate itself.
+                </p>
+
+                <div class="warn-box">
+                    <h4>Self-signed Broker Certificate</h4>
+                    <p>
+                        If your broker uses a <strong>self-signed certificate</strong>, the broker's certificate
+                        must include the broker's IP in the <strong>SAN (Subject Alternative Name)</strong> field.
+                        Otherwise the TLS handshake will fail.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        Download <code>ca.crt</code>, <code>ca.key</code>, and <code>broker-server.cnf</code>
+                        from the <strong>Certificates</strong> page (Admin → Maintenance → Certificates), then
+                        generate the broker's <code>server.crt</code> using the commands shown in the warning
+                        banner on the MQTT Publisher page:
+                    </p>
+                    <div class="code-block" style="margin-top: 8px;">
+                        openssl genrsa -out server.key 2048<br>
+                        openssl req -new -sha256 -key server.key -out server.csr -config server.cnf<br>
+                        openssl x509 -req -days 36500 -sha256 -CA ca.crt -CAkey ca.key -CAserial ca.srl -CAcreateserial -in server.csr -out server.crt -extensions req_ext -extfile broker-server.cnf
+                    </div>
+                </div>
+
+                <h4>Certificate Storage</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">File</th><th style="width: 70%;">Location</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td><code>ca.crt</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    Upload or generate the CA certificate via <strong>Admin → Maintenance → Certificates</strong>.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            PUBLISHING BEHAVIOR
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Publishing Behavior</h2>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Behavior</th><th style="width: 70%;">Details</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Publish trigger</strong></td>
+                            <td>Only when at least one paired input changes state.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Heartbeat</strong></td>
+                            <td>None — no periodic messages.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Connection recovery</strong></td>
+                            <td>If the broker disconnects, the publisher retries every 5 seconds until reconnected.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Live log</strong></td>
+                            <td>While the publisher is enabled, the page shows a live application log fetched
+                                every 1 second (shows connection events, publish results, and errors).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            HOW SUBSCRIBERS PROCESS MESSAGES
+            ============================================================ -->
+            <div class="section-card">
+                <h2>How Subscribers Process Messages</h2>
+
+                <h4>1. Smart Output Device (Relay Control)</h4>
+                <ul>
+                    <li>Reads the <code>INPUT&lt;n&gt;</code> fields and switches the matching relay.</li>
+                    <li>Uses <code>source</code> to identify which input device sent the change.</li>
+                    <li>Only the changed inputs appear in the message — unchanged channels are untouched.</li>
+                </ul>
+
+                <h4>2. Conditional Logic Engine (CLE)</h4>
+                <ul>
+                    <li>Stores each message for historical logging.</li>
+                    <li>Evaluates rules that reference multiple input devices.</li>
+                    <li>Triggers actions (email, HTTP call, etc.) when specific patterns occur.</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>Important for Subscriber Developers</h4>
+                    <ul>
+                        <li>Only <strong>changed</strong> inputs appear in a message — do not assume all 8 are present.</li>
+                        <li>Inputs with System Link Syncing disabled are <strong>never</strong> published.</li>
+                        <li>Handle both JSON and Plain Text message formats (configurable per device).</li>
+                        <li>There is no heartbeat — track state only from actual change messages.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable the Publisher</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable MQTT Publisher</strong>.</li>
+                    <li>All configuration fields become editable, and the live log panel becomes visible.</li>
+                </ol>
+
+                <h4>2. Configure Broker Connection</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Broker IP</strong> (valid IPv4).</li>
+                    <li>Enter the <strong>Port</strong> (1883 for TCP, 8883 for TLS).</li>
+                    <li>Enter a unique <strong>Client Unique ID</strong>.</li>
+                </ol>
+
+                <h4>3. Configure Authentication (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Login Broker</strong> to reveal the Username and Password fields.</li>
+                    <li>Enter the broker <strong>Username</strong> and <strong>Password</strong>.</li>
+                </ol>
+
+                <h4>4. Enable TLS (if required)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable MQTT TLS</strong>.</li>
+                    <li>Ensure the CA certificate is present (green). If missing, upload it via
+                        <strong>Admin → Maintenance → Certificates</strong>.</li>
+                </ol>
+
+                <h4>5. Configure Message Settings</h4>
+                <ol class="step-list">
+                    <li>Select the <strong>QoS Level</strong> (0, 1, or 2).</li>
+                    <li>Enter the <strong>Topic</strong>.</li>
+                    <li>Select <strong>Publish Message Format</strong>: JSON or Plain Text.</li>
+                </ol>
+
+                <h4>6. Add Destination IPs</h4>
+                <ol class="step-list">
+                    <li>In the <strong>Destination IP Filter</strong> field, enter an IPv4 address.</li>
+                    <li>Click <strong>Add</strong> (or press Enter). The IP appears in the list below.</li>
+                    <li>Repeat for up to <strong>10</strong> IP addresses.</li>
+                    <li>To remove an IP, click <strong>Delete</strong> next to it.</li>
+                    <li>Changes to the IP list are saved immediately — no Save button needed.</li>
+                </ol>
+
+                <h4>7. Enable System Link Syncing on the Inputs You Want to Publish</h4>
+                <ol class="step-list">
+                    <li>Go to <strong>Configuration → Input 1…8</strong>.</li>
+                    <li>For each input you want included in MQTT messages, check
+                        <strong>Enable System Link Syncing</strong>.</li>
+                    <li>Inputs without this enabled are ignored by the MQTT Publisher.</li>
+                </ol>
+
+                <h4>8. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Save</strong> button at the bottom of the form.</li>
+                    <li>A success message appears at the top of the page.</li>
+                    <li>The MQTT Publisher service restarts with the new settings automatically.</li>
+                </ol>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr><th style="width: 30%;">Result</th><th style="width: 70%;">Message</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-indicator connected">Success</span></td>
+                            <td>A confirmation message appears at the top of the page after saving.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-indicator disconnected">Error</span></td>
+                            <td>An error message appears at the top of the page. Check the Broker IP format,
+                                required fields, and try again.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TESTING AND VERIFICATION
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Testing and Verification</h2>
+                <p>
+                    Use <strong>mosquitto_sub</strong> to subscribe to the topic and observe messages in real
+                    time. Only state changes will produce output.
+                </p>
+
+                <h4>Prerequisites</h4>
+                <ul>
+                    <li>A computer on the same network as the MQTT broker.</li>
+                    <li><code>mosquitto_sub</code> installed (<code>mosquitto-clients</code> package).</li>
+                </ul>
+                <div class="code-block">
+                    sudo apt-get install mosquitto-clients
+                </div>
+
+                <h4>Step 1: Subscribe to the Topic</h4>
+                <div class="code-block">
+                    <span class="comment"># Basic subscription</span><br>
+                    mosquitto_sub -h 192.168.1.100 -p 1883 -t "input/status" -v
+                </div>
+                <p>With TLS:</p>
+                <div class="code-block">
+                    mosquitto_sub -h 192.168.1.100 -p 8883 -t "input/status" --cafile /etc/ssl/mqtt/certs/ca.crt -v
+                </div>
+                <p>With authentication:</p>
+                <div class="code-block">
+                    mosquitto_sub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "input/status" -v
+                </div>
+
+                <h4>Step 2: Trigger an Input State Change</h4>
+                <p>
+                    Toggle a switch or sensor connected to any input that has System Link Syncing enabled.
+                    You should immediately see a message:
+                </p>
+                <div class="code-block">
+                    input/status {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.201"</span>, <span class="string">"192.168.1.202"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT3"</span>: <span class="number">1</span><br>
+                    }
+                </div>
+
+                <h4>Step 3: Verify Message Content</h4>
+                <ul>
+                    <li>The <code>INPUT&lt;n&gt;</code> field should match the input that changed.</li>
+                    <li>Only the changed inputs appear.</li>
+                    <li>The <code>source</code> field is the device's own IP.</li>
+                    <li>The <code>destination</code> field matches the IPs you configured.</li>
+                    <li>No messages appear when nothing changes — this is expected.</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>Troubleshooting Tips</h4>
+                    <ul>
+                        <li>Ensure the MQTT Publisher is <strong>enabled</strong>.</li>
+                        <li>Verify the input you're toggling has <strong>System Link Syncing</strong> checked.</li>
+                        <li>Confirm the Broker IP, Port, and Topic match the configuration.</li>
+                        <li>If using TLS, verify the CA certificate is present (green on the page).</li>
+                        <li>If using authentication, verify the username and password.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Troubleshooting</h2>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No messages published</td>
+                            <td>Publisher disabled</td>
+                            <td>Enable MQTT Publisher and click Save.</td>
+                        </tr>
+                        <tr>
+                            <td>No messages published</td>
+                            <td>Inputs have System Link Syncing disabled</td>
+                            <td>Go to Input Configuration for each input and enable System Link Syncing.</td>
+                        </tr>
+                        <tr>
+                            <td>No messages published</td>
+                            <td>No state change occurred</td>
+                            <td>Expected — the publisher has no heartbeat and only fires on change.</td>
+                        </tr>
+                        <tr>
+                            <td>"Please enter a valid IP address"</td>
+                            <td>Broker IP is not a valid IPv4 address</td>
+                            <td>Enter an IPv4 address such as <code>192.168.1.100</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Cannot add IP to list</td>
+                            <td>Invalid format, duplicate, or 10-IP limit reached</td>
+                            <td>Enter a valid IPv4 address that is not already in the list, and remove unused entries if at the 10-IP limit.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection to broker</td>
+                            <td>Wrong IP / port</td>
+                            <td>Verify Broker IP and Port.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication fails</td>
+                            <td>Incorrect username / password</td>
+                            <td>Verify credentials; check that Login Broker is checked.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>CA certificate missing or wrong</td>
+                            <td>Upload the correct CA certificate via Admin → Maintenance → Certificates.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS fails with self-signed broker</td>
+                            <td>Broker certificate missing IP in SAN field</td>
+                            <td>Regenerate the broker certificate with the broker IP in SAN (see the warning banner on the page).</td>
+                        </tr>
+                        <tr>
+                            <td>Messages not received by subscriber</td>
+                            <td>Wrong topic or QoS mismatch</td>
+                            <td>Verify Topic name and QoS level.</td>
+                        </tr>
+                        <tr>
+                            <td>Message has fewer INPUT fields than expected</td>
+                            <td>Only changed inputs are included</td>
+                            <td>Normal — the message only contains the inputs that changed in that cycle.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Quick Reference</h2>
+
+                <h4>Navigation</h4>
+                <ul>
+                    <li><strong>Path:</strong> <code>Admin</code> → <code>MQTT</code> → <code>Publisher</code></li>
+                </ul>
+
+                <h4>Broker Settings</h4>
+                <table class="ref-table">
+                    <tbody>
+                        <tr><td><strong>Broker IP</strong></td><td>MQTT broker IPv4 address (required)</td></tr>
+                        <tr><td><strong>Port</strong></td><td>1883 (TCP) · 8883 (TLS)</td></tr>
+                        <tr><td><strong>Client Unique ID</strong></td><td>Unique publisher identifier</td></tr>
+                        <tr><td><strong>TLS</strong></td><td>Requires <code>ca.crt</code></td></tr>
+                        <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate only</strong></td></tr>
+                        <tr><td><strong>Destination IP Filter</strong></td><td>Up to <strong>10</strong> IPs, added/removed immediately</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Message Format — JSON (Default)</h4>
+                <div class="code-block" style="margin: 0;">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.201"</span>, <span class="string">"192.168.1.202"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.212"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT3"</span>: <span class="number">1</span><br>
+                    }
+                </div>
+
+                <h4>Message Format — Plain Text</h4>
+                <div class="code-block" style="margin: 0;">
+                    destination: 192.168.1.201, 192.168.1.202<br>
+                    source: 192.168.1.212<br>
+                    INPUT3:1
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=system-pairing.html">System Pairing</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

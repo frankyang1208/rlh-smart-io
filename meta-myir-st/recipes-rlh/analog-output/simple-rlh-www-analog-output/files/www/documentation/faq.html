@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — RLH Smart Analog Output Series</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+============================================================ -->
+<div class="doc-content-wrapper">
+
+  <!-- ============================================================
+       FAQ
+  ============================================================ -->
+  <section class="chapter" id="chapter-faq">
+
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Resources</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+
+    <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+      This page provides answers to the most commonly asked questions about the
+      <strong>RLH Smart Analog Output Series Web Interface</strong>. The device
+      provides four configurable analog output channels <strong>AO1–AO4</strong>,
+      supporting <strong>4–20 mA</strong> and <strong>0–10 V</strong> output ranges,
+      with advanced configuration, monitoring, control, and communication capabilities.
+      If you don't find the answer you're looking for, please contact our support team.
+    </p>
+
+
+    <!-- ============================================================
+         GENERAL QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-question-circle" style="color: #5a6c7d;"></i>
+        General Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the RLH Smart Analog Output Series?
+        </div>
+        <div class="faq-answer">
+          The RLH Smart Analog Output Series is an industrial analog output device that provides
+          <strong>four independent analog output channels (AO1–AO4)</strong>. Each channel can be
+          configured for either <strong>4–20 mA</strong> or <strong>0–10 V</strong> operation.
+          The web interface provides configuration, monitoring, manual control, protocol-based
+          control, and mapping capabilities.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How many analog outputs does the device provide?
+        </div>
+        <div class="faq-answer">
+          The device provides <strong>four independent analog outputs: AO1, AO2, AO3, and AO4</strong>.
+          Each output can be configured and controlled independently.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What analog output ranges are supported?
+        </div>
+        <div class="faq-answer">
+          Each analog output supports one of the following output ranges:
+          <ul>
+            <li><strong>4–20 mA</strong> — Industrial current-loop output.</li>
+            <li><strong>0–10 V</strong> — Voltage output for analog control applications.</li>
+          </ul>
+          The output type is determined by the device hardware and applies to all four channels.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I access the web interface?
+        </div>
+        <div class="faq-answer">
+          Open a web browser and enter the device's IP address:
+          <ul>
+            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.205</code></li>
+            <li><strong>Fiber Port:</strong> <code>192.168.2.205</code></li>
+          </ul>
+          <p style="margin-top: 6px;">
+            Log in with the default credentials:
+            <strong>Username:</strong> <code>admin</code> |
+            <strong>Password:</strong> <code>admin</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What browsers are supported?
+        </div>
+        <div class="faq-answer">
+          The web interface supports all modern browsers including Google Chrome 80+,
+          Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What are the default login credentials?
+        </div>
+        <div class="faq-answer">
+          The default username and password are both <strong><code>admin</code></strong>.
+          For security reasons, we strongly recommend changing the default password after
+          your first login.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What authentication methods are supported for device login?
+        </div>
+        <div class="faq-answer">
+          The device supports two authentication methods for secure access to the web interface:
+          <ul>
+            <li>
+              <strong>Local User</strong> — User accounts and passwords are managed
+              locally on the device.
+            </li>
+            <li>
+              <strong>RADIUS Server for Centralized Authentication</strong> — User
+              authentication is performed through a configured RADIUS server, allowing the
+              device to use centralized authentication managed by the network or IT administrator.
+            </li>
+          </ul>
+          The appropriate authentication method can be selected according to the network
+          security requirements and user management architecture.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I change a local user's password?
+        </div>
+        <div class="faq-answer">
+          When <strong>Local User</strong> authentication is used, user accounts and passwords
+          are managed directly on the device.
+          <p>
+            Open the <strong>Local User</strong> configuration page, select the appropriate user
+            account, enter the new password, confirm the password, and click <strong>Save</strong>
+            to apply the change.
+          </p>
+          <p>
+            For security, change default credentials before deploying the device on a production
+            or untrusted network. Use a strong, unique password for each local account.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is RADIUS Server for Centralized Authentication?
+        </div>
+        <div class="faq-answer">
+          <strong>RADIUS Server for Centralized Authentication</strong> allows the device to
+          authenticate users through a centralized RADIUS server instead of maintaining
+          individual user passwords locally.
+          <p>
+            This is useful for enterprise and industrial networks where user authentication
+            is centrally managed by the network administrator.
+          </p>
+          <p>
+            The device connects to the configured RADIUS server when a user attempts to log in
+            and uses the authentication result returned by the server to determine whether
+            access is permitted.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can the device use both Local User and RADIUS authentication?
+        </div>
+        <div class="faq-answer">
+          The device supports both <strong>Local User</strong> authentication and
+          <strong>RADIUS Server for Centralized Authentication</strong>. The configured
+          authentication method determines how user login credentials are verified.
+          <p>
+            <strong>Local User</strong> authentication is suitable when user accounts are managed
+            directly on the device, while <strong>RADIUS</strong> is suitable when authentication
+            needs to be managed centrally across multiple devices.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I change the hostname of the device?
+        </div>
+        <div class="faq-answer">
+          Yes. Go to <strong>Admin → Network → Hostname</strong> and enter a new hostname in the
+          <strong>Host Name</strong> field. Click <strong>Save</strong> to apply. The new hostname
+          will be used by the network and can be resolved through DNS if configured.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I reset the device to factory defaults?
+        </div>
+        <div class="faq-answer">
+          <p>There are two ways to reset the device to factory defaults:</p>
+          <ol>
+            <li>
+              <strong>Hardware Reset (Physical Button):</strong>
+              <ul>
+                <li>Locate the <strong>RESET</strong> button on the device.</li>
+                <li>Press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong>.</li>
+                <li>The device will reboot and restore factory default settings.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Software Reset (Web Interface):</strong>
+              <ul>
+                <li>Navigate to <strong>Tools → Maintenance → Backup &amp; Export</strong>.</li>
+                <li>Click <strong>Restore Factory Defaults</strong>.</li>
+                <li>The device will reboot and restore factory default settings.</li>
+              </ul>
+            </li>
+          </ol>
+          <div class="note-box warning" style="margin-top: 8px;">
+            <p>
+              <i class="fas fa-exclamation-triangle"></i>
+              <strong>Warning:</strong>
+              Resetting to factory defaults will erase custom configurations including IP settings,
+              user accounts, analog output configurations, protocol configurations, and security
+              settings. Back up your configuration before performing a factory reset.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What happens when I reset to factory defaults?
+        </div>
+        <div class="faq-answer">
+          <p>When the device is reset to factory defaults, the following settings are restored:</p>
+          <ul>
+            <li>
+              IP addresses revert to <code>192.168.1.205</code> (Copper) and
+              <code>192.168.2.205</code> (Fiber).
+            </li>
+            <li>Username and password reset to <code>admin</code>/<code>admin</code>.</li>
+            <li>AO1–AO4 analog output configurations are restored to their factory defaults.</li>
+            <li>Custom analog output names and descriptions are cleared.</li>
+            <li>Control sources and protocol mappings are restored to their default settings.</li>
+            <li>
+              MQTT Subscriber, MQTT Broker, Modbus TCP, DNPv3 TCP, SNMP, REST API, and
+              System Pairing settings are reset.
+            </li>
+            <li>Network settings are restored to their defaults.</li>
+            <li>Certificates and security settings are removed or restored according to the factory configuration.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         ANALOG OUTPUT QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-sliders-h" style="color: #5a6c7d;"></i>
+        Analog Output Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I configure an analog output?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Configuration → Analog Output</strong>. Select the desired channel,
+          <strong>AO1–AO4</strong>, and configure the name, description, source, adjustments,
+          calibration, retain behavior, and alerts. Click <strong>Save</strong> to apply the
+          configuration.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the difference between 4–20 mA and 0–10 V?
+        </div>
+        <div class="faq-answer">
+          <strong>4–20 mA</strong> is a current-loop output commonly used in industrial
+          instrumentation and process control. <strong>0–10 V</strong> is a voltage output
+          commonly used for analog control signals such as drives, actuators, and controllers.
+          Select the output type that matches the connected equipment.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can each analog output use a different output type?
+        </div>
+        <div class="faq-answer">
+          No. The output type is determined by the device hardware. All four analog output
+          channels <strong>AO1–AO4</strong> use the same output type: <strong>4–20 mA</strong>
+          or <strong>0–10 V</strong>.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I give each analog output a custom name?
+        </div>
+        <div class="faq-answer">
+          Yes. Each analog output can be assigned a custom name and description. This makes it
+          easier to identify the connected equipment or process variable, such as
+          <code>Valve Position</code>, <code>Motor Speed</code>, or
+          <code>Temperature Setpoint</code>.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I manually set an analog output value?
+        </div>
+        <div class="faq-answer">
+          Select the desired analog output and set its source to <strong>Constant Output</strong>.
+          Enter the required value within the valid range for the configured output type, then
+          click <strong>Save</strong>. The device will update the corresponding analog output
+          to the specified value.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How can I monitor the current analog output values?
+        </div>
+        <div class="faq-answer">
+          The current values for <strong>AO1–AO4</strong> can be viewed from the device dashboard
+          and the Analog Output configuration page. The displayed value represents the currently
+          configured or commanded analog output value.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What happens if an analog output receives an invalid value?
+        </div>
+        <div class="faq-answer">
+          The device validates analog output values before applying them. Values outside the
+          valid range or values that do not match the configured output type are rejected or
+          handled according to the device firmware's validation rules. Always verify the
+          configured output type and valid range before sending a command.
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         NETWORK QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-network-wired" style="color: #5a6c7d;"></i>
+        Network Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I change the IP address of the device?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Admin → Network</strong> and select either <strong>Fiber Port</strong>
+          or <strong>Copper Port</strong>. Enter the new IP address, subnet mask, and gateway
+          information, then click <strong>Save</strong>.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I use DHCP instead of a static IP?
+        </div>
+        <div class="faq-answer">
+          Yes. In the <strong>Network</strong> settings, select <strong>DHCP</strong> from the
+          IP assignment options. The device will obtain an IP address automatically from the
+          DHCP server.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I view the current network configuration?
+        </div>
+        <div class="faq-answer">
+          You can view network configuration in two ways:
+          <ul>
+            <li>
+              Navigate to <strong>Admin → Network → Details</strong> in the web interface.
+            </li>
+            <li>
+              Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the difference between Fiber Port and Copper Port?
+        </div>
+        <div class="faq-answer">
+          The <strong>Fiber Port</strong> uses fiber optic cabling for network connections, while
+          the <strong>Copper Port</strong> uses standard RJ-45 Ethernet cabling. Both interfaces
+          can be configured independently with different IP addresses.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I use both Fiber and Copper ports simultaneously?
+        </div>
+        <div class="faq-answer">
+          Yes. Both network interfaces can operate simultaneously, allowing separate networks
+          for management, control, monitoring, or other application traffic.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I set the default gateway and DNS servers?
+        </div>
+        <div class="faq-answer">
+          Configure the default gateway in the appropriate <strong>Network</strong> settings.
+          DNS servers can be configured under the system network settings. Enter the primary
+          and secondary DNS server addresses and click <strong>Save</strong>.
+        </div>
+      </div>
+
+      
+    <!-- ============================================================
+         LINUX CONSOLE QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-terminal" style="color: #5a6c7d;"></i>
+        Linux Console Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I access the Linux Console?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Admin → Maintenance → Linux Console</strong> from the sidebar menu.
+          You can also use the quick-access link in the top navigation bar if available.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What commands are allowed in the Linux Console?
+        </div>
+        <div class="faq-answer">
+          Type <code>help</code> in the console to see the list of supported commands.
+          The console provides system commands, network diagnostic tools, and IP configuration
+          viewers such as <code>ls</code>, <code>pwd</code>, <code>cd</code>, <code>ping</code>,
+          <code>netstat</code>, <code>ss</code>, <code>ip addr</code>, <code>ip route</code>,
+          and <code>ifconfig</code>.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I stop a running command in the Linux Console?
+        </div>
+        <div class="faq-answer">
+          Click the <strong>Stop</strong> button or press <strong>Ctrl+C</strong> on the keyboard.
+          The console will terminate the running command.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Why can't I read PHP or configuration files?
+        </div>
+        <div class="faq-answer">
+          For security reasons, the Linux Console restricts access to source code and sensitive
+          system configuration files. This prevents unauthorized access to application code,
+          credentials, and system configuration.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I restart services from the Linux Console?
+        </div>
+        <div class="faq-answer">
+          Yes, supported services can be restarted using
+          <code>systemctl restart SERVICE_NAME</code>. Use
+          <code>systemctl status SERVICE_NAME</code> to verify the service status after
+          restarting it.
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         ANALOG OUTPUT CONTROL METHODS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-sliders-h" style="color: #5a6c7d;"></i>
+        Analog Output Control Methods
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What methods can be used to control the analog outputs?
+        </div>
+        <div class="faq-answer">
+          The Smart Analog Output supports three source options on the Analog Output
+          Configuration page, each covering several control methods for <strong>AO1–AO4</strong>:
+          <ul>
+            <li>
+              <strong>Mapping to the Analog Input</strong> — Follow an analog input value
+              received from a paired device through <strong>System Pairing</strong> or
+              <strong>MQTT</strong>.
+            </li>
+            <li>
+              <strong>Constant Output</strong> — Manually set and maintain a fixed analog
+              output value.
+            </li>
+            <li>
+              <strong>Others</strong> — The output is controlled externally by one of the
+              supported protocols: <strong>REST API</strong>, <strong>MQTT</strong>,
+              <strong>Modbus TCP</strong>, <strong>Trap Receiver</strong>,
+              <strong>DNP TCP</strong>, or <strong>Calibration(Set)</strong>.
+            </li>
+          </ul>
+          Only one source is active at a time, and switching sources immediately hands control
+          to the newly selected source.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I control an analog output using the REST API?
+        </div>
+        <div class="faq-answer">
+          Select <strong>Others</strong> as the source, then enable the REST API globally from
+          <strong>Admin → Web → HTTP/HTTPS</strong> and configure the authentication token.
+          The analog output can then be controlled using HTTP requests with a Bearer token.
+          Typical operations include:
+          <ul>
+            <li><code>GET /analogoutput/{id}</code> — Read the current analog output value.</li>
+            <li><code>PUT /analogoutput/{id}</code> — Set the analog output value.</li>
+            <li><code>POST /analogoutput</code> — Set multiple analog outputs at once.</li>
+          </ul>
+          See the <strong>REST API</strong> documentation for the exact request format and
+          valid value ranges.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I configure Modbus TCP for analog output control?
+        </div>
+        <div class="faq-answer">
+          Select <strong>Others</strong> as the source and configure the Modbus TCP server
+          settings. The external Modbus master can then write the appropriate register
+          associated with AO1–AO4. Refer to the <strong>Modbus TCP Configuration</strong>
+          page for the register map and supported function codes.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I use SNMP to control an analog output?
+        </div>
+        <div class="faq-answer">
+          Select <strong>Others</strong> as the source and configure the SNMP agent.
+          An SNMP manager can then issue an SNMP SET request containing the required analog
+          output value using the corresponding OID. The value is validated according to the
+          configured output type and range. SNMP trap notifications can also be enabled to
+          report output threshold crossings.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I configure DNPv3 TCP for analog output control?
+        </div>
+        <div class="faq-answer">
+          Select <strong>Others</strong> as the source and configure the DNPv3 TCP outstation.
+          The device operates as a DNP outstation and maps the analog outputs to the appropriate
+          DNP analog output objects. A DNP master can then send analog control commands to
+          AO1–AO4.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What does "Mapping to the Analog Input" mean?
+        </div>
+        <div class="faq-answer">
+          Mapping allows an analog output to follow a value received from a paired input device.
+          When the source is set to <strong>Mapping to the Analog Input</strong>, the output
+          mirrors the value of the selected analog input on the paired device. The value can
+          be received through <strong>System Pairing</strong> or <strong>MQTT</strong>. This
+          allows one device to use an analog measurement from another device as its output value.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What happens if communication with the remote input device is lost?
+        </div>
+        <div class="faq-answer">
+          The behavior depends on the <strong>Keep Last Value if Analog Input Lost</strong>
+          (Retain) setting on the Analog Output Configuration page. When enabled, the analog
+          output keeps its last known value after communication is lost. When disabled, the
+          output behavior on disconnect follows the device's default handling.
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         PROTOCOL QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-exchange-alt" style="color: #5a6c7d;"></i>
+        Protocol Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Which communication protocols can control the analog outputs?
+        </div>
+        <div class="faq-answer">
+          Depending on the configured source, the Smart Analog Output supports:
+          <ul>
+            <li><strong>System Pairing</strong> — Mapping to the Analog Input from a paired device</li>
+            <li><strong>MQTT Subscriber</strong> — Mapping or control via MQTT messages</li>
+            <li><strong>Modbus TCP</strong> — Register-based control</li>
+            <li><strong>DNPv3 TCP</strong> — Outstation-based control</li>
+            <li><strong>SNMP Set / Trap Receiver</strong> — OID-based control or event-driven control</li>
+            <li><strong>REST API</strong> — HTTP-based control with Bearer token authentication</li>
+            <li><strong>Calibration(Set)</strong> — Output value set via the calibration workflow</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can MQTT be used to control an analog output?
+        </div>
+        <div class="faq-answer">
+          Yes. MQTT can be used to receive analog output commands or values from a remote
+          publisher. Configure the MQTT Subscriber and set the analog output source to either
+          <strong>Mapping to the Analog Input</strong> (with Mapping Protocol set to MQTT) or
+          <strong>Others</strong>, depending on how the publisher sends values.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How can I determine whether a protocol is receiving data?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Configuration → Monitoring → Protocol Status</strong>. The
+          Protocol Status page provides information about active protocol connections,
+          publishers, topics, messages, and communication activity.
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         PROTOCOL SELECTION GUIDE
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-balance-scale" style="color: #5a6c7d;"></i>
+        Protocol Selection Guide
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Which protocol should I choose for my application?
+        </div>
+        <div class="faq-answer">
+          <p>
+            The Smart Analog Output supports a set of protocols across three tiers. Use the
+            table below as a quick decision guide.
+          </p>
+
+          <table class="config-table" style="margin: 12px 0 0 0;">
+            <thead>
+              <tr>
+                <th style="width: 60%;">If you need to…</th>
+                <th style="width: 40%;">Use…</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 1 — Industrial Messaging &amp; Information</td></tr>
+              <tr><td>Integrate with cloud/IoT platforms with minimal overhead</td><td><strong>MQTT</strong></td></tr>
+              <tr><td>Connect a MQTT publisher to control the analog outputs</td><td><strong>MQTT Subscriber</strong></td></tr>
+
+              <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 2 — Industrial Fieldbus, SCADA &amp; Device Pairing</td></tr>
+              <tr><td>Integrate with a PLC or sensor using simple register-based I/O</td><td><strong>Modbus TCP</strong></td></tr>
+              <tr><td>Send event-driven telemetry to a utility SCADA master</td><td><strong>DNPv3 TCP</strong></td></tr>
+              <tr><td>Securely pair an RLH Smart INPUT to an RLH Smart OUTPUT</td><td><strong>System Pairing</strong></td></tr>
+
+              <tr><td colspan="2" style="background:#eef2f5;font-weight:700;color:#1a3a5a;">Tier 3 — Management &amp; Programmable I/O</td></tr>
+              <tr><td>Configure the device, manage certificates, or view status</td><td><strong>Web UI</strong></td></tr>
+              <tr><td>Read I/O values or control analog outputs programmatically</td><td><strong>SNMP or REST API</strong></td></tr>
+              <tr><td>Monitor device health and network status</td><td><strong>SNMP</strong></td></tr>
+              <tr><td>Build a web/mobile app or integrate with IT systems</td><td><strong>REST API</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can multiple protocols be used at the same time?
+        </div>
+        <div class="faq-answer">
+          <strong>Yes.</strong> All supported protocols can run simultaneously on the device.
+          A typical deployment pattern is:
+          <ul>
+            <li><strong>MQTT Subscriber</strong> — cloud telemetry and mobile/web dashboards.</li>
+            <li><strong>Modbus TCP</strong> — direct PLC/sensor register access on the local network.</li>
+            <li><strong>DNPv3 TCP</strong> — event-driven telemetry to a utility SCADA master.</li>
+            <li><strong>System Pairing</strong> — secure RLH Smart INPUT → OUTPUT pairing.</li>
+            <li><strong>Web UI</strong> — the primary management interface.</li>
+            <li><strong>SNMP</strong> — control analog outputs, receive traps.</li>
+            <li><strong>REST API</strong> — read or control analog output and integrate with IT systems.</li>
+          </ul>
+          <p>
+            Each protocol exposes the same underlying device data, so you can pick the best
+            protocol per consumer without changing the device's behavior.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the difference between MQTT, Modbus TCP, and System Pairing?
+        </div>
+        <div class="faq-answer">
+          <table class="config-table" style="margin: 0;">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Feature</th>
+                <th style="width: 25%;">MQTT Subscriber</th>
+                <th style="width: 25%;">Modbus TCP</th>
+                <th style="width: 25%;">System Pairing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Model</strong></td><td>Broker-based</td><td>Client/Server</td><td><strong>Peer-to-peer secure tunnel</strong></td></tr>
+              <tr><td><strong>Use Case</strong></td><td>Cloud/IoT, dashboards</td><td>Simple local I/O</td><td><strong>RLH-to-RLH pairing</strong></td></tr>
+              <tr><td><strong>Security</strong></td><td>TLS, user/pass</td><td>None built-in</td><td><strong>TLS 1.2/1.3 + X.509</strong></td></tr>
+              <tr><td><strong>Complexity</strong></td><td><strong>Simple</strong></td><td><strong>Very simple</strong></td><td>Low–Medium</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the difference between the Web UI, SNMP, and REST API?
+        </div>
+        <div class="faq-answer">
+          <table class="config-table" style="margin: 0;">
+            <thead>
+              <tr>
+                <th style="width: 20%;">Role</th>
+                <th style="width: 26%;">Web UI</th>
+                <th style="width: 26%;">SNMP</th>
+                <th style="width: 28%;">REST API</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Purpose</strong></td><td><strong>Primary management interface</strong></td><td>Programmable I/O + monitoring</td><td>Programmable I/O + IT integration</td></tr>
+              <tr><td><strong>Configuration</strong></td><td>✔ Full</td><td>Limited</td><td>✔ Full CRUD</td></tr>
+              <tr><td><strong>Read I/O</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+              <tr><td><strong>Control Outputs</strong></td><td>✔</td><td>✔</td><td>✔</td></tr>
+              <tr><td><strong>Security</strong></td><td>HTTPS + session</td><td>SNMPv3</td><td>HTTPS + tokens</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         NOTIFICATIONS & ALERTS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-bell" style="color: #5a6c7d;"></i>
+        Notifications &amp; Alerts
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I enable email alerts for analog output changes?
+        </div>
+        <div class="faq-answer">
+          Enable <strong>Send Email Alerts</strong> on the Analog Output Configuration page
+          for the channel you want to monitor. Configure the email server and recipients under
+          <strong>Admin → Email Notifications</strong>. Alerts are sent when the output value
+          crosses the configured Low or High threshold during the configured time frame.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I enable SNMP traps for analog output changes?
+        </div>
+        <div class="faq-answer">
+          Enable <strong>Send Traps Alerts</strong> on the Analog Output Configuration page for
+          the channel you want to monitor. Configure the SNMP trap receiver under
+          <strong>Admin → SNMP</strong>. The trap includes the affected output channel and
+          its current analog output value when the threshold is crossed.
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         SECURITY QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i>
+        Security
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What security features are supported by the device?
+        </div>
+        <div class="faq-answer">
+          Security is a core feature of the Smart Analog Output platform. The device provides
+          multiple layers of protection for the web interface, network access, device
+          communications, and industrial protocols.
+          <ul>
+            <li>
+              <strong>HTTPS:</strong> Secure access to the web management interface using TLS encryption.
+            </li>
+            <li>
+              <strong>System Pairing TLS:</strong> Encrypted client and server communication
+              with certificate-based authentication.
+            </li>
+            <li>
+              <strong>MQTT over TLS:</strong> Secure MQTT communication using CA certificates
+              and TLS credentials.
+            </li>
+            <li>
+              <strong>DNP TLS:</strong> Secure DNP outstation communication using server
+              certificates.
+            </li>
+            <li>
+              <strong>802.1X / RADIUS:</strong> Network access authentication using enterprise
+              authentication infrastructure.
+            </li>
+            <li>
+              <strong>Certificate Management:</strong> Centralized management of certificates,
+              private keys, CA certificates, and trust information.
+            </li>
+            <li>
+              <strong>Authentication and Access Control:</strong> Protected access to device
+              configuration and management functions.
+            </li>
+          </ul>
+          These security mechanisms can be used independently or together to provide secure
+          device access and protected communications in industrial and networked environments.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I enable HTTPS for the web interface?
+        </div>
+        <div class="faq-answer">
+          HTTPS protects communication between the user's browser and the device by encrypting
+          the web session with TLS.
+          <p>
+            Navigate to <strong>Admin → Web → HTTPS</strong> and enable the
+            <strong>HTTPS</strong> option. Depending on the device configuration, you can use a
+            custom server certificate and private key or generate a self-signed certificate.
+          </p>
+          <p>After HTTPS is enabled, access the device using:</p>
+          <div style="margin: 12px 0;">
+            <code>https://&lt;device-ip&gt;</code>
+          </div>
+          <p>
+            HTTPS is recommended whenever the device web interface is accessed over an
+            untrusted or shared network.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How does TLS protect device communications?
+        </div>
+        <div class="faq-answer">
+          <strong>TLS (Transport Layer Security)</strong> provides encrypted communication
+          between the device and remote systems. TLS helps protect sensitive configuration data,
+          control messages, and protocol traffic from unauthorized interception or modification.
+          <p>Depending on the protocol and configuration, TLS can provide:</p>
+          <ul>
+            <li><strong>Encryption</strong> to protect transmitted data.</li>
+            <li><strong>Server authentication</strong> using certificates.</li>
+            <li><strong>Client authentication</strong> using certificates where supported.</li>
+            <li><strong>Certificate validation</strong> using trusted Certificate Authorities (CAs).</li>
+            <li><strong>Data integrity</strong> to detect unauthorized modification of communications.</li>
+          </ul>
+          TLS security can be configured independently for supported communication services.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Which protocols support secure communication?
+        </div>
+        <div class="faq-answer">
+          The Smart Analog Output platform supports security mechanisms across multiple
+          communication services.
+          <ul>
+            <li><strong>Web Interface:</strong> HTTPS / TLS</li>
+            <li><strong>System Pairing:</strong> TLS-encrypted communication</li>
+            <li><strong>MQTT:</strong> MQTT over TLS with certificate validation and authentication</li>
+            <li><strong>DNP TLS:</strong> DNP outstation over TLS with server certificates</li>
+            <li><strong>HTTPS REST API:</strong> Secure REST API access through HTTPS</li>
+            <li><strong>RADIUS / 802.1X:</strong> Enterprise network access authentication</li>
+          </ul>
+          Security settings are configured according to the requirements of each individual protocol.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I manage certificates for secure protocols?
+        </div>
+        <div class="faq-answer">
+          Go to <strong>Admin → Maintenance → Certificates</strong> to manage certificates and
+          trust information used by the device's secure communication services.
+          <p>The certificate configuration supports protocol-specific security requirements, including:</p>
+          <ul>
+            <li>
+              <strong>System Pairing:</strong> Server/client certificates, private keys, and CA
+              certificates as required by the configured TLS mode.
+            </li>
+            <li>
+              <strong>MQTT Subscriber:</strong> CA certificates and TLS credentials used to
+              establish a trusted connection to the MQTT broker.
+            </li>
+            <li>
+              <strong>MQTT Broker:</strong> Server certificate, private key, and CA certificate.
+            </li>
+            <li>
+              <strong>DNP TLS:</strong> Server certificate, private key, and CA certificate.
+            </li>
+            <li>
+              <strong>RADIUS Client / 802.1x Supplicant:</strong> Client certificate, private key,
+              and CA certificate.
+            </li>
+            <li>
+              <strong>Web Interface:</strong> HTTPS server certificate and corresponding private key.
+            </li>
+          </ul>
+          Proper certificate and trust configuration is required for certificate-based
+          authentication and secure communication.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What is the difference between a certificate and a CA certificate?
+        </div>
+        <div class="faq-answer">
+          A device or client <strong>certificate</strong> identifies an application, device, or
+          service during a secure connection. The associated <strong>private key</strong> proves
+          ownership of that certificate.
+          <p>
+            A <strong>Certificate Authority (CA) certificate</strong> is used to establish which
+            certificates the device trusts. When a remote certificate is signed by a trusted CA,
+            the device can validate the remote identity according to the configured trust model.
+          </p>
+          <p>
+            For this reason, both the device's own identity credentials and its trusted CA
+            certificates must be configured correctly when certificate-based authentication is
+            enabled.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Does the device support mutual TLS authentication?
+        </div>
+        <div class="faq-answer">
+          Where supported by the configured service, the device can use
+          <strong>mutual TLS (mTLS)</strong> to authenticate both sides of a connection.
+          <p>
+            With mutual TLS, the device verifies the remote system's certificate while the
+            remote system also verifies the device's certificate. This provides stronger
+            authentication than server-only certificate validation and is particularly useful
+            for machine-to-machine and industrial network communication.
+          </p>
+          <p>
+            Mutual TLS should be used when both the device and the remote service require
+            certificate-based identity verification.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How does MQTT security work?
+        </div>
+        <div class="faq-answer">
+          MQTT communication can be protected using <strong>TLS</strong>. The device can validate
+          the MQTT broker using a trusted CA certificate and use the configured TLS credentials
+          to establish a secure connection.
+          <p>Depending on the MQTT configuration, security can include:</p>
+          <ul>
+            <li>TLS-encrypted MQTT communication</li>
+            <li>CA certificate validation</li>
+            <li>Client certificates and private keys</li>
+            <li>Username/password authentication where supported</li>
+            <li>Secure MQTT Subscriber and broker connections</li>
+          </ul>
+          TLS protects MQTT messages while they are transmitted between the device and the MQTT
+          infrastructure.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How is DNP TLS communication secured?
+        </div>
+        <div class="faq-answer">
+          The DNP outstation can use TLS to secure communication with a DNP master. The device
+          uses a server certificate and private key to identify itself, and the DNP master
+          validates the device against a trusted CA certificate.
+          <p>DNP TLS can provide:</p>
+          <ul>
+            <li>Server authentication using X.509 certificates</li>
+            <li>Encrypted DNP traffic</li>
+            <li>Data integrity for DNP messages</li>
+          </ul>
+          For secure DNP connections, the certificates installed on the device must be valid and
+          trusted by the DNP master.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Does the device support 802.1X network authentication?
+        </div>
+        <div class="faq-answer">
+          Yes. The device supports <strong>IEEE 802.1X</strong> network access authentication with
+          <strong>RADIUS</strong> infrastructure.
+          <p>
+            802.1X provides port-based network access control. Before network access is granted,
+            the connected device must authenticate through the configured authentication
+            infrastructure.
+          </p>
+          <p>
+            This is especially useful in enterprise and industrial networks where network
+            administrators require authenticated devices before allowing access to the protected
+            network.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How does certificate-based authentication improve security?
+        </div>
+        <div class="faq-answer">
+          Certificate-based authentication provides a cryptographic method for establishing
+          device and application identity.
+          <p>
+            Instead of relying only on a username and password, certificates allow a device to
+            prove its identity using a private key while the remote system verifies the
+            certificate against a trusted CA.
+          </p>
+          <p>
+            This helps prevent unauthorized devices or applications from establishing trusted
+            connections and is particularly valuable for machine-to-machine communication,
+            industrial automation, cloud connectivity, and distributed control systems.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          What should I check if a secure connection fails?
+        </div>
+        <div class="faq-answer">
+          If a TLS, MQTT, DNP, or HTTPS connection cannot be established, check the following:
+          <ol>
+            <li>Verify that the required certificate and private key are installed on the device.</li>
+            <li>Verify that the required CA certificate or trust information is installed.</li>
+            <li>Check that certificates are valid and have not expired.</li>
+            <li>Verify that the certificate identity matches the expected application, server, or hostname where required.</li>
+            <li>Confirm that the selected TLS or protocol security policy is supported by both endpoints.</li>
+            <li>Verify that the device date and time are correct because certificate validation depends on certificate validity periods.</li>
+            <li>Check that the required network ports are reachable and not blocked by a firewall.</li>
+            <li>Review the device event or system logs for certificate, authentication, or connection errors.</li>
+          </ol>
+          Certificate problems are commonly caused by an expired certificate, an incorrect trust
+          chain, a mismatched certificate identity, or an incorrect device system time.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Why is correct device time important for security?
+        </div>
+        <div class="faq-answer">
+          Accurate system time is important for certificate-based security. TLS, HTTPS, MQTT, and
+          DNP certificates normally contain validity periods that specify when the certificate
+          becomes valid and when it expires.
+          <p>
+            If the device clock is significantly incorrect, a valid certificate may be rejected
+            because it appears to be either <strong>not yet valid</strong> or
+            <strong>expired</strong>.
+          </p>
+          <p>
+            For reliable secure communication, configure the device with the correct date, time,
+            and time zone and, where appropriate, enable <strong>NTP</strong> synchronization.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         TROUBLESHOOTING QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+        <i class="fas fa-wrench" style="color: #5a6c7d;"></i>
+        Troubleshooting Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          I can't access the web interface. What should I do?
+        </div>
+        <div class="faq-answer">
+          <ol>
+            <li>
+              Verify the device IP address is correct: <code>192.168.1.205</code> for Copper or
+              <code>192.168.2.205</code> for Fiber.
+            </li>
+            <li>Check that your computer is on the appropriate network subnet.</li>
+            <li>Try a different supported browser or clear the browser cache.</li>
+            <li>Verify the device is powered on and the Ethernet or fiber connection is operational.</li>
+            <li>If necessary, restore the factory defaults using the documented reset procedure.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Why is my analog output not changing?
+        </div>
+        <div class="faq-answer">
+          Check the following:
+          <ul>
+            <li>Verify that the correct analog output channel <strong>AO1–AO4</strong> is configured.</li>
+            <li>Verify the selected output type: <strong>4–20 mA</strong> or <strong>0–10 V</strong>.</li>
+            <li>Confirm that the requested analog output value is within the valid range.</li>
+            <li>Verify the selected source (Mapping to the Analog Input, Constant Output, or Others).</li>
+            <li>If using a protocol, verify that the corresponding service is running and receiving commands.</li>
+            <li>If using Mapping, verify that the paired device is publishing the expected value.</li>
+            <li>Check the Protocol Status and system logs for communication or configuration errors.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Why is the analog output value outside the expected range?
+        </div>
+        <div class="faq-answer">
+          First verify the configured output type and the expected electrical range. For
+          <strong>4–20 mA</strong>, verify that the receiving equipment is configured for a
+          4–20 mA current loop. For <strong>0–10 V</strong>, verify that the receiving equipment
+          expects a 0–10 V signal. Also check the configured output value and any scaling or
+          mapping applied by the controlling protocol.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Why is my protocol command not changing the analog output?
+        </div>
+        <div class="faq-answer">
+          Check the following:
+          <ul>
+            <li>Verify the correct source is selected for the output.</li>
+            <li>Verify the protocol service is running.</li>
+            <li>Verify the network connection to the remote controller.</li>
+            <li>Verify the channel or output ID is correct.</li>
+            <li>Verify the received value uses the expected data format.</li>
+            <li>Verify the value is within the configured output range.</li>
+            <li>Check <strong>Protocol Status</strong> for incoming messages.</li>
+            <li>Check system logs for protocol or configuration errors.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I check the status of services?
+        </div>
+        <div class="faq-answer">
+          You can check service status in two ways:
+          <ul>
+            <li>
+              Navigate to <strong>Configuration → Monitoring → Protocol Status</strong> in the
+              web interface.
+            </li>
+            <li>
+              Use the Linux Console and run <code>systemctl status SERVICE_NAME</code>.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I restart a service from the Linux Console?
+        </div>
+        <div class="faq-answer">
+          Use:
+          <code>systemctl restart SERVICE_NAME</code>
+          <p>
+            For example, restart the Modbus service using the appropriate service name for your
+            firmware. Always check the service status afterwards with:
+            <code>systemctl status SERVICE_NAME</code>
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         SYSTEM MAINTENANCE QUESTIONS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #5a6c7d; margin-bottom: 16px;">
+        <i class="fas fa-tools"></i>
+        System Maintenance Questions
+      </h4>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I back up my configuration?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Admin → Maintenance → Backup &amp; Export</strong>. Click
+          <strong>Download Backup</strong> to save a copy of the current configuration. The
+          configuration backup contains device settings, including analog output configuration
+          and supported protocol settings.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I restore a configuration backup?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Admin → Maintenance → Backup &amp; Export</strong> and select the
+          restore option. Upload a previously saved configuration backup and follow the on-screen
+          instructions. The device may reboot after restoring the configuration.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I upgrade the firmware?
+        </div>
+        <div class="faq-answer">
+          Go to <strong>Admin → Maintenance → Upgrade Firmware</strong>. Upload the firmware
+          package and follow the on-screen instructions. The device will restart after the
+          upgrade is complete. Always create a configuration backup before performing a firmware
+          upgrade.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I manage certificates?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Admin → Maintenance → Certificates</strong>. Certificates can be
+          uploaded, generated, and managed for supported secure services including:
+          <ul>
+            <li><strong>HTTPS:</strong> Web server certificate and private key.</li>
+            <li><strong>System Pairing:</strong> Server or client certificates and keys.</li>
+            <li><strong>DNP TLS:</strong> Server certificate, private key, and CA certificate.</li>
+            <li><strong>RADIUS Client:</strong> Client certificate, private key, and CA certificate.</li>
+            <li><strong>802.1x Supplicant:</strong> Client certificate, private key, and CA certificate.</li>
+            <li><strong>MQTT Subscriber:</strong> CA certificate and TLS credentials.</li>
+            <li><strong>MQTT Broker:</strong> Server certificate, private key, and CA certificate.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          How do I view system logs?
+        </div>
+        <div class="faq-answer">
+          Navigate to <strong>Event Log</strong> to view system events such as login attempts,
+          configuration changes, service activity, and errors. For detailed Linux system logs,
+          use the Linux Console and run <code>journalctl -f</code>.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">
+          <i class="fas fa-chevron-right"></i>
+          Can I schedule automatic backups?
+        </div>
+        <div class="faq-answer">
+          The web interface does not currently provide a built-in scheduler for automatic
+          configuration backups. An external script or management system can be used to
+          periodically retrieve configuration backups through the supported API or management
+          interface.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+
+<style>
+/* ============================================================
+   FAQ STYLES
+   ============================================================ */
+.faq-item {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 1px solid #e9ecef;
+  transition: box-shadow 0.2s;
+}
+.faq-item:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.faq-item:last-child { margin-bottom: 0; }
+
+.faq-question {
+  font-weight: 600;
+  color: #1a1a2e;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.faq-question i { color: #2c7da0; font-size: 0.75rem; }
+
+.faq-answer {
+  color: #495057;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  padding-left: 22px;
+}
+.faq-answer ul { margin: 4px 0 0 0; padding-left: 20px; }
+.faq-answer ul li { margin-bottom: 4px; }
+.faq-answer code {
+  background: #f1f3f5;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #e83e8c;
+}
+.faq-answer ol { margin: 4px 0 0 0; padding-left: 20px; }
+.faq-answer ol li { margin-bottom: 4px; }
+
+/* ============================================================
+   NOTE BOX
+   ============================================================ */
+.note-box {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin: 4px 0;
+}
+.note-box.warning { background: #fff3cd; border-left-color: #ffc107; }
+.note-box p { margin: 0; font-size: 0.9rem; color: #856404; }
+.note-box i { margin-right: 6px; color: #856404; }
+
+/* ============================================================
+   SYSTEM PAIRING DIAGRAM
+   ============================================================ */
+.system-pairing-diagram {
+  margin: 16px 0;
+}
+.system-pairing-diagram-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.system-pairing-diagram-note {
+  background: #eaf4ff;
+  border-left: 3px solid #2c7da0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #2c3a4a;
+  margin-top: 10px;
+}
+.system-pairing-diagram-note i {
+  color: #2c7da0;
+  margin-right: 6px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .faq-item { padding: 12px 16px; }
+  .faq-question { font-size: 0.9rem; }
+  .faq-answer { font-size: 0.85rem; }
+}
+</style>
+
+</body>
+</html>

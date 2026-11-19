@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overview Dashboard — User Manual</title>
+
+    <!-- Main Styles (assets/css/style.css) -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Clean, professional spacing -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.4rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.4rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1e2a36;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .summary-box {
+            background: #f8fafc;
+            border-left: 4px solid #2c3a4a;
+            padding: 1.5rem 2rem;
+            margin: 1.8rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .summary-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+        }
+        .doc-content-wrapper .summary-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .event-log-card {
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 1.8rem 0;
+            background: white;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header {
+            background: #f8fafc;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #dce0e6;
+            font-weight: 600;
+            color: #1e2a36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a:hover {
+            text-decoration: underline;
+        }
+        .doc-content-wrapper .table-responsive {
+            overflow-x: auto;
+        }
+        .doc-content-wrapper .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .doc-content-wrapper .table thead th {
+            background: #2c3a4a;
+            color: white;
+            padding: 10px 16px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+        .doc-content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f8fafc;
+        }
+        .doc-content-wrapper .table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #eef0f4;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            text-decoration: none;
+            border: 1px solid #b8c2ce;
+            color: #2c3a4a;
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-sm {
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+        }
+        .btn:hover {
+            background: #eef2f6;
+        }
+        .d-flex {
+            display: flex;
+        }
+        .align-items-center {
+            align-items: center;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 2: OVERVIEW DASHBOARD — USER MANUAL
+        ============================================================ -->
+        <section class="chapter" id="chapter-overview-manual">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 2</span>
+                <h2>Overview Dashboard</h2>
+            </div>
+            <!-- ============================================================
+            SECTION 1: PURPOSE
+            ============================================================ -->
+            <p>
+                The <strong>Overview Dashboard</strong> is your central monitoring screen for all 8 relay
+                channels. This chapter describes the main features and provides step‑by‑step instructions
+                for everyday use.
+            </p>
+
+            <!-- ============================================================
+            SECTION 2: MAIN FEATURES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Main Features</h2>
+                <p>
+                    The dashboard presents all 8 relay channels in a single <strong>Table View</strong>.
+                    Each row shows the relay’s channel number (<em>Output</em>), current status, custom
+                    <em>Name</em>, and <em>Description</em>. The status column displays either a
+                    <strong>green check mark</strong> followed by the word <em>ON</em>, or a
+                    <strong>red cross (×)</strong> followed by the word <em>OFF</em>, making the
+                    current state easy to recognise at a glance.
+                </p>
+                <p>
+                    The screen updates automatically at a fixed interval of <strong>2 seconds</strong>,
+                    ensuring you always see the latest relay states without manually refreshing the page.
+                    The refresh runs silently in the background via a lightweight request, so the rest
+                    of the page (names and descriptions) remains stable while only the status column
+                    is updated.
+                </p>
+                <p>
+                    The dashboard also shows an <strong>Event Log Snapshot</strong> at the bottom of the
+                    page, listing the 10 most recent relay actions. This section is only visible to users
+                    with sufficient permissions — the guest account cannot see it.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3: HOW TO USE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>How to Use the Dashboard</h2>
+                <p>
+                    <strong>Reading relay status:</strong> The <em>Status</em> column shows the current
+                    state of each relay. A green check mark followed by <em>ON</em> means the relay is
+                    energised; a red cross (×) followed by <em>OFF</em> means it is de‑energised. The
+                    status column refreshes automatically every 2 seconds — no manual action is required.
+                </p>
+                <p>
+                    <strong>Identifying relays:</strong> Each row shows the relay’s <em>Output</em> number
+                    (1–8), its custom <em>Name</em>, and its <em>Description</em>. These labels are
+                    configured on each relay’s settings page and help you quickly identify which physical
+                    device each channel controls.
+                </p>
+                <p>
+                    <strong>Viewing recent events:</strong> The <em>Event Log Snapshot</em> at the bottom
+                    of the page shows the 10 most recent actions, such as relays turning on or off.
+                    Click <em>See Full Event Log</em> to view the complete history on a separate page,
+                    or <em>Save Event Log (CSV)</em> to download the entire log as a
+                    spreadsheet‑compatible file for offline analysis. If no events are available, the
+                    table displays a "No event log data available" message.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SECTION 4: TIPS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Tips for Efficient Use</h2>
+                <p>
+                    Because the status column refreshes automatically every 2 seconds, you can leave the
+                    dashboard open as a live monitoring screen without needing to reload the page. This
+                    is ideal for a wall‑mounted display or a dedicated monitoring workstation.
+                </p>
+                <p>
+                    Use meaningful <strong>names</strong> and <strong>descriptions</strong> for each relay
+                    (configured on the relay’s settings page) so the table is easy to interpret at a
+                    glance — for example, “Main Pump”, “Cooling Fan”, or “Alarm Siren” rather than generic
+                    labels.
+                </p>
+                <p>
+                    If the Event Log section is not visible, your user account may lack the necessary
+                    permissions — the guest account, for instance, can only view the relay status table.
+                    Contact your system administrator if you require access to the event log.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SUMMARY BOX
+            ============================================================ -->
+            <div class="summary-box">
+                <h4>At a Glance</h4>
+                <ul>
+                    <li><strong>Table View</strong> — all 8 relays in one structured list with status, name, and description.</li>
+                    <li><strong>Auto‑Refresh</strong> — status column updates automatically every 2 seconds.</li>
+                    <li><strong>Status icons</strong> — green check mark for ON, red cross (×) for OFF.</li>
+                    <li><strong>Event Log Snapshot</strong> — 10 most recent actions with full log and CSV export (permission‑dependent).</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            EVENT LOG SNAPSHOT
+            ============================================================ -->
+            <div class="event-log-card">
+                <div class="event-log-header">
+                    <span>Event Log Snapshot</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="event-log.php" class="btn btn-sm">See Full Event Log</a>
+                        <a href="export-event-log.php" class="btn btn-sm">Save Event Log (CSV)</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr><th>Date/Time</th><th>Message</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2026-07-24 10:23:45</td><td>Relay 1 turned ON (Main Pump)</td></tr>
+                            <tr><td>2026-07-24 10:20:12</td><td>Relay 3 turned OFF (Fan)</td></tr>
+                            <tr><td>2026-07-24 10:15:33</td><td>Relay 5 turned ON (Alarm)</td></tr>
+                            <tr><td>2026-07-24 10:10:01</td><td>Relay 2 turned OFF (Heater)</td></tr>
+                            <tr><td>2026-07-24 10:05:22</td><td>Relay 7 turned ON (Valve)</td></tr>
+                            <tr><td>2026-07-24 10:00:18</td><td>Relay 4 turned ON (Light)</td></tr>
+                            <tr><td>2026-07-24 09:55:47</td><td>Relay 6 turned OFF (Compressor)</td></tr>
+                            <tr><td>2026-07-24 09:50:09</td><td>Relay 8 turned ON (Motor)</td></tr>
+                            <tr><td>2026-07-24 09:45:30</td><td>Relay 1 turned OFF (Main Pump)</td></tr>
+                            <tr><td>2026-07-24 09:40:12</td><td>Relay 3 turned ON (Fan)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+			<!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=configuration.html">Output</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=email.html">Email</a>
+				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

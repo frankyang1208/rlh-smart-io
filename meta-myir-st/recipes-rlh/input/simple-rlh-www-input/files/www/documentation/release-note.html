@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release Notes — Smart Input Series</title>
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        RELEASE NOTES
+        ============================================================ -->
+        <section class="chapter" id="chapter-release-notes">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Release Notes</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This document outlines the features, improvements, and known issues for the
+                <strong>Smart Input Series Web Interface</strong>. This is the initial release
+                of the web-based management platform.
+            </p>
+
+            <!-- ============================================================
+            CORE FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-check-circle" style="color: #5a6c7d;"></i> Core Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Overview Dashboard</strong> — Real-time view of all 8 digital input states, auto-refreshing every 2 seconds, plus a live Event Log Snapshot (10 most recent entries)</li>
+                    <li><strong>Input Configuration (Inputs 1–8)</strong> — Individual configuration page per input: friendly name (max 50 chars), description (max 280 chars), Enable System Link Syncing, Email Alerts, SNMP Traps, Invert Input State</li>
+                    <li><strong>System Pairing</strong> — Secure Client/Server pairing between the Input device and the Smart 8 Relay Output device, with optional TLS encryption and Accept IP List</li>
+                    <li><strong>MQTT Publisher</strong> — Change-only publishing to any standard MQTT broker with optional TLS, username/password login, QoS 0/1/2, configurable message format (JSON or Plain Text), and up to 10 Destination IP Filter entries</li>
+                    <li><strong>MQTT Broker</strong> — Built-in MQTT broker with fallback capability</li>
+                    <li><strong>Modbus TCP Slave</strong> — Industry-standard Modbus TCP for SCADA, PLCs, and HMIs</li>
+                    <li><strong>DNP TCP Outstation</strong> — DNP3 protocol with optional TLS encryption</li>
+                    <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration and trap notifications on input state changes</li>
+                    <li><strong>Email Notifications</strong> — Configurable email alerts on input state changes</li>
+                    <li><strong>REST API</strong> — JSON over HTTPS with Bearer-token authentication for custom integrations</li>
+                    <li><strong>Network Configuration</strong> — Dual Ethernet (1× RJ45 copper + 1× SFP fiber) with redundancy and segmentation</li>
+                    <li><strong>Web Security</strong> — HTTP/HTTPS, Local User authentication, and RADIUS-based access</li>
+                    <li><strong>Certificate Management</strong> — Admin → Maintenance → Certificates: Download, Generate Self-signed, Upload, and Delete SSL/TLS certificates for all secure services</li>
+                    <li><strong>System Tools</strong> — Backup &amp; Export, Configuration management, Firmware upgrade (OTA)</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL SUPPORT
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Protocol Support
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>System Pairing</strong> — Secure Client/Server I/O pairing with the Smart 8 Relay Output over TCP/TLS</li>
+                    <li><strong>MQTT Publisher</strong> — Standard MQTT brokers with optional TLS and authentication</li>
+                    <li><strong>MQTT Broker</strong> — Built-in broker for local MQTT distribution</li>
+                    <li><strong>Modbus TCP Slave</strong> — Modbus TCP for SCADA and PLC integration</li>
+                    <li><strong>DNP TCP Outstation</strong> — DNP3 with optional TLS</li>
+                    <li><strong>SNMP Agent</strong> — SNMP v1/v2c/v3 with trap notifications</li>
+                    <li><strong>REST API</strong> — JSON over HTTPS with Bearer-token authentication</li>
+                    <li><strong>Email / SNMP Traps</strong> — Notification channels for administrators and monitoring systems</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Web-based Terminal</strong> — Execute Linux commands directly from your browser</li>
+                    <li><strong>Stop/Kill Functionality</strong> — Interrupt running commands with Ctrl+C or Stop button</li>
+                    <li><strong>Network Diagnostics</strong> — ping, netstat, ss, nslookup, dig, host, traceroute</li>
+                    <li><strong>IP Configuration Viewer</strong> — View network settings (ip addr, ip route, ifconfig)</li>
+                    <li><strong>Command Auto-completion</strong> — Tab-based completion for commands and paths</li>
+                    <li><strong>Command History</strong> — Last 10 commands with click-to-reuse</li>
+                    <li><strong>Security Controls</strong> — Blocked access to /var/www and system directories</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SECURITY FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Authentication</strong> — Secure login with server-side session management (10-minute idle timeout with automatic refresh)</li>
+                    <li><strong>Role-Based Access</strong> — Administrator and Guest roles; guests are redirected to the Overview Dashboard and cannot access configuration pages</li>
+                    <li><strong>TLS/SSL Encryption</strong> — End-to-end encryption for HTTPS, System Pairing, DNP TLS, MQTT, and RADIUS</li>
+                    <li><strong>Certificate Management</strong> — Centralized SSL/TLS certificate lifecycle management</li>
+                    <li><strong>IEEE 802.1X</strong> — RADIUS-based network access control</li>
+                    <li><strong>Input Validation</strong> — Strict validation of all user inputs (IPv4 addresses, ports, lengths)</li>
+                    <li><strong>Command Whitelist</strong> — Only approved commands can be executed in the Linux Console</li>
+                    <li><strong>Path Restrictions</strong> — Blocked access to sensitive directories</li>
+                    <li><strong>Service Whitelist</strong> — Limited systemctl commands to approved services</li>
+                    <li><strong>Audit Logging</strong> — Complete event logging for all actions, viewable via the Overview Dashboard and event-log page (with CSV export)</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            DOCUMENTATION
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-book" style="color: #5a6c7d;"></i> Documentation
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Complete User Manual</strong> — Comprehensive guide covering every configuration page</li>
+                    <li><strong>Getting Started</strong> — Initial setup and first-time login</li>
+                    <li><strong>Input Configuration</strong> — Per-input naming, description, syncing, alerts, inversion</li>
+                    <li><strong>System Pairing</strong> — Client/Server pairing, Accept IP List, TLS setup</li>
+                    <li><strong>MQTT Publisher</strong> — Broker configuration, message format, Destination IP Filter, testing workflow</li>
+                    <li><strong>MQTT Broker</strong> — Built-in broker configuration</li>
+                    <li><strong>Modbus TCP</strong> — Modbus TCP slave configuration</li>
+                    <li><strong>DNPv3 TCP</strong> — DNP TCP outstation configuration</li>
+                    <li><strong>Certificate Management</strong> — Download, Generate, Upload, and Delete SSL/TLS certificates</li>
+                    <li><strong>Email Configuration</strong> — SMTP server and alert recipients</li>
+                    <li><strong>SNMP</strong> — SNMP agent and trap receiver configuration</li>
+                    <li><strong>REST API</strong> — JSON API reference and Bearer authentication</li>
+                    <li><strong>Troubleshooting Guide</strong> — Common issues and solutions for each page</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SUPPORTED FEATURES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i> Supported Features
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Overview Dashboard</strong> — Live input status table, auto-refresh every 2 s, Event Log Snapshot with See Full Log and CSV Export</li>
+                    <li><strong>Event Logging</strong> — Complete audit trail with automatic table repair and factory-restore fallback</li>
+                    <li><strong>Monitoring</strong> — Live application log on the MQTT Publisher page (refreshed every 1 s)</li>
+                    <li><strong>Network Services</strong> — Web server (HTTP/HTTPS), SSH, SNMP</li>
+                    <li><strong>Protocol Services</strong> — System Pairing, MQTT Publisher, MQTT Broker, Modbus TCP, DNP TCP</li>
+                    <li><strong>Certificate Files Status</strong> — Real-time presence check for HTTPS, System Pairing, DNP Outstation, RADIUS, 802.1x, MQTT Publisher, MQTT Broker</li>
+                    <li><strong>System Maintenance</strong> — Restart, OTA Firmware upgrade, Configuration Backup</li>
+                    <li><strong>User Management</strong> — Local user accounts and RADIUS authentication</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            NAVIGATION OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sitemap" style="color: #5a6c7d;"></i> Menu Navigation
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Overview</strong> — Dashboard with input status and event log snapshot</li>
+                    <li><strong>Configuration</strong> — Input 1 through Input 8, System Pairing</li>
+                    <li><strong>Admin → MQTT</strong> — Publisher, Broker</li>
+                    <li><strong>Admin → Maintenance</strong> — Certificates, Firmware upgrade, Backup &amp; Export</li>
+                    <li><strong>Email</strong> — SMTP server and alert recipients</li>
+                    <li><strong>SNMP</strong> — Agent and trap configuration</li>
+                    <li><strong>Modbus TCP</strong> — Modbus TCP slave configuration</li>
+                    <li><strong>DNPv3 TCP</strong> — DNP outstation configuration</li>
+                    <li><strong>REST API</strong> — API configuration and token management</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM REQUIREMENTS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> System Requirements
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Web Browser</strong> — Chrome 80+, Firefox 75+, Edge 80+, Safari 13+</li>
+                    <li><strong>Screen Resolution</strong> — 1024×768 or higher recommended</li>
+                    <li><strong>Network</strong> — Stable network connection to the device</li>
+                    <li><strong>JavaScript</strong> — Enabled in browser</li>
+                    <li><strong>Cookies</strong> — Enabled for session management</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            KNOWN LIMITATIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-exclamation-circle" style="color: #5a6c7d;"></i> Known Limitations
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>MQTT Publisher — No heartbeat</strong> — Messages are published only when input state changes; there is no periodic keep-alive message.</li>
+                    <li><strong>MQTT Publisher — Change-only payload</strong> — Each message contains only the inputs that changed in that cycle, not all 8.</li>
+                    <li><strong>Destination IP Filter — Maximum 10 entries</strong> — Only up to 10 destination IPs can be configured in the MQTT Publisher.</li>
+                    <li><strong>Certificate Download — Individual files only</strong> — The Download page lists 8 files individually (no ZIP bundle).</li>
+                    <li><strong>Certificate Download — broker-server.crt not offered</strong> — Only the OpenSSL config (<code>broker-server.cnf</code>) is available for download; the certificate itself must be generated on the broker.</li>
+                    <li><strong>Guest role — Read-only</strong> — Guest users can only view the Overview Dashboard and are redirected away from all configuration pages.</li>
+                    <li><strong>Digital inputs only</strong> — The device supports 8 digital inputs; analog inputs are not available.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div class="release-footer">
+                <div class="release-meta">
+                    <span><strong>Status:</strong> <span class="text-success">Production Ready ✓</span></span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <style>
+    /* Release Notes Styles */
+    .release-version {
+        background: #f0f7ff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #2c7da0;
+    }
+
+    .release-version h4 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #1a1a2e;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .release-date {
+        font-weight: normal;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .release-badge {
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .release-note-box {
+        background: #e8f4f8;
+        border-left: 4px solid #2c7da0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .release-note-box p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #1a2a3a;
+    }
+
+    .release-note-box i {
+        margin-right: 8px;
+    }
+
+    .release-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .release-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+
+    .release-meta span {
+        padding: 4px 0;
+    }
+
+    .release-meta strong {
+        color: #a0a0b8;
+        margin-right: 4px;
+    }
+
+    .release-meta .text-success {
+        color: #8bc34a !important;
+    }
+
+    /* Quick Navigation */
+    .quick-nav-chapter {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 32px;
+        border: 1px solid #e9ecef;
+    }
+
+    .quick-nav-chapter h4 {
+        font-size: 1rem;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: #2c7da0;
+        text-decoration: none;
+        border: 1px solid #e9ecef;
+        transition: all 0.2s;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a:hover {
+        background: #2c7da0;
+        color: white;
+        border-color: #2c7da0;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a i {
+        font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .release-version h4 {
+            font-size: 1rem;
+        }
+
+        .release-meta {
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .quick-nav-chapter .nav-links-chapter a {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+
+</body>
+</html>

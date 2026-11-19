@@ -1,0 +1,19 @@
+[Unit]
+Description=The Analog Input Pairing
+Requires=mysqld.service 
+After=network.target
+
+[Service]
+Type=simple
+Environment=LANG=C
+ExecStart=/usr/bin/rlh-pairing-analog-input -f
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
+PrivateTmp=true
+Restart=on-failure
+RestartSec=2
+
+
+[Install]
+WantedBy=multi-user.target
+

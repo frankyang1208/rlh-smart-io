@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REST API — Analog Output Series</title>
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <!-- Diagram Zoom Styles -->
+  <style>
+    /* ============================================================
+       Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+       ============================================================ */
+    .diagram-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #e9ecef;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem 0;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .diagram-zoom {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
+    }
+    .diagram-zoom .zoom-input {
+      display: none;
+    }
+    .diagram-zoom .zoom-label {
+      display: block;
+      cursor: zoom-in;
+      position: relative;
+      transition: transform 0.2s ease;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-label:hover {
+      transform: scale(1.01);
+    }
+    .diagram-zoom .zoom-label img {
+      display: block;
+      max-width: 640px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+    .diagram-zoom .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(44, 58, 74, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 2;
+    }
+    .diagram-zoom .zoom-label:hover .zoom-hint {
+      opacity: 1;
+      background: rgba(102, 126, 234, 0.95);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99999;
+      background: rgba(10, 14, 20, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      cursor: zoom-out;
+      transform: none;
+      border-radius: 0;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+      max-width: 96vw;
+      max-height: 96vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+      top: 20px;
+      right: 20px;
+      background: rgba(220, 53, 69, 0.95);
+      font-size: 13px;
+      padding: 6px 14px;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="doc-content-wrapper">
+
+  <!-- ============================================================
+       REST API
+  ============================================================ -->
+  <section class="chapter" id="chapter-rest-api">
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Chapter 14</span>
+      <h2>REST API — Analog Output</h2>
+    </div>
+
+    <!-- ============================================================
+         OVERVIEW
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Overview</h3>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+        The <strong>REST API</strong> allows external applications to control the 4 analog output channels by
+        setting output values (mA or V) and reading their current status. All requests must be authenticated
+        with a Bearer token and return JSON responses. The API supports GET for reading, PUT/POST for writing,
+        and is designed for integration with SCADA systems, custom applications, and automation platforms.
+      </p>
+    </div>
+
+    <!-- ============================================================
+         REST API ARCHITECTURE
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>REST API Architecture</h3>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+        The diagram below illustrates the REST API architecture. External applications authenticate using a
+        Bearer token and make GET requests to read current output values, or PUT/POST requests to set output
+        values for the 4 analog output channels. Each request is validated, and the API returns a JSON response
+        on success or an appropriate error code.
+      </p>
+
+      <!-- ===== PURE CSS ZOOM VIEWER ===== -->
+      <div class="diagram-container">
+        <div class="diagram-zoom">
+          <input type="checkbox" id="zoom-rest-api-arch" class="zoom-input">
+          <label for="zoom-rest-api-arch" class="zoom-label">
+            <span class="zoom-hint">🔍 Click to zoom</span>
+            <img src="/documentation/assets/images/rest-api.png"
+                 alt="REST API Architecture for Analog Outputs">
+          </label>
+        </div>
+        <p class="diagram-caption">
+          <strong>Figure:</strong> REST API Architecture — Read/Write Access to 4 Analog Outputs
+        </p>
+      </div>
+      <!-- ===== END ZOOM VIEWER ===== -->
+    </div>
+
+    <!-- ============================================================
+         AUTHENTICATION
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Authentication</h3>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 8px;">
+        Include the token in the <strong>Authorization</strong> header. The token can be obtained from the system
+        administrator or generated via the Web Configuration page.
+      </p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 12px 0;">
+        Authorization: Bearer &lt;your-api-token&gt;
+      </div>
+      <p style="font-size: 0.85rem; color: #6c757d; font-style: italic;">
+        Example token: <code>53565675907e6549ae3681c87a0a813c</code>
+      </p>
+    </div>
+
+    <!-- ============================================================
+         ENABLING THE REST API
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Enabling the REST API
+      </h4>
+      <ol class="step-list" style="margin-bottom: 0;">
+        <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+        <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Web</strong>.</li>
+        <li>Click <strong>HTTP/HTTPS</strong>.</li>
+        <li>Check <strong>Enable External API Access</strong>.</li>
+        <li>Note or generate the <strong>Key Token</strong> for API authentication (<code>key_token</code>).</li>
+        <li>Click <strong>Save</strong> to apply the changes.</li>
+      </ol>
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+        <p>If the REST API is disabled, all API requests will return a <code>403 Forbidden</code> error.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ENDPOINTS
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Endpoints</h3>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        The API supports GET requests for reading values, PUT for setting a single output, and POST for setting
+        multiple outputs at once. <strong>Note:</strong> The API endpoints are accessed directly without the
+        <code>/api.php</code> prefix.
+      </p>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 10%;">Method</th>
+            <th style="width: 30%;">Endpoint</th>
+            <th style="width: 40%;">Description</th>
+            <th style="width: 20%;">Request Body</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+            <td><code>/</code> or <code>/help</code></td>
+            <td>Get API help documentation</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+            <td><code>/analogoutput</code></td>
+            <td>Get all 4 analog outputs with current values</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+            <td><code>/analogoutput/{id}</code></td>
+            <td>Get a specific analog output (1–4)</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">PUT</span></td>
+            <td><code>/analogoutput/{id}</code></td>
+            <td>Set a specific analog output (1–4)</td>
+            <td><code>{"value": 12.5}</code></td>
+          </tr>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">POST</span></td>
+            <td><code>/analogoutput</code></td>
+            <td>Set multiple analog outputs at once</td>
+            <td><code>{"AnalogOutput-1": 12.5, "AnalogOutput-2": 8.2}</code></td>
+          </tr>
+          <tr>
+            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+            <td><code>/status</code></td>
+            <td>Get device status with all analog output values</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box" style="margin-top: 12px;">
+        <h4><i class="fas fa-info-circle"></i> Value Ranges</h4>
+        <p>Analog output values depend on the device type configured in the <code>device</code> table:</p>
+        <ul style="margin: 8px 0 0 20px; color: #495057;">
+          <li><strong>4-20mA</strong> devices (<code>device_type = 0</code>): Values must be between <strong>4.0</strong> and <strong>20.0</strong> mA</li>
+          <li><strong>0-10V</strong> devices (<code>device_type = 1</code>): Values must be between <strong>0.0</strong> and <strong>10.0</strong> V</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         EXAMPLES
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Examples</h3>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        All examples assume the token is <code>53565675907e6549ae3681c87a0a813c</code> and the device IP is
+        <code>192.168.1.205</code>.
+      </p>
+
+      <!-- Get Help -->
+      <h4>1. Get API Help Documentation</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          http://192.168.1.205/help
+      </div>
+      <p style="font-size: 0.85rem; color: #6c757d; margin-top: 4px; font-style: italic;">
+        You can also use the root path <code>/</code> or the query form <code>/?help</code> to get the same help documentation.
+      </p>
+
+      <!-- Get All Analog Outputs -->
+      <h4>2. Get All Analog Outputs</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          http://192.168.1.205/analogoutput
+      </div>
+
+      <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        {<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"analog_outputs"</span>: [<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogOutput-1"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"set_value"</span>: <span style="color: #ae81ff;">12.500</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"actual_value"</span>: <span style="color: #ae81ff;">12.480</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">2</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogOutput-2"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"set_value"</span>: <span style="color: #ae81ff;">8.200</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"actual_value"</span>: <span style="color: #ae81ff;">8.180</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        &nbsp;&nbsp;]<br>
+        }
+      </div>
+
+      <!-- Get Single Analog Output -->
+      <h4>3. Get a Single Analog Output</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          http://192.168.1.205/analogoutput/1
+      </div>
+
+      <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        {<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogOutput-1"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"set_value"</span>: <span style="color: #ae81ff;">12.500</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"actual_value"</span>: <span style="color: #ae81ff;">12.480</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"device_type"</span>: <span style="color: #e6db74;">"4-20mA"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-08-12T10:33:22-07:00"</span><br>
+        }
+      </div>
+      <div class="note-box">
+        <h4><i class="fas fa-info-circle"></i> Note</h4>
+        <p><code>id</code> must be between <strong>1</strong> and <strong>4</strong>.</p>
+      </div>
+
+      <!-- Set Single Analog Output -->
+      <h4>4. Set a Single Analog Output (PUT)</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -X PUT \
+          -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          -H "Content-Type: application/json" \
+          -d '{"value": 12.5}' \
+          http://192.168.1.205/analogoutput/1
+      </div>
+
+      <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        {<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogOutput-1"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"value"</span>: <span style="color: #ae81ff;">12.5</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"message"</span>: <span style="color: #e6db74;">"Analog output updated successfully"</span><br>
+        }
+      </div>
+
+      <!-- Set Multiple Analog Outputs -->
+      <h4>5. Set Multiple Analog Outputs (POST)</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -X POST \
+          -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          -H "Content-Type: application/json" \
+          -d '{"AnalogOutput-1":12.5,"AnalogOutput-2":8.2,"AnalogOutput-3":16.7,"AnalogOutput-4":4.0}' \
+          http://192.168.1.205/analogoutput
+      </div>
+
+      <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        {<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"results"</span>: [<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"output"</span>: <span style="color: #e6db74;">"AnalogOutput-1"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"value"</span>: <span style="color: #ae81ff;">12.5</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"message"</span>: <span style="color: #e6db74;">"Analog output updated successfully"</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"output"</span>: <span style="color: #e6db74;">"AnalogOutput-2"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"value"</span>: <span style="color: #ae81ff;">8.2</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"message"</span>: <span style="color: #e6db74;">"Analog output updated successfully"</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        &nbsp;&nbsp;]<br>
+        }
+      </div>
+
+      <!-- Get Device Status -->
+      <h4>6. Get Device Status</h4>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \
+          http://192.168.1.205/status
+      </div>
+
+      <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        {<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"device"</span>: <span style="color: #e6db74;">"RLH Analog Output"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"device_type"</span>: <span style="color: #e6db74;">"4-20mA"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"analog_outputs"</span>: {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogOutput-1"</span>: <span style="color: #ae81ff;">12.5</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogOutput-2"</span>: <span style="color: #ae81ff;">8.2</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogOutput-3"</span>: <span style="color: #ae81ff;">16.7</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogOutput-4"</span>: <span style="color: #ae81ff;">4.0</span><br>
+        &nbsp;&nbsp;},<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+        &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-08-12T10:33:22-07:00"</span><br>
+        }
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ERROR RESPONSES
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Error Responses</h3>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 15%;">Status Code</th>
+            <th style="width: 30%;">Meaning</th>
+            <th style="width: 55%;">Example Response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>200</strong></td>
+            <td>OK (success)</td>
+            <td><code>{"data": ...}</code></td>
+          </tr>
+          <tr>
+            <td><strong>400</strong></td>
+            <td>Bad Request</td>
+            <td><code>{"error": "Value must be between 4-20 mA for current output"}</code></td>
+          </tr>
+          <tr>
+            <td><strong>401</strong></td>
+            <td>Unauthorized</td>
+            <td><code>{"error": "Unauthorized"}</code></td>
+          </tr>
+          <tr>
+            <td><strong>403</strong></td>
+            <td>REST API disabled</td>
+            <td><code>{"error": "REST API is disabled"}</code></td>
+          </tr>
+          <tr>
+            <td><strong>404</strong></td>
+            <td>Endpoint not found</td>
+            <td><code>{"error": "Endpoint not found", "available_endpoints": ["GET /", "GET /help", "GET /analogoutput", "GET /analogoutput/{id}", "PUT /analogoutput/{id}", "POST /analogoutput", "GET /status", "GET /?help"]}</code></td>
+          </tr>
+          <tr>
+            <td><strong>405</strong></td>
+            <td>Method not allowed</td>
+            <td><code>{"error": "Method not allowed"}</code></td>
+          </tr>
+          <tr>
+            <td><strong>500</strong></td>
+            <td>Internal server error</td>
+            <td><code>{"error": "Database connection failed"}</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         TROUBLESHOOTING
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Troubleshooting</h3>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 30%;">Issue</th>
+            <th style="width: 70%;">Solution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>401 Unauthorized</strong></td>
+            <td>Check your Bearer token. It must match exactly the value in the <code>web.key_token</code> table.</td>
+          </tr>
+          <tr>
+            <td><strong>403 Forbidden</strong></td>
+            <td>The REST API is disabled. Enable it via <strong>Admin</strong> → <strong>Web</strong> → <strong>HTTP/HTTPS</strong> → <strong>Enable External API Access</strong> (sets <code>web.rest_api = 1</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>400 Bad Request</strong></td>
+            <td>Ensure the output ID is between 1 and 4. For analog output values, check that the value is within the valid range (4-20mA or 0-10V).</td>
+          </tr>
+          <tr>
+            <td><strong>404 Not Found</strong></td>
+            <td>Verify the endpoint path. Use <code>/analogoutput</code>, <code>/analogoutput/{id}</code>, or <code>/status</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>405 Method Not Allowed</strong></td>
+            <td>The API supports GET for reading and PUT/POST for writing analog outputs. Check that you're using the correct HTTP method.</td>
+          </tr>
+          <tr>
+            <td><strong>No Response</strong></td>
+            <td>Check if the device is reachable and the web server is running. Verify PHP is processing correctly and the <code>api.php</code> file exists.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         QUICK REFERENCE
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Quick Reference</h3>
+
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Authentication</h4>
+        <ul class="step-list" style="margin-bottom: 12px;">
+          <li><strong>Header:</strong> <code>Authorization: Bearer &lt;token&gt;</code></li>
+          <li><strong>Token Source:</strong> <code>web.key_token</code> (Web Configuration page)</li>
+          <li><strong>Example Token:</strong> <code>53565675907e6549ae3681c87a0a813c</code></li>
+        </ul>
+
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
+        <table class="config-table" style="margin: 0 0 12px 0;">
+          <tbody>
+            <tr><td style="width: 35%;"><strong>GET /</strong> or <strong>/help</strong> (or <strong>/?help</strong>)</td><td>Get help documentation</td></tr>
+            <tr><td><strong>GET /analogoutput</strong></td><td>Get all analog outputs (1-4)</td></tr>
+            <tr><td><strong>GET /analogoutput/{id}</strong></td><td>Get specific analog output (1-4)</td></tr>
+            <tr><td><strong>PUT /analogoutput/{id}</strong></td><td>Set specific analog output (1-4)</td></tr>
+            <tr><td><strong>POST /analogoutput</strong></td><td>Set multiple analog outputs</td></tr>
+            <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
+          </tbody>
+        </table>
+
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Analog Output Specifications</h4>
+        <ul class="step-list" style="margin-bottom: 0;">
+          <li><strong>Available Outputs:</strong> AnalogOutput-1 through AnalogOutput-4 (4 total)</li>
+          <li><strong>Values:</strong> mA (4-20mA) or V (0-10V) depending on device type</li>
+          <li><strong>Set Value:</strong> The target value to output</li>
+          <li><strong>Actual Value:</strong> The measured output value (may differ slightly from set value)</li>
+          <li><strong>Access:</strong> Read (GET) and Write (PUT/POST)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         QUICK TEST SEQUENCE
+    ============================================================ -->
+    <div class="sub-section">
+      <h3>Quick Test Sequence</h3>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        To test everything quickly, run these commands in order:
+      </p>
+
+      <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
+        # 1. Check API is working (get status)<br>
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \<br>
+        &nbsp;&nbsp;http://192.168.1.205/status<br>
+        <br>
+        # 2. Set analog channel 1 to 12.5 mA<br>
+        curl -X PUT \<br>
+        &nbsp;&nbsp;-H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \<br>
+        &nbsp;&nbsp;-H "Content-Type: application/json" \<br>
+        &nbsp;&nbsp;-d '{"value":12.5}' \<br>
+        &nbsp;&nbsp;http://192.168.1.205/analogoutput/1<br>
+        <br>
+        # 3. Verify analog channel 1<br>
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \<br>
+        &nbsp;&nbsp;http://192.168.1.205/analogoutput/1<br>
+        <br>
+        # 4. Get all analog outputs<br>
+        curl -H "Authorization: Bearer 53565675907e6549ae3681c87a0a813c" \<br>
+        &nbsp;&nbsp;http://192.168.1.205/analogoutput
+      </div>
+    </div>
+
+    <!-- ============================================================
+         NEXT STEPS
+    ============================================================ -->
+    <div class="quick-nav">
+      <h4>Related Topics</h4>
+      <a href="manual.php?page=getting-started.html">Web Setup</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=modbus.html">Modbus TCP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=dnp.html">DNP TCP</a>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

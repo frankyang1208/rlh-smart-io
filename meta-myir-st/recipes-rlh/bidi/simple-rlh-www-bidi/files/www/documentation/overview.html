@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Bidi Series — Overview Dashboard (4 In / 4 Out)</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css" />
+
+    <style>
+        /* ══════════════════════════════════════════════════════════════
+           LAYOUT / HEADER / TABLE
+           ══════════════════════════════════════════════════════════════ */
+        .view-selector {
+            display: flex !important;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 16px;
+        }
+        .view-selector .form-inline {
+            display: flex !important;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+        .view-selector .form-inline label { font-size: 0.8rem; font-weight: 500; color: #495057; }
+        .view-selector .form-inline input { width: 70px !important; font-size: 0.75rem; padding: 2px 6px; height: 28px; }
+
+        .card {
+            background: #fff !important;
+            border: 1px solid #e9ecef !important;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            display: block !important;
+            position: relative;
+        }
+        .card-header {
+            padding: 0.8rem 1.2rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            display: block !important;
+        }
+        .card-body { padding: 1.2rem; display: block !important; }
+        .mb-4 { margin-bottom: 1.5rem; }
+
+        .doc-content-wrapper .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            display: table !important;
+        }
+        .doc-content-wrapper .table thead { display: table-header-group !important; }
+        .doc-content-wrapper .table tbody { display: table-row-group !important; }
+        .doc-content-wrapper .table tr    { display: table-row !important; }
+        .doc-content-wrapper .table th,
+        .doc-content-wrapper .table td {
+            display: table-cell !important;
+            padding: 10px 16px;
+            border-bottom: 1px solid #eef0f4;
+        }
+        .doc-content-wrapper .table thead th {
+            background: #2c3a4a; color: white; text-align: left;
+            font-weight: 600; text-transform: uppercase; font-size: 0.75rem;
+        }
+        .doc-content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f8fafc;
+        }
+        .doc-content-wrapper .table tbody th[scope="row"] {
+            font-weight: 600; color: #1a1a2e;
+        }
+        .text-success { color: #28a745; }
+        .text-danger  { color: #dc3545; }
+        .text-muted   { color: #6c757d; }
+
+        /* ══════════════════════════════════════════════════════════════
+           PROSE / MANUAL STYLES
+           ══════════════════════════════════════════════════════════════ */
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.4rem; line-height: 1.8; color: #2c3a4a; }
+        .doc-content-wrapper .section-block { margin-bottom: 2.5rem; }
+        .doc-content-wrapper h3 { font-size: 1.2rem; font-weight: 600; color: #1e2a36; margin: 0 0 0.8rem 0; }
+        .doc-content-wrapper h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
+        .doc-content-wrapper ul, .doc-content-wrapper ol { margin-bottom: 1.4rem; padding-left: 1.8rem; color: #2c3a4a; }
+        .doc-content-wrapper ul li, .doc-content-wrapper ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .doc-content-wrapper .chapter-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.8rem; }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a; color: white; padding: 4px 16px; border-radius: 30px;
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 { margin: 0; font-size: 1.6rem; font-weight: 500; color: #1e2a36; }
+        .doc-content-wrapper .chapter > p:first-of-type { font-size: 1.05rem; margin-bottom: 2rem; }
+
+        .doc-content-wrapper .summary-box {
+            background: #f8fafc; border-left: 4px solid #2c3a4a;
+            padding: 1.5rem 2rem; margin: 1.8rem 0; border-radius: 4px;
+        }
+        .doc-content-wrapper .summary-box h4 { margin-top: 0; margin-bottom: 0.6rem; }
+        .doc-content-wrapper .summary-box ul { margin-bottom: 0; }
+
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px;
+            padding: 1.2rem 2rem; margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .doc-content-wrapper .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .doc-content-wrapper .quick-nav a:hover { text-decoration: underline; }
+
+        .btn {
+            display: inline-block; padding: 0.2rem 0.8rem; font-size: 0.8rem; border-radius: 4px;
+            text-decoration: none; border: 1px solid #b8c2ce; color: #2c3a4a; background: transparent; font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-sm { padding: 0.15rem 0.6rem; font-size: 0.75rem; }
+        .btn:hover { background: #eef2f6; }
+        .d-flex { display: flex; }
+        .align-items-center { align-items: center; }
+        .gap-2 { gap: 0.5rem; }
+
+        .doc-content-wrapper .info-list { list-style: none; padding: 0; margin: 0; }
+        .doc-content-wrapper .info-list li {
+            padding: 8px 0; border-bottom: 1px solid #f1f3f5;
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+        .doc-content-wrapper .info-list li:last-child { border-bottom: none; }
+        .doc-content-wrapper .info-list .bullet { color: #5a6c7d; font-weight: 700; }
+
+        .doc-content-wrapper code {
+            background: #eef1f5; padding: 1px 5px; border-radius: 3px;
+            font-size: 0.85em; color: #b03060;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 2: OVERVIEW DASHBOARD — USER MANUAL (4 In / 4 Out Bidi)
+        ============================================================ -->
+        <section class="chapter" id="chapter-overview">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 2</span>
+                <h2>Overview Dashboard</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Overview Dashboard</strong> provides a real-time, at-a-glance view of all
+                <strong>4 digital input</strong> channels and all <strong>4 relay output</strong> channels on the
+                Smart Bidi. Monitor status, review channel names and descriptions,
+                and see recent activity in the <strong>Event Log Snapshot</strong>.
+            </p>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 INPUT DASHBOARD CARD (4 Inputs) — TABLE VIEW ONLY
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="view-selector">
+                        <span><strong>Inputs (1–4)</strong></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="overflow-x:auto;">
+                        <table class="table table-striped" id="input-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Input</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">1</th>
+                                    <td><span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span></td>
+                                    <td>Sensor A</td>
+                                    <td>Door contact</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">2</th>
+                                    <td><span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span></td>
+                                    <td>Sensor B</td>
+                                    <td>Motion detector</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">3</th>
+                                    <td><span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span></td>
+                                    <td>Sensor C</td>
+                                    <td>Temperature</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">4</th>
+                                    <td><span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span></td>
+                                    <td>Sensor D</td>
+                                    <td>Pressure</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 OUTPUT DASHBOARD CARD (4 Relays) — TABLE VIEW ONLY
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="view-selector">
+                        <span><strong>Relays (1–4)</strong></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="overflow-x:auto;">
+                        <table class="table table-striped" id="output-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Relay</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">1</th>
+                                    <td><span class="text-success"><i class="fa fa-lightbulb-o"></i> ON</span></td>
+                                    <td>Main Pump</td>
+                                    <td>Water supply</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">2</th>
+                                    <td><span class="text-muted"><i class="fa fa-lightbulb-o"></i> OFF</span></td>
+                                    <td>Heater</td>
+                                    <td>Zone 1</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">3</th>
+                                    <td><span class="text-success"><i class="fa fa-lightbulb-o"></i> ON</span></td>
+                                    <td>Alarm Siren</td>
+                                    <td>Emergency</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">4</th>
+                                    <td><span class="text-muted"><i class="fa fa-lightbulb-o"></i> OFF</span></td>
+                                    <td>Cooling Fan</td>
+                                    <td>Server room</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 UNDERSTANDING THE DASHBOARD
+                 ══════════════════════════════════════════════════════════ -->
+            <div style="background:white; border-radius:12px; padding:24px 28px; border:1px solid #e9ecef; margin-bottom:24px;">
+                <h4 style="font-size:1.1rem; font-weight:700; color:#1a1a2e; margin-bottom:12px;">
+                    <i class="fas fa-info-circle" style="color:#5a6c7d;"></i> Understanding the Dashboard
+                </h4>
+                <ul class="info-list">
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Inputs (1–4)</strong> — The four digital input channels, each showing its current ON/OFF state, custom name, and description.</span>
+                    </li>
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Relays (1–4)</strong> — The four relay output channels, each showing its current ON/OFF state, custom name, and description.</span>
+                    </li>
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Input status indicators</strong> — A green check icon with <em>ON</em> means the input is active (closed/triggered); a red times icon with <em>OFF</em> means it is inactive (open/untriggered).</span>
+                    </li>
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Relay status indicators</strong> — A green lightbulb with <em>ON</em> means the relay is energised; a grey lightbulb with <em>OFF</em> means it is de-energised.</span>
+                    </li>
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Auto-Refresh</strong> — Both tables update automatically every 2 seconds using background requests, so you always see current states without reloading the page.</span>
+                    </li>
+                    <li>
+                        <span class="bullet">•</span>
+                        <span><strong>Event Log Snapshot</strong> — At the bottom of the page, the 10 most recent events are shown (for user accounts other than the restricted demo account, ID 2).</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 MAIN FEATURES
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="section-block">
+                <h2>Main Features</h2>
+                <p>
+                    The dashboard presents the four inputs and four relays in two clear, structured tables.
+                    Each row shows the channel number, its current ON/OFF state, a customisable name, and a
+                    short description. This makes it easy to scan the entire I/O state at a glance and to
+                    compare channels.
+                </p>
+                <p>
+                    The status columns update automatically every <strong>2 seconds</strong> via background
+                    requests. You do not need to refresh the page — the input and relay states will always
+                    reflect the latest readings from the controller. No manual refresh setting is required.
+                </p>
+                <p>
+                    The <strong>Event Log Snapshot</strong> at the bottom of the page lists the 10 most recent
+                    log entries in reverse chronological order (newest first). Each entry shows the date/time
+                    and the log message. From here you can open the full event log or download it as a CSV file.
+                </p>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 HOW TO USE THE DASHBOARD
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="section-block">
+                <h2>How to Use the Dashboard</h2>
+                <p>
+                    <strong>Reading status:</strong> Look at the <em>Status</em> column in either table. Inputs
+                    show a check mark (<span class="text-success">ON</span>) or a times mark
+                    (<span class="text-danger">OFF</span>). Relays show a green lightbulb
+                    (<span class="text-success">ON</span>) or a grey lightbulb
+                    (<span class="text-muted">OFF</span>).
+                </p>
+                <p>
+                    <strong>Monitoring live:</strong> Simply leave the page open. The two tables refresh their
+                    status columns every 2 seconds automatically. If a sensor trips or a relay changes state,
+                    the change appears in the table within a few seconds.
+                </p>
+                <p>
+                    <strong>Viewing recent events:</strong> The <em>Event Log Snapshot</em> at the bottom of the
+                    page shows the 10 most recent actions, such as inputs changing state or relays turning on
+                    or off. Click <em>See Full Event Log</em> to view the complete history on a separate page,
+                    or <em>Save Event Log (CSV)</em> to download the entire log as a spreadsheet-compatible file
+                    for offline analysis.
+                </p>
+                <p>
+                    <strong>Configuring a channel:</strong> Channel names, descriptions, and other parameters
+                    are configured on the channel's dedicated configuration page (see the
+                    <a href="manual.php?page=configuration.html">Input &amp; Output Configuration</a> chapter).
+                    The Overview Dashboard is a read-only monitoring view.
+                </p>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 TIPS FOR EFFICIENT USE
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="section-block">
+                <h2>Tips for Efficient Use</h2>
+                <p>
+                    Because both tables share the same 2-second auto-refresh cycle, changes on inputs and
+                    relays appear together. This is useful for verifying input-to-relay mappings: trigger an
+                    input and watch for the corresponding relay to change state in the same update cycle.
+                </p>
+                <p>
+                    If the page is left open for long periods, no action is needed — the refresh runs silently
+                    in the background and does not interfere with other work on the page.
+                </p>
+                <p>
+                    If the Event Log section is not visible, your user account may lack the necessary permissions —
+                    contact your system administrator if you require access. (The restricted demo account, user ID 2,
+                    does not see the event log.)
+                </p>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 AT A GLANCE
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="summary-box">
+                <h4>At a Glance</h4>
+                <ul>
+                    <li><strong>4 Digital Inputs</strong> — table with ON/OFF status, name, and description.</li>
+                    <li><strong>4 Relay Outputs</strong> — table with ON/OFF status, name, and description.</li>
+                    <li><strong>Status indicators</strong> — check/times icons for inputs, lightbulb icons for relays.</li>
+                    <li><strong>Auto-Refresh</strong> — status updates every 2 seconds; no manual setting required.</li>
+                    <li><strong>Event log</strong> — recent activity snapshot with full log and CSV export (permission-dependent).</li>
+                </ul>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 EVENT LOG SNAPSHOT
+                 ══════════════════════════════════════════════════════════ -->
+            <?php if ($_SESSION['id'] != 2): ?>
+                <div class="card mb-4">
+                    <div class="card-header" style="justify-content:space-between; display:flex; align-items:center;">
+                        <span><i class="fas fa-file-alt"></i> Event Log Snapshot</span>
+                        <div class="d-flex align-items-center gap-2" style="display:flex; gap:8px;">
+                            <a href="event-log.php" class="btn btn-sm"><i class="fas fa-file-alt"></i> See Full Event Log</a>
+                            <a href="export-event-log.php" class="btn btn-sm"><i class="fas fa-download"></i> Save Event Log (CSV)</a>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding:0;">
+                        <div class="table-responsive" style="border-radius:0; overflow-x:auto;">
+                            <table class="table table-striped" style="margin:0;">
+                                <thead>
+                                    <tr><th>Date/Time</th><th>Message</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>2026-10-20 08:45:20</td><td>System: User web interface login (IP: 192.168.1.252)</td></tr>
+                                    <tr><td>2026-10-19 15:02:27</td><td>All connections established, and System Link LED ON</td></tr>
+                                    <tr><td>2026-10-19 15:02:26</td><td>Relay 4 status changed by Input mapping via TCP/TLS Tunnel (Legacy) .</td></tr>
+                                    <tr><td>2026-10-19 15:02:26</td><td>Relay 3 status changed by Input mapping via TCP/TLS Tunnel (Legacy) .</td></tr>
+                                    <tr><td>2026-10-19 15:02:26</td><td>Relay 1 status changed by Input mapping via TCP/TLS Tunnel (Legacy) .</td></tr>
+                                    <tr><td>2022-04-28 10:42:51</td><td>Input_4 status changed to Off</td></tr>
+                                    <tr><td>2022-04-28 10:42:51</td><td>Input_3 status changed to Off</td></tr>
+                                    <tr><td>2022-04-28 10:42:51</td><td>Input_2 status changed to Off</td></tr>
+                                    <tr><td>2022-04-28 10:42:50</td><td>Input_1 status changed to Off</td></tr>
+                                    <tr><td>2026-10-16 15:35:24</td><td>System: The event log was cleared</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 NEXT STEPS
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=output-conf.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Pub/Sub</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

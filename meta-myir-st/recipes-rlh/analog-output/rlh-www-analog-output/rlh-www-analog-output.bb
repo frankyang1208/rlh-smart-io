@@ -143,7 +143,7 @@ do_install (){
         chmod 0755 ${D}/usr/local/update/tmp_chunks
         
         # PHP session directory
-        install -d -m 0700 ${D}/var/lib/php/sessions
+        install -d -m 0777 ${D}/var/lib/php/sessions
         
         install -d -m 0755 ${D}/etc/ssl/mqtt/certs/aws
         install -d -m 0755 ${D}/etc/ssl/mqtt/certs/azure
@@ -192,7 +192,7 @@ pkg_postinst_ontarget:${PN}() {
     
     mkdir -p /var/lib/php/sessions
     chown www-data:www-data /var/lib/php/sessions
-    chmod 700 /var/lib/php/sessions
+    chmod 777 /var/lib/php/sessions
     
     
     # ----- NEW: Set permissions for AWS certificates directory -----

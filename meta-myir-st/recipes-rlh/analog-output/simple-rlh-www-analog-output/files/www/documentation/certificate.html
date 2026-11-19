@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate Management — Smart Output Series</title>
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Font Awesome (icons used by the note boxes) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div class="doc-content-wrapper">
+
+  <!-- ============================================================
+       CERTIFICATE MANAGEMENT
+  ============================================================ -->
+  <section class="chapter" id="chapter-certificates">
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Chapter 6</span>
+      <h2>Certificate Management</h2>
+    </div>
+
+    <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+      The <strong>Certificate Management</strong> page lets you manage the SSL/TLS certificates
+      used by the secure services on the device. All underlying file operations are handled
+      automatically by the web interface — you do not need file-system or command-line access.
+    </p>
+
+    <!-- ============================================================
+         CRITICAL WARNING
+    ============================================================ -->
+    <div class="note-box danger">
+      <h4><i class="fas fa-exclamation-triangle"></i> CRITICAL — Date &amp; Time Requirement</h4>
+      <p>Before generating or uploading any SSL/TLS certificates, <strong>ensure the device's Date &amp; Time is set correctly</strong>.</p>
+      <ul>
+        <li>Certificates contain validity periods — if the system clock is incorrect, they may be rejected as <em>"not yet valid"</em> or <em>"expired"</em>.</li>
+        <li>Always configure the system time first (see the <strong>Date &amp; Time</strong> manual) before working with certificates.</li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         OVERVIEW
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+      </h4>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+        This page provides four main actions for managing certificates:
+      </p>
+      <ul class="step-list" style="margin-top: 8px; margin-bottom: 0;">
+        <li><strong>Download</strong> — Retrieve individual certificate and key files.</li>
+        <li><strong>Generate Self-signed</strong> — Create a new self-signed CA and server/client certificates for the selected services.</li>
+        <li><strong>Upload</strong> — Upload your own custom certificates and private keys.</li>
+        <li><strong>Delete</strong> — Remove certificates for the selected services.</li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         ACCESSING THE PAGE
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Page
+      </h4>
+      <ol class="step-list" style="margin-bottom: 0;">
+        <li>Log in to the device's web interface with <strong>administrator</strong> privileges.</li>
+        <li>From the left-hand navigation menu, select <strong>Certificates</strong>.</li>
+      </ol>
+    </div>
+
+    <!-- ============================================================
+         CERTIFICATE FILE STATUS
+    ============================================================ -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span>Certificate Files Status</span>
+      </div>
+      <div class="card-body" style="padding: 16px 24px;">
+        <p style="font-size: 0.92rem; color: #495057; margin-bottom: 12px;">
+          The status list shows whether the required certificate files are present for each service.
+          A green check means all required files exist; a red mark means one or more files are missing.
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+            <span><strong>HTTPS Server</strong> — <code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+            <span><strong>Pairing TLS (Server)</strong> — <code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+            <span><strong>DNP TLS (Outstation/Server)</strong> — <code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+            <span><strong>Web Access by RADIUS Client</strong> — <code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+            <span><strong>802.1x Supplicant (Client)</strong> — <code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+            <span><strong>MQTT Subscriber</strong> — <code>ca.crt</code></span>
+          </li>
+          <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+            <span><strong>MQTT Broker</strong> — <code>ca.crt</code>, <code>broker-server.crt</code>, <code>server.key</code></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SERVICE LIST REFERENCE
+    ============================================================ -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span>Services &amp; Certificate Requirements</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table class="config-table" style="margin: 0;">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Service</th>
+              <th style="width: 45%;">Required Files</th>
+              <th style="width: 30%;">Certificate Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>HTTPS</strong></td>
+              <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+              <td>Server</td>
+            </tr>
+            <tr>
+              <td><strong>Pairing TLS (Server)</strong></td>
+              <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+              <td>Server</td>
+            </tr>
+            <tr>
+              <td><strong>DNP TLS</strong></td>
+              <td><code>ca.crt</code>, <code>server.crt</code>, <code>server.key</code></td>
+              <td>Server</td>
+            </tr>
+            <tr>
+              <td><strong>RADIUS Client</strong></td>
+              <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+              <td>Client</td>
+            </tr>
+            <tr>
+              <td><strong>802.1x Supplicant</strong></td>
+              <td><code>ca.crt</code>, <code>client.crt</code>, <code>client.key</code></td>
+              <td>Client</td>
+            </tr>
+            <tr>
+              <td><strong>MQTT Subscriber</strong></td>
+              <td><code>ca.crt</code></td>
+              <td>CA</td>
+            </tr>
+            <tr>
+              <td><strong>MQTT Broker</strong></td>
+              <td><code>ca.crt</code>, <code>broker-server.crt</code>, <code>server.key</code></td>
+              <td>Server &amp; CA</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         DOWNLOAD CERTIFICATES
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Download Certificates</h2>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        Clicking the <strong>Download</strong> button opens a new page that lists all available
+        certificate and key files. Click any file name to download it individually.
+      </p>
+
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #e9ecef;">
+        <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+          <i class="fas fa-folder" style="color: #5a6c7d;"></i> Available Download Files
+        </h5>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
+          <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+            <span style="font-weight: 600; color: #2c7a4a;">🔒 Certificates &amp; Keys</span>
+            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+              <code>ca.crt</code>, <code>ca.key</code>, <code>server.crt</code>, <code>server.key</code>,
+              <code>client.crt</code>, <code>client.key</code>
+            </div>
+          </div>
+          <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+            <span style="font-weight: 600; color: #2196F3;">⚙️ Broker Configuration</span>
+            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+              <code>broker-server.cnf</code>
+            </div>
+          </div>
+          <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+            <span style="font-weight: 600; color: #9c27b0;">📊 SNMP MIB</span>
+            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+              <code>RLH-ANALOG-OUTPUT.mib</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4>Download Steps</h4>
+      <ol class="step-list">
+        <li>Click the <strong>Download</strong> button on the Certificate Management page.</li>
+        <li>A new page opens showing the available files.</li>
+        <li>Click any file name to download it individually to your local machine.</li>
+      </ol>
+
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Security Note</h4>
+        <p>The private key files (<code>ca.key</code>, <code>client.key</code>, <code>server.key</code>) are included.
+        Treat them as <strong>highly sensitive</strong> — never share them and store them securely.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         GENERATE SELF-SIGNED
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Generate Self-signed Certificates</h2>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        This feature creates a new self-signed Certificate Authority (CA) and uses it to sign server
+        and client certificates for the services you select.
+      </p>
+
+      <h4>How to Generate</h4>
+      <ol class="step-list">
+        <li>In the <strong>Self-signed Certificate Generate</strong> section, select the checkboxes for the services that should receive the new certificates.</li>
+        <li>Available services:
+          <ul>
+            <li><strong>HTTPS (Server)</strong> — Web server certificate</li>
+            <li><strong>Pairing TLS (Server)</strong> — Server certificate for secure pairing</li>
+            <li><strong>DNP TLS (Outstation/Server)</strong> — DNP server certificate</li>
+            <li><strong>Web Access By RADIUS Client</strong> — RADIUS client certificate</li>
+            <li><strong>802.1x Supplicant (Client)</strong> — 802.1x client certificate</li>
+            <li><strong>MQTT Subscriber (ca.crt)</strong> — CA certificate for MQTT</li>
+            <li><strong>MQTT Broker (Server &amp; ca.crt)</strong> — Server and CA certificates</li>
+          </ul>
+        </li>
+        <li>Click the <strong>Generate</strong> button.</li>
+        <li>A pop-up message confirms when the process completes.</li>
+      </ol>
+
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Warning</h4>
+        <p>Generating new certificates will <strong>overwrite</strong> any existing certificates for the selected services.
+        Download a backup first if needed.</p>
+      </div>
+
+      <div class="note-box">
+        <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
+        <p>The MQTT Subscriber (<code>ca.crt</code>) and MQTT Broker (<code>ca.crt</code>) share the same CA certificate file.
+        Generating the CA certificate for one will update it for both services.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         UPLOAD CERTIFICATES
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Upload Certificates</h2>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        Use this option to upload your own externally-issued certificates (e.g., from a commercial
+        Certificate Authority or corporate PKI). The device places them into the correct secure
+        storage based on your selection.
+      </p>
+
+      <h4>Accepted File Names &amp; Limits</h4>
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #e9ecef;">
+        <ul style="margin: 0; padding-left: 20px;">
+          <li><strong>Allowed file names:</strong> <code>ca.key</code>, <code>ca.crt</code>, <code>server.key</code>, <code>server.crt</code>, <code>client.crt</code>, <code>client.key</code></li>
+          <li><strong>Maximum file size:</strong> 3 KB per file.</li>
+          <li>Files with any other name or size are rejected and reported in the result pop-up.</li>
+        </ul>
+      </div>
+
+      <h4>Upload Steps</h4>
+      <ol class="step-list">
+        <li>Click <strong>Choose Files</strong> and select the certificate files from your local machine.</li>
+        <li>The selected file names are displayed for confirmation.</li>
+        <li>Check the boxes for the services where the uploaded certificates should be installed.</li>
+        <li>Click the <strong>Upload</strong> button.</li>
+        <li>A pop-up shows the result for each uploaded file (success or failure details).</li>
+      </ol>
+
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+        <p>Uploading files will <strong>overwrite</strong> any existing certificates for the selected services.
+        If no service is selected, the upload is aborted with a "no selection" message.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         DELETE CERTIFICATES
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Delete Certificates</h2>
+
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        This action permanently removes certificate files from the device's secure storage for the
+        selected services. Use it to clean up old certificates or prepare for a fresh installation.
+      </p>
+
+      <ol class="step-list">
+        <li>Select the checkboxes for the services whose certificates you wish to remove.</li>
+        <li>Click the <strong>Delete</strong> button.</li>
+        <li>A pop-up confirms the action. After confirmation, the files are permanently removed.</li>
+      </ol>
+
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Permanent Action</h4>
+        <p>Deleted certificates <strong>cannot be recovered</strong> unless you have a backup. Use with caution.</p>
+      </div>
+
+      <div class="note-box">
+        <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
+        <p>The MQTT Subscriber (<code>ca.crt</code>) and MQTT Broker (<code>ca.crt</code>) share the same CA certificate file.
+        Deleting the CA certificate for one will remove it for both services, breaking both.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         IMPORTANT NOTES
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Important Notes</h2>
+      <ul class="step-list">
+        <li><strong>Date/Time Dependency:</strong> Always set the correct date and time before generating
+          or uploading certificates to avoid certificate validity errors.</li>
+        <li><strong>Backup:</strong> Use the <strong>Download</strong> function before making any changes
+          to preserve your current working certificates.</li>
+        <li><strong>No File System Access Required:</strong> All operations are handled through the web
+          interface. You do not need SSH, FTP, or physical access to the device to manage certificates.</li>
+        <li><strong>Service Restarts:</strong> After changing certificates, some services (such as the web
+          server or MQTT broker) may need to be restarted for the changes to take effect. The system
+          attempts to restart them automatically when possible.</li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         TROUBLESHOOTING
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Troubleshooting</h2>
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 35%;">Issue</th>
+            <th style="width: 65%;">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>"Certificate not yet valid" / "Certificate expired"</strong></td>
+            <td>Check the system Date &amp; Time, correct it, and regenerate/re-upload fresh certificates.</td>
+          </tr>
+          <tr>
+            <td><strong>Upload fails with "Invalid file type or size exceeds 3KB"</strong></td>
+            <td>Use exactly one of the allowed file names listed above and keep each file under 3 KB.</td>
+          </tr>
+          <tr>
+            <td><strong>"No selection made" on Upload</strong></td>
+            <td>Select at least one service checkbox before clicking <em>Upload</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Service not using new certificates</strong></td>
+            <td>Restart the service manually (e.g., via the System menu) or reboot the device.</td>
+          </tr>
+          <tr>
+            <td><strong>Checkbox selections not saving</strong></td>
+            <td>Ensure you click the action button (Generate, Upload, or Delete) after selecting the checkboxes.</td>
+          </tr>
+          <tr>
+            <td><strong>MQTT CA certificate conflict</strong></td>
+            <td>MQTT Subscriber and Broker share the same CA. Changes to one affect the other.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         QUICK REFERENCE
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Quick Reference</h2>
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+        <table class="config-table" style="margin: 0;">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Operation</th>
+              <th style="width: 35%;">Action</th>
+              <th style="width: 40%;">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Download</strong></td>
+              <td>Click <em>Download</em> → select individual file links</td>
+              <td>Downloads certificates, keys, and MIB files individually</td>
+            </tr>
+            <tr>
+              <td><strong>Generate Self-signed</strong></td>
+              <td>Select services → click <em>Generate</em></td>
+              <td>Creates new certificates and installs them for selected services</td>
+            </tr>
+            <tr>
+              <td><strong>Upload</strong></td>
+              <td>Select files → choose services → click <em>Upload</em></td>
+              <td>Uploads your certificates and installs them for selected services</td>
+            </tr>
+            <tr>
+              <td><strong>Delete</strong></td>
+              <td>Select services → click <em>Delete</em></td>
+              <td>Removes all certificates for the selected services</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         NEXT STEPS
+    ============================================================ -->
+    <div class="quick-nav">
+      <h4>Related Topics</h4>
+      <a href="manual.php?page=getting-started.html">Getting Started</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=overview.html">Overview</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=configuration.html">Analog Output</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=modbus.html">Modbus TCP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

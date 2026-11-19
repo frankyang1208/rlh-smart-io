@@ -79,20 +79,49 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        What are the default login credentials?
+                        What authentication methods are supported for device login?
                     </div>
                     <div class="faq-answer">
-                        The default username and password are both <strong><code>admin</code></strong>. For security reasons, we strongly recommend changing the default password after your first login.
+                        Two authentication methods are supported:
+                        <ul>
+                            <li><strong>Local User</strong> — User accounts and passwords are managed locally
+                                on the device.</li>
+                            <li><strong>RADIUS Server for Centralized Authentication</strong> — User authentication
+                                is performed through a configured RADIUS server, allowing centralized management
+                                by a network administrator.</li>
+                        </ul>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I change the admin password?
+                        What is the Guest role?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
+                        The device supports two roles:
+                        <ul>
+                            <li><strong>Administrator</strong> — Full access to all configuration, monitoring,
+                                and management pages.</li>
+                            <li><strong>Guest</strong> — Read-only access. Guests are redirected to the
+                                <strong>Overview Dashboard</strong> and cannot open configuration pages
+                                (Input Configuration, System Pairing, MQTT Publisher, Certificates, Linux Console,
+                                etc.).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change a local user's password?
+                    </div>
+                    <div class="faq-answer">
+                        When <strong>Local User</strong> authentication is used, open the
+                        <strong>Local User</strong> configuration page, select the account, enter the new
+                        password, confirm it, and click <strong>Save</strong>.
+                        <p style="margin-top: 6px;">Use a strong, unique password for each local account,
+                        especially before deploying the device on an untrusted network.</p>
                     </div>
                 </div>
 
@@ -102,19 +131,12 @@
                         Can I change the hostname of the device?
                     </div>
                     <div class="faq-answer">
-                        Yes. Go to <strong>System → Identification</strong> and enter a new hostname in the <strong>Device Name</strong> field. Click <strong>Save</strong> to apply. The new hostname will be used in the network and can be resolved via DNS if configured.
+                        Yes. Go to <strong>System → Network → Hostname</strong> and enter a new hostname in the
+                        <strong>Host Name</strong> field. Click <strong>Save</strong> to apply. The new hostname
+                        will be used by the network and can be resolved through DNS if configured.
                     </div>
                 </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How many users can access the web interface simultaneously?
-                    </div>
-                    <div class="faq-answer">
-                        The device supports multiple concurrent sessions. However, only one admin account exists; you can create additional user accounts with limited permissions (if your firmware supports it) via <strong>System → User Management</strong>.
-                    </div>
-                </div>
+                
 
                 <div class="faq-item">
                     <div class="faq-question">

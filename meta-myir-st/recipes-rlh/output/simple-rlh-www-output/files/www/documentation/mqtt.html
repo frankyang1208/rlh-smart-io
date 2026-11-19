@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Subscriber — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1e2a36;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        MQTT SUBSCRIBER
+        ============================================================ -->
+        <section class="chapter" id="chapter-mqtt-subscriber">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 13</span>
+                <h2>MQTT Subscriber</h2>
+            </div>
+
+            <p>
+                The <strong>MQTT Subscriber</strong> service listens for incoming MQTT messages from publishers
+                (typically RLH Smart Input devices or any compatible device) and uses them to control the
+                8 relay outputs. The subscriber connects to a <strong>general MQTT broker</strong> (Mosquitto,
+                EMQX, HiveMQ, etc.) using TCP or TLS, with optional username/password authentication.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The MQTT Subscriber connects to the configured broker, subscribes to a topic, and processes
+                    incoming messages. Only messages that pass <strong>two checks</strong> are acted on:
+                </p>
+                <ol class="step-list">
+                    <li>The <strong>destination</strong> in the message must include this device's local IP address.</li>
+                    <li>The <strong>source</strong> in the message must be listed in the device's <strong>allowed IP list</strong>.</li>
+                </ol>
+                <p>
+                    When both checks pass, the message's input values drive the 8 relays. Messages that fail either
+                    check are logged and ignored.
+                </p>
+
+                <div class="info-box">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>8 Relay Outputs</strong> — controlled by the <code>INPUT1</code> … <code>INPUT8</code> values in the message</li>
+                        <li><strong>Two Message Formats</strong> — JSON or plain text (both accepted)</li>
+                        <li><strong>Source/Destination Filtering</strong> — only messages addressed to this device from an allowed source are processed</li>
+                        <li><strong>TLS Support</strong> — optional TLS using <code>ca.crt</code></li>
+                        <li><strong>Login Support</strong> — optional username/password authentication</li>
+                        <li><strong>Event Logging</strong> — each relay change is written to the event log with the source IP</li>
+                        <li><strong>Auto-Reconnect</strong> — the subscriber retries the broker connection automatically</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MQTT COMMUNICATION ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>MQTT Communication Architecture</h2>
+                <p>
+                    The diagram below illustrates the MQTT communication architecture between publishers
+                    (RLH Smart INPUT device and external sources) and the RLH Smart OUTPUT device (Subscriber).
+                </p>
+
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-mqtt-arch" class="zoom-input">
+                        <label for="zoom-mqtt-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/mqtt.png"
+                                 alt="MQTT Communication Architecture">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> MQTT Publish-Subscribe Communication Architecture
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, go to <strong>Admin</strong> → <strong>MQTT</strong> → <strong>Subscriber</strong>.</li>
+                    <li>The MQTT Subscriber configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 28%;">Field</th><th style="width: 44%;">Description</th><th style="width: 28%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT Subscriber</strong></td>
+                            <td>Enables or disables the MQTT subscriber service.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Broker IP / Hostname</strong></td>
+                            <td>IP address or hostname of the MQTT broker.</td>
+                            <td><code>192.168.1.100</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Broker listening port.</td>
+                            <td><code>1883</code> (TCP) · <code>8883</code> (TLS)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Topic</strong></td>
+                            <td>MQTT topic to subscribe to.</td>
+                            <td><code>input/status</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>QoS Level</strong></td>
+                            <td>Quality of Service for message delivery.</td>
+                            <td>0 · 1 · 2</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client ID</strong></td>
+                            <td>Unique identifier for this subscriber client.</td>
+                            <td><code>rlhrelay</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Login</strong></td>
+                            <td>Enable username/password authentication.</td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Username for broker authentication.</td>
+                            <td><code>mqtt_user</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for broker authentication.</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable TLS</strong></td>
+                            <td>Enable TLS encryption for the connection.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Status of the CA certificate for TLS verification.</td>
+                            <td><span class="badge badge-present">✔ Present</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            MESSAGE FORMAT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Message Format</h2>
+
+                <p>
+                    The subscriber accepts <strong>two message formats</strong>: <strong>JSON</strong> and
+                    <strong>plain text</strong>. If the payload starts with <code>{</code>, it is parsed as JSON;
+                    otherwise it is parsed as plain text.
+                </p>
+
+                <div class="warn-box">
+                    <h4>Required Fields</h4>
+                    <p>
+                        A message must contain a <strong>destination</strong>, a <strong>source</strong>, and at least
+                        one <strong>INPUTn</strong> value to control a relay. Messages missing the destination, source,
+                        or an allowed source are <strong>ignored</strong>.
+                    </p>
+                </div>
+
+                <h4>Format 1 — JSON</h4>
+                <p>
+                    The JSON payload contains a <code>destination</code> (list of target IPs), a <code>source</code>
+                    (publisher IP), and one or more <code>INPUTn</code> keys (n = 1–8). Each <code>INPUTn</code> value
+                    is <code>0</code> (OFF) or <code>1</code> (ON).
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.100"</span>],<br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.200"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT1"</span>: <span class="number">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT2"</span>: <span class="number">0</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT3"</span>: <span class="number">1</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"INPUT4"</span>: <span class="number">0</span><br>
+                    }
+                </div>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 22%;">Field</th><th style="width: 48%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>destination</strong></td>
+                            <td>List of target IP addresses. The message is only processed if this device's local IP is in the list.</td>
+                            <td><code>["192.168.1.100"]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>source</strong></td>
+                            <td>IP address of the publisher. Must be in the device's allowed IP list.</td>
+                            <td><code>"192.168.1.200"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>INPUT1 … INPUT8</strong></td>
+                            <td>Relay state for each channel: <code>1</code> = ON, <code>0</code> = OFF. Keys not present leave that relay unchanged.</td>
+                            <td><code>"INPUT1": 1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Format 2 — Plain Text</h4>
+                <p>
+                    The plain-text payload uses <code>key: value</code> pairs, separated by spaces or newlines.
+                    The destination can be a comma-separated list of IPs.
+                </p>
+                <div class="code-block">
+                    destination: 192.168.1.100<br>
+                    source: 192.168.1.200<br>
+                    INPUT1: 1<br>
+                    INPUT2: 0<br>
+                    INPUT3: 1<br>
+                    INPUT4: 0
+                </div>
+                <p>
+                    The same message can also be written on a single line:
+                </p>
+                <div class="code-block">
+                    destination: 192.168.1.100, 192.168.1.101 &nbsp; source: 192.168.1.200 &nbsp; INPUT1: 1 &nbsp; INPUT2: 0
+                </div>
+
+                <div class="info-box">
+                    <h4>How Inputs Map to Relays</h4>
+                    <ul>
+                        <li><code>INPUT1</code> controls <strong>Relay 1</strong></li>
+                        <li><code>INPUT2</code> controls <strong>Relay 2</strong></li>
+                        <li>… and so on up to <code>INPUT8</code> → <strong>Relay 8</strong></li>
+                        <li>Only the <code>INPUTn</code> keys present in the message are applied; the rest are left unchanged.</li>
+                        <li>Values must be <code>0</code> or <code>1</code>.</li>
+                    </ul>
+                </div>
+
+                <h4>Message Processing Rules</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Condition</th><th style="width: 70%;">Result</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Payload starts with <code>{</code></td>
+                            <td>Parsed as JSON</td>
+                        </tr>
+                        <tr>
+                            <td>Payload does not start with <code>{</code></td>
+                            <td>Parsed as plain text</td>
+                        </tr>
+                        <tr>
+                            <td>Local IP is in <strong>destination</strong> AND <strong>source</strong> is in the allowed IP list</td>
+                            <td>Message is processed; relays are updated</td>
+                        </tr>
+                        <tr>
+                            <td>Local IP not in destination, OR source not allowed</td>
+                            <td>Message is logged as <em>"Source or destination mismatch"</em> and ignored</td>
+                        </tr>
+                        <tr>
+                            <td><code>INPUTn</code> key absent</td>
+                            <td>That relay is left unchanged</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            HOW IT WORKS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>How It Works</h2>
+
+                <h4>Source / Destination Filtering</h4>
+                <p>
+                    Every incoming message is checked against two filters before any relay is changed:
+                </p>
+                <ul>
+                    <li><strong>Destination filter</strong> — the device's local IP address must appear in the
+                        message's <code>destination</code> field. This lets a publisher address a specific output device
+                        (or several) on a shared topic.</li>
+                    <li><strong>Allowed-IP filter</strong> — the message's <code>source</code> must be in the device's
+                        <strong>allowed IP list</strong>. Sources not in the list are rejected.</li>
+                </ul>
+
+                <h4>Relay Control</h4>
+                <p>
+                    When a message passes both filters, the subscriber walks the <code>INPUT1</code>–<code>INPUT8</code>
+                    values. For each value that differs from the relay's current state, the relay is switched and an
+                    event is written to the event log, for example:
+                </p>
+                <div class="code-block">
+                    Triggered Relay 1 to On by 192.168.1.200 via MQTT
+                </div>
+
+                <h4>Connection Status</h4>
+                <p>
+                    The subscriber records whether it is connected to the broker. The status is used by the
+                    <strong>Connection Alarm</strong> feature and shown on the <strong>Protocol Status</strong> page.
+                </p>
+
+                <div class="warn-box">
+                    <h4>Shared Relay Control</h4>
+                    <p>
+                        The MQTT Subscriber has no per-relay lock. A relay can also be changed by DNP3, Modbus TCP,
+                        SNMP Set, SNMP Trap Alarm, REST API, System Pairing, or a manual Turn On/Turn Off. The
+                        <strong>last command received wins</strong>. To make MQTT the sole controller, disable the
+                        other control methods.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CERTIFICATE MANAGEMENT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Certificate Management</h2>
+
+                <p>
+                    When TLS is enabled, the subscriber validates the broker's certificate using a
+                    <strong>CA certificate</strong>. No client certificate or private key is required.
+                </p>
+                <p>
+                    To upload the CA certificate:
+                </p>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Admin → Maintenance → Certificates</strong>.</li>
+                    <li>Click <strong>Choose Files</strong> and select your <code>ca.crt</code> file.</li>
+                    <li>Check <strong>MQTT Subscriber (ca.crt)</strong> in the upload section.</li>
+                    <li>Click <strong>Upload</strong> to save the certificate.</li>
+                </ol>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>The CA certificate must be present for TLS to work.</li>
+                        <li>If TLS is enabled but the CA file is missing, the subscriber will refuse to start.</li>
+                        <li>The certificate must be in <strong>PEM format</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable the Subscriber</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable MQTT Subscriber</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Configure the Broker Connection</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Broker IP / Hostname</strong>.</li>
+                    <li>Enter the <strong>Port</strong> (1883 for TCP, 8883 for TLS).</li>
+                    <li>Enter a unique <strong>Client ID</strong>.</li>
+                    <li>Enter the <strong>Topic</strong> to subscribe to.</li>
+                    <li>Select the <strong>QoS Level</strong>.</li>
+                </ol>
+
+                <h4>3. Configure Authentication (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Login</strong> if the broker requires credentials.</li>
+                    <li>Enter the <strong>Username</strong> and <strong>Password</strong>.</li>
+                </ol>
+
+                <h4>4. Configure TLS (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable TLS</strong>.</li>
+                    <li>Upload the broker's CA certificate via <strong>Certificate Management</strong>.</li>
+                </ol>
+
+                <h4>5. Configure the Allowed IP List</h4>
+                <p>
+                    Only publishers whose IP is in the allowed IP list can control the relays. Add the IPs of your
+                    trusted publishers (e.g. your RLH Smart Input devices).
+                </p>
+
+                <h4>6. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The MQTT Subscriber service will restart with the new settings automatically.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection to broker</td>
+                            <td>Subscriber disabled</td>
+                            <td>Enable MQTT Subscriber in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection to broker</td>
+                            <td>Wrong IP/port/hostname</td>
+                            <td>Verify broker address and port configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication fails</td>
+                            <td>Incorrect username/password</td>
+                            <td>Verify credentials; ensure Login is enabled.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>CA certificate missing or wrong</td>
+                            <td>Upload the correct <code>ca.crt</code> via Certificate Management.</td>
+                        </tr>
+                        <tr>
+                            <td>Messages received but relays don't change</td>
+                            <td>Source or destination mismatch</td>
+                            <td>Check that this device's IP is in <code>destination</code> and the publisher IP is in the allowed IP list.</td>
+                        </tr>
+                        <tr>
+                            <td>Relays not responding</td>
+                            <td>Wrong message format</td>
+                            <td>Ensure the payload uses JSON (<code>{…}</code>) or plain text with <code>destination</code>, <code>source</code>, and <code>INPUTn</code> keys.</td>
+                        </tr>
+                        <tr>
+                            <td>Relays not responding</td>
+                            <td>INPUT key missing or invalid value</td>
+                            <td>Use <code>INPUT1</code>…<code>INPUT8</code> with values <code>0</code> or <code>1</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection Alarm triggering</td>
+                            <td>Publisher or broker unreachable</td>
+                            <td>Check network connectivity between the device, broker, and publisher.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check subscriber status:</strong>
+                        <ul>
+                            <li>Navigate to the <strong>MQTT Sub</strong> page.</li>
+                            <li>Verify <strong>"Enable MQTT Subscriber"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check certificates:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Admin → Maintenance → Certificates</strong>.</li>
+                            <li>Verify the MQTT Subscriber CA certificate is present.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check the allowed IP list:</strong>
+                        <ul>
+                            <li>Confirm the publisher's IP is in the allowed IP list.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with a publisher:</strong>
+                        <ul>
+                            <li>Use <code>mosquitto_pub</code> or an RLH Smart Input device to send a test message.</li>
+                            <li>Monitor the relay status on the Overview Dashboard.</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h4>Testing the Subscriber with mosquitto_pub</h4>
+                <p>
+                    Install the Mosquitto client tools if needed:
+                </p>
+                <div class="code-block">
+                    sudo apt-get install mosquitto-clients
+                </div>
+
+                <p>
+                    Publish a JSON test message (replace the IPs with your device IP and an allowed source):
+                </p>
+                <div class="code-block">
+                    mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" \<br>
+                    &nbsp;&nbsp;-m '{ "destination": ["192.168.1.100"], "source": "192.168.1.200", "INPUT1": 1, "INPUT2": 0 }'
+                </div>
+
+                <p>
+                    Or the equivalent plain-text message:
+                </p>
+                <div class="code-block">
+                    mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" \<br>
+                    &nbsp;&nbsp;-m 'destination: 192.168.1.100 source: 192.168.1.200 INPUT1: 1 INPUT2: 0'
+                </div>
+
+                <p>
+                    If TLS is enabled, add the <code>--cafile</code> option:
+                </p>
+                <div class="code-block">
+                    mosquitto_pub -h 192.168.1.100 -p 8883 -t "input/status" --cafile /etc/ssl/mqtt/certs/ca.crt \<br>
+                    &nbsp;&nbsp;-m '{ "destination": ["192.168.1.100"], "source": "192.168.1.200", "INPUT1": 1 }'
+                </div>
+
+                <p>
+                    If the broker requires authentication:
+                </p>
+                <div class="code-block">
+                    mosquitto_pub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "input/status" \<br>
+                    &nbsp;&nbsp;-m '{ "destination": ["192.168.1.100"], "source": "192.168.1.200", "INPUT1": 1 }'
+                </div>
+
+                <p>
+                    <strong>Expected Result:</strong>
+                </p>
+                <ul>
+                    <li>The subscriber receives and processes the message (both filters must pass).</li>
+                    <li>The corresponding relays change state.</li>
+                    <li>An event is written to the event log, e.g. <em>"Triggered Relay 1 to On by 192.168.1.200 via MQTT"</em>.</li>
+                </ul>
+            </div>
+            <br>
+            <br>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 8px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
+                    <ul>
+                        <li><strong>Path:</strong> <code>MQTT Sub</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">General MQTT Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Broker IP</strong></td><td>MQTT broker address</td></tr>
+                            <tr><td><strong>Port</strong></td><td>1883 (TCP) · 8883 (TLS)</td></tr>
+                            <tr><td><strong>Client ID</strong></td><td>Unique subscriber identifier</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Requires <code>ca.crt</code></td></tr>
+                            <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate only</strong> (<code>ca.crt</code>)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Message Format (JSON)</h4>
+                    <div class="code-block" style="margin: 0 0 16px 0;">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"destination"</span>: [<span class="string">"192.168.1.100"</span>],<br>
+                        &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.200"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"INPUT1"</span>: <span class="number">1</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"INPUT2"</span>: <span class="number">0</span><br>
+                        }
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Message Format (Plain Text)</h4>
+                    <div class="code-block" style="margin: 0 0 16px 0;">
+                        destination: 192.168.1.100 &nbsp; source: 192.168.1.200 &nbsp; INPUT1: 1 &nbsp; INPUT2: 0
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Message Rules</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>destination</strong></td><td>Must contain this device's local IP</td></tr>
+                            <tr><td><strong>source</strong></td><td>Must be in the allowed IP list</td></tr>
+                            <tr><td><strong>INPUT1–8</strong></td><td>0 = OFF, 1 = ON; missing keys leave relay unchanged</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=configuration.html">Output</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificates</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

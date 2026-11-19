@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart 4 Analog Output · Introduction</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- RESET & BASE ---------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #ffffff;
+      color: #1e2a3a;
+      line-height: 1.6;
+      padding: 1.5rem;
+    }
+    .doc-content-wrapper { max-width: 1200px; margin: 0 auto; }
+
+    /* ---------- TYPOGRAPHY ---------- */
+    h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; color: #0b1a2b; margin: 0; }
+    h4 { font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 0.75rem; }
+    p { color: #2f4052; margin-bottom: 1.2rem; }
+    .hero-description { font-size: 1.05rem; line-height: 1.7; color: #2c3e50; }
+    strong { font-weight: 700; color: #0b1a2b; }
+
+    /* ---------- CHAPTER HEADER ---------- */
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .chapter-number-badge {
+      background: #1a1a2e;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      border: 1px solid #2d3b4e;
+    }
+
+    /* ---------- KEY POINTS GRID ---------- */
+    .key-points {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.25rem;
+      margin: 2rem 0 1.5rem;
+    }
+    .point {
+      background: #f9fbfd;
+      padding: 1.25rem 1.4rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s ease;
+    }
+    .point:hover {
+      border-color: #bdd3e8;
+      background: #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 20, 40, 0.04);
+    }
+    .point-icon {
+      display: inline-block;
+      font-size: 1.5rem;
+      color: #2c7a7b;
+      margin-bottom: 0.6rem;
+    }
+    .point h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.3rem; color: #0b1a2b; }
+    .point p { font-size: 0.9rem; color: #3f5568; margin-bottom: 0; line-height: 1.5; }
+
+    /* ---------- CARD SECTIONS ---------- */
+    .card-section {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin: 1.75rem 0 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    /* ---------- PROTOCOL GRID ---------- */
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .protocol-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #6c7a8a;
+      transition: transform 0.1s ease;
+    }
+    .protocol-card:hover { transform: translateY(-2px); }
+    .protocol-card .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .protocol-card .card-header i { font-size: 1.2rem; width: 1.6rem; text-align: center; }
+    .protocol-card .card-header span { font-weight: 700; font-size: 0.9rem; color: #0b1a2b; }
+    .protocol-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
+    .tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.15rem 0.6rem;
+      border-radius: 30px;
+      background: #eef2f6;
+      color: #1e3b5c;
+      letter-spacing: 0.01em;
+    }
+    .protocol-card .arrow-row {
+      font-size: 0.75rem;
+      color: #5a6c7d;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-bottom: 0.15rem;
+    }
+    .protocol-card .arrow-row i { font-size: 0.6rem; color: #8298ab; }
+
+    /* ---------- INFO BOX ---------- */
+    .info-box {
+      background: #f6f9fc;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      border: 1px solid #dde5ed;
+      margin-top: 1.5rem;
+    }
+    .info-box ul { margin: 0.5rem 0 0 1.2rem; padding: 0; font-size: 0.9rem; }
+    .info-box li { padding: 0.2rem 0; }
+
+    /* ---------- MANAGEMENT GRID ---------- */
+    .management-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.5rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+    .management-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.9rem;
+      color: #1e2a3a;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .management-item i { width: 1.3rem; color: #3e5a73; font-size: 1rem; }
+
+    /* ---------- RELATED TOPICS ---------- */
+    .quick-nav {
+      background: #f9fbfd;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid #e2e8f0;
+      margin-top: 2rem;
+    }
+    .quick-nav h4 { margin-bottom: 0.6rem; font-size: 1rem; }
+    .quick-nav a {
+      color: #1e4e8b;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 0.15rem 0.2rem;
+      border-radius: 4px;
+      transition: background 0.1s ease;
+    }
+    .quick-nav a:hover { background: #e2e8f0; text-decoration: underline; }
+    .quick-nav .separator { color: #b0c4d9; padding: 0 0.4rem; font-size: 0.85rem; }
+
+    /* ---------- PURE-CSS ZOOM ---------- */
+    .diagram-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #e9ecef;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem 0;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .diagram-zoom {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
+    }
+    .diagram-zoom .zoom-input { display: none; }
+    .diagram-zoom .zoom-label {
+      display: block;
+      cursor: zoom-in;
+      position: relative;
+      transition: transform 0.2s ease;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-label:hover { transform: scale(1.01); }
+    .diagram-zoom .zoom-label img {
+      display: block;
+      max-width: 640px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+    .diagram-zoom .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(44, 58, 74, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 2;
+    }
+    .diagram-zoom .zoom-label:hover .zoom-hint {
+      opacity: 1;
+      background: rgba(102, 126, 234, 0.95);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99999;
+      background: rgba(10, 14, 20, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      cursor: zoom-out;
+      transform: none;
+      border-radius: 0;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+      max-width: 96vw;
+      max-height: 96vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+      top: 20px;
+      right: 20px;
+      background: rgba(220, 53, 69, 0.95);
+      font-size: 13px;
+      padding: 6px 14px;
+      opacity: 1;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 640px) {
+      h2 { font-size: 1.6rem; }
+      .card-section { padding: 1rem; }
+      .protocol-grid { grid-template-columns: 1fr; }
+      body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="doc-content-wrapper">
+  <!-- ============================================================
+       CHAPTER 1: INTRODUCTION
+  ============================================================ -->
+  <section class="chapter" id="chapter-introduction">
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Chapter 1</span>
+      <h2>Introduction</h2>
+    </div>
+
+    <!-- Description -->
+    <p class="hero-description">
+      The <strong>Smart 4 Analog Output</strong> is a programmable Ethernet I/O controller
+      that interfaces with field devices such as actuators, valves, variable frequency drives (VFDs),
+      dampers, and other analog-controlled equipment. The 4 analog output channels are configurable
+      through a built-in web management portal, and can be integrated with network management systems,
+      industrial control systems, Internet of Things (IoT) frameworks, and script-driven automation platforms.
+    </p>
+    <p class="hero-description">
+      The device can operate as a standalone unit, independently controlling its 4 analog outputs.
+      It can also <strong>receive output commands</strong> via <strong>MQTT</strong>,
+      <strong>Modbus TCP</strong>, <strong>DNP TCP</strong>, <strong>SNMP</strong>, and
+      <strong>REST API</strong>. Any compatible system can send commands to control the analog outputs,
+      enabling seamless integration with SCADA systems, PLCs, HMIs, cloud platforms, and custom applications.
+    </p>
+
+    <!-- Key Points Grid (MQTT Subscriber added, removed DDS/OPC UA/AWS/Azure/CLE) -->
+    <div class="key-points">
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-arrow-up"></i></span>
+        <h4>4 Configurable Analog Outputs</h4>
+        <p>Each channel independently programmable via web interface with 4-20mA or 0-10V output types and configurable scaling.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-network-wired"></i></span>
+        <h4>Dual Ethernet</h4>
+        <p>Versatile 2-port interface with 1x RJ45 copper and 1x SFP fiber for network redundancy and segmentation.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-shield-alt"></i></span>
+        <h4>Enterprise Security</h4>
+        <p>End-to-end security with TLS/SSL encryption across all communications, IEEE 802.1X via RADIUS authentication (AAA), and Role-Based Access Control (RBAC).</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-plug"></i></span>
+        <h4>Modbus TCP Slave</h4>
+        <p>Industry-standard Modbus TCP slave support for seamless integration with SCADA, PLCs, and HMIs.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-bolt"></i></span>
+        <h4>DNP TCP Outstation</h4>
+        <p>DNP3 protocol support for utility and power grid applications with TLS encryption.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-bug"></i></span>
+        <h4>SNMP Agent &amp; Trap Receiver</h4>
+        <p>Full SNMPv1, v2c, and v3 agent support with trap notifications sending and receiving capabilities for network management and monitoring.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
+        <h4>MQTT Subscriber</h4>
+        <p>Built-in MQTT subscriber with support for general brokers, receiving output commands in JSON format.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
+        <h4>Built-in MQTT Broker</h4>
+        <p>Integrated MQTT broker with fallback capability, ensuring local communication continues when external broker is unavailable.</p>
+      </div>
+      <div class="point">
+        <span class="point-icon"><i class="fas fa-upload"></i></span>
+        <h4>OTA Firmware Upgrades</h4>
+        <p>Over-The-Air firmware updates via web interface for seamless feature enhancements and security patches.</p>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PROTOCOL CONNECTION DIAGRAM
+    ============================================================ -->
+    <div class="card-section">
+      <h4 style="display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fas fa-sitemap" style="color: #3e5a73;"></i> Protocol Connection Diagram
+      </h4>
+      <p style="font-size: 0.95rem; color: #3f5568; margin-bottom: 1.75rem;">
+        The Smart 4 Analog Output can be controlled via multiple industry-standard protocols.
+        The diagram below illustrates how external devices and systems can send commands to control the analog outputs.
+      </p>
+
+      <!-- Central device badge -->
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="display: inline-block; background: linear-gradient(135deg, #0b1a2b, #1f2f3f); color: white; padding: 0.75rem 2rem; border-radius: 12px; font-weight: 700; font-size: 1.1rem; border: 2px solid #4b9fbf; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);">
+          <i class="fas fa-microchip" style="color: #7ec8e0; margin-right: 0.5rem;"></i>
+          Smart 4 Analog Output
+        </div>
+        <div style="font-size: 0.8rem; color: #6c7a8a; margin-top: 0.3rem;">
+          <i class="fas fa-arrow-up" style="font-size: 0.75rem; margin-right: 0.25rem;"></i> 4 Analog Outputs (4-20mA / 0-10V)
+        </div>
+      </div>
+
+      <!-- Protocol cards grid -->
+      <div class="protocol-grid">
+        <!-- MQTT Subscriber (replaces MQTT Publisher) -->
+        <div class="protocol-card" style="border-top-color: #2c7a4a;">
+          <div class="card-header">
+            <i class="fas fa-project-diagram" style="color: #2c7a4a;"></i>
+            <span>MQTT Subscriber</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #e8f5e9; color: #2e7d32;">JSON</span>
+            <span class="tag" style="background: #e3f2fd; color: #0d47a1;">TLS</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> MQTT Broker (Internal/External)</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> External MQTT Broker</div>
+        </div>
+
+        <!-- Modbus TCP -->
+        <div class="protocol-card" style="border-top-color: #6c757d;">
+          <div class="card-header">
+            <i class="fas fa-plug" style="color: #6c757d;"></i>
+            <span>Modbus TCP Slave</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #f5f5f5; color: #424242;">PLC</span>
+            <span class="tag" style="background: #f5f5f5; color: #424242;">SCADA</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> PLCs / HMIs</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Industrial Controllers</div>
+        </div>
+
+        <!-- DNP TCP -->
+        <div class="protocol-card" style="border-top-color: #e67e22;">
+          <div class="card-header">
+            <i class="fas fa-bolt" style="color: #e67e22;"></i>
+            <span>DNP TCP Outstation</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #fff3e0; color: #e65100;">Utility</span>
+            <span class="tag" style="background: #e3f2fd; color: #0d47a1;">TLS</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Power Grid Systems</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Utility Networks</div>
+        </div>
+
+        <!-- SNMP Agent & Trap Receiver -->
+        <div class="protocol-card" style="border-top-color: #8e24aa;">
+          <div class="card-header">
+            <i class="fas fa-bug" style="color: #8e24aa;"></i>
+            <span>SNMP Agent &amp; Trap Receiver</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #f3e5f5; color: #4a148c;">v1/v2c/v3</span>
+            <span class="tag" style="background: #e3f2fd; color: #0d47a1;">Traps</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> SNMP Trap Senders</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> NMS / Monitoring</div>
+        </div>
+
+        <!-- REST API -->
+        <div class="protocol-card" style="border-top-color: #d32f2f;">
+          <div class="card-header">
+            <i class="fas fa-cloud-upload-alt" style="color: #d32f2f;"></i>
+            <span>REST API</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #fce4ec; color: #b71c1c;">JSON</span>
+            <span class="tag" style="background: #e3f2fd; color: #0d47a1;">Bearer</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Web Applications</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Custom Integrations</div>
+        </div>
+
+        <!-- Secure TLS/SSL Tunnel -->
+        <div class="protocol-card" style="border-top-color: #00695c;">
+          <div class="card-header">
+            <i class="fas fa-lock" style="color: #00695c;"></i>
+            <span>System Pairing</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #e0f2f1; color: #004d40;">TLS</span>
+            <span class="tag" style="background: #e3f2fd; color: #0d47a1;">Pairing</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Smart 4 Analog Input</div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="protocol-card" style="border-top-color: #f9a825;">
+          <div class="card-header">
+            <i class="fas fa-envelope" style="color: #f9a825;"></i>
+            <span>Notifications</span>
+          </div>
+          <div class="protocol-tags">
+            <span class="tag" style="background: #fff8e1; color: #e65100;">Email</span>
+            <span class="tag" style="background: #f3e5f5; color: #4a148c;">SNMP Traps</span>
+          </div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Administrators</div>
+          <div class="arrow-row"><i class="fas fa-arrow-left"></i> Monitoring Systems</div>
+        </div>
+      </div>
+
+      <!-- ===== ZOOMABLE DIAGRAM ===== -->
+      <div class="diagram-container" style="margin-top: 24px;">
+        <div class="diagram-zoom">
+          <input type="checkbox" id="zoom-protocol-diagram" class="zoom-input">
+          <label for="zoom-protocol-diagram" class="zoom-label">
+            <span class="zoom-hint">🔍 Click to zoom</span>
+            <img src="/documentation/assets/images/protocol-connection-diagram.png"
+                 alt="Protocol Connection Diagram">
+          </label>
+        </div>
+        <p class="diagram-caption">
+          <strong>Figure:</strong> Protocol Connection Diagram — Smart 4 Analog Output Communication Architecture
+        </p>
+      </div>
+      <!-- ===== END ZOOMABLE DIAGRAM ===== -->
+
+      <!-- Info box: protocol flexibility -->
+      <div class="info-box">
+        <h4 style="font-size: 0.95rem; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem;">
+          <i class="fas fa-info-circle" style="color: #3e5a73;"></i> Protocol Flexibility
+        </h4>
+        <ul>
+          <li>All protocols can be <strong>enabled or disabled</strong> independently via the web interface.</li>
+          <li>Multiple protocols can be used <strong>simultaneously</strong> for different applications.</li>
+          <li>Each protocol supports <strong>enterprise-grade security</strong> with TLS/SSL encryption where applicable.</li>
+          <li>Protocol configurations are <strong>persistent</strong> across reboots and firmware upgrades.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MANAGEMENT & ADMINISTRATION
+    ============================================================ -->
+    <div class="card-section" style="margin-bottom: 1.75rem;">
+      <h4 style="display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fas fa-tasks" style="color: #3e5a73;"></i> Management &amp; Administration
+      </h4>
+      <div class="management-grid">
+        <div class="management-item"><i class="fas fa-globe"></i> Web-based GUI Management</div>
+        <div class="management-item"><i class="fas fa-terminal"></i> Linux Console Access</div>
+        <div class="management-item"><i class="fas fa-database"></i> Configuration Backup &amp; Export</div>
+        <div class="management-item"><i class="fas fa-user-lock"></i> Local User &amp; RADIUS Auth</div>
+        <div class="management-item"><i class="fas fa-clock"></i> NTP Time Synchronization</div>
+        <div class="management-item"><i class="fas fa-file-alt"></i> Event Logging &amp; Audit Trail</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         RELATED TOPICS
+    ============================================================ -->
+    <div class="quick-nav">
+      <h4>Related Topics</h4>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.1rem;">
+        <a href="manual.php?page=getting-started.html">Getting Started</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=overview.html">Overview</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=configuration.html">Analog Output</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=modbus.html">Modbus TCP</a>
+        <span class="separator">|</span>
+        <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+</body>
+</html>

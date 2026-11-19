@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCP/TLS Pairing — Smart Analog Input</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .step-list {
+            padding-left: 30px;
+        }
+        
+        .sub-step-list {
+            padding-left: 15px;
+        }
+        
+        .sub-step-list > li {
+            padding-left: 5px;
+        }
+        
+        .sub-step-list > li::marker {
+            font-size: 0.9em;
+        }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        TCP/TLS Pairing CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-Pairing">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 8</span>
+                <h2>System Pairing Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>System Pairing</strong> allows secure communication between local and remote analog
+                input/output units for coordinated monitoring and control. This feature enables the Smart Analog
+                Input device to operate as either a <strong>Client</strong> (pairing with a single remote unit)
+                or a <strong>Server</strong> (accepting connections from multiple remote units), with optional
+                TLS encryption for secure data transmission. The Pairing transmits <strong>analog values</strong>
+                (4–20 mA or 0–10 V) from the input device to the output device in real time.
+            </p>
+
+            <!-- ============================================================
+            SYSTEM PAIRING STATUS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-heartbeat" style="color: #5a6c7d;"></i> System Pairing Status
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    At the top of the System Pairing page, the <strong>System Pairing Status</strong> indicator shows
+                    the current live connection state between this device and its paired remote unit(s). This is a
+                    read-only status field — it updates automatically and requires no configuration.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #2c7a4a;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span style="font-weight: 700; font-size: 0.95rem; color: #2c7a4a;">Connected</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            The Pairing link is established and active. Analog values are being transmitted
+                            between the paired devices.
+                        </p>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #d9534f;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+                            <span style="font-weight: 700; font-size: 0.95rem; color: #d9534f;">Not Connected</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            No active Pairing link. The feature may be disabled, the remote unit may be
+                            unreachable, or the settings may not yet be applied.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="note-box" style="margin-top: 16px;">
+                    <h4><i class="fas fa-info-circle"></i> Notes on Status</h4>
+                    <ul>
+                        <li><strong>Not Connected</strong> is expected when System Pairing is disabled.</li>
+                        <li>After saving a new configuration, the status may briefly show <strong>Not Connected</strong> while the Pairing service restarts and re-establishes the link.</li>
+                        <li>If the status remains <strong>Not Connected</strong> while pairing is enabled, refer to the <strong>Troubleshooting</strong> section below.</li>
+                        <li>The <strong>Activate System Alarm &amp; Send Notification on Link Failure</strong> option (see Configuration Fields) triggers an alarm and notification whenever the status changes from Connected to Not Connected.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The System Pairing feature enables the Smart Analog Input device to communicate with paired
+                    Smart Analog Output devices or other compatible units over a network. This allows analog
+                    measurements (mA or V) to be transmitted to remote outputs, enabling distributed analog
+                    monitoring and control across multiple locations.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-server" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Server Mode</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Device listens for incoming connections from multiple remote units. Accepts and manages
+                            multiple client connections simultaneously. Ideal for central monitoring stations.
+                        </p>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-laptop" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Client Mode</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Device connects to a single remote unit as a client. Ideal for point-to-point pairing
+                            with a specific output device, transmitting analog values directly.
+                        </p>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-lock" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">TLS Encryption</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Optional TLS/SSL encryption secures the Pairing against eavesdropping and tampering.
+                            Uses certificates managed through the Certificate Management page.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ============================================================
+            TCP/TLS Pairing ARCHITECTURE DIAGRAM (ZOOMABLE)
+            ============================================================ -->
+            <div class="section-block">
+                <h2>System Pairing Architecture</h2>
+                <p>
+                    The diagram below illustrates the TCP/TLS Pairing communication architecture between the
+                    RLH Smart Analog INPUT device and the RLH Smart Analog OUTPUT device. The two devices must
+                    operate in <strong>complementary modes</strong> — when one device acts as the Server, the
+                    other(s) must act as Client(s).
+                </p>
+                <p>
+                    The Pairing supports two primary scenarios:
+                </p>
+                <ul class="step-list">
+                    <li><strong>Scenario 1:</strong> The <strong>INPUT device acts as a Server</strong>,
+                        accepting connections from <strong>multiple OUTPUT devices</strong> acting as Clients.
+                        This allows a single analog input source to transmit its values to multiple remote
+                        output devices across different locations.</li>
+                    <li><strong>Scenario 2:</strong> The <strong>OUTPUT device acts as a Server</strong>,
+                        accepting connections from <strong>multiple INPUT devices</strong> acting as Clients.
+                        This allows multiple analog input sources to send values to a single output device,
+                        enabling centralised monitoring from distributed sensors.</li>
+                    <li><strong>TLS Encryption:</strong> Optional TLS/SSL encryption secures the Pairing with
+                        X.509 certificate authentication, ensuring data privacy and integrity for sensitive
+                        analog measurements.</li>
+                </ul>
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-Pairing-input-arch" class="zoom-input">
+                        <label for="zoom-Pairing-input-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/tunnel-arch.png"
+                                 alt="TCP/TLS Pairing Architecture">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> System Pairing Architecture — Analog Input to Analog Output
+                    </p>
+                </div>
+                <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
+            
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
+                    <h4>Key Points</h4>
+                    <ul class="step-list">
+                        <li><strong>Complementary Modes:</strong> One device must be Server, the other must be Client. They cannot both be Server or both be Client.</li>
+                        <li><strong>Multiple Clients:</strong> A single Server can handle connections from multiple Clients simultaneously.</li>
+                        <li><strong>Flexible Configuration:</strong> Either the INPUT or OUTPUT device can be the Server, depending on your architecture needs.</li>
+                        <li><strong>TLS Security:</strong> Optional encryption with X.509 certificate authentication secures the Pairing.</li>
+                        <li><strong>Analog Data:</strong> The Pairing transmits real-time analog values (mA or V) from input devices to output devices.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4>Accessing the Configuration Page </h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Click <strong>System Pairing</strong>. The System Pairing configuration page will load with current settings.</li>
+                </ol>
+                <p style="font-size: 0.9rem; color: #6c757d; margin: 8px 0 0 0;">
+                    <i class="fas fa-info-circle"></i> The current <strong>System Pairing Status</strong> (Connected / Not Connected)
+                    is displayed at the top of the page, above the configuration form.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <h2>Configuration Fields</h2>
+            <div class="card mb-4">
+                
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Field</th>
+                                <th style="width: 45%;">Description</th>
+                                <th style="width: 30%;">Options / Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>System Pairing Status</strong></td>
+                                <td>Read-only live connection state of the Pairing link. Displayed at the top of the page.</td>
+                                <td><span class="status-indicator connected">Connected</span> · <span class="status-indicator inactive">Not Connected</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable System Pairing</strong></td>
+                                <td>Enables or disables the Pairing communication feature.</td>
+                                <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Operation Mode</strong></td>
+                                <td>Select how the device operates in the Pairing.</td>
+                                <td>Client · Server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Remote IP (Client Mode)</strong></td>
+                                <td>IP address of the remote analog device to connect to.</td>
+                                <td><code>192.168.1.202</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Accept IP List (Server Mode)</strong></td>
+                                <td>List of IP addresses allowed to connect to this server.</td>
+                                <td><code>192.168.1.202</code>, <code>192.168.1.203</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port (Client Mode)</strong></td>
+                                <td>Remote port to connect to on the target device.</td>
+                                <td><code>5020</code> (1-65535)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Listen Port (Server Mode)</strong></td>
+                                <td>Local port to listen for incoming connections.</td>
+                                <td><code>5020</code> (1-65535)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable TLS Encryption</strong></td>
+                                <td>Enables secure TLS/SSL encryption for the Pairing.</td>
+                                <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Activate System Alarm &amp; Send Notification on Link Failure</strong></td>
+                                <td>When enabled, the device raises a system alarm and sends a notification if the Pairing link fails (status changes from Connected to Not Connected).</td>
+                                <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable System Pairing</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable System Pairing Communication</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Select Operation Mode</h4>
+                <ol class="step-list">
+                    <li>Choose <strong>Client</strong> mode to pair with a single remote analog device.</li>
+                    <li>Choose <strong>Server</strong> mode to accept connections from multiple remote analog devices.</li>
+                </ol>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Mode Selection Guide</h4>
+                    <ul>
+                        <li><strong>Client Mode</strong> — Use when this analog input device needs to connect to a specific remote analog output device.</li>
+                        <li><strong>Server Mode</strong> — Use when multiple remote analog devices need to connect to this analog input device.</li>
+                    </ul>
+                </div>
+
+                <h4>3. Configure Endpoint Settings</h4>
+                <ol class="step-list">
+                    <li>
+                        <strong>Client Mode</strong> — Enter the <strong>Remote IP</strong> address and <strong>Remote Port</strong>
+                        of the target analog device.
+                    </li>
+                    <li>
+                        <strong>Server Mode</strong> — Set the <strong>Listen Port</strong> and add allowed IP addresses
+                        to the <strong>Accept IP List</strong>.
+                    </li>
+                </ol>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin: 12px 0; border: 1px solid #e9ecef;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+                        <i class="fas fa-plus-circle" style="color: #2c7a4a;"></i> Managing the Accept IP List (Server Mode)
+                    </h5>
+                    <ul class="step-list" style="margin: 0;">
+                        <li>Enter an IP address in the input field and click <strong>Add IP</strong>.</li>
+                        <li>IPs will appear in the list below with a <strong>Remove</strong> button.</li>
+                        <li>Only IPs in this list are allowed to connect to the server.</li>
+                        <li>Remove IPs by clicking the <strong>Remove</strong> button next to each entry.</li>
+                    </ul>
+                </div>
+
+                <h4>4. Configure TLS Encryption</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable TLS Encryption</strong> to secure the Pairing.</li>
+                    <li>TLS uses certificates managed via the <strong>Certificate Management</strong> page.</li>
+                    <li>If certificates are not present, you can upload or generate them first.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Certificate Requirements</h4>
+                    <p>Before enabling TLS, ensure that valid certificates are available:</p>
+                    <ul>
+                        <li>Client certificate, CA certificate, and Private key are required.</li>
+                    </ul>
+                    <p style="margin-top: 8px;">Go to <strong>Certificate Management</strong> to upload or generate certificates.</p>
+                </div>
+
+                <h4>5. Configure Link Failure Alarm (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Activate System Alarm &amp; Send Notification on Link Failure</strong> to be alerted if the Pairing link drops.</li>
+                    <li>When enabled, an alarm is raised and a notification sent whenever the <strong>System Pairing Status</strong> changes from Connected to Not Connected.</li>
+                    <li>Email/SNMP notification delivery must be configured separately (see the Email Configuration and SNMP sections).</li>
+                </ol>
+
+                <h4>6. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The Pairing will restart with the new settings automatically. The <strong>System Pairing Status</strong> at the top of the page should change to <strong>Connected</strong> once the link is established.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, you will see: <em>"You successfully updated the Pairing configuration."</em></p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SERVER VS CLIENT COMPARISON
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Server vs Client Mode Comparison</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Feature</th>
+                            <th style="width: 37.5%;">Server Mode</th>
+                            <th style="width: 37.5%;">Client Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td>Accepts incoming connections</td>
+                            <td>Initiates outgoing connections</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Connections</strong></td>
+                            <td>Multiple remote analog devices</td>
+                            <td>Single remote analog device</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IP Configuration</strong></td>
+                            <td>Accept IP List (allowed clients)</td>
+                            <td>Single Remote IP</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Listen Port (fixed)</td>
+                            <td>Remote Port (target)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Use Case</strong></td>
+                            <td>Centralized analog monitoring station</td>
+                            <td>Point-to-point analog data transmission</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Certificate</strong></td>
+                            <td>Server certificate</td>
+                            <td>Client certificate</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>System Pairing Status</strong> shows <em>Not Connected</em> (pairing disabled)</td>
+                            <td>This is expected. Check <strong>Enable System Pairing</strong> and save the configuration.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>System Pairing Status</strong> shows <em>Not Connected</em> after enabling</td>
+                            <td>Verify the remote device is powered on and reachable, the IP/port settings are correct, and the remote device is in the complementary mode (Client ↔ Server). Check network/firewall rules.</td>
+                        </tr>
+                        <tr>
+                            <td>Status was <em>Connected</em> then dropped to <em>Not Connected</em></td>
+                            <td>Check the network path and the remote unit's power/health. If <strong>Activate System Alarm &amp; Send Notification on Link Failure</strong> is enabled, review alarms and notifications for details.</td>
+                        </tr>
+                        <tr>
+                            <td>Cannot enable Pairing</td>
+                            <td>Ensure the checkbox is checked and you have administrator privileges. Check that all required fields are filled.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection fails in Client mode</td>
+                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote analog device is running and listening on the specified port.</td>
+                        </tr>
+                        <tr>
+                            <td>Clients cannot connect in Server mode</td>
+                            <td>Verify the client IP is in the Accept IP List. Check that the Listen Port is correct and not blocked by firewall.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS handshake fails</td>
+                            <td>Ensure certificates are correctly uploaded and valid. Verify that the system time is accurate (certificates have validity periods).</td>
+                        </tr>
+                        <tr>
+                            <td>Port already in use</td>
+                            <td>Choose a different port number. Ensure no other service is using the same port.</td>
+                        </tr>
+                        <tr>
+                            <td>Cannot add IP to Accept List</td>
+                            <td>Enter a valid IPv4 address format (e.g., 192.168.1.100). Remove duplicate entries.</td>
+                        </tr>
+                        <tr>
+                            <td>Analog values not updating at remote end</td>
+                            <td>Check that <strong>Enable Publish</strong> is enabled on the input device's configuration. Verify the <strong>System Pairing Status</strong> shows <em>Connected</em>.</td>
+                        </tr>
+                        <tr>
+                            <td>No alarm/notification on link failure</td>
+                            <td>Ensure <strong>Activate System Alarm &amp; Send Notification on Link Failure</strong> is checked, and that email/SNMP notification delivery is configured.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Client Mode Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Status</strong></td><td>Read-only (Connected / Not Connected)</td></tr>
+                            <tr><td><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>Select "Client"</td></tr>
+                            <tr><td><strong>Remote IP</strong></td><td>IP address of the target analog device</td></tr>
+                            <tr><td><strong>Remote Port</strong></td><td>Port on the target device (1-65535)</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Optional - requires client certificates</td></tr>
+                            <tr><td><strong>Link Alarm</strong></td><td>Optional - alarm + notification on link failure</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Server Mode Settings</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Status</strong></td><td>Read-only (Connected / Not Connected)</td></tr>
+                            <tr><td><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>Select "Server"</td></tr>
+                            <tr><td><strong>Listen Port</strong></td><td>Local port to listen on (1-65535)</td></tr>
+                            <tr><td><strong>Accept IP List</strong></td><td>Add allowed client IPs</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Optional - requires server certificates</td></tr>
+                            <tr><td><strong>Link Alarm</strong></td><td>Optional - alarm + notification on link failure</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h2>Related Topics</h2>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html"> Analog Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Pub</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

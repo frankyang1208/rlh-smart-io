@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Pairing — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        SYSTEM PAIRING CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-tunnel">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 8</span>
+                <h2>System Pairing Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                <strong>System Pairing</strong> allows secure communication between local and remote input/output
+                units for coordinated control and monitoring. This feature enables the Smart 8 Input Sensor to
+                operate as either a <strong>Client</strong> (pairing with a single remote unit) or a
+                <strong>Server</strong> (accepting connections from multiple remote units), with optional TLS
+                encryption for secure data transmission.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Overview</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    System Pairing enables the Smart 8 Input Sensor to communicate with paired Smart 8
+                    Relay Output devices or other compatible units over a network. This allows input states to be
+                    transmitted to remote outputs, enabling distributed I/O control across multiple locations.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Capability</th>
+                            <th style="width: 75%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Server Mode</strong></td>
+                            <td>Device listens for incoming connections from multiple remote units. Accepts and
+                                manages multiple client connections simultaneously.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Mode</strong></td>
+                            <td>Device connects to a single remote unit as a client. Ideal for point-to-point
+                                pairing with a specific output device.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TLS Encryption</strong></td>
+                            <td>Optional TLS/SSL encryption secures the link against eavesdropping and tampering.
+                                Uses certificates managed through the Certificate Management page.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM PAIRING ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>System Pairing Architecture</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The diagram below illustrates the System Pairing communication architecture between the
+                    RLH Smart INPUT device and the RLH Smart OUTPUT device. The two devices must operate in
+                    <strong>complementary modes</strong> — when one device acts as the Server, the other(s)
+                    must act as Client(s).
+                </p>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    System Pairing supports two primary scenarios:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Scenario</th>
+                            <th style="width: 75%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Scenario 1</strong></td>
+                            <td>The <strong>INPUT device acts as a Server</strong>, accepting connections from
+                                <strong>multiple OUTPUT devices</strong> acting as Clients. A single input source
+                                can control multiple output relays across different locations.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scenario 2</strong></td>
+                            <td>The <strong>OUTPUT device acts as a Server</strong>, accepting connections from
+                                <strong>multiple INPUT devices</strong> acting as Clients. Multiple input sources
+                                control a single output relay, enabling centralized control from distributed sensors.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TLS Encryption</strong></td>
+                            <td>Optional TLS/SSL encryption secures the link with X.509 certificate authentication,
+                                ensuring data privacy and integrity.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-tunnel-input-arch" class="zoom-input">
+                        <label for="zoom-tunnel-input-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/tunnel-arch.png"
+                                 alt="System Pairing Architecture">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> System Pairing Architecture
+                    </p>
+                </div>
+
+                <h4 style="margin-top: 20px;">Key Points</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Point</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Complementary Modes</strong></td>
+                            <td>One device must be Server, the other must be Client. They cannot both be Server
+                                or both be Client.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multiple Clients</strong></td>
+                            <td>A single Server can handle connections from multiple Clients simultaneously.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Flexible Configuration</strong></td>
+                            <td>Either the INPUT or OUTPUT device can be the Server, depending on your architecture
+                                needs.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TLS Security</strong></td>
+                            <td>Optional encryption with X.509 certificate authentication secures the link.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Accessing the Configuration Page</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Log in to the web interface with <strong>administrator</strong> privileges.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>In the left-hand navigation menu, expand <strong>Configuration</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Click <strong>System Pairing</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>The System Pairing configuration page loads with the current settings.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Configuration Fields</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Field</th>
+                            <th style="width: 45%;">Description</th>
+                            <th style="width: 30%;">Options / Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable System Pairing</strong></td>
+                            <td>Enables or disables the pairing communication feature.</td>
+                            <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Operation Mode</strong></td>
+                            <td>Select how the device operates in the pairing.</td>
+                            <td>Client · Server</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote IP (Client Mode)</strong></td>
+                            <td>IP address of the remote unit to connect to.</td>
+                            <td><code>192.168.1.202</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Accept IP List (Server Mode)</strong></td>
+                            <td>List of IP addresses allowed to connect to this server.</td>
+                            <td><code>192.168.1.202</code>, <code>192.168.1.203</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port (Client Mode)</strong></td>
+                            <td>Remote port to connect to on the target device.</td>
+                            <td><code>5020</code> (1-65535)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Listen Port (Server Mode)</strong></td>
+                            <td>Local port to listen for incoming connections.</td>
+                            <td><code>5020</code> (1-65535)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable TLS Encryption</strong></td>
+                            <td>Enables secure TLS/SSL encryption for the pairing link.</td>
+                            <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable System Pairing</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Check the box <strong>Enable System Pairing</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>When enabled, all configuration fields become editable.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">2. Select Operation Mode</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Mode</th>
+                            <th style="width: 75%;">When to Use</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Client</strong></td>
+                            <td>Use when this device needs to connect to a specific remote output device
+                                (point-to-point pairing).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Server</strong></td>
+                            <td>Use when multiple remote devices need to connect to this input device (central
+                                input monitoring).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">3. Configure Endpoint Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Mode</th>
+                            <th style="width: 75%;">Fields to Configure</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Client</strong></td>
+                            <td>Enter the <strong>Remote IP</strong> address and <strong>Remote Port</strong> of
+                                the target device.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Server</strong></td>
+                            <td>Set the <strong>Listen Port</strong> and add allowed IP addresses to the
+                                <strong>Accept IP List</strong>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Managing the Accept IP List (Server Mode)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Enter an IP address in the input field and click <strong>Add IP</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>IPs appear in the list below with a <strong>Remove</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Only IPs in this list are allowed to connect to the server.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td>
+                            <td>Remove IPs by clicking the <strong>Remove</strong> button next to each entry.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">4. Configure TLS Encryption</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Check <strong>Enable TLS Encryption</strong> to secure the pairing link.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>TLS uses certificates managed via the <strong>Certificate Management</strong> page.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>If certificates are not present, upload or generate them first.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Certificate Requirements (TLS)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Requirement</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Required files</strong></td>
+                            <td>Client certificate, CA certificate, and Private key are required before enabling TLS.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Where to configure</strong></td>
+                            <td>Go to <strong>Certificate Management</strong> (Admin → Maintenance → Certificates)
+                                to upload or generate certificates.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">5. Save Configuration</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Click the <strong>Save</strong> button.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>A success message confirms the configuration has been updated.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>The pairing link restarts with the new settings automatically.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Result</th>
+                            <th style="width: 70%;">Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-indicator connected">Success</span></td>
+                            <td><em>"You successfully updated the Pairing configuration."</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SERVER VS CLIENT COMPARISON
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Server vs Client Mode Comparison</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Feature</th>
+                            <th style="width: 37.5%;">Server Mode</th>
+                            <th style="width: 37.5%;">Client Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td>Accepts incoming connections</td>
+                            <td>Initiates outgoing connections</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Connections</strong></td>
+                            <td>Multiple remote units</td>
+                            <td>Single remote unit</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IP Configuration</strong></td>
+                            <td>Accept IP List (allowed clients)</td>
+                            <td>Single Remote IP</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Listen Port (fixed)</td>
+                            <td>Remote Port (target)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Use Case</strong></td>
+                            <td>Central input monitoring</td>
+                            <td>Point-to-point pairing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Certificate</strong></td>
+                            <td>Server certificate</td>
+                            <td>Client certificate</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot enable System Pairing</td>
+                            <td>Ensure the checkbox is checked and you have administrator privileges. Verify all
+                                required fields are filled.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection fails in Client mode</td>
+                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote device is
+                                running and listening on the specified port.</td>
+                        </tr>
+                        <tr>
+                            <td>Clients cannot connect in Server mode</td>
+                            <td>Verify the client IP is in the Accept IP List. Check that the Listen Port is
+                                correct and not blocked by firewall.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS handshake fails</td>
+                            <td>Ensure certificates are correctly uploaded and valid. Verify that the system time
+                                is accurate (certificates have validity periods).</td>
+                        </tr>
+                        <tr>
+                            <td>Port already in use</td>
+                            <td>Choose a different port number. Ensure no other service is using the same port.</td>
+                        </tr>
+                        <tr>
+                            <td>Cannot add IP to Accept List</td>
+                            <td>Enter a valid IPv4 address format (e.g., 192.168.1.100). Remove duplicate entries.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <h4>Client Mode Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Setting</th>
+                            <th style="width: 70%;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+                        <tr><td><strong>Mode</strong></td><td>Select "Client"</td></tr>
+                        <tr><td><strong>Remote IP</strong></td><td>IP address of the target device</td></tr>
+                        <tr><td><strong>Remote Port</strong></td><td>Port on the target device (1-65535)</td></tr>
+                        <tr><td><strong>TLS</strong></td><td>Optional — requires client certificates</td></tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Server Mode Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Setting</th>
+                            <th style="width: 70%;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+                        <tr><td><strong>Mode</strong></td><td>Select "Server"</td></tr>
+                        <tr><td><strong>Listen Port</strong></td><td>Local port to listen on (1-65535)</td></tr>
+                        <tr><td><strong>Accept IP List</strong></td><td>Add allowed client IPs</td></tr>
+                        <tr><td><strong>TLS</strong></td><td>Optional — requires server certificates</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS  ← Connection Alarm & Protocol Status removed
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Pub</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

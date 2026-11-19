@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Broker — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing (aligned with MQTT Publisher style) -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+
+        /* ── SECTION CARD ── */
+        .section-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 3rem;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .section-card:last-child {
+            margin-bottom: 0;
+        }
+        .section-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin: 0 0 0.2rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #2a5a7a;
+            display: inline-block;
+        }
+        .section-card h3 i {
+            color: #2a5a7a;
+            margin-right: 8px;
+        }
+        .section-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .section-card h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .section-card ul,
+        .section-card ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .section-card ul li,
+        .section-card ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .info-box ul {
+            margin-bottom: 0;
+        }
+        .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .warn-box ul {
+            margin-bottom: 0;
+        }
+        .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .error-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #721c24;
+        }
+        .error-box ul {
+            margin-bottom: 0;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .quick-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .feature-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .feature-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .feature-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .feature-item ul {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0.4rem 0 0 0;
+            padding-left: 1.2rem;
+        }
+        .feature-item ul li {
+            margin-bottom: 0.2rem;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        MQTT BROKER
+        ============================================================ -->
+        <section class="chapter" id="chapter-mqtt-broker">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 12</span>
+                <h2>MQTT Broker</h2>
+            </div>
+
+            <p>
+                The device includes a <strong>built-in MQTT broker</strong> based on <strong>Eclipse Mosquitto</strong>,
+                a lightweight, open-source message broker that fully implements the MQTT protocol.
+                This broker serves as the central message hub for MQTT communication on the local network.
+            </p>
+
+            <!-- ============================================================
+            ECLIPSE MOSQUITTO OVERVIEW
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Eclipse Mosquitto Overview</h2>
+                <p>
+                    The built-in broker is <strong>Eclipse Mosquitto version 2.0.14</strong>, a full-featured MQTT broker with the following capabilities:
+                </p>
+                <ul>
+                    <li><strong>MQTT Protocol Support:</strong> Fully implements MQTT versions 5.0, 3.1.1, and 3.1.</li>
+                    <li><strong>Lightweight Design:</strong> Written in C for a tiny memory footprint, ideal for embedded devices.</li>
+                    <li><strong>Message Persistence:</strong> Stores messages on disk to ensure offline clients or restarting brokers do not lose data.</li>
+                    <li><strong>Security:</strong> Supports username/password authentication and TLS/SSL certificate verification.</li>
+                    <li><strong>Access Control Lists (ACLs):</strong> Provides granular, topic-level authorization rules.</li>
+                </ul>
+                <p>
+                    <strong>Note:</strong> The current implementation uses the broker in <strong>standalone mode</strong>
+                    as a local message server. It does not include bridge configuration to external brokers.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            STANDALONE MODE ONLY
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Standalone Mode</h2>
+                <p>
+                    The built-in broker operates in <strong>standalone mode</strong> as a local message server.
+                    It serves MQTT clients on the same network and does not bridge to external brokers.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <h4>Supported Features</h4>
+                        <ul>
+                            <li>✅ MQTT v3.1, v3.1.1, v5.0 support</li>
+                            <li>✅ Username/Password authentication</li>
+                            <li>✅ TLS/SSL encryption</li>
+                            <li>✅ Message persistence</li>
+                            <li>✅ Access Control Lists (ACLs)</li>
+                            <li>✅ Local message routing</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Not Supported (Current)</h4>
+                        <ul>
+                            <li>❌ Broker bridging to external brokers</li>
+                            <li>❌ Multi-broker federation</li>
+                            <li>❌ Cross-site message routing</li>
+                        </ul>
+                        <p style="font-size: 0.8rem; color: #6c757d; margin-top: 8px;">
+                            Bridging can be added if needed.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong>.</li>
+                    <li>Click <strong>MQTT</strong> → <strong>Broker</strong>.</li>
+                    <li>The MQTT Broker configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Configuration Fields</h2>
+
+                <h4>Basic Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable MQTT Broker</strong></td>
+                            <td>Enables or disables the built-in Mosquitto broker service.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Listener Port</strong></td>
+                            <td>Port for MQTT connections. Use 1883 for plain TCP, 8883 for TLS.</td>
+                            <td><code>8883</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Max Connections</strong></td>
+                            <td>Maximum number of simultaneous clients.</td>
+                            <td><code>100</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Security Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Allow Anonymous</strong></td>
+                            <td>Allow clients to connect without username/password.</td>
+                            <td><span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Required if anonymous is disabled.</td>
+                            <td><code>mqtt_broker</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for the broker user.</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable MQTT TLS</strong></td>
+                            <td>Enable TLS encryption for MQTT connections.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    <strong>Security Recommendations:</strong> For production environments, disable anonymous
+                    access and enable TLS. When anonymous access is disabled, clients must provide a valid
+                    username and password. TLS requires a valid server certificate — generate or upload via
+                    <strong>Certificate Management</strong>.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            CERTIFICATE GENERATION FOR TLS
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Certificate Generation for TLS</h2>
+            
+                <p>
+                    When TLS is enabled on the internal MQTT broker, the device requires valid server certificates.
+                    There are two ways to obtain these certificates:
+                </p>
+            
+                <ul>
+                    <li><strong>Option 1: Generate Self-Signed Certificates</strong> — The device can automatically generate self-signed certificates with the broker's IP address embedded in the Subject Alternative Name (SAN) field.</li>
+                    <li><strong>Option 2: Upload Custom Certificates</strong> — You can upload your own CA certificate, server certificate, and private key if you have them from a trusted Certificate Authority or your organization's internal PKI.</li>
+                </ul>
+            
+                <h4>Option 1: Generate Self-Signed Certificates</h4>
+                <p>
+                    This is the simplest option and works out of the box without any external dependencies.
+                    The device will create all required certificates automatically.
+                </p>
+            
+                <ol class="step-list">
+                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
+                    <li>Under the <strong>Generate</strong> section, select <strong>MQTT Broker (Server &amp; ca.crt)</strong>.</li>
+                    <li>Click <strong>Generate</strong> — the system will create:
+                        <ul>
+                            <li>CA Certificate (<code>ca.crt</code>)</li>
+                            <li>Server Certificate (<code>server.crt</code>)</li>
+                            <li>Server Private Key (<code>server.key</code>)</li>
+                        </ul>
+                    </li>
+                    <li>The system automatically embeds the broker's IP address(es) in the certificate's SAN field.</li>
+                    <li>Once generated, the MQTT Broker will automatically use the new certificates.</li>
+                </ol>
+            
+                <div class="warn-box">
+                    <h4>Important: Self-Signed Certificate Regeneration</h4>
+                    <p>When using self-signed certificates, you <strong>must regenerate</strong> them after making any of the following changes:</p>
+                    <ul>
+                        <li><strong>Listener Port</strong> — Port change affects the certificate binding</li>
+                        <li><strong>Device IP Address</strong> — IP change affects SAN field in certificate</li>
+                        <li><strong>Enable MQTT TLS</strong> — Enabling TLS requires valid certificates</li>
+                    </ul>
+                    <p style="margin-top: 8px;">
+                        <strong>Workflow for Self-Signed Certificates:</strong>
+                    </p>
+                    <ol style="margin: 4px 0 0 20px;">
+                        <li>Update MQTT Broker configuration (Port, IP address, TLS settings).</li>
+                        <li><strong>Regenerate MQTT Broker certificates</strong> via Certificate Management.</li>
+                        <li>Restart the MQTT Broker service.</li>
+                    </ol>
+                </div>
+            
+                <h4>Option 2: Upload Custom Certificates</h4>
+                <p>
+                    If you have certificates from a trusted Certificate Authority (CA) or your organization's
+                    internal PKI, you can upload them directly. This is recommended for production environments
+                    where you need certificates signed by a trusted CA.
+                </p>
+            
+                <p>
+                    <strong>Required Files:</strong>
+                </p>
+                <ul>
+                    <li><strong>CA Certificate</strong> (<code>ca.crt</code>) — The root CA certificate that signed your server certificate</li>
+                    <li><strong>Server Certificate</strong> (<code>server.crt</code>) — The server certificate for the MQTT broker</li>
+                    <li><strong>Server Private Key</strong> (<code>server.key</code>) — The private key corresponding to the server certificate</li>
+                </ul>
+            
+                <ol class="step-list">
+                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
+                    <li>Under the <strong>Upload</strong> section, select the certificate type:
+                        <ul>
+                            <li><strong>MQTT Broker (ca.crt)</strong> — Upload your CA certificate</li>
+                            <li><strong>MQTT Broker (server.crt)</strong> — Upload your server certificate</li>
+                            <li><strong>MQTT Broker (server.key)</strong> — Upload your server private key</li>
+                        </ul>
+                    </li>
+                    <li>Click <strong>Choose Files</strong> and select the corresponding certificate file.</li>
+                    <li>Click <strong>Upload</strong> for each file.</li>
+                    <li>Once all files are uploaded, the MQTT Broker will automatically use the new certificates.</li>
+                </ol>
+            
+                <div class="info-box">
+                    <h4>Important Notes for Custom Certificates</h4>
+                    <ul>
+                        <li><strong>Certificate Format:</strong> All certificates must be in <strong>PEM format</strong> (<code>.crt</code>, <code>.key</code>, <code>.pem</code>).</li>
+                        <li><strong>Server Certificate SAN:</strong> The server certificate must include the device's IP address in the <strong>Subject Alternative Name (SAN)</strong> field. If the IP address changes, you will need to upload new certificates.</li>
+                        <li><strong>Private Key Security:</strong> Keep your private key secure. The device stores it in a protected location.</li>
+                        <li><strong>Certificate Chain:</strong> Ensure your server certificate is signed by the CA certificate you upload.</li>
+                    </ul>
+                </div>
+            
+                <div class="warn-box">
+                    <h4>Critical: System Time</h4>
+                    <p><strong>When TLS is enabled, the device's system time must be set correctly.</strong></p>
+                    <ul>
+                        <li>TLS certificate validation relies on the current date and time.</li>
+                        <li>If the system clock is incorrect, certificate verification will fail.</li>
+                        <li>Ensure system time is accurate (use NTP).</li>
+                    </ul>
+                </div>
+            
+                <div class="info-box">
+                    <h4>Client Certificate Requirement</h4>
+                    <p>When using the internal broker with TLS, <strong>every MQTT client must have a copy of the CA certificate</strong> to validate the broker's certificate.</p>
+                    <ul>
+                        <li>The server certificate itself is <strong>not</strong> needed on clients — only the CA certificate.</li>
+                        <li>Download the CA certificate from <strong>Certificate Management</strong> → <strong>Download</strong>.</li>
+                        <li>Place it in the client's trust store.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION CHANGE CHECKLIST
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Configuration Change Checklist</h2>
+            
+                <p>
+                    Use this checklist when making changes to MQTT Broker configuration:
+                </p>
+            
+                <ol class="step-list">
+                    <li><strong>Update broker configuration</strong> — Change Port, IP, or TLS settings on the MQTT Broker page.</li>
+                    <li><strong>Save configuration</strong> — Click the <strong>Save</strong> button to apply the changes.</li>
+                    <li><strong>Navigate to Certificate Management</strong> — Go to the Certificate Management page.</li>
+                    <li><strong>Regenerate certificates</strong> — Select <strong>MQTT Broker (Server &amp; ca.crt)</strong> and click <strong>Generate</strong>.</li>
+                    <li><strong>Verify certificates</strong> — Confirm the certificates are present and valid.</li>
+                    <li><strong>Restart MQTT Broker</strong> — Restart the broker service if needed.</li>
+                </ol>
+            
+                <p>
+                    <strong>Note:</strong> If you are using custom certificates (uploaded via Certificate Management),
+                    skip step 4 and simply upload your new certificates after making configuration changes.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>Initial Setup</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable MQTT Broker</strong> to start the internal broker.</li>
+                    <li>Set the <strong>Listener Port</strong> (default: 1883 for TCP, 8883 for TLS).</li>
+                    <li>Set <strong>Max Connections</strong> (default: 100).</li>
+                    <li>Choose <strong>Allow Anonymous</strong> or set <strong>Username/Password</strong>.</li>
+                    <li>Optionally enable <strong>MQTT TLS</strong> and <strong>generate certificates</strong> via Certificate Management.</li>
+                    <li>Click <strong>Save</strong> to start the internal broker.</li>
+                </ol>
+
+                <h4>When Changing Configuration</h4>
+
+                <div class="error-box">
+                    <h4>CRITICAL: Certificate Regeneration Required</h4>
+                    <p>Whenever you change any of the following MQTT Broker settings, you <strong>MUST regenerate the certificates</strong>:</p>
+                    <ul>
+                        <li><strong>Listener Port</strong> — Port change affects the certificate binding</li>
+                        <li><strong>Device IP Address</strong> — IP change affects SAN field in certificate</li>
+                        <li><strong>Enable MQTT TLS</strong> — Enabling TLS requires valid certificates</li>
+                    </ul>
+                </div>
+
+                <h5>Workflow for Self-Signed Certificate Generation</h5>
+                <p>
+                    The following workflow applies when using <strong>self-signed certificates</strong> generated
+                    by the device itself. If you are using your own certificates (uploaded via Certificate Management),
+                    you do not need to follow this workflow — simply upload your certificates after making configuration
+                    changes.
+                </p>
+                <ol class="step-list">
+                    <li>Update MQTT Broker configuration (Port, IP, TLS settings).</li>
+                    <li>Click <strong>Save</strong> to apply the configuration.</li>
+                    <li>Navigate to <strong>Certificate Management</strong>.</li>
+                    <li>Select <strong>MQTT Broker (Server &amp; ca.crt)</strong> in the Generate section.</li>
+                    <li>Click <strong>Generate</strong> to regenerate self-signed certificates with new parameters.</li>
+                    <li>The MQTT Broker will automatically use the new certificates.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Success</h4>
+                    <p>Upon successful save and certificate regeneration, the MQTT Broker will start with the new configuration and valid certificates.</p>
+                </div>
+            </div>
+
+             <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Troubleshooting</h2>
+            
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Internal broker not starting</td>
+                            <td>Broker disabled</td>
+                            <td>Enable MQTT Broker in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>Internal broker not starting</td>
+                            <td>Port in use</td>
+                            <td>Change the Listener Port to an available port.</td>
+                        </tr>
+                        <tr>
+                            <td>Publisher cannot connect</td>
+                            <td>Wrong broker IP</td>
+                            <td>Verify the device IP address is correct.</td>
+                        </tr>
+                        <tr>
+                            <td>Publisher and Subscriber not communicating</td>
+                            <td>Different brokers configured</td>
+                            <td>Ensure both use the same broker IP.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication fails</td>
+                            <td>Wrong username/password</td>
+                            <td>Verify credentials in broker configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Wrong system time</td>
+                            <td>Set correct date and time via Date &amp; Time page.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Missing or invalid certificates</td>
+                            <td>Generate or upload certificates via Certificate Management page.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Configuration changed without regenerating self-signed certificates</td>
+                            <td><strong>Regenerate MQTT Broker self-signed certificates</strong> after configuration changes.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Custom certificates uploaded but don't match new configuration</td>
+                            <td>Upload new certificates that match the current IP address and port.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            
+                <h4>Checking Broker Status via Web Console</h4>
+                <p>
+                    You can check the current status of the MQTT Broker service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+            
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the broker status:</li>
+                </ol>
+            
+                <div class="code-block">
+                    systemctl status mosquitto.service
+                </div>
+            
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running broker.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the broker.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the broker, which can help identify errors.</li>
+                </ul>
+            
+                <p>
+                    <strong>Example output when the broker is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● mosquitto.service - Mosquitto MQTT Broker
+                       Loaded: loaded (/lib/systemd/system/mosquitto.service; enabled; vendor preset: enabled)
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago
+                     Main PID: 1234 (mosquitto)
+                       Memory: 12.5M
+                       CGroup: /system.slice/mosquitto.service
+                               └─1234 /usr/sbin/mosquitto -c /etc/mosquitto/mosquitto.conf
+                </div>
+            
+                <p>
+                    <strong>Example output when the broker is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● mosquitto.service - Mosquitto MQTT Broker
+                       Loaded: loaded (/lib/systemd/system/mosquitto.service; enabled; vendor preset: enabled)
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+            
+                <div class="info-box">
+                    <h4>Other Useful Console Commands</h4>
+                    <p>
+                        The following commands can also be run from the Linux Console to manage the MQTT Broker:
+                    </p>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>systemctl start mosquitto.service</code></td>
+                                <td>Start the MQTT Broker service</td>
+                            </tr>
+                            <tr>
+                                <td><code>systemctl stop mosquitto.service</code></td>
+                                <td>Stop the MQTT Broker service</td>
+                            </tr>
+                            <tr>
+                                <td><code>systemctl restart mosquitto.service</code></td>
+                                <td>Restart the MQTT Broker service</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check broker status via Linux Console:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                            <li>Run <code>systemctl status mosquitto.service</code>.</li>
+                            <li>Verify the service is <code>active (running)</code>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check broker status via web interface:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>MQTT Broker</strong> page.</li>
+                            <li>Verify <strong>"Enable MQTT Broker"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check certificates:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Certificate Management</strong>.</li>
+                            <li>Verify <strong>MQTT Broker</strong> certificates are present.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with mosquitto_sub:</strong>
+                        <ul>
+                            <li>Use the Linux Console or an external tool to test.</li>
+                            <li><code>mosquitto_sub -h [device_ip] -p 8883 -t "#" --capath /etc/ssl/certs</code></li>
+                            <li>This will subscribe to all topics and show incoming messages.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with mosquitto_pub:</strong>
+                        <ul>
+                            <li><code>mosquitto_pub -h [device_ip] -p 8883 -t "test" -m "Hello" --capath /etc/ssl/certs</code></li>
+                            <li>Verify the message appears in the subscriber.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-card">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Internal Broker Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check to start the internal broker</td></tr>
+                            <tr><td><strong>Port</strong></td><td>1883 (TCP) · 8883 (TLS)</td></tr>
+                            <tr><td><strong>Max Connections</strong></td><td>100 (default)</td></tr>
+                            <tr><td><strong>Anonymous</strong></td><td>Allow clients without authentication</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Requires certificates</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>Standalone (No bridging)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Configuration Change Checklist</h4>
+                    <ol style="font-size: 0.85rem; color: #495057; margin: 0; padding-left: 20px;">
+                        <li><strong>Update broker config</strong> → Port, IP, TLS settings</li>
+                        <li><strong>Save configuration</strong> → Click Save button</li>
+                        <li><strong>Regenerate self-signed certificates</strong> → Certificate Management → MQTT Broker → Generate</li>
+                        <li><strong>Verify</strong> → Check certificate status</li>
+                        <li><strong>Test</strong> → Verify TLS connections</li>
+                    </ol>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
+                        generated by the device. If you use custom certificates, upload them directly after making
+                        configuration changes.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=configuration.html">Input</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificates</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

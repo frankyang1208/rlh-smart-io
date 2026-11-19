@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNPv3 TCP — Smart Analog Output</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 4.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+           ============================================================ */
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+            text-align: center;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .diagram-zoom {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 0 auto;
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
+        }
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        DNPv3 TCP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-dnp">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 11</span>
+                <h2>DNPv3 TCP Outstation</h2>
+            </div>
+
+            <p>
+                The <strong>DNPv3</strong> (Distributed Network Protocol Version 3) feature allows the Smart Analog Output
+                device to act as a DNP3 outstation, accepting analog output control commands from a DNP3 master station
+                over TCP/IP. This enables integration with SCADA systems, utility networks, and other industrial
+                automation equipment to remotely control the 4 analog output channels. The outstation also reports
+                analog output status, operation events.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The Smart Analog Output device implements a DNP3 outstation that provides
+                    <strong>analog output control</strong> for all 4 analog output channels. A DNP3 master can
+                    send analog output commands (16-bit integer, 32-bit integer, 32-bit float, or 64-bit double)
+                    to set output values, and read the analog output status using Group 40 and Group 42 objects.
+                    The outstation supports both select-before-operate and direct-operate command models, with
+                    optional TLS encryption for secure communication.
+                </p>
+
+                <div class="info-box">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>4 Analog Outputs</strong> — Control analog outputs 1–4 via DNP3 commands</li>
+                        <li><strong>Multiple Data Types</strong> — 16-bit Integer, 32-bit Integer, 32-bit Float, 64-bit Double</li>
+                        <li><strong>Select-Operate Model</strong> — Select validates the request, Operate performs the action</li>
+                        <li><strong>Analog Output Status</strong> — Reported via Group 40 (static) and Group 42 (event)</li>
+                        <li><strong>Deadband Support</strong> — Prevents unnecessary events on minor value changes (0.1 units default)</li>
+                        <li><strong>Unsolicited Messages</strong> — Automatic event reporting on value changes</li>
+                        <li><strong>TLS Encryption</strong> — Optional secure communication with X.509 certificates</li>
+                    </ul>
+                </div>
+
+                <h4>Supported DNP3 Objects</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Group</th><th style="width: 30%;">Variation</th><th style="width: 40%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>40</td><td>1</td><td>Analog Output Status (16-bit Integer)</td></tr>
+                        <tr><td>40</td><td>2</td><td>Analog Output Status (32-bit Integer)</td></tr>
+                        <tr><td>40</td><td>3</td><td>Analog Output Status (32-bit Float)</td></tr>
+                        <tr><td>40</td><td>4</td><td>Analog Output Status (64-bit Double) — Default Static</td></tr>
+                        <tr><td>41</td><td>1</td><td>Analog Output Command (16-bit Integer)</td></tr>
+                        <tr><td>41</td><td>2</td><td>Analog Output Command (32-bit Integer)</td></tr>
+                        <tr><td>41</td><td>3</td><td>Analog Output Command (32-bit Float)</td></tr>
+                        <tr><td>41</td><td>4</td><td>Analog Output Command (64-bit Double)</td></tr>
+                        <tr><td>42</td><td>1</td><td>Analog Output Event (16-bit Integer)</td></tr>
+                        <tr><td>42</td><td>2</td><td>Analog Output Event (32-bit Integer)</td></tr>
+                        <tr><td>42</td><td>3</td><td>Analog Output Event (32-bit Float)</td></tr>
+                        <tr><td>42</td><td>8</td><td>Analog Output Event (64-bit Double) — Default Event</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            DNP3 OUTSTATION ARCHITECTURE DIAGRAM (ZOOMABLE)
+            ============================================================ -->
+            <div class="section-block">
+                <h2>DNP3 Communication Architecture</h2>
+                <p>
+                    The diagram below illustrates the DNP3 communication architecture between the DNP3 Master
+                    (SCADA, RTU, or HMI) and the Smart Analog Output device acting as a DNP3 Outstation. The master
+                    sends analog output control commands over DNP3/TCP, with optional TLS encryption, to set the
+                    4 analog output values. The outstation reports analog output status and events back to the master.
+                </p>
+                <p>
+                    <strong>Key Features:</strong>
+                </p>
+                <ul>
+                    <li><strong>4 Analog Output Channels:</strong> Each channel can be independently controlled via DNP3 commands.</li>
+                    <li><strong>Command Types:</strong> Int16, Int32, Float32, Double64.</li>
+                    <li><strong>Status Reporting:</strong> Reports current analog output values (Group 40/42).</li>
+                    <li><strong>Deadband:</strong> Fixed deadband (0.1) prevents minor fluctuation events.</li>
+                    <li><strong>Security:</strong> Optional TLS encryption for secure communication.</li>
+                </ul>
+
+                <!-- Diagram Container (Corrected to Pure CSS Zoom) -->
+                <div class="diagram-container">
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-dnp-arch" class="zoom-input">
+                        <label for="zoom-dnp-arch" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/dnp-analog.png"
+                                 alt="DNP3 Outstation Communication Architecture — Analog Output">
+                        </label>
+                    </div>
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> DNP3 Outstation Communication Architecture — Analog Output
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>DNP TCP</strong>.</li>
+                    <li>The DNPv3 TCP Outstation configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable DNPv3</strong></td>
+                            <td>Master switch to enable/disable the outstation.</td>
+                            <td>Checkbox (Disabled by default)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP Port</strong></td>
+                            <td>TCP port for DNP3 communication.</td>
+                            <td>0–65535 (Default: 20000)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Encryption</strong></td>
+                            <td>TLS encryption option.</td>
+                            <td>None / TLS</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Data Link Layer Addressing</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Local</strong></td>
+                            <td>Outstation (source) address.</td>
+                            <td>0–65535 (Default: 3)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote</strong></td>
+                            <td>Master (destination) address.</td>
+                            <td>0–65535 (Default: 1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Communication Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Response Timeout (ms)</strong></td>
+                            <td>Time to wait for master responses.</td>
+                            <td>0–65535 (Default: 5000)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Features Supported</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Feature</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Analog Output Status</strong></td>
+                            <td>
+                                <strong>Group 40, Variation 1</strong> — Analog Output Status (16-bit Integer)<br>
+                                <strong>Group 42, Variation 1</strong> — Analog Output Event (16-bit Integer)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Analog Output Commands</strong></td>
+                            <td>
+                                <strong>Group 41, Variation 1</strong> — 32-bit Integer<br>
+                                <strong>Group 41, Variation 2</strong> — 16-bit Integer<br>
+                                <strong>Group 41, Variation 3</strong> — 32-bit Float<br>
+                                <strong>Group 41, Variation 4</strong> — 64-bit Double
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>DNP3 Addressing Note</h4>
+                    <p>The master station must be configured with:</p>
+                    <ul>
+                        <li><strong>Remote Address</strong> = Outstation's Local Address (default: 3)</li>
+                        <li><strong>Local Address</strong> = Master's own address (which should match the outstation's Remote Address, default: 1)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable DNPv3</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable DNPv3</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Configure TCP Port</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>DNP Port</strong> number (default: 20000).</li>
+                    <li>Valid range is 0-65535.</li>
+                    <li>Ensure the port is not already in use by another service.</li>
+                </ol>
+
+                <h4>3. Configure Encryption</h4>
+                <ol class="step-list">
+                    <li>Select <strong>None</strong> for unencrypted communication.</li>
+                    <li>Select <strong>TLS</strong> for encrypted communication (requires certificates).</li>
+                    <li>TLS certificates can be managed via the <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.</li>
+                </ol>
+
+                <h4>4. Configure Data Link Layer Addressing</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Local</strong> address (outstation address, default: 3).</li>
+                    <li>Set the <strong>Remote</strong> address (master address, default: 1).</li>
+                </ol>
+
+                <h4>5. Configure Response Timeout</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Response Timeout (ms)</strong> (default: 5000).</li>
+                    <li>Increase this value if the network has high latency.</li>
+                </ol>
+
+                <h4>6. Configure Analog Output Source</h4>
+                <p>
+                    To enable analog output control via DNP3, each analog output channel must have its source set to
+                    <strong>DNPv3 TCP</strong> (Method 5).
+                </p>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                    <li>For each channel, set <strong>Source</strong> to <strong>DNPv3 TCP</strong> (Method 5).</li>
+                    <li>Only outputs with the DNP source will accept DNP3 commands. Others will return <code>NOT_SUPPORTED</code>.</li>
+                </ol>
+
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The DNP3 outstation will restart with the new settings automatically.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Success</h4>
+                    <p>Upon successful save, the DNP3 outstation will be running with the new configuration.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ANALOG OUTPUT POINT MAP
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Analog Output Point Map</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Channel</th>
+                            <th style="width: 20%;">Point Index</th>
+                            <th style="width: 30%;">DNP3 Object</th>
+                            <th style="width: 25%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Analog Output 1</td><td>0</td><td>Group 40/41/42</td><td>Analog Output 1</td></tr>
+                        <tr><td>Analog Output 2</td><td>1</td><td>Group 40/41/42</td><td>Analog Output 2</td></tr>
+                        <tr><td>Analog Output 3</td><td>2</td><td>Group 40/41/42</td><td>Analog Output 3</td></tr>
+                        <tr><td>Analog Output 4</td><td>3</td><td>Group 40/41/42</td><td>Analog Output 4</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Command Types</h4>
+                    <ul>
+                        <li><strong>AnalogOutputInt16</strong> — 16-bit signed integer value.</li>
+                        <li><strong>AnalogOutputInt32</strong> — 32-bit signed integer value.</li>
+                        <li><strong>AnalogOutputFloat32</strong> — 32-bit IEEE-754 floating-point value.</li>
+                        <li><strong>AnalogOutputDouble64</strong> — 64-bit IEEE-754 floating-point value.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ANALOG OUTPUT STATUS AND EVENTS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Analog Output Status and Events</h2>
+
+                <p>
+                    The DNP3 outstation reports analog output values using two DNP3 object groups:
+                </p>
+
+                <h4>Static Data (Group 40)</h4>
+                <ul>
+                    <li>Reports the current analog output value at any time when requested by the master.</li>
+                    <li>Default variation: <strong>Group 40, Variation 4</strong> (64-bit Double).</li>
+                    <li>Assigned to <strong>Class 1</strong> for reporting.</li>
+                </ul>
+
+                <h4>Event Data (Group 42)</h4>
+                <ul>
+                    <li>Reports changes to analog output values when they exceed the deadband threshold.</li>
+                    <li>Default event variation: <strong>Group 42, Variation 8</strong> (64-bit Double).</li>
+                    <li>Event buffer size: <strong>100 events per type</strong>.</li>
+                    <li>Deadband: <strong>0.1</strong> (fixed) — changes smaller than this do not generate an event.</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>Note</h4>
+                    <p>The outstation polls the current analog output values from the database every 5 seconds and pushes updates to DNP3 clients.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TLS ENCRYPTION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>TLS Encryption</h2>
+
+                <h4>Enabling TLS</h4>
+                <ol class="step-list">
+                    <li>Navigate to the DNP configuration page.</li>
+                    <li>Set <strong>Encryption</strong> to <strong>TLS</strong>.</li>
+                    <li>Click <strong>Save</strong>.</li>
+                </ol>
+
+                <h4>TLS Configuration Details</h4>
+                <p>
+                    The outstation uses TLS v1.2 (minimum) with server-side authentication only.
+                    Client certificates are optional. Certificate files are managed via the
+                    <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.
+                </p>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <p>TLS mode cannot be changed while the outstation is running. The service must be restarted after changing the encryption setting.</p>
+                </div>
+            </div>
+            
+            <!-- ============================================================
+            TESTING WITH DNP3 TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with DNP3 Tools</h2>
+            
+                <p>
+                    To verify that your DNP3 outstation is correctly configured and responding to a master,
+                    you can use one of the following approaches. Choose the one that best fits your workflow —
+                    quick manual testing, automated scripting, or a full SCADA environment.
+                </p>
+            
+                <!-- ============================================================
+                OPTION 1: dnp3-python — Interactive CLI (Quick test)
+                ============================================================ -->
+                <h4>Option 1: dnp3-python — Interactive CLI (Quick Test)</h4>
+            
+                <p>
+                    The <strong>dnp3-python</strong> package provides a standalone interactive DNP3 master based on
+                    OpenDNP3. It is the quickest way to test your outstation from a command-line terminal — no
+                    SCADA software required. The same package is also used for programmatic testing (see Option 2).
+                </p>
+            
+                <h4 style="font-size: 0.95rem; margin-top: 1.5rem;">1.1 Install dnp3-python</h4>
+                <p>On your test machine (Windows, Linux, or macOS), install the package via <code>pip</code>:</p>
+            
+                <div class="code-block">
+                    <span class="comment"># Install the dnp3-python package</span><br>
+                    pip install dnp3-python
+                </div>
+            
+                <h4 style="font-size: 0.95rem;">1.2 Launch the Interactive Master</h4>
+                <p>
+                    Connect to the outstation by providing its IP address, port, master address, and outstation address.
+                    These must match the configuration on the outstation's DNP page.
+                </p>
+            
+                <div class="code-block">
+                    <span class="comment"># Launch the interactive master and connect to the outstation</span><br>
+                    dnp3demo master --outstation-ip 192.168.1.205 --port 20000 --master-id 1 --outstation-id 10
+                </div>
+            
+                <p><strong>Parameter reference:</strong></p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Parameter</th><th style="width: 70%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>--outstation-ip</code></td><td>IP address of the Smart Analog Output device running the DNP3 outstation</td></tr>
+                        <tr><td><code>--port</code></td><td>DNP3 TCP port configured on the outstation (default: 20000)</td></tr>
+                        <tr><td><code>--master-id</code></td><td>The Master's local address — must match the outstation's <strong>Remote</strong> address</td></tr>
+                        <tr><td><code>--outstation-id</code></td><td>The outstation's address — must match the outstation's <strong>Local</strong> address</td></tr>
+                    </tbody>
+                </table>
+            
+                <div class="info-box">
+                    <h4>Address Matching</h4>
+                    <p>
+                        The <code>--master-id</code> and <code>--outstation-id</code> values <strong>must match</strong> the
+                        addresses configured on the outstation:
+                    </p>
+                    <ul>
+                        <li><code>--master-id</code> &nbsp;=&nbsp; outstation's <strong>Remote</strong> address (default: 1)</li>
+                        <li><code>--outstation-id</code> &nbsp;=&nbsp; outstation's <strong>Local</strong> address (default: 3)</li>
+                    </ul>
+                </div>
+            
+                <h4 style="font-size: 0.95rem;">1.3 Send Analog Output Commands</h4>
+                <p>
+                    Once connected, the interactive prompt appears. Type <code>ao</code> and press <strong>Enter</strong> to
+                    select the analog-output command mode. The tool will then accept a floating-point value and a point index.
+                </p>
+            
+                <div class="code-block">
+                    <span class="comment"># At the dnp3demo prompt, type:</span><br>
+                    ao<br><br>
+                    <span class="comment"># The prompt asks for a value and an index, separated by a space.</span><br>
+                    <span class="comment"># Syntax: &lt;float&gt; &lt;index&gt;</span>
+                </div>
+            
+                <h4 style="font-size: 0.95rem;">1.4 Example — Set One Channel</h4>
+                <p>To set <strong>Analog Output 4</strong> (point index <code>3</code>) to <strong>5.0</strong>, enter:</p>
+            
+                <div class="code-block">
+                    5.0 3
+                </div>
+            
+                <p>
+                    The master will send an <code>AnalogOutputFloat32</code> command (Group 41, Variation 3) with
+                    Select-Before-Operate and print the response:
+                </p>
+            
+                <div class="code-block">
+                    <span class="comment"># Response from the outstation:</span><br>
+                    SUCCESS {'AnalogOutputStatus': {3: 5.0}}
+                </div>
+            
+                <h4 style="font-size: 0.95rem;">1.5 Example — Set Multiple Channels at Once</h4>
+                <p>The interactive master also accepts multiple value/index pairs on a single line:</p>
+            
+                <div class="code-block">
+                    <span class="comment"># Set AO1=5.0, AO2=6.0, AO3=8.0, AO4=10.0</span><br>
+                    5.0 0 &nbsp;&nbsp;6.0 1 &nbsp;&nbsp;8.0 2 &nbsp;&nbsp;10 3
+                </div>
+            
+                <p>The outstation confirms all four updates in one response:</p>
+            
+                <div class="code-block">
+                    SUCCESS {'AnalogOutputStatus': {0: 5.0, 1: 6.0, 2: 8.0, 3: 10}}
+                </div>
+            
+                <h4 style="font-size: 0.95rem;">1.6 Interactive Master Help Output</h4>
+                <p>The tool also displays a short help banner the first time you enter <code>ao</code> mode:</p>
+            
+                <div class="code-block">
+                    You chose &lt;ao&gt; - set analog-output point value<br>
+                    Type in &lt;float&gt; and &lt;index&gt;. Separate with space, then hit ENTER. e.g., `1.4321, 1`.<br>
+                    Type 'q', 'quit', 'exit' to main menu.
+                </div>
+            
+                <div class="info-box">
+                    <h4>Verifying the Result</h4>
+                    <ul>
+                        <li>Open the outstation's web interface and navigate to the <strong>Overview Dashboard</strong> — the analog output values should reflect the new setpoints within a few seconds.</li>
+                        <li>Check the <strong>Event Log</strong> — an entry is created for each successful DNP command: <code>DNP: AO4 was set to value: 5.00</code></li>
+                        <li>Re-issue a <code>Class 0</code> read to confirm the outstation reports the new values.</li>
+                    </ul>
+                </div>
+            
+                <div class="warn-box">
+                    <h4>Common Errors</h4>
+                    <ul>
+                        <li><strong>Command rejected (NOT_SUPPORTED):</strong> The channel is not configured with source <em>DNPv3 TCP</em> (Method 5). Update it under <em>Configuration → Analog Output Configuration</em>.</li>
+                        <li><strong>Timeout / no response:</strong> Verify the IP, port, and master/outstation addresses. Check that port 20000 is reachable and not blocked by a firewall.</li>
+                        <li><strong>Value not changing on the physical output:</strong> Verify the analog output source is set to DNP and that the output channel is not being overridden by another source (CLE, Modbus, etc.).</li>
+                    </ul>
+                </div>
+            
+                <!-- ============================================================
+                OPTION 2: dnp3-python — Programmatic API (Automation)
+                ============================================================ -->
+                <h4>Option 2: dnp3-python — Programmatic API (Automation)</h4>
+            
+                <p>
+                    The <strong>same</strong> <code>dnp3-python</code> package can be used programmatically by importing
+                    it into a custom Python script. This is useful for:
+                </p>
+                <ul>
+                    <li>Automated regression testing of the outstation</li>
+                    <li>Running scheduled test sequences</li>
+                    <li>Integrating the outstation into a larger test harness</li>
+                    <li>Building custom diagnostics that are not available in the interactive CLI</li>
+                </ul>
+            
+                <p>
+                    Since the package is already installed from Option 1, no additional installation is required —
+                    simply write a Python script that imports the library and drives the master programmatically.
+                </p>
+            
+                <div class="code-block">
+                    <span class="comment"># For full programmatic examples, refer to the official documentation:</span><br>
+                    <span class="comment"># https://github.com/ChargePoint/dnp3-python</span>
+                </div>
+            
+                <div class="info-box">
+                    <h4>When to Use the Programmatic API</h4>
+                    <ul>
+                        <li>You need to run the same test repeatedly on a schedule.</li>
+                        <li>You need to record the outstation's responses to a file for later analysis.</li>
+                        <li>You need to test more scenarios than the interactive CLI allows (e.g., failure injection, recovery, race conditions).</li>
+                    </ul>
+                </div>
+            
+                <!-- ============================================================
+                OPTION 3: Commercial SCADA
+                ============================================================ -->
+                <h4>Option 3: Commercial SCADA Software</h4>
+            
+                <p>
+                    Most SCADA systems (e.g., Wonderware, Ignition, Schneider Electric, Siemens) include
+                    built-in DNP3 master drivers. Configure the driver with:
+                </p>
+                <ul>
+                    <li><strong>Outstation IP:</strong> The IP address of the device.</li>
+                    <li><strong>Port:</strong> 20000 (or your configured port).</li>
+                    <li><strong>Outstation Address:</strong> The Local address (default: 3).</li>
+                    <li><strong>Master Address:</strong> The Remote address (default: 1).</li>
+                </ul>
+            
+                <!-- ============================================================
+                EXPECTED RESULTS
+                ============================================================ -->
+                <h4>Expected Results</h4>
+                <ul>
+                    <li>The outstation should respond to a <code>Class 0</code> read request.</li>
+                    <li>All 4 analog output points should return the current values.</li>
+                    <li><code>AnalogOutputFloat32</code> commands should change the analog output value immediately.</li>
+                    <li>If unsolicited messages are enabled, events should be sent when values change.</li>
+                    <li>The Event Log should contain an entry for every successful write.</li>
+                </ul>
+            </div>
+
+
+            <!-- ============================================================
+            CHECKING OUTSTATION STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h4>Checking Outstation Status via Web Console</h4>
+
+                <p>
+                    You can check the current status of the DNP3 Outstation service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the outstation status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status opendnp3-outstation
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running outstation.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the outstation.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the outstation, which can help identify errors.</li>
+                </ul>
+
+                <p>
+                    <strong>Other useful commands for managing the outstation:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start opendnp3-outstation</code></td>
+                            <td>Start the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop opendnp3-outstation</code></td>
+                            <td>Stop the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart opendnp3-outstation</code></td>
+                            <td>Restart the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable opendnp3-outstation</code></td>
+                            <td>Enable the outstation to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable opendnp3-outstation</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u opendnp3-outstation -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the outstation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Outstation disabled</td>
+                            <td>Enable DNPv3 in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Wrong port</td>
+                            <td>Verify port matches master configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Firewall blocking</td>
+                            <td>Open configured port (default: 20000).</td>
+                        </tr>
+                        <tr>
+                            <td>Master cannot set analog output</td>
+                            <td>Output not set to DNP control method</td>
+                            <td>In Analog Output Configuration, set source to DNPv3 TCP (Method 5).</td>
+                        </tr>
+                        <tr>
+                            <td>Command rejected (NOT_SUPPORTED)</td>
+                            <td>Output not configured for DNP control</td>
+                            <td>Change the output source to DNPv3 TCP.</td>
+                        </tr>
+                        <tr>
+                            <td>No events received</td>
+                            <td>Unsolicited messages disabled</td>
+                            <td>Enable Send Unsolicited Messages in configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Events missing on small changes</td>
+                            <td>Value change is below deadband</td>
+                            <td>This is normal. Events only trigger for changes larger than the deadband (default 0.1).</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Missing or invalid certificates</td>
+                            <td>Check Certificate Management page for DNP TLS.</td>
+                        </tr>
+                        <tr>
+                            <td>Timeout errors</td>
+                            <td>Network latency</td>
+                            <td>Increase Response Timeout value.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check outstation status via web interface:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>DNP TCP</strong> page.</li>
+                            <li>Verify <strong>"Enable DNPv3"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check service status via Linux Console:</strong>
+                        <ul>
+                            <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                            <li>Run <code>systemctl status opendnp3-outstation</code>.</li>
+                            <li>Verify the service is <code>active (running)</code>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check analog output configuration:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                            <li>Verify the desired channel(s) have source set to <strong>DNPv3 TCP</strong>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with DNP3 master:</strong>
+                        <ul>
+                            <li>Use a DNP3 master tool to attempt a connection.</li>
+                            <li>Try reading static data (Class 0) to verify you get a response.</li>
+                            <li>Send a test AnalogOutputFloat32 command to AO1 and observe the analog output.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <h4>Connection Parameters</h4>
+                <ul>
+                    <li><strong>Protocol:</strong> DNP3 over TCP/IP</li>
+                    <li><strong>Default Port:</strong> 20000</li>
+                    <li><strong>Local Address:</strong> 3 (configurable)</li>
+                    <li><strong>Remote Address:</strong> 1 (configurable)</li>
+                    <li><strong>Encryption:</strong> None / TLS</li>
+                </ul>
+
+                <h4>Analog Output Points</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Point</th>
+                            <th style="width: 25%;">Channel</th>
+                            <th style="width: 25%;">Object</th>
+                            <th style="width: 25%;">Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>0</td><td>AO 1</td><td>Group 40/41/42</td><td>Class 1</td></tr>
+                        <tr><td>1</td><td>AO 2</td><td>Group 40/41/42</td><td>Class 1</td></tr>
+                        <tr><td>2</td><td>AO 3</td><td>Group 40/41/42</td><td>Class 1</td></tr>
+                        <tr><td>3</td><td>AO 4</td><td>Group 40/41/42</td><td>Class 1</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Service Status Commands</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl status opendnp3-outstation</code></td>
+                            <td>Check service status</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart opendnp3-outstation</code></td>
+                            <td>Restart service</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u opendnp3-outstation -n 50 --no-pager</code></td>
+                            <td>View last 50 log entries</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=configuration.html">Analog Output</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+</body>
+</html>

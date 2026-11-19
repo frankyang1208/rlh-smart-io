@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>FAQ — Smart BIDI IO</title>
+  <link href="assets/css/style.css" rel="stylesheet"/>
+  <style>
+    .doc-content-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+    }
+    .doc-content-wrapper p {
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+      color: #2c3a4a;
+    }
+    .doc-content-wrapper .section-block {
+      margin-bottom: 2.5rem;
+    }
+    .doc-content-wrapper h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #1e2a36;
+      margin: 2rem 0 1rem;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 0.5rem;
+    }
+    .doc-content-wrapper h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e2a36;
+      margin: 0 0 0.8rem;
+    }
+    .doc-content-wrapper h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1e2a36;
+      margin: 1.8rem 0 0.6rem;
+    }
+    .doc-content-wrapper ul,
+    .doc-content-wrapper ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.8rem;
+      color: #2c3a4a;
+    }
+    .doc-content-wrapper ul li,
+    .doc-content-wrapper ol li {
+      margin-bottom: 0.3rem;
+      line-height: 1.7;
+    }
+    .doc-content-wrapper .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 1.8rem;
+    }
+    .doc-content-wrapper .chapter-number-badge {
+      background: #2c3a4a;
+      color: #fff;
+      padding: 4px 16px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Note Boxes */
+    .note-box {
+      background: #f0f7ff;
+      border-left: 4px solid #2a5a7a;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: 4px;
+    }
+    .note-box h4 {
+      margin-top: 0;
+      margin-bottom: 0.4rem;
+      color: #1a3a5a;
+    }
+    .note-box.warning {
+      background: #fff8e6;
+      border-left-color: #e6a700;
+    }
+    .note-box.warning h4 {
+      color: #8a6d00;
+    }
+    .note-box.success {
+      background: #d4edda;
+      border-left-color: #28a745;
+    }
+    .note-box.success h4 {
+      color: #155724;
+    }
+
+    /* Tables */
+    .config-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 0.5rem 0 1.5rem;
+    }
+    .config-table thead th {
+      background: #2c3e50;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .config-table tbody td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #e9ecef;
+      color: #495057;
+    }
+    .config-table tbody tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    .config-table tbody tr:hover {
+      background-color: #e3f2fd;
+    }
+
+    /* Code Blocks */
+    .code-block {
+      background: #1e1e2f;
+      color: #e0e0e0;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      margin: 0.5rem 0 1.5rem;
+      overflow-x: auto;
+    }
+    .code-block .comment {
+      color: #75715e;
+    }
+    .code-block .key {
+      color: #f92672;
+    }
+    .code-block .string {
+      color: #e6db74;
+    }
+    .code-block .number {
+      color: #ae81ff;
+    }
+    .code-inline {
+      background: #eef2f5;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.8rem;
+      color: #2c3e50;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-get {
+      background: #d4edda;
+      color: #155724;
+    }
+    .badge-put {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .badge-post {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .step-list {
+      padding-left: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .step-list li {
+      margin-bottom: 0.3rem;
+      line-height: 1.7;
+    }
+
+    .quick-nav {
+      background: #f8fafc;
+      border: 1px solid #dce0e6;
+      border-radius: 8px;
+      padding: 1.2rem 2rem;
+      margin-top: 2rem;
+    }
+    .quick-nav h4 {
+      margin-top: 0;
+      margin-bottom: 0.4rem;
+    }
+    .quick-nav a {
+      color: #2a5a7a;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .quick-nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* ============================================================
+       Pure-CSS Diagram Zoom
+       ============================================================ */
+    .diagram-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #e9ecef;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .diagram-zoom {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
+    }
+    .diagram-zoom .zoom-input {
+      display: none;
+    }
+    .diagram-zoom .zoom-label {
+      display: block;
+      cursor: zoom-in;
+      position: relative;
+      transition: transform 0.2s ease;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-label:hover {
+      transform: scale(1.01);
+    }
+    .diagram-zoom .zoom-label img {
+      display: block;
+      max-width: 900px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+    .diagram-zoom .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(44, 58, 74, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 2;
+    }
+    .diagram-zoom .zoom-label:hover .zoom-hint {
+      opacity: 1;
+      background: rgba(102, 126, 234, 0.95);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99999;
+      background: rgba(10, 14, 20, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      cursor: zoom-out;
+      transform: none;
+      border-radius: 0;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+      max-width: 96vw;
+      max-height: 96vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+      top: 20px;
+      right: 20px;
+      background: rgba(220, 53, 69, 0.95);
+      font-size: 13px;
+      padding: 6px 14px;
+      opacity: 1;
+    }
+
+    /* FAQ question and answer cards */
+    .doc-content-wrapper .faq-item {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      transition: box-shadow 0.2s;
+    }
+    .doc-content-wrapper .faq-item:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .doc-content-wrapper .faq-question {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: #1e2a36;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .doc-content-wrapper .faq-question i {
+      color: #2a5a7a;
+      font-size: 0.8rem;
+    }
+    .doc-content-wrapper .faq-answer {
+      padding-left: 22px;
+      color: #2c3a4a;
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+    .doc-content-wrapper .faq-answer p {
+      margin: 0 0 0.8rem;
+    }
+    .doc-content-wrapper .faq-answer ul,
+    .doc-content-wrapper .faq-answer ol {
+      margin: 0.5rem 0 1rem;
+    }
+    .doc-content-wrapper .faq-answer code {
+      background: #eef2f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: Consolas, Monaco, monospace;
+      color: #2c3e50;
+    }
+    .doc-content-wrapper .section-block > h3 {
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    @media (max-width: 768px) {
+      .doc-content-wrapper {
+        padding: 1.2rem;
+      }
+      .doc-content-wrapper .faq-item {
+        padding: 12px 16px;
+      }
+      .doc-content-wrapper .faq-answer {
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-content-wrapper">
+    <!-- ============================================================
+         FAQ
+         ============================================================ -->
+    <section class="chapter" id="chapter-faq">
+      <div class="chapter-header">
+        <span class="chapter-number-badge">Resources</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+        This page provides answers to the most commonly asked questions about the
+        <strong>Smart BIDI IO</strong>. This device provides
+        <strong>4 configurable input channels</strong> and
+        <strong>4 relay output channels</strong> with advanced configuration,
+        monitoring, and communication capabilities. If you don't find the answer
+        you're looking for, please contact our support team.
+      </p>
+
+      <!-- ============================================================
+           GENERAL QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-question-circle" style="color: #5a6c7d;"></i>
+          General Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What is the Smart BIDI IO Series?
+          </div>
+          <div class="faq-answer">
+            The Smart BIDI IO Series is a family of industrial I/O devices that provide
+            <strong>4 digital input channels</strong> and
+            <strong>4 relay output channels</strong> with advanced configuration,
+            monitoring, and communication capabilities. The web interface allows you
+            to configure, monitor, and manage the device from any modern web browser.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I access the web interface?
+          </div>
+          <div class="faq-answer">
+            Open a web browser and enter the device's IP address:
+            <ul>
+              <li>
+                <strong>Copper Port (Ethernet):</strong>
+                <code>192.168.1.203</code>
+              </li>
+              <li>
+                <strong>Fiber Port:</strong>
+                <code>192.168.2.203</code>
+              </li>
+            </ul>
+            <p style="margin-top: 6px;">
+              Log in with the default credentials:
+              <strong>Username:</strong> <code>admin</code> |
+              <strong>Password:</strong> <code>admin</code>
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What browsers are supported?
+          </div>
+          <div class="faq-answer">
+            The web interface supports all modern browsers including Google Chrome 80+,
+            Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What are the default login credentials?
+          </div>
+          <div class="faq-answer">
+            The default username and password are both
+            <strong><code>admin</code></strong>. For security reasons, we strongly
+            recommend changing the default password after your first login.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What authentication methods are supported for device login?
+          </div>
+          <div class="faq-answer">
+            The device supports two authentication methods for secure access to the web interface:
+            <ul>
+              <li>
+                <strong>Local User</strong> — User accounts and passwords are managed
+                locally on the device.
+              </li>
+              <li>
+                <strong>RADIUS Server for Centralized Authentication</strong> — User
+                authentication is performed through a configured RADIUS server, allowing
+                the device to use centralized authentication managed by the network or
+                IT administrator.
+              </li>
+            </ul>
+            The appropriate authentication method can be selected according to the
+            network security requirements and user management architecture.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I reset the device to factory defaults?
+          </div>
+          <div class="faq-answer">
+            <p>There are two ways to reset the device to factory defaults:</p>
+            <ol>
+              <li>
+                <strong>Hardware Reset (Physical Button):</strong>
+                <ul>
+                  <li>Locate the <strong>RESET</strong> button on the device.</li>
+                  <li>Press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong>.</li>
+                  <li>The device will reboot and restore all factory default settings.</li>
+                </ul>
+              </li>
+              <li>
+                <strong>Software Reset (Web Interface):</strong>
+                <ul>
+                  <li>Navigate to <strong>System → Maintenance → Backup and Export</strong>.</li>
+                  <li>Click the <strong>Restore Factory Defaults</strong> button.</li>
+                  <li>The device will reboot and restore all factory default settings.</li>
+                </ul>
+              </li>
+            </ol>
+            <div class="note-box warning" style="margin-top: 8px;">
+              <p>
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Warning:</strong> Resetting to factory defaults will erase all
+                custom configurations including IP settings, user accounts, and protocol
+                configurations. Please backup your configuration before performing a
+                factory reset.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What happens when I reset to factory defaults?
+          </div>
+          <div class="faq-answer">
+            When you reset to factory defaults, the following settings are restored:
+            <ul>
+              <li>
+                IP addresses revert to <code>192.168.1.203</code> (Copper) and
+                <code>192.168.2.203</code> (Fiber)
+              </li>
+              <li>
+                Username and password reset to <code>admin</code> / <code>admin</code>
+              </li>
+              <li>All input and output configurations are cleared</li>
+              <li>
+                All protocol settings (System Pairing, MQTT, Modbus TCP, etc.) are reset
+              </li>
+              <li>All network settings are restored to default</li>
+              <li>All certificates and security settings are removed</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           NETWORK QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-network-wired" style="color: #5a6c7d;"></i>
+          Network Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I change the IP address of the device?
+          </div>
+          <div class="faq-answer">
+            Navigate to <strong>Admin → Network</strong> and select either
+            <strong>Fiber Port</strong> or <strong>Copper Port</strong> depending on
+            which interface you want to configure. Enter the new IP address, subnet
+            mask, and gateway information, then click <strong>Save</strong>.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Can I use DHCP instead of a static IP?
+          </div>
+          <div class="faq-answer">
+            Yes. In the <strong>Network</strong> settings, select <strong>DHCP</strong>
+            from the IP assignment dropdown. The device will obtain an IP address
+            automatically from your DHCP server. You may also specify a hostname to be
+            sent to the DHCP server for DNS registration.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What is the difference between Fiber Port and Copper Port?
+          </div>
+          <div class="faq-answer">
+            The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance,
+            high-speed connections with default IP <code>192.168.2.203</code>. The
+            <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for
+            shorter distances with default IP <code>192.168.1.203</code>. Both ports
+            can be configured independently with different IP addresses.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Can I use both Fiber and Copper ports simultaneously?
+          </div>
+          <div class="faq-answer">
+            Yes, both interfaces are independent and can be active at the same time.
+            This allows you to have separate networks (e.g., a management network on
+            Copper and a data network on Fiber). Each port can have its own IP
+            configuration.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           LINUX CONSOLE
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-terminal" style="color: #5a6c7d;"></i>
+          Linux Console Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I access the Linux Console?
+          </div>
+          <div class="faq-answer">
+            Navigate to <strong>Linux Console</strong> from the sidebar menu. You can
+            also use the quick access link in the top navigation bar if available.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What commands are allowed in the Linux Console?
+          </div>
+          <div class="faq-answer">
+            Type <code>help</code> in the console to see a list of all allowed commands.
+            The console supports system commands (<code>ls</code>, <code>pwd</code>,
+            <code>cd</code>), network tools (<code>ping</code>, <code>netstat</code>,
+            <code>ss</code>), and IP configuration viewers (<code>ip addr</code>,
+            <code>ip route</code>, <code>ifconfig</code>).
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I stop a running command in the Linux Console?
+          </div>
+          <div class="faq-answer">
+            You can stop a running command by clicking the <strong>Stop</strong> button
+            or pressing <strong>Ctrl+C</strong> on your keyboard. The console will
+            terminate the command immediately.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Why can't I read PHP or other files?
+          </div>
+          <div class="faq-answer">
+            For security reasons, the Linux Console blocks access to source code files
+            (PHP, Python, JavaScript, etc.). This protects the system from unauthorized
+            access and modification.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Can I restart services from the Linux Console?
+          </div>
+          <div class="faq-answer">
+            Yes, you can restart services using the
+            <code>systemctl restart SERVICE_NAME</code> command. For example, to restart
+            the Modbus server: <code>systemctl restart modbus</code>. Use
+            <code>systemctl status SERVICE_NAME</code> to check the status.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           INPUT & OUTPUT CONFIGURATION
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-sliders-h" style="color: #5a6c7d;"></i>
+          Input &amp; Output Configuration
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I configure a digital input channel?
+          </div>
+          <div class="faq-answer">
+            Navigate to <strong>Configuration → Input Configuration</strong>. For each
+            of the 4 channels, you can set:
+            <ul>
+              <li>
+                <strong>Name:</strong> A descriptive label (e.g., "Door Sensor")
+              </li>
+              <li>
+                <strong>Mode:</strong> Choose between <em>Normally Open</em> or
+                <em>Normally Closed</em>.
+              </li>
+              <li>
+                <strong>Alarm Settings:</strong> Optionally, you can enable an alarm
+                that triggers when the input changes state.
+              </li>
+            </ul>
+            Click <strong>Save</strong> to apply changes.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I test if an input is working correctly?
+          </div>
+          <div class="faq-answer">
+            You can monitor the real‑time status of all inputs on the
+            <strong>Dashboard</strong> page. Each input is displayed with a colored
+            indicator (green = ON, red = OFF). Toggle the physical input (e.g., apply or
+            remove voltage) and observe the indicator change. You can also use the
+            <strong>Protocol Status</strong> page to see the values being published.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I manually force a relay ON or OFF?
+          </div>
+          <div class="faq-answer">
+            In the relay configuration page, select <strong>Turn on the relay</strong>
+            or <strong>Turn off the relay</strong>. This will override any other control
+            method and force the relay to the selected state. This is useful for testing
+            or emergency manual control.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           PROTOCOL QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-link" style="color: #5a6c7d;"></i>
+          Protocol Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What protocols are supported?
+          </div>
+          <div class="faq-answer">
+            The BIDI device supports a wide range of industrial and IT protocols. Each
+            protocol is configured independently:
+            <ul>
+              <li>
+                <strong>System Pairing</strong> – RLH custom device-to-device pairing.
+              </li>
+              <li>
+                <strong>MQTT</strong> – Publisher, Subscriber, and Broker.
+              </li>
+              <li>
+                <strong>Modbus TCP</strong> – Slave.
+              </li>
+              <li>
+                <strong>DNPv3 TCP</strong> – Outstation.
+              </li>
+              <li>
+                <strong>REST API</strong> – HTTP/HTTPS JSON integration.
+              </li>
+              <li>
+                <strong>SNMP</strong> – Agent and Trap Receiver.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I configure the MQTT Publisher and Subscriber?
+          </div>
+          <div class="faq-answer">
+            <p>Navigate to <strong>Admin → MQTT → MQTT Pub/Sub</strong>.</p>
+            <ul>
+              <li>
+                <strong>Broker Settings:</strong> Enter the IP address, port, and
+                keep-alive interval of the MQTT Broker.
+              </li>
+              <li>
+                <strong>Topics:</strong> Define the topic the Publisher will publish to,
+                or the topic the Subscriber will listen on.
+              </li>
+              <li>
+                <strong>QoS:</strong> Select the Quality of Service level (0, 1, or 2).
+              </li>
+              <li>
+                <strong>Security:</strong> For TLS connections, upload the
+                <code>ca.crt</code> certificate via
+                <strong>Certificate Management</strong>.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I configure the REST API?
+          </div>
+          <div class="faq-answer">
+            <p>
+              The REST API allows external applications to read inputs, control relays,
+              and send JSON messages to the CLE via HTTP/HTTPS.
+            </p>
+            <ul>
+              <li>Navigate to <strong>Admin → Web → HTTP/HTTPS</strong>.</li>
+              <li>Check <strong>Enable External API Access</strong>.</li>
+              <li>Copy or generate the <strong>Key Token</strong>.</li>
+              <li>
+                Include the token in the
+                <code>Authorization: Bearer &lt;token&gt;</code> header of every API
+                request.
+              </li>
+              <li>
+                Use endpoints like <code>GET /inputs</code>, <code>PUT /relays/1</code>.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Does the Smart BIDI IO device support SNMP?
+          </div>
+          <div class="faq-answer">
+            Yes, the device supports SNMP (Simple Network Management Protocol) for
+            monitoring and management. It allows network management systems (NMS) to
+            poll the device for input statuses, system information, and to receive
+            event notifications.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Can I send SNMP traps or informs from the device?
+          </div>
+          <div class="faq-answer">
+            Yes. In the SNMP configuration, you can add one or more trap receivers
+            (IP address and port). The device can send traps/informs for events such as:
+            <ul>
+              <li>Input state changes (ON → OFF or OFF → ON).</li>
+              <li>Relay state changes.</li>
+              <li>Connection alarm activation/clearing.</li>
+              <li>System reboot or service start/stop.</li>
+              <li>Certificate expiry warnings (if applicable).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Can the device receive SNMP traps to control its relays?
+          </div>
+          <div class="faq-answer">
+            Yes. The BIDI device supports an <strong>SNMP Trap Receiver</strong> control
+            method, allowing external SNMP managers (such as a central NMS or SCADA
+            system) to trigger relay actions by sending SNMP traps to the device.
+            <p class="mt-2 mb-2"><strong>How to configure it:</strong></p>
+            <ol>
+              <li>
+                Navigate to <strong>Configuration → Relay Configuration</strong>.
+              </li>
+              <li>
+                Define the matching conditions for the incoming trap:
+                <ul>
+                  <li>
+                    <strong>SNMP Version:</strong> v1, v2c, or v3.
+                  </li>
+                  <li>
+                    <strong>Source IP:</strong> The IP address of the allowed sender.
+                  </li>
+                  <li>
+                    <strong>Trap Type &amp; OID:</strong> Generic trap type, enterprise
+                    OID, and specific trap number.
+                  </li>
+                  <li>
+                    <strong>Optional Matching:</strong> Check specific OID value pairs
+                    inside the trap payload.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                Configure two separate sets of conditions:
+                <ul>
+                  <li>
+                    <strong>Trap ON Conditions:</strong> When a trap matching these
+                    fields is received, the relay turns <strong>ON</strong>.
+                  </li>
+                  <li>
+                    <strong>Trap OFF Conditions:</strong> When a trap matching these
+                    fields is received, the relay turns <strong>OFF</strong>.
+                  </li>
+                </ul>
+              </li>
+              <li>Click <strong>Save</strong>.</li>
+            </ol>
+            <div class="note-box" style="margin-top: 12px;">
+              <p>
+                <i class="fas fa-info-circle"></i>
+                <strong>Note:</strong> This allows the BIDI device to act as an active
+                participant in an SNMP-based alarm system, turning physical relays on
+                or off in direct response to network alerts without needing a separate
+                controller.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           NOTIFICATIONS & ALERTS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-bell" style="color: #5a6c7d;"></i>
+          Notifications &amp; Alerts
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I enable email alerts for input state changes?
+          </div>
+          <div class="faq-answer">
+            In the <strong>Input Configuration</strong> page
+            (<em>Configuration → Input Configuration</em>), check the
+            <strong>Send Email Alerts on State Change</strong> option for the specific
+            input channel. This will send an email to the configured recipients whenever
+            the input transitions between ON (Active) and OFF (Inactive).
+            <p style="margin-top: 8px;">
+              Email server settings must be configured globally under
+              <strong>Admin → Email Notifications</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I enable email alerts for relay state changes?
+          </div>
+          <div class="faq-answer">
+            In the <strong>Relay Configuration</strong> page
+            (<em>Configuration → Output Configuration</em>), check the
+            <strong>Send Email Alerts on State Change</strong> option. This will send an
+            email to the configured recipients whenever the relay turns ON or OFF.
+            <p style="margin-top: 8px;">
+              Email server settings must be configured globally under
+              <strong>Admin → Email Notifications</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I enable SNMP traps for input state changes?
+          </div>
+          <div class="faq-answer">
+            In the <strong>Input Configuration</strong> page, check the
+            <strong>Send SNMP Traps on State Change</strong> option for the specific
+            input channel. This will send an SNMP trap to the configured trap receivers
+            whenever the input changes state. The trap payload contains the input
+            channel ID and its new state (ON/OFF).
+            <p style="margin-top: 8px;">
+              Trap receivers must be configured globally under
+              <strong>Admin → SNMP</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I enable SNMP traps for relay state changes?
+          </div>
+          <div class="faq-answer">
+            In the <strong>Relay Configuration</strong> page, check the
+            <strong>Send SNMP Traps on State Change</strong> option. This will send an
+            SNMP trap to the configured trap receivers whenever the relay changes state.
+            The trap payload contains the relay ID and its new state (ON/OFF).
+            <p style="margin-top: 8px;">
+              Trap receivers must be configured globally under
+              <strong>Admin → SNMP</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           SECURITY QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i>
+          Security
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            What security features are supported by the device?
+          </div>
+          <div class="faq-answer">
+            Security is a core feature of the Smart BIDI IO platform. The device
+            provides multiple layers of protection:
+            <ul>
+              <li>
+                <strong>HTTPS:</strong> Secure web access using TLS encryption.
+              </li>
+              <li>
+                <strong>System Pairing:</strong> Encrypted device-to-device
+                communication with certificate-based authentication.
+              </li>
+              <li>
+                <strong>MQTT over TLS:</strong> Secure MQTT communication using CA
+                certificates.
+              </li>
+              <li>
+                <strong>802.1X / RADIUS:</strong> Network access authentication.
+              </li>
+              <li>
+                <strong>Certificate Management:</strong> Centralized management of X.509
+                certificates, private keys, and trust information.
+              </li>
+              <li>
+                <strong>Authentication and Access Control:</strong> Protected access to
+                device configuration and management functions.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I manage certificates for secure protocols?
+          </div>
+          <div class="faq-answer">
+            Go to <strong>Admin → Maintenance → Certificates</strong> to manage
+            certificates and trust information used by the device's secure
+            communication services.
+            <ul>
+              <li>
+                <strong>System Pairing:</strong> Server/client certificates, private
+                keys, and CA certificates.
+              </li>
+              <li>
+                <strong>MQTT Publisher/Subscriber:</strong> CA certificates and TLS
+                credentials.
+              </li>
+              <li>
+                <strong>Web Interface:</strong> HTTPS server certificate and
+                corresponding private key.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Why is correct device time important for security?
+          </div>
+          <div class="faq-answer">
+            Accurate system time is important for certificate-based security. TLS,
+            HTTPS, and MQTT certificates normally contain validity periods that specify
+            when the certificate becomes valid and when it expires. If the device clock
+            is significantly incorrect, a valid certificate may be rejected because it
+            appears to be either <strong>not yet valid</strong> or
+            <strong>expired</strong>. For reliable secure communication, configure the
+            device with the correct date, time, and time zone and, where appropriate,
+            enable <strong>NTP</strong> synchronization.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           SYSTEM MAINTENANCE QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-tools" style="color: #5a6c7d;"></i>
+          System Maintenance Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I backup my configuration?
+          </div>
+          <div class="faq-answer">
+            Navigate to <strong>Admin → Maintenance → Backup &amp; Export</strong>.
+            Click the <strong>Download Backup</strong> button to save a copy of your
+            current configuration (JSON format). You can also upload a backup file to
+            restore a previous configuration.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I upgrade the firmware?
+          </div>
+          <div class="faq-answer">
+            Go to <strong>Admin → Maintenance → Upgrade Firmware</strong>. Upload the
+            firmware file (a <code>*.ext4</code> image) and follow the on-screen
+            instructions. The device will restart after the upgrade is complete. Ensure
+            you have a backup of your configuration before performing a firmware
+            upgrade.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I view system logs?
+          </div>
+          <div class="faq-answer">
+            Navigate to <strong>Event Logs</strong>. You can view the system log, which
+            contains events like login attempts, configuration changes, service
+            starts/stops, and errors. You can also filter by date and severity. For more
+            detailed logs, use the Linux Console and run
+            <code>journalctl -f</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           TROUBLESHOOTING QUESTIONS
+           ============================================================ -->
+      <div class="section-block">
+        <h3>
+          <i class="fas fa-wrench" style="color: #5a6c7d;"></i>
+          Troubleshooting Questions
+        </h3>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            I can't access the web interface. What should I do?
+          </div>
+          <div class="faq-answer">
+            <ol>
+              <li>
+                Verify the device IP address is correct
+                (<code>192.168.1.203</code> for Copper,
+                <code>192.168.2.203</code> for Fiber).
+              </li>
+              <li>Check that your computer is on the same network subnet.</li>
+              <li>Try using a different browser or clearing your browser cache.</li>
+              <li>
+                Check if the device is powered on and network cables are connected.
+              </li>
+              <li>
+                If all else fails, press and hold the <strong>RESET</strong> button for
+                <strong>3 seconds</strong> to restore factory defaults.
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            How do I check the status of services?
+          </div>
+          <div class="faq-answer">
+            You can check service status in two ways: Use the Linux Console and run
+            <code>systemctl status SERVICE_NAME</code>.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Why is my relay not responding to commands?
+          </div>
+          <div class="faq-answer">
+            Possible causes:
+            <ul>
+              <li>
+                Check the relay configuration – ensure the correct control method is
+                selected.
+              </li>
+              <li>
+                If using a protocol (e.g., Modbus), verify the service is running and
+                reachable.
+              </li>
+              <li>
+                Check if manual override (Turn on/off) is active – it overrides other
+                methods.
+              </li>
+              <li>Examine the system logs for any error messages.</li>
+              <li>
+                For mapping to input, ensure the remote input device is connected and
+                publishing data.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <i class="fas fa-chevron-right"></i>
+            Why are my inputs not showing the correct status?
+          </div>
+          <div class="faq-answer">
+            Possible causes:
+            <ul>
+              <li>
+                Check the wiring: ensure the input is properly connected to a voltage
+                source (typically 24V DC).
+              </li>
+              <li>
+                Verify the input mode (Normally Open / Normally Closed) matches your
+                sensor type.
+              </li>
+              <li>
+                Check the debounce setting: if set too high, fast transitions may be
+                missed.
+              </li>
+              <li>
+                Look at the input LED on the device; if it does not light, the physical
+                input may not be receiving a signal.
+              </li>
+              <li>Review the system logs for any input‑related errors.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Notifications — Smart Analog Input</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .summary-box {
+            background: #f8fafc;
+            border-left: 4px solid #2c3a4a;
+            padding: 1.5rem 2rem;
+            margin: 1.8rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .summary-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+        }
+        .doc-content-wrapper .summary-box ul {
+            margin-bottom: 0;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            margin-bottom: 1.8rem;
+        }
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: #1e2a36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-body {
+            padding: 0;
+        }
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-enabled {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-disabled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-info {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .example-block {
+            background: #f8fafc;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 1rem 0;
+        }
+        .example-block h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .example-block p {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 4: EMAIL NOTIFICATIONS
+        ============================================================ -->
+        <section class="chapter" id="chapter-email">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 4</span>
+                <h2>Email Notifications</h2>
+            </div>
+
+            <p>
+                The device can send email notifications for important events. This chapter covers the
+                global SMTP configuration and provides examples of typical email triggers.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    Email notifications keep you informed about critical events on your device. The system
+                    uses a queue-based approach to ensure reliable delivery even if the SMTP server is
+                    temporarily unavailable.
+                </p>
+
+                <div class="summary-box">
+                    <h4>Typical Use Cases</h4>
+                    <ul>
+                        <li><strong>Analog Input Alerts:</strong> When a measured value falls outside configured thresholds (e.g., &lt; 4 mA or &gt; 20 mA).</li>
+                        <li><strong>Protocol Status:</strong> MQTT, DDS, or OPCUA connection state changes.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the admin web interface using your administrator credentials.</li>
+                    <li>In the left-hand navigation menu, click <strong>System → Email Notifications</strong>.</li>
+                    <li>You will see the global SMTP configuration form with the current settings pre-filled.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            GLOBAL SMTP CONFIGURATION
+            ============================================================ -->
+            <div class="card">
+                <div class="card-header">Global SMTP Configuration</div>
+                <div class="card-body">
+                    <table class="config-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Field</th>
+                                <th style="width: 45%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable Email Notifications</strong></td>
+                                <td>Master on/off switch for all email sending.</td>
+                                <td><span class="badge badge-enabled">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email Server</strong></td>
+                                <td>Hostname or IP address of your SMTP server.</td>
+                                <td><code>smtp.gmail.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port</strong></td>
+                                <td>Port number used by the SMTP server.</td>
+                                <td><code>587</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Encryption</strong></td>
+                                <td>Security method (None or TLS).</td>
+                                <td><span class="badge badge-info">TLS</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username</strong></td>
+                                <td>SMTP authentication username.</td>
+                                <td><code>user@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Password</strong></td>
+                                <td>SMTP authentication password.</td>
+                                <td><code>••••••••</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>From (email)</strong></td>
+                                <td>Sender address that will appear on notifications.</td>
+                                <td><code>alerts@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>To (email)</strong></td>
+                                <td>Primary recipient address.</td>
+                                <td><code>admin@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CC (email)</strong></td>
+                                <td>Optional secondary recipient.</td>
+                                <td><code>backup@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Test Email (on save)</strong></td>
+                                <td>Check to send a test message immediately after saving.</td>
+                                <td><span class="status-indicator connecting"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable Global Email Sending</h4>
+                <ol class="step-list">
+                    <li>On the <strong>Email Notifications</strong> page, check <strong>Enable Email Notifications</strong>.</li>
+                    <li>Enter your SMTP server details (Server, Port, Encryption, Username, Password).</li>
+                    <li>Set the <strong>From</strong> email address and <strong>To</strong> recipient address.</li>
+                    <li><em>(Optional)</em> Enter a <strong>CC</strong> address for a secondary recipient.</li>
+                    <li>Check <strong>Send Test Email (on save)</strong> to verify your settings.</li>
+                    <li>Click <strong>Save</strong>.</li>
+                </ol>
+
+                <h4>2. Enable Event‑Specific Email Triggers</h4>
+                <p>
+                    For each event type you wish to monitor, navigate to its configuration page and enable
+                    the email option. For example:
+                </p>
+                <ul>
+                    <li><strong>Analog Input:</strong> In <strong>Analog Input Config</strong>, check <strong>"Send Email Alerts"</strong> and set thresholds.</li>
+                    <li><strong>Protocol Status:</strong> In <strong>Protocol Status</strong>, enable email notifications for each protocol.</li>
+                    <li><strong>Connection Alarm:</strong> In <strong>Connection Alarm</strong>, enable email notifications for link loss.</li>
+                </ul>
+
+                <h4>3. Test Your Configuration</h4>
+                <ol class="step-list">
+                    <li>After saving the global settings, a test email will be sent (if you checked the option).</li>
+                    <li>Verify that the test email arrives at the configured recipient(s).</li>
+                    <li>If not, check your SMTP settings and network connectivity.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            EXAMPLE: ANALOG INPUT THRESHOLD ALERT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Example: Analog Input Threshold Alert</h2>
+
+                <div class="example-block">
+                    <h4>Scenario</h4>
+                    <p>
+                        You have a temperature sensor connected to Analog Input 1 (4–20 mA range). You want to
+                        receive an email when the measured value falls below <strong>4.00 mA</strong> or rises above
+                        <strong>20.00 mA</strong>.
+                    </p>
+
+                    <h4>Configuration Steps</h4>
+                    <ol>
+                        <li>Ensure <strong>Enable Email Notifications</strong> is checked on the global Email Notifications page.</li>
+                        <li>Configure SMTP settings (Server, Port, Username, Password, etc.) and save.</li>
+                        <li>Go to <strong>Analog Input Config</strong> → select <strong>Input 1</strong>.</li>
+                        <li>Check <strong>"Send Email Alerts"</strong>.</li>
+                        <li>Set <strong>Low Threshold</strong> to <code>4.00</code> and <strong>High Threshold</strong> to <code>20.00</code>.</li>
+                        <li><em>(Optional)</em> Set a time window (Start Time / End Time) if you only want alerts during business hours.</li>
+                        <li>Click <strong>Save</strong>.</li>
+                    </ol>
+
+                    <h4>Result</h4>
+                    <p>
+                        When the sensor value goes <strong>below 4.00 mA</strong> or <strong>above 20.00 mA</strong>,
+                        an email will be sent to the configured recipient(s) with the channel name, current value,
+                        and threshold information.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            HOW IT WORKS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>How Email Sending Works</h2>
+
+                <p>
+                    The device uses a <strong>queue-based system</strong> to ensure reliable email delivery:
+                </p>
+
+                <ul class="step-list">
+                    <li>When an event triggers an email, the message is placed into an internal queue.</li>
+                    <li>A background service processes the queue every few seconds and sends each email one by one.</li>
+                    <li>If the SMTP server is temporarily unreachable, the queue will retry automatically.</li>
+                    <li>To avoid flooding, the system rate-limits duplicate emails to one per 60 seconds per event type.</li>
+                </ul>
+
+                <p>
+                    <strong>Test Email:</strong> If you check <strong>Send Test Email</strong> and save,
+                    a test message is sent immediately using the current settings. This is useful to
+                    verify that your SMTP configuration is correct.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Symptom</th>
+                            <th style="width: 65%;">Possible Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Test email not received</td>
+                            <td>Verify SMTP server, port, username, and password. Check the recipient email address. Ensure the device can reach the SMTP server (firewall, DNS).</td>
+                        </tr>
+                        <tr>
+                            <td>No emails despite an event triggering</td>
+                            <td>Check that the global <strong>Enable Email Notifications</strong> is ON. Verify that the specific event type has email enabled on its own configuration page.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication failure</td>
+                            <td>Confirm username and password. Some servers require the full email address as the username.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection timeout</td>
+                            <td>Try a different port (e.g., 587 with TLS). Check firewall rules on the SMTP server.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=overview.html">Overview Dashboard</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Analog Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

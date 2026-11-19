@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Configuration — Smart Bidi IO Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 6: INPUT CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 7</span>
+                <h2>Input Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Input Configuration</strong> page lets you customize each of the 4 digital input
+                channels on the device. You can set a friendly name, add a description, enable
+                protocol publishing, configure alerts, and invert the input state.
+                Each input channel is configured individually through the web interface. The configuration
+                page provides fields for naming the input, adding a descriptive note, and enabling features
+                such as Enable System Link Syncing, email alerts, SNMP traps, and state inversion.
+            </p>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span>Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Field</th>
+                                <th style="width: 50%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>A friendly, descriptive name for the input channel (max 50 characters).</td>
+                                <td><code>Door Sensor</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes or description of the input (max 280 characters).</td>
+                                <td><code>Front door contact sensor</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable System Link Syncing</strong></td>
+                                <td>When enabled, the input state is published via System Pairing and MQTT publisher).</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email notification is sent whenever the input state changes.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps on State Change</strong></td>
+                                <td>When enabled, an SNMP trap is sent whenever the input state changes.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Invert Input State</strong></td>
+                                <td>When enabled, the input state is inverted (ON becomes OFF, and OFF becomes ON).</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Access the Configuration Page</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Select the input channel you want to configure (Input 1 through Input 4).</li>
+                </ol>
+
+                <h4>2. Set the Input Name (Optional)</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Name</strong> field.</li>
+                    <li>Enter a descriptive name for the input (e.g., "Door Sensor", "Motion Detector").</li>
+                    <li>The name appears on the Overview Dashboard and in event logs.</li>
+                </ol>
+
+                <h4>3. Add a Description (Optional)</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Description</strong> text area.</li>
+                    <li>Enter any additional information about the input (e.g., location, purpose, wiring details).</li>
+                    <li>This description is displayed on the Overview Dashboard for quick reference.</li>
+                </ol>
+
+                <h4>4. Configure Settings</h4>
+                <ul class="step-list">
+                    <li>
+                        <strong>Enable System Link Syncing</strong> — Check this box to publish the input state via
+                        the configured protocols. When enabled, the input state is transmitted through:
+                        <ul style="padding-left: 24px; margin: 6px 0;">
+                            <li><strong>System Pairing</strong> — RLH custom protocol, built on TCP/TLS. It securely
+                            transmits the input state to a remote paired Smart Bidi device.</li>
+                            <li><strong>MQTT Publisher</strong> — Publishes input state changes to an MQTT broker.</li>
+                        </ul>
+                        <div class="note-box" style="margin-top: 8px; border-left-color: #5a6c7d;">
+                            <h4><i class="fas fa-info-circle"></i> How It Works</h4>
+                            <p>When this box is checked, each configured protocol receives the input state changes
+                            and transmits them to its respective destination. For example:</p>
+                            <ul style="padding-left: 24px; margin: 6px 0;">
+                                <li><strong>MQTT:</strong> The input state is published to the configured MQTT topic.</li>
+                                <li><strong>System Pairing:</strong> RLH custom TCP/TLS-based protocol transmits the input state securely to a designated relay output over the network.</li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li>
+                        <strong>Send Email Alerts</strong> — Check this box to receive email notifications when the input
+                        state changes. This requires email server configuration (see Email Notifications).
+                    </li>
+                    <li>
+                        <strong>Send Traps on State Change</strong> — Check this box to send SNMP traps when the input
+                        state changes. This requires SNMP configuration.
+                    </li>
+                    <li>
+                        <strong>Invert Input State</strong> — Check this box to invert the input state. This is useful for
+                        normally closed (NC) contacts, where OFF should be displayed as ON.
+                    </li>
+                </ul>
+
+                <h4>5. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                    <li>A success message confirms that the configuration has been updated.</li>
+                    <li>The changes take effect immediately.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon a successful save, you will see: <em>"You successfully updated Input X."</em></p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ALERT CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Alert Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Two types of alerts can be configured for each input:
+                </p>
+
+                <h4>Email Alerts</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts on State Change</strong>.</li>
+                    <li>Ensure email server settings are configured (see <strong>Email Notifications</strong>).</li>
+                    <li>Emails are sent to the configured recipients when the input state changes.</li>
+                </ol>
+
+                <h4>SNMP Traps</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Traps on State Change</strong>.</li>
+                    <li>Ensure SNMP configuration is complete (see <strong>SNMP</strong> settings).</li>
+                    <li>Traps are sent to the configured SNMP trap receivers.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Alerts are sent only when the input state <strong>changes</strong> (from ON to OFF or OFF to ON).
+                    They are not sent repeatedly for the same state.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            INVERT INPUT STATE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Invert Input State</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The <strong>Invert Input State</strong> option is useful when working with normally closed (NC)
+                    contacts, or when the logical state needs to be reversed.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Without Invert</th>
+                            <th>With Invert</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Normally Open (NO) Contact</strong></td>
+                            <td>OFF (open) → ON (closed)</td>
+                            <td>ON (open) → OFF (closed)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normally Closed (NC) Contact</strong></td>
+                            <td>ON (closed) → OFF (open)</td>
+                            <td>OFF (closed) → ON (open)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Low Signal</strong></td>
+                            <td>Low = OFF, High = ON</td>
+                            <td>Low = ON, High = OFF</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> When to Use Invert</h4>
+                    <ul>
+                        <li>Use when connecting to <strong>normally closed (NC)</strong> sensors or switches.</li>
+                        <li>Use when the signal logic is <strong>active low</strong> (0 V = active).</li>
+                        <li>Use to match the expected logic of downstream systems.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access the configuration page</td>
+                            <td>Ensure you are logged in as an <strong>administrator</strong>. Guest users do not have access.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
+                        </tr>
+                        <tr>
+                            <td>Input state not published via protocols</td>
+                            <td>Verify that <strong>Enable System Link Syncing</strong> is checked and that the target protocol (MQTT, System Pairing) is properly configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Check the <strong>Email Notifications</strong> configuration. Ensure the email server settings are correct.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Check the <strong>SNMP</strong> configuration. Ensure trap receivers are properly configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Input state appears inverted</td>
+                            <td>Check the <strong>Invert Input State</strong> checkbox. Uncheck it to return to normal operation.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>Friendly name for the input (max 50 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes about the input (max 280 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable System Link Syncing</strong></td>
+                                <td>Publishes the input state via the configured protocols (System Pairing, MQTT)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>Sends an email notification on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps</strong></td>
+                                <td>Sends an SNMP trap on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Invert Input State</strong></td>
+                                <td>Reverses the logical state of the input</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

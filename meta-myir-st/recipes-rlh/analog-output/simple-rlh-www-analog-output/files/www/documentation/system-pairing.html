@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Pairing — Smart Output Series</title>
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    /* ============================================================
+       SCENARIO LIST — Placeholder Badges
+       ============================================================ */
+    .tunnel-scenarios {
+      list-style: none;
+      padding-left: 0;
+      margin: 1.5rem 0;
+    }
+    .tunnel-scenarios > li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-left: 4px solid #2a5a7a;
+      border-radius: 6px;
+    }
+    .tunnel-scenarios .placeholder-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2a5a7a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+    .tunnel-scenarios .placeholder-badge.tls {
+      background: #2e7d32;
+    }
+    .tunnel-scenarios .scenario-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #495057;
+      line-height: 1.7;
+    }
+    .tunnel-scenarios .scenario-text strong {
+      color: #1a3a5a;
+    }
+
+    /* ============================================================
+       Pure-CSS Diagram Zoom (NO JavaScript) & Figure Captions
+       ============================================================ */
+    .diagram-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #e9ecef;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem 0;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .diagram-zoom {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
+    }
+    .diagram-zoom .zoom-input {
+      display: none;
+    }
+    .diagram-zoom .zoom-label {
+      display: block;
+      cursor: zoom-in;
+      position: relative;
+      transition: transform 0.2s ease;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-label:hover {
+      transform: scale(1.01);
+    }
+    .diagram-zoom .zoom-label img {
+      display: block;
+      max-width: 640px;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+    .diagram-zoom .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(44, 58, 74, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, background 0.2s ease;
+      z-index: 2;
+    }
+    .diagram-zoom .zoom-label:hover .zoom-hint {
+      opacity: 1;
+      background: rgba(102, 126, 234, 0.95);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99999;
+      background: rgba(10, 14, 20, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      cursor: zoom-out;
+      transform: none;
+      border-radius: 0;
+      margin: 0;
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+      max-width: 96vw;
+      max-height: 96vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+      top: 20px;
+      right: 20px;
+      background: rgba(220, 53, 69, 0.95);
+      font-size: 13px;
+      padding: 6px 14px;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="doc-content-wrapper">
+
+  <!-- ============================================================
+       CHAPTER 9: SYSTEM PAIRING
+  ============================================================ -->
+  <section class="chapter" id="chapter-system-pairing">
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Chapter 8</span>
+      <h2>System Pairing</h2>
+    </div>
+
+    <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+      <strong>System Pairing</strong> provides secure communication between local and remote analog input/output
+      units for coordinated control and monitoring. It lets the Smart 4 Analog Output device act as either a
+      <strong>Client</strong> (pairing with a single remote analog input unit) or a <strong>Server</strong>
+      (accepting connections from one or more remote analog input units), with optional TLS encryption for secure
+      data transmission.
+    </p>
+
+    <!-- ============================================================
+         OVERVIEW
+    ============================================================ -->
+    <div class="section-block">
+      <h2>Overview</h2>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        System Pairing enables the Smart 4 Analog Output device to communicate with paired Smart 4 Analog Input
+        devices (or other compatible units) over a network. Analog values from remote sensors are delivered to the
+        local device so they can drive the local analog outputs, enabling distributed analog I/O control across
+        multiple locations.
+      </p>
+      <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+        <strong>Analog Value Transmission:</strong> Analog values from the remote input device are transmitted through
+        the pairing and applied to the mapped analog output. Each analog output can be mapped to a specific analog
+        input channel, giving you flexible control over which values are replicated.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
+        <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <i class="fas fa-server" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+            <span style="font-weight: 700; font-size: 0.95rem;">Server Mode</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+            The device listens for incoming connections from remote analog input units and can manage multiple
+            client connections simultaneously.
+          </p>
+        </div>
+        <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <i class="fas fa-laptop" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+            <span style="font-weight: 700; font-size: 0.95rem;">Client Mode</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+            The device connects to a single remote analog input unit as a client. Ideal for point-to-point pairing
+            with a specific analog input channel.
+          </p>
+        </div>
+        <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <i class="fas fa-lock" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+            <span style="font-weight: 700; font-size: 0.95rem;">TLS Encryption</span>
+          </div>
+          <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+            Optional TLS/SSL encryption secures the pairing against eavesdropping and tampering. It uses certificates
+            managed through the Certificate Management page.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <br>
+
+    <!-- ============================================================
+         SYSTEM PAIRING ARCHITECTURE DIAGRAM (ZOOMABLE)
+    ============================================================ -->
+    <div class="section-block">
+      <h2>System Pairing Architecture</h2>
+      <p>
+        The diagram below illustrates the System Pairing communication architecture between the RLH Smart ANALOG INPUT
+        device and the RLH Smart ANALOG OUTPUT device. The two devices must operate in <strong>complementary modes</strong>
+        — when one device acts as the Server, the other(s) must act as Client(s).
+      </p>
+      <p>
+        System Pairing supports two primary scenarios:
+      </p>
+
+      <!-- ===== SCENARIO LIST WITH PLACEHOLDER BADGES ===== -->
+      <ul class="tunnel-scenarios">
+        <li>
+          <span class="placeholder-badge">1</span>
+          <span class="scenario-text">
+            <strong>ANALOG INPUT device acts as a Server</strong> — accepts connections from
+            <strong>multiple ANALOG OUTPUT devices</strong> acting as Clients. This allows a single analog input
+            source to be replicated to multiple analog outputs across different locations.
+          </span>
+        </li>
+        <li>
+          <span class="placeholder-badge">2</span>
+          <span class="scenario-text">
+            <strong>ANALOG OUTPUT device acts as a Server</strong> — accepts connections from
+            <strong>multiple ANALOG INPUT devices</strong> acting as Clients. This allows multiple analog input
+            sources to be received by a single analog output device, enabling centralized analog signal collection.
+          </span>
+        </li>
+        <li>
+          <span class="placeholder-badge tls">🔒</span>
+          <span class="scenario-text">
+            <strong>TLS Encryption</strong> — optional TLS/SSL encryption secures the pairing with X.509 certificate
+            authentication, ensuring data privacy and integrity.
+          </span>
+        </li>
+      </ul>
+
+      <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+      <div class="diagram-container">
+        <div class="diagram-zoom">
+          <input type="checkbox" id="zoom-pairing-arch" class="zoom-input">
+          <label for="zoom-pairing-arch" class="zoom-label">
+            <span class="zoom-hint">🔍 Click to zoom</span>
+            <img src="/documentation/assets/images/tunnel-arch-analog.png"
+                 alt="System Pairing Architecture — Analog">
+          </label>
+        </div>
+        <p class="diagram-caption">
+          <strong>Figure:</strong> System Pairing Architecture — Analog Input to Analog Output
+        </p>
+      </div>
+      <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
+
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">
+          <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Key Points
+        </h4>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #495057;">
+          <li style="padding: 2px 0;"><strong>Complementary Modes:</strong> One device must be Server, the other must be Client. They cannot both be Server or both be Client.</li>
+          <li style="padding: 2px 0;"><strong>Multiple Clients:</strong> A single Server can handle connections from multiple Clients simultaneously.</li>
+          <li style="padding: 2px 0;"><strong>Channel Mapping:</strong> Each analog output is mapped to a specific analog input channel on the remote device.</li>
+          <li style="padding: 2px 0;"><strong>Flexible Configuration:</strong> Either the ANALOG INPUT or ANALOG OUTPUT device can be the Server, depending on your architecture needs.</li>
+          <li style="padding: 2px 0;"><strong>TLS Security:</strong> Optional encryption with X.509 certificate authentication secures the pairing.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ACCESSING THE PAGE
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Page
+      </h4>
+      <ol class="step-list" style="margin-bottom: 0;">
+        <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+        <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+        <li>Click <strong>System Pairing</strong>.</li>
+        <li>The System Pairing configuration page loads with the current settings.</li>
+      </ol>
+    </div>
+
+    <!-- ============================================================
+         CONFIGURATION FIELDS
+    ============================================================ -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table class="config-table" style="margin: 0;">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Field</th>
+              <th style="width: 45%;">Description</th>
+              <th style="width: 30%;">Options / Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Enable System Pairing</strong></td>
+              <td>Enables or disables the pairing communication feature.</td>
+              <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+            </tr>
+            <tr>
+              <td><strong>Operation Mode</strong></td>
+              <td>Select how the device operates in the pairing.</td>
+              <td>Client · Server</td>
+            </tr>
+            <tr>
+              <td><strong>Remote IP (Client Mode)</strong></td>
+              <td>IP address of the remote analog input unit to connect to.</td>
+              <td><code>192.168.1.201</code></td>
+            </tr>
+            <tr>
+              <td><strong>Accept IP List (Server Mode)</strong></td>
+              <td>List of IP addresses allowed to connect to this analog output server.</td>
+              <td><code>192.168.1.201</code>, <code>192.168.1.200</code></td>
+            </tr>
+            <tr>
+              <td><strong>Port (Client Mode)</strong></td>
+              <td>Remote port to connect to on the target analog input device.</td>
+              <td><code>5020</code> (1–65535)</td>
+            </tr>
+            <tr>
+              <td><strong>Listen Port (Server Mode)</strong></td>
+              <td>Local port to listen for incoming connections from analog input units.</td>
+              <td><code>5020</code> (1–65535)</td>
+            </tr>
+            <tr>
+              <td><strong>Enable TLS Encryption</strong></td>
+              <td>Enables secure TLS/SSL encryption for the pairing.</td>
+              <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STEP-BY-STEP GUIDE
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Step-by-Step Configuration</h2>
+
+      <h4>1. Enable System Pairing</h4>
+      <ol class="step-list">
+        <li>Check the box <strong>Enable System Pairing Communication</strong>.</li>
+        <li>When enabled, all configuration fields become editable.</li>
+      </ol>
+
+      <h4>2. Select Operation Mode</h4>
+      <ol class="step-list">
+        <li>Choose <strong>Client</strong> mode to pair with a single remote analog input unit.</li>
+        <li>Choose <strong>Server</strong> mode to accept connections from one or more remote analog input units.</li>
+      </ol>
+
+      <div class="note-box">
+        <h4><i class="fas fa-info-circle"></i> Mode Selection Guide</h4>
+        <ul>
+          <li><strong>Client Mode</strong> — Use when this analog output device needs to connect to a specific remote analog input sensor.</li>
+          <li><strong>Server Mode</strong> — Use when one or more remote analog input sensors need to connect to this analog output device.</li>
+        </ul>
+      </div>
+
+      <h4>3. Configure Endpoint Settings</h4>
+      <ol class="step-list">
+        <li>
+          <strong>Client Mode</strong> — Enter the <strong>Remote IP</strong> address and <strong>Remote Port</strong>
+          of the target analog input device.
+        </li>
+        <li>
+          <strong>Server Mode</strong> — Set the <strong>Listen Port</strong> and add allowed IP addresses to the
+          <strong>Accept IP List</strong>.
+        </li>
+      </ol>
+
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin: 12px 0; border: 1px solid #e9ecef;">
+        <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+          <i class="fas fa-plus-circle" style="color: #2c7a4a;"></i> Managing the Accept IP List (Server Mode)
+        </h5>
+        <ul class="step-list" style="margin: 0;">
+          <li>Enter an IP address in the input field and click <strong>Add IP</strong>.</li>
+          <li>IPs appear in the list below with a <strong>Remove</strong> button.</li>
+          <li>Only IPs in this list are allowed to connect to the analog output server.</li>
+          <li>Remove IPs by clicking the <strong>Remove</strong> button next to each entry.</li>
+        </ul>
+      </div>
+
+      <h4>4. Configure TLS Encryption</h4>
+      <ol class="step-list">
+        <li>Check <strong>Enable TLS Encryption</strong> to secure the pairing.</li>
+        <li>TLS uses certificates managed via the <strong>Certificate Management</strong> page.</li>
+        <li>If certificates are not present, upload or generate them first.</li>
+      </ol>
+
+      <div class="note-box warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Certificate Requirements</h4>
+        <p>Before enabling TLS, ensure that valid certificates are available:</p>
+        <ul>
+          <li>Server certificate</li>
+          <li>CA certificate and private key</li>
+        </ul>
+        <p style="margin-top: 8px;">Go to <strong>Certificate Management</strong> to upload or generate certificates.</p>
+      </div>
+
+      <h4>5. Save Configuration</h4>
+      <ol class="step-list">
+        <li>After making all changes, click the <strong>Save</strong> button.</li>
+        <li>A success message confirms the configuration has been updated.</li>
+        <li>The pairing restarts with the new settings automatically.</li>
+      </ol>
+    </div>
+
+    <!-- ============================================================
+         MAPPING ANALOG OUTPUT TO ANALOG INPUT
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Mapping Analog Output to Analog Input</h2>
+
+      <p>
+        After the pairing is established, each analog output can be mapped to an analog input channel on the remote
+        device. The output then mirrors the value of the assigned input channel.
+      </p>
+
+      <div style="background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px;">
+        <h4 style="margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a;">How Analog Mapping Works</h4>
+        <p style="margin-bottom: 0.5rem;">
+          When an analog output's source is set to <strong>Mapping to Analog Input</strong>, the device automatically
+          retrieves the current value from the assigned analog input on the remote device and applies it to the local
+          analog output.
+        </p>
+        <ul style="margin-bottom: 0;">
+          <li><strong>Channel Assignment:</strong> Each analog output is assigned to a specific analog input channel (e.g., AO1 ← AI1).</li>
+          <li><strong>Real-time Sync:</strong> The analog value is continuously updated as the remote input changes.</li>
+          <li><strong>Retain Last Value:</strong> Optionally keeps the output at its last known value if the pairing connection is lost.</li>
+        </ul>
+      </div>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 30%;">Mapping Field</th>
+            <th style="width: 70%;">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Input Device IP Address</strong></td>
+            <td>IP address of the remote analog input device. Leave blank or set to <code>0.0.0.0</code> to accept any device.</td>
+          </tr>
+          <tr>
+            <td><strong>Map to Analog Input</strong></td>
+            <td>Select which analog input channel on the remote device this output mirrors.</td>
+          </tr>
+          <tr>
+            <td><strong>Retain Last Value if Input Lost</strong></td>
+            <td>Keeps the output at its last known value if the connection to the input device is lost.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         SERVER VS CLIENT COMPARISON
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Server vs Client Mode Comparison</h2>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Feature</th>
+            <th style="width: 37.5%;">Server Mode</th>
+            <th style="width: 37.5%;">Client Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Role</strong></td>
+            <td>Accepts incoming connections from analog input units</td>
+            <td>Initiates outgoing connections to analog input units</td>
+          </tr>
+          <tr>
+            <td><strong>Connections</strong></td>
+            <td>Multiple remote analog input units</td>
+            <td>Single remote analog input unit</td>
+          </tr>
+          <tr>
+            <td><strong>IP Configuration</strong></td>
+            <td>Accept IP List (allowed input clients)</td>
+            <td>Single Remote IP</td>
+          </tr>
+          <tr>
+            <td><strong>Port</strong></td>
+            <td>Listen Port (fixed)</td>
+            <td>Remote Port (target input)</td>
+          </tr>
+          <tr>
+            <td><strong>Analog Channels</strong></td>
+            <td>Can pair with multiple analog inputs from different clients</td>
+            <td>Pairs with analog inputs from a single remote device</td>
+          </tr>
+          <tr>
+            <td><strong>Use Case</strong></td>
+            <td>Central output control from multiple analog inputs</td>
+            <td>Point-to-point analog input-to-output pairing</td>
+          </tr>
+          <tr>
+            <td><strong>Certificate</strong></td>
+            <td>Server certificate</td>
+            <td>Client certificate</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         TROUBLESHOOTING
+    ============================================================ -->
+    <div class="sub-section">
+      <h2>Troubleshooting</h2>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th style="width: 30%;">Issue</th>
+            <th style="width: 70%;">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cannot enable System Pairing</td>
+            <td>Ensure the checkbox is checked and you have administrator privileges. Check that all required fields are filled.</td>
+          </tr>
+          <tr>
+            <td>Connection fails in Client mode</td>
+            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote analog input device is running and listening on the specified port.</td>
+          </tr>
+          <tr>
+            <td>Input units cannot connect in Server mode</td>
+            <td>Verify the client IP is in the Accept IP List. Check that the Listen Port is correct and not blocked by a firewall.</td>
+          </tr>
+          <tr>
+            <td>Analog output value not updating</td>
+            <td>Verify the output's source is set to <strong>Mapping to Analog Input</strong>. Check that the mapped analog input channel exists on the remote device and is publishing values.</td>
+          </tr>
+          <tr>
+            <td>Analog value appears frozen</td>
+            <td>Check the pairing connection status. If the connection was lost and <strong>Retain Last Value</strong> is enabled, the output holds its last value until the connection is restored.</td>
+          </tr>
+          <tr>
+            <td>TLS handshake fails</td>
+            <td>Ensure certificates are correctly uploaded and valid. Verify that the system time is accurate (certificates have validity periods).</td>
+          </tr>
+          <tr>
+            <td>Port already in use</td>
+            <td>Choose a different port number. Ensure no other service is using the same port.</td>
+          </tr>
+          <tr>
+            <td>Cannot add IP to Accept List</td>
+            <td>Enter a valid IPv4 address format (e.g., 192.168.1.100). Remove duplicate entries.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================================
+         QUICK REFERENCE
+    ============================================================ -->
+    <div class="sub-section">
+      <h2><i class="fas fa-list-ul"></i> Quick Reference</h2>
+
+      <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Client Mode Settings (Analog Output to Analog Input)</h4>
+        <table class="config-table" style="margin: 0 0 16px 0;">
+          <tbody>
+            <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+            <tr><td><strong>Mode</strong></td><td>Select "Client"</td></tr>
+            <tr><td><strong>Remote IP</strong></td><td>IP address of the target analog input device</td></tr>
+            <tr><td><strong>Remote Port</strong></td><td>Port on the target analog input device (1–65535)</td></tr>
+            <tr><td><strong>TLS</strong></td><td>Optional — requires client certificates</td></tr>
+          </tbody>
+        </table>
+
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Server Mode Settings (Analog Input to Analog Output)</h4>
+        <table class="config-table" style="margin: 0 0 16px 0;">
+          <tbody>
+            <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check "Enable System Pairing"</td></tr>
+            <tr><td><strong>Mode</strong></td><td>Select "Server"</td></tr>
+            <tr><td><strong>Listen Port</strong></td><td>Local port to listen on (1–65535)</td></tr>
+            <tr><td><strong>Accept IP List</strong></td><td>Add allowed analog input client IPs</td></tr>
+            <tr><td><strong>TLS</strong></td><td>Optional — requires server certificates</td></tr>
+          </tbody>
+        </table>
+
+        <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Analog Mapping (per Output Channel)</h4>
+        <table class="config-table" style="margin: 0;">
+          <tbody>
+            <tr><td style="width: 30%;"><strong>Source</strong></td><td>Set to "Mapping to Analog Input"</td></tr>
+            <tr><td><strong>Input Device IP</strong></td><td>Remote device IP (or 0.0.0.0 for any)</td></tr>
+            <tr><td><strong>Map to Analog Input</strong></td><td>Select AI channel (1–4) on the remote device</td></tr>
+            <tr><td><strong>Retain Last Value</strong></td><td>Optional — keeps last value if the pairing drops</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         NEXT STEPS
+    ============================================================ -->
+    <div class="quick-nav">
+      <h4>Related Topics</h4>
+      <a href="manual.php?page=getting-started.html">Getting Started</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=configuration.html">Analog Output</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=email.html">Email</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=snmp.html">SNMP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=rest-api.html">REST API</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=modbus.html">Modbus TCP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+    </div>
+
+  </section>
+
+</div>
+
+</body>
+</html>

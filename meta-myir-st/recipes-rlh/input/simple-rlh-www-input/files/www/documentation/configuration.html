@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Configuration — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER: INPUT CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 7</span>
+                <h2>Input Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Input Configuration</strong> page allows you to customize each digital input channel.
+                For each input you can set a friendly name, add a description, and enable or disable four settings:
+                <strong>System Link Syncing</strong>, <strong>Email Alerts</strong>,
+                <strong>SNMP Traps</strong>, and <strong>Invert Input State</strong>.
+            </p>
+
+            <!-- ============================================================
+            PAGE LAYOUT
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Page Layout</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Each input has its own configuration page, titled <em>"Input X Configuration"</em>. The page
+                    contains a single form with the following structure:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Section</th>
+                            <th style="width: 75%;">Contents</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td>Single-line text field, <strong>max 50 characters</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Description</strong></td>
+                            <td>Multi-line text area, <strong>max 280 characters</strong>, 6 rows.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Settings</strong></td>
+                            <td>Four checkboxes:
+                                <ol style="margin: 6px 0 0 0; padding-left: 20px;">
+                                    <li>Enable System Link Syncing</li>
+                                    <li>Send Email Alerts on State Change</li>
+                                    <li>Send Traps on State Change</li>
+                                    <li>Invert Input State</li>
+                                </ol>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Save</strong></td>
+                            <td>A single <strong>Save</strong> button at the bottom of the form.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Accessing the Page</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Log in to the web interface with <strong>administrator</strong> privileges.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>In the left-hand navigation menu, expand <strong>Configuration</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Select the input channel you wish to configure (Input 1 through Input 8).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Note</strong></td>
+                            <td>Guest users are <strong>redirected to the Overview Dashboard</strong> and cannot access
+                                this page. Only administrators can configure inputs.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Configuration Fields</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Field</th>
+                            <th style="width: 45%;">Description</th>
+                            <th style="width: 30%;">Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td>Friendly name for the input channel. Maximum 50 characters.</td>
+                            <td><code>Door Sensor</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Description</strong></td>
+                            <td>Free-text notes about the input. Maximum 280 characters.</td>
+                            <td><code>Front door contact sensor</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable System Link Syncing</strong></td>
+                            <td>Synchronizes the input state with a paired Smart 8 Relay Output device over a
+                                secure link.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Email Alerts on State Change</strong></td>
+                            <td>Sends an email notification when the input state changes.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Traps on State Change</strong></td>
+                            <td>Sends an SNMP trap when the input state changes.</td>
+                            <td><span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Invert Input State</strong></td>
+                            <td>Reverses the logical input state (ON becomes OFF, OFF becomes ON).</td>
+                            <td><span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Open the Input Configuration Page</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Log in as an <strong>administrator</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Expand <strong>Configuration</strong> in the left-hand navigation.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Click the input you want to edit (Input 1 through Input 8). The page title reads
+                                <em>"Input X Configuration"</em>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">2. Set the Name</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Locate the <strong>Name</strong> field.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Enter a descriptive name (up to 50 characters), e.g.
+                                <em>Door Sensor</em>, <em>Motion Detector</em>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>The name appears on the Overview Dashboard and in event logs.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">3. Add a Description</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Locate the <strong>Description</strong> text area.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Enter any useful details (location, purpose, wiring notes) up to
+                                <strong>280 characters</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>The description is displayed on the Overview Dashboard for quick reference.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">4. Configure the Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Setting</th>
+                            <th style="width: 70%;">What It Does</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable System Link Syncing</strong></td>
+                            <td>Syncs this input's state to its paired Smart 8 Relay Output device over the secure
+                                link. See <strong>System Pairing</strong> for the pairing setup.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Email Alerts on State Change</strong></td>
+                            <td>Sends an email whenever the input changes state. Requires
+                                <strong>Email Notifications</strong> to be configured.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Traps on State Change</strong></td>
+                            <td>Sends an SNMP trap whenever the input changes state. Requires <strong>SNMP</strong>
+                                to be configured.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Invert Input State</strong></td>
+                            <td>Flips the logical ON/OFF state — useful for normally closed (NC) contacts or
+                                active-low signals.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">5. Save</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Click the <strong>Save</strong> button at the bottom of the form.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>A success message appears confirming the update.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Changes take effect immediately.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="config-table" style="margin-top: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Result</th>
+                            <th style="width: 70%;">Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-indicator connected">Success</span></td>
+                            <td><em>"You successfully updated Input X."</em></td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-indicator inactive">Error</span></td>
+                            <td>An error message appears at the top of the page. Review the field contents and try
+                                again.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM LINK SYNCING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>System Link Syncing</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    <strong>Enable System Link Syncing</strong> is the master toggle for this input's participation
+                    in the System Pairing relationship. When it is on, the input state is synchronized to the
+                    paired Smart 8 Relay Output device over a secure link.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Behavior</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>When enabled</strong></td>
+                            <td>This input's ON/OFF state is propagated to the paired Smart 8 Relay Output. The
+                                pairing itself must already be configured (see <strong>System Pairing</strong>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>When disabled</strong></td>
+                            <td>The input state is not synchronized to the paired output device. Other settings
+                                (email alerts, traps, inversion) continue to work normally.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Per-input scope</strong></td>
+                            <td>Each input has its own toggle. Inputs 1 through 8 are configured independently.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Does not affect protocols</strong></td>
+                            <td>MQTT publishing, SNMP traps, and OPC UA exposure are configured on their own
+                                protocol pages — they are not controlled here.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            ALERT CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Alert Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Two types of alerts can be enabled per input:
+                </p>
+
+                <h4>Email Alerts</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Tick <strong>Send Email Alerts on State Change</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Make sure the email server is configured (see <strong>Email Notifications</strong>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Emails are sent to the configured recipients on each state change.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">SNMP Traps</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Step</th>
+                            <th style="width: 85%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Tick <strong>Send Traps on State Change</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Make sure SNMP is configured (see <strong>SNMP</strong>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Traps are sent to the configured SNMP trap receivers on each state change.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">Important</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Item</th>
+                            <th style="width: 70%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Trigger</strong></td>
+                            <td>Alerts are sent only when the input state <strong>changes</strong>
+                                (ON → OFF or OFF → ON). They are not sent repeatedly for an unchanged state.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            INVERT INPUT STATE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Invert Input State</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Use <strong>Invert Input State</strong> when the wiring or signal logic requires the opposite
+                    of the physical state — e.g. normally closed (NC) contacts or active-low signals.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Without Invert</th>
+                            <th>With Invert</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Normally Open (NO) Contact</strong></td>
+                            <td>OFF (open) → ON (closed)</td>
+                            <td>ON (open) → OFF (closed)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normally Closed (NC) Contact</strong></td>
+                            <td>ON (closed) → OFF (open)</td>
+                            <td>OFF (closed) → ON (open)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Low Signal</strong></td>
+                            <td>Low = OFF, High = ON</td>
+                            <td>Low = ON, High = OFF</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 20px;">When to Use Invert</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Condition</th>
+                            <th style="width: 70%;">Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>NC sensors / switches</strong></td>
+                            <td>Enable invert when the contact is normally closed.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active-low logic</strong></td>
+                            <td>Enable invert when 0 V means active.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Downstream logic match</strong></td>
+                            <td>Enable invert when connected systems expect the opposite polarity.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Issue</th>
+                            <th style="width: 65%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access the configuration page</td>
+                            <td>You must be logged in as an <strong>administrator</strong>. Guests are redirected
+                                to the Overview Dashboard.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages at the top of the page. Verify field lengths
+                                (Name ≤ 50 chars, Description ≤ 280 chars) and try again.</td>
+                        </tr>
+                        <tr>
+                            <td>Input state not syncing to paired output</td>
+                            <td>Make sure <strong>Enable System Link Syncing</strong> is ticked and that the
+                                System Pairing between this input and the Smart 8 Relay Output is configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Verify <strong>Email Notifications</strong> is configured correctly and the input
+                                is actually changing state.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Verify <strong>SNMP</strong> is configured and trap receivers are set.</td>
+                        </tr>
+                        <tr>
+                            <td>Input appears inverted</td>
+                            <td>Un-tick <strong>Invert Input State</strong> and save.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Setting</th>
+                            <th style="width: 70%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td>Friendly input name — max 50 characters</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Description</strong></td>
+                            <td>Free-text notes — max 280 characters</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable System Link Syncing</strong></td>
+                            <td>Sync input state to the paired Smart 8 Relay Output</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Email Alerts on State Change</strong></td>
+                            <td>Email notification on input state change</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Send Traps on State Change</strong></td>
+                            <td>SNMP trap on input state change</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Invert Input State</strong></td>
+                            <td>Reverse the logical input state</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview Dashboard</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=system-pairing.html">System Pairing</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

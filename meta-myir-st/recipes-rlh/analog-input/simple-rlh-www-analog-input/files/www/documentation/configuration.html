@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analog Input Configuration — Smart Analog Input</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+    .step-list {
+        padding-left: 30px;
+    }
+    
+    .sub-step-list {
+        padding-left: 15px;
+    }
+    
+    .sub-step-list > li {
+        padding-left: 5px;
+    }
+    
+    .sub-step-list > li::marker {
+        font-size: 0.9em;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 7: ANALOG INPUT CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 7</span>
+                <h2>Analog Input Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Analog Input Configuration</strong> page allows you to customise each of the
+                <strong>4 analog input channels</strong> (4–20 mA or 0–10 V). You can set a friendly name,
+                add a description, configure alert thresholds (with time windows), enable protocol publishing,
+                and perform calibration to map raw ADC values to engineering units.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    Each analog input channel can be individually configured through the web interface.
+                    The configuration page provides fields for naming the input, adding a descriptive note,
+                    enabling protocol publishing (TCP/TLS Tunnel, MQTT, DDS, OPC UA), setting email/SNMP alerts with
+                    configurable thresholds and time windows, and calibrating the channel.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span>Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Field</th>
+                                <th style="width: 50%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>A friendly, descriptive name for the analog input (max 78 characters).</td>
+                                <td><code>Temperature Sensor</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes about the input (max 280 characters).</td>
+                                <td><code>Boiler temperature probe, 4–20mA</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable System Link Syncing</strong></td>
+                                <td>When enabled, the analog value will be published via configured protocols (System Pairing, MQTT Publisher).</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email will be sent when the value exceeds the configured low or high threshold (within the time window).</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps</strong></td>
+                                <td>When enabled, an SNMP trap will be sent on threshold violation.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Low Threshold</strong></td>
+                                <td>The minimum acceptable value (in mA or V). An alert is triggered if the measured value drops below this.</td>
+                                <td><code>4.00 mA</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>High Threshold</strong></td>
+                                <td>The maximum acceptable value (in mA or V). An alert is triggered if the measured value rises above this.</td>
+                                <td><code>20.00 mA</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Start Time / End Time</strong></td>
+                                <td>Time window during which threshold alerts are active. Outside this window, alerts are suppressed.</td>
+                                <td><code>08:00 – 18:00</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Calibration</strong></td>
+                                <td>Enables the calibration section to record raw ADC values for low and high reference signals (e.g., 4mA and 20mA).</td>
+                                <td><span class="status-indicator connecting">Optional</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+                <h4>1. Access the Configuration Page</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration → Analog Input 1-4</strong>.</li>
+                    <li>Click the desired channel.</li>
+                </ol>
+                
+                <h4>2. Set the Input Name and Description</h4>
+                <ol class="step-list">
+                    <li>Enter a descriptive <strong>Name</strong>, such as <em>Temperature Sensor</em>.</li>
+                    <li>Optionally enter a <strong>Description</strong> with additional information such as:
+                        <ul class="sub-step-list">
+                            <li>Sensor location</li>
+                            <li>Connected equipment</li>
+                            <li>Wiring information</li>
+                            <li>Other installation notes</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>3. Enable System Link Syncing</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable System Link Syncing</strong> to make the analog input value available through configured communication protocols.</li>
+                
+                    <li>When enabled, the analog value can be published through:
+                        <ul class="sub-step-list">
+                            <li>
+                                <strong>System Pairing</strong>
+                                <span>— transfers the value to a paired or remote output device.</span>
+                            </li>
+                            <li>
+                                <strong>MQTT Publisher</strong>
+                                <span>— publishes the value to an MQTT broker.</span>
+                            </li>
+                        </ul>
+                    </li>
+                
+                    <li>Each protocol must be configured separately on its corresponding configuration page.</li>
+                </ol>
+                
+                <h4>4. Configure Alerts (Email / Traps)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts</strong> to receive email notifications when the input value exceeds the configured thresholds.</li>
+                    <li>Email alerts require the device's global email/SMTP configuration.</li>
+                
+                    <li>Check <strong>Send Traps</strong> to send an SNMP trap when the input value exceeds the configured thresholds.</li>
+                    <li>SNMP traps require the appropriate SNMP configuration.</li>
+                
+                    <li>When either option is enabled, the <strong>Threshold Settings</strong> section becomes available.</li>
+                </ol>
+                
+                <h4>5. Set Threshold Values</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Low Threshold</strong> — the minimum acceptable input value.</li>
+                    <li>Enter the <strong>High Threshold</strong> — the maximum acceptable input value.</li>
+                
+                    <li>Threshold values use the device's native input unit:
+                        <ul class="sub-step-list">
+                            <li><strong>4–20 mA:</strong> enter the value in <strong>mA</strong>.</li>
+                            <li><strong>0–10 V:</strong> enter the value in <strong>Voltage</strong>.</li>
+                        </ul>
+                    </li>
+                
+                    <li>A value below the low threshold or above the high threshold is considered outside the configured operating range.</li>
+                </ol>
+                
+                <h4>6. Set the Time Window (Optional)</h4>
+                <ol class="step-list">
+                    <li>Set a <strong>Start Time</strong> and <strong>End Time</strong> to restrict alerts to a specific period.</li>
+                    <li>For example, alerts can be limited to normal business or equipment operating hours.</li>
+                    <li>Leave both values at <code>00:00</code> to keep alerts active continuously, 24 hours a day.</li>
+                </ol>
+                
+                <h4>7. Perform Calibration (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Calibration</strong> to display the calibration controls.</li>
+                
+                    <li>The page displays the live <strong>Real-Time Value</strong>, representing the raw ADC reading in hexadecimal format.</li>
+                
+                    <li>Apply the appropriate low reference signal:
+                        <ul class="sub-step-list">
+                            <li><strong>4 mA</strong> for a 4–20 mA input.</li>
+                            <li><strong>0 V</strong> for a 0–10 V input.</li>
+                        </ul>
+                    </li>
+                
+                    <li>Allow the input signal to stabilize, then click <strong>Record Low Value</strong>.</li>
+                
+                    <li>Apply the appropriate high reference signal:
+                        <ul class="sub-step-list">
+                            <li><strong>20 mA</strong> for a 4–20 mA input.</li>
+                            <li><strong>10 V</strong> for a 0–10 V input.</li>
+                        </ul>
+                    </li>
+                
+                    <li>Allow the input signal to stabilize, then click <strong>Record High Value</strong>.</li>
+                
+                    <li>The recorded low and high values are used to scale the raw ADC reading into the corresponding input/engineering value.</li>
+                </ol>
+                
+                <h4>8. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Review all configuration parameters.</li>
+                    <li>Verify that the input type and calibration values match the connected field device.</li>
+                    <li>Click the <strong>Save</strong> button to apply and store the configuration.</li>
+                    <li>A success message will confirm that the configuration has been updated.</li>
+                </ol>
+                
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>
+                        Upon successful save, you will see:
+                        <em>"You successfully updated Analog Input X."</em>
+                    </p>
+                </div>
+            </div>
+
+
+
+            <!-- ============================================================
+            THRESHOLD ALERTS DETAILED
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Threshold Alerts (Email / Traps)</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    When <strong>Send Email Alerts</strong> or <strong>Send Traps</strong> is enabled, the device continuously
+                    monitors the analog value against the configured thresholds. An alert is triggered <strong>only when</strong>:
+                </p>
+
+                <ul>
+                    <li>The measured value is <strong>below the Low Threshold</strong> OR <strong>above the High Threshold</strong>.</li>
+                    <li>The current time falls within the configured <strong>Start Time – End Time</strong> window.</li>
+                </ul>
+
+                <div class="note-box" style="border-left-color: #ffc107;">
+                    <h4><i class="fas fa-clock"></i> Time Window Example</h4>
+                    <p>If you set Start Time = <code>08:00</code> and End Time = <code>18:00</code>, alerts will only be sent between
+                    8 AM and 6 PM. Outside these hours, the device will still monitor the value but will not send notifications.</p>
+                </div>
+
+                <p style="margin-top: 12px;">
+                    <strong>Rate Limiting:</strong> To avoid flooding, duplicate alerts for the same condition are limited to
+                    one per 60 seconds.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL PUBLISHING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Protocol Publishing</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    When <strong>Enable Publish</strong> is checked, the analog value is published via
+                    the protocols listed below. Each protocol must be independently configured to transmit the data:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Description</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>TCP/TLS Tunnel</strong></td>
+                            <td>Secure encrypted tunnel to a paired Smart 8 Relay Output device.</td>
+                            <td>Remote analog value monitoring.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Publisher</strong></td>
+                            <td>Publish analog value to an MQTT broker.</td>
+                            <td>IoT and cloud integration.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DDS Publisher</strong></td>
+                            <td>Publish via DDS (Data Distribution Service) domain.</td>
+                            <td>Industrial real‑time data.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC UA Server</strong></td>
+                            <td>Expose the value as an OPC UA variable.</td>
+                            <td>SCADA and automation systems.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-link"></i> Protocol Configuration</h4>
+                    <p>When <strong>Enable Publish</strong> is enabled, links to the configuration pages of each protocol appear below the checkbox.
+                    Click on any to configure the protocol details (broker IP, topic, endpoints, etc.).</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CALIBRATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Calibration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Calibration allows you to map the raw ADC (hexadecimal) values to engineering units (mA or V).
+                    This is essential for accurate readings. The device supports two reference points:
+                </p>
+
+                <ul>
+                    <li><strong>Low Reference</strong> – typically 4 mA (or 0 V).</li>
+                    <li><strong>High Reference</strong> – typically 20 mA (or 10 V).</li>
+                </ul>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Calibration Procedure</h4>
+                    <p>To calibrate:</p>
+                    <ol class="step-list"> 
+                        <li>Apply the <strong>low reference</strong> signal to the input (e.g., use a signal generator to output 4 mA).</li>
+                        <li>Click the <strong>Record Low Value</strong> button – this stores the current raw hex value.</li>
+                        <li>Apply the <strong>high reference</strong> signal (e.g., 20 mA).</li>
+                        <li>Click the <strong>Record High Value</strong> button.</li>
+                        <li>Save the configuration – the device will use these two points to scale all readings linearly.</li>
+                    </ol>
+                </div>
+
+                <p>
+                    The calibration fields show the currently stored hex values. The <strong>Real-Time Value</strong> field
+                    updates every second (when visible) so you can see the live reading during calibration.
+                </p>
+            </div>
+            
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access configuration page</td>
+                            <td>Ensure you are logged in as an <strong>administrator</strong>. Guest users do not have access.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
+                        </tr>
+                        <tr>
+                            <td>Analog value not published via protocols</td>
+                            <td>Verify that <strong>Enable System Link Syncing</strong> is checked and that the target protocol (Systm Pairing, MQTT) is properly configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Check the global <strong>Email Notifications</strong> configuration. Ensure threshold conditions are met and time window is active.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Check the <strong>SNMP</strong> configuration. Ensure trap receivers are properly set.</td>
+                        </tr>
+                        <tr>
+                            <td>Calibration not working</td>
+                            <td>Ensure you apply the correct reference signals and click the appropriate <strong>Record</strong> button. Save after recording both values.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>Friendly name for the input (max 78 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes (max 280 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable System Link Syncing</strong></td>
+                                <td>Publishes analog value via System Pairing, MQTT</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts / Traps</strong></td>
+                                <td>Enable notifications on threshold violation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Low / High Threshold</strong></td>
+                                <td>Alert boundaries (in mA or V)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Start / End Time</strong></td>
+                                <td>Time window for alerts (24/7 if both set to 00:00)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Calibration</strong></td>
+                                <td>Record low/high reference hex values for scaling</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=overview.html">Overview Dashboard</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

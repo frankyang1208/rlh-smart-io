@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Notifications — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Increased spacing and cleaned up note-boxes -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .summary-box {
+            background: #f8fafc;
+            border-left: 4px solid #2c3a4a;
+            padding: 1.5rem 2rem;
+            margin: 1.8rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .summary-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+        }
+        .doc-content-wrapper .summary-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .event-log-card {
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 1.8rem 0;
+            background: white;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header {
+            background: #f8fafc;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #dce0e6;
+            font-weight: 600;
+            color: #1e2a36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a:hover {
+            text-decoration: underline;
+        }
+        .doc-content-wrapper .table-responsive {
+            overflow-x: auto;
+        }
+        .doc-content-wrapper .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .doc-content-wrapper .table thead th {
+            background: #2c3a4a;
+            color: white;
+            padding: 10px 16px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+        .doc-content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f8fafc;
+        }
+        .doc-content-wrapper .table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #eef0f4;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            text-decoration: none;
+            border: 1px solid #b8c2ce;
+            color: #2c3a4a;
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-sm {
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+        }
+        .btn:hover {
+            background: #eef2f6;
+        }
+        .d-flex {
+            display: flex;
+        }
+        .align-items-center {
+            align-items: center;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        /* Override for config-table inside card */
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+        .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            margin-bottom: 1.8rem;
+        }
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: #1e2a36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-body {
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        EMAIL NOTIFICATIONS
+        ============================================================ -->
+        <section class="chapter" id="chapter-email">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 4</span>
+                <h2>Email Notifications</h2>
+            </div>
+
+            <p>
+                The device can send email notifications to one or more recipients about important events,
+                such as alarms, system status changes, or scheduled reports. This is done by connecting
+                to an SMTP mail server. All email settings are managed via the <strong>Email Notifications</strong>
+                page in the web interface.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    Email notifications provide a reliable way to stay informed about critical events on your
+                    device. Whether it's an input state change, an alarm condition, or a system alert, emails
+                    ensure you are notified wherever you are. The system uses a queue-based approach to ensure
+                    reliable delivery even if the SMTP server is temporarily unavailable.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the admin web interface using your administrator credentials.</li>
+                    <li>In the left-hand navigation menu, click <strong>Email Notifications</strong>.</li>
+                    <li>You will see the configuration form with the current settings pre-filled.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card">
+                <div class="card-header">Configuration Fields</div>
+                <div class="card-body">
+                    <table class="config-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Field</th>
+                                <th style="width: 45%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable Email Notifications</strong></td>
+                                <td>Check this box to turn on the email sending feature.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email Server</strong></td>
+                                <td>The hostname or IP address of your SMTP server.</td>
+                                <td><code>smtp.gmail.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port</strong></td>
+                                <td>The port number used by the SMTP server.</td>
+                                <td><code>587</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Encryption</strong></td>
+                                <td>Security method for the connection (None or TLS).</td>
+                                <td><span class="status-indicator connected">TLS</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username</strong></td>
+                                <td>Account name for SMTP authentication.</td>
+                                <td><code>user@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Password</strong></td>
+                                <td>Password for the SMTP account.</td>
+                                <td><code>••••••••</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>From (email)</strong></td>
+                                <td>Sender address that will appear on notifications.</td>
+                                <td><code>alerts@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>To (email)</strong></td>
+                                <td>Primary recipient address.</td>
+                                <td><code>admin@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CC (email)</strong></td>
+                                <td>Optional secondary recipient (carbon copy).</td>
+                                <td><code>backup@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Test Email (on save)</strong></td>
+                                <td>Check to send a test message immediately after saving.</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable Email Notifications</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable Email Notifications</strong> to turn on the email sending feature.</li>
+                    <li>When enabled, all fields below become editable. If disabled, they are greyed out (read-only).</li>
+                </ol>
+
+                <h4>2. Configure SMTP Server Settings</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Email Server</strong> hostname or IP address (e.g., <code>smtp.gmail.com</code>).</li>
+                    <li>Enter the <strong>Port</strong> number (typically 25, 465, or 587).</li>
+                </ol>
+
+                <h4>3. Select Encryption Method</h4>
+                <ol class="step-list">
+                    <li>Choose <strong>None</strong> for no encryption (not recommended over the internet).</li>
+                    <li>Choose <strong>TLS</strong> for secure connections (recommended).</li>
+                </ol>
+                <p>
+                    Many modern SMTP servers require TLS and may reject plain-text connections.
+                </p>
+
+                <h4>4. Enter Authentication Credentials</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Username</strong> (often the full email address).</li>
+                    <li>Enter the <strong>Password</strong> for that account.</li>
+                    <li>Leave these fields empty if your SMTP server does not require authentication.</li>
+                </ol>
+
+                <h4>5. Set Sender and Recipients</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>From</strong> email address (sender).</li>
+                    <li>Enter the <strong>To</strong> email address (primary recipient).</li>
+                    <li><em>(Optional)</em> Enter a <strong>CC</strong> email address for a secondary recipient.</li>
+                </ol>
+
+                <h4>6. Send Test Email (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Test Email (on save)</strong> to send a test message immediately after saving.</li>
+                    <li>This is useful to verify that your settings are correct and the SMTP server is reachable.</li>
+                </ol>
+                <p>
+                    <strong>Important:</strong> The test email will be sent using the currently displayed settings. If you change the settings
+                    and check this box before saving, the system will use the new (unsaved) settings to send the test message.
+                </p>
+
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Save</strong> button at the bottom of the form.</li>
+                    <li>A success or error message will appear near the top of the page.</li>
+                </ol>
+
+                <p>
+                    Upon successful save, your email configuration will be applied immediately.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            HOW IT WORKS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>How the Email Sending Works</h2>
+
+                <p>
+                    The device uses a <strong>queue-based system</strong> to ensure reliable email delivery:
+                </p>
+
+                <ul class="step-list">
+                    <li>When an event triggers an email, the message is placed into an internal queue.</li>
+                    <li>A background service processes the queue every few seconds and sends each email one by one.</li>
+                    <li>If a test email is requested, it is also added to this queue.</li>
+                    <li>This ensures that emails are sent reliably without blocking the main web interface.</li>
+                    <li>If the SMTP server is temporarily unreachable, the queue will retry automatically.</li>
+                </ul>
+
+                <p>
+                    <strong>Test Email – What to Expect:</strong> If you check <strong>Send Test Email</strong> and save,
+                    the system will attempt to send a test message to the configured recipients. You should receive an email
+                    with a subject like <em>"Test Email from RLH Device"</em> and a short body confirming that the
+                    configuration is working. If you do not receive it within a minute, check your settings and the
+                    network connection to the SMTP server.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Symptom</th>
+                            <th style="width: 65%;">Possible Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Test email not received</td>
+                            <td>Verify that the SMTP server address, port, username, and password are correct.
+                            Check that the recipient address is valid. Ensure the device can reach the SMTP
+                            server (firewall rules, DNS resolution).</td>
+                        </tr>
+                        <tr>
+                            <td>Error message after saving</td>
+                            <td>Read the error carefully – it often indicates a missing field or invalid format.</td>
+                        </tr>
+                        <tr>
+                            <td>Emails are delayed</td>
+                            <td>The queue processes emails periodically. Wait a few seconds; if still pending,
+                            check the background service status.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication failure</td>
+                            <td>Confirm that the username and password are correct. Some SMTP servers require
+                            the full email address as the username.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection timeout</td>
+                            <td>Check that the port is correct and that the server is not blocking the connection
+                            (firewall). Try using a different port (e.g., 587 with TLS).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            IMPORTANT NOTES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Important Notes</h2>
+
+                <ul class="step-list">
+                    <li>All passwords are stored securely (hashed or encrypted).</li>
+                    <li>You can disable email notifications at any time by unchecking <strong>Enable Email Notifications</strong>
+                        and saving – the device will stop sending emails immediately.</li>
+                    <li>The CC field is optional – you can leave it blank.</li>
+                    <li>For security, it is recommended to use <strong>TLS</strong> encryption and a dedicated
+                        email account for notifications.</li>
+                </ul>
+
+                <p>
+                    <strong>Security Best Practices:</strong> Use a dedicated email account for notifications,
+                    not your personal account. Always use TLS encryption when sending emails over the internet.
+                    Use a strong password for the SMTP account. Regularly check that email notifications are
+                    being received as expected.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable Email Notifications</strong></td>
+                                <td>Turns the email feature on/off</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email Server</strong></td>
+                                <td>SMTP server hostname or IP</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port</strong></td>
+                                <td>SMTP server port (25, 465, 587)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Encryption</strong></td>
+                                <td>None or TLS</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username</strong></td>
+                                <td>SMTP account username</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Password</strong></td>
+                                <td>SMTP account password</td>
+                            </tr>
+                            <tr>
+                                <td><strong>From</strong></td>
+                                <td>Sender email address</td>
+                            </tr>
+                            <tr>
+                                <td><strong>To</strong></td>
+                                <td>Primary recipient email</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CC</strong></td>
+                                <td>Secondary recipient email (optional)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Test Email</strong></td>
+                                <td>Sends a test message on save</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+			
+			<!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=configuration.html">Output</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

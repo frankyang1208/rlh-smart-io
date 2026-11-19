@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modbus TCP — Smart Bidi Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.5rem; line-height: 1.8; color: #2c3a4a; }
+        .doc-content-wrapper .section-block { margin-bottom: 4.5rem; }
+        .doc-content-wrapper h3 { font-size: 1.2rem; font-weight: 600; color: #1e2a36; margin: 0 0 0.8rem 0; }
+        .doc-content-wrapper h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
+        .doc-content-wrapper ul, .doc-content-wrapper ol { margin-bottom: 1.5rem; padding-left: 1.8rem; color: #2c3a4a; }
+        .doc-content-wrapper ul li, .doc-content-wrapper ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .doc-content-wrapper .chapter > p:first-of-type { font-size: 1.05rem; margin-bottom: 2rem; }
+        .doc-content-wrapper .info-box { background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .info-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .doc-content-wrapper .info-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .warn-box { background: #fff8e6; border-left: 4px solid #e6a700; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .doc-content-wrapper .warn-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .config-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.5rem 0; }
+        .doc-content-wrapper .config-table thead th { background: #2c3e50; color: white; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .doc-content-wrapper .config-table tbody td { padding: 8px 14px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .doc-content-wrapper .config-table tbody tr:hover { background-color: #e3f2fd; }
+        .doc-content-wrapper .quick-nav { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 1.2rem 2rem; margin-top: 2rem; }
+        .doc-content-wrapper .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .doc-content-wrapper .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .doc-content-wrapper .quick-nav a:hover { text-decoration: underline; }
+        .step-list { padding-left: 1.8rem; margin-bottom: 1.5rem; }
+        .step-list li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .code-block { background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 0.5rem 0 1.5rem 0; overflow-x: auto; }
+        .code-block .comment { color: #75715e; }
+        .code-inline { background: #eef2f5; padding: 1px 6px; border-radius: 3px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; color: #2c3e50; }
+        .status-indicator { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .status-indicator.inactive { background: #e9ecef; color: #6c757d; }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        MODBUS TCP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-modbus">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 11</span>
+                <h2>Modbus TCP</h2>
+            </div>
+
+            <p>
+                The <strong>Modbus TCP</strong> feature allows the Smart Bidi device to act as a Modbus TCP slave server,
+                exposing both its <strong>4 digital inputs</strong> and <strong>4 relay outputs</strong> to Modbus clients (masters) over the network. 
+                Clients can read input states, read relay status, and send commands to turn relays ON/OFF using standard Modbus function codes.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The Smart Bidi device implements a Modbus TCP slave server that maps its physical I/O to standard Modbus data types.
+                    The server supports reading and writing <strong>Coils (0x)</strong> and <strong>Holding Registers (4x)</strong> to control relays, 
+                    and provides read-only access via <strong>Discrete Inputs (1x)</strong> and <strong>Input Registers (3x)</strong> to monitor both inputs and relay states.
+                </p>
+
+                <div class="info-box">
+                    <h4>Key Features</h4>
+                    <ul>
+                        <li><strong>4 Inputs &amp; 4 Outputs</strong> — 8 total channels mapped to Modbus.</li>
+                        <li><strong>Writable:</strong> Coils (0x) and Holding Registers (4x) control the relay outputs.</li>
+                        <li><strong>Read-Only:</strong> Discrete Inputs (1x) and Input Registers (3x) report the combined state of inputs and relays.</li>
+                        <li><strong>Configurable Base Addresses</strong> — Each data type has an adjustable starting address.</li>
+                        <li><strong>Event Logging</strong> — Relay changes triggered by Modbus are logged.</li>
+                        <li><strong>TCP Port</strong> — Configurable listening port (default: 502).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MODBUS COMMUNICATION ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Modbus Communication Architecture</h2>
+                <p>
+                    The diagram below illustrates the Modbus TCP communication architecture between the
+                    Modbus Master (SCADA, PLC, HMI) and the Smart Bidi device acting as a Modbus Slave.
+                </p>
+                <p>
+                    <strong>Important:</strong> The first 4 addresses (0-3) represent the <strong>Inputs</strong>, and the next 4 addresses (4-7) represent the <strong>Relays</strong>.
+                </p>
+
+                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    <img src="/documentation/assets/images/modbus-architecture.png" 
+                     alt="Modbus TCP Architecture" 
+                     style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                        <strong>Figure:</strong> Modbus TCP Communication Architecture — Bidi Input/Output
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>Modbus TCP</strong>.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Modbus TCP</strong></td>
+                            <td>Enables or disables the Modbus TCP slave server.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>TCP Port</strong></td>
+                            <td>Port number for the Modbus server to listen on.</td>
+                            <td><code>502</code> (1-65535)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Coils Address (0x)</strong></td>
+                            <td>Base address for coils (Function Code 01, 05, 15). Quantity: 8.</td>
+                            <td><code>0</code> (PLC: 00001)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Discrete Inputs Address (1x)</strong></td>
+                            <td>Base address for discrete inputs (Function Code 02). Quantity: 8.</td>
+                            <td><code>0</code> (PLC: 10001)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Holding Registers Address (4x)</strong></td>
+                            <td>Base address for holding registers (Function Code 03, 06, 16). Quantity: 8.</td>
+                            <td><code>0</code> (PLC: 40001)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Input Registers Address (3x)</strong></td>
+                            <td>Base address for input registers (Function Code 04). Quantity: 8.</td>
+                            <td><code>0</code> (PLC: 30001)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="info-box">
+                    <h4>Address Limit Warning</h4>
+                    <p>All base addresses (Coils, Discrete Inputs, Holding Registers, and Input Registers) must be <strong>less than 500</strong> (valid range: 0–499). The web interface will reject any values of 500 or higher.</p>
+                </div>
+
+                <div class="info-box">
+                    <h4>PLC Address Display</h4>
+                    <p>The configuration page automatically calculates and displays the corresponding PLC addressing format for each data type. It adds +1 to the base address for standard PLC notation (e.g., Base 0 → 00001).</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            REGISTER MAPPING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Register Mapping</h2>
+
+                <p>
+                    The Bidi device supports four Modbus data types, each with a configurable base address. The quantity is <strong>fixed at 8</strong>,
+                    combining both inputs and outputs into a single contiguous block.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Data Type</th>
+                            <th style="width: 20%;">Function Code</th>
+                            <th style="width: 25%;">Address Range</th>
+                            <th style="width: 35%;">Access</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Coils (0x)</strong></td>
+                            <td>01, 05, 15</td>
+                            <td>Base Address + 0 to + 7</td>
+                            <td><strong>Read/Write</strong> — Indices 0-3 are inputs (Read-Only in practice), Indices 4-7 are relays (Writable).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Discrete Inputs (1x)</strong></td>
+                            <td>02</td>
+                            <td>Base Address + 0 to + 7</td>
+                            <td><strong>Read-Only</strong> — Reflects combined input and relay states.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Holding Registers (4x)</strong></td>
+                            <td>03, 06, 16</td>
+                            <td>Base Address + 0 to + 7</td>
+                            <td><strong>Read/Write</strong> — Indices 0-3 are inputs (Read-Only in practice), Indices 4-7 are relays (value ≠ 0 = ON).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Input Registers (3x)</strong></td>
+                            <td>04</td>
+                            <td>Base Address + 0 to + 7</td>
+                            <td><strong>Read-Only</strong> — Reflects combined input and relay states (1 = ON, 0 = OFF).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>Critical Configuration Note</h4>
+                    <ul>
+                        <li>All quantities are fixed at <strong>8</strong>.</li>
+                        <li>Per the C implementation, <strong>Indices 0–3 represent Inputs</strong>, and <strong>Indices 4–7 represent Relays</strong>.</li>
+                        <li>Write operations to Coils and Holding Registers will only affect the relay outputs (Indices 4–7).</li>
+                        <li>To enable a relay to be controlled by Modbus, you must set its <strong>Relay Control</strong> method to <strong>Modbus</strong> in the Relay Configuration page.</li>
+                    </ul>
+                </div>
+
+                <h4>Mapping Table (Example with Base Address = 0)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Channel</th>
+                            <th style="width: 20%;">Coils (0x) Bit</th>
+                            <th style="width: 20%;">Holding Reg (4x) Address</th>
+                            <th style="width: 20%;">Discrete Input (1x) Bit</th>
+                            <th style="width: 20%;">Input Reg (3x) Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Input 1</strong></td><td>Bit 0 (Read)</td><td>Address 0 (Read)</td><td>Bit 0</td><td>Address 0</td></tr>
+                        <tr><td><strong>Input 2</strong></td><td>Bit 1 (Read)</td><td>Address 1 (Read)</td><td>Bit 1</td><td>Address 1</td></tr>
+                        <tr><td><strong>Input 3</strong></td><td>Bit 2 (Read)</td><td>Address 2 (Read)</td><td>Bit 2</td><td>Address 2</td></tr>
+                        <tr><td><strong>Input 4</strong></td><td>Bit 3 (Read)</td><td>Address 3 (Read)</td><td>Bit 3</td><td>Address 3</td></tr>
+                        <tr style="border-top: 2px solid #ccc;">
+                            <td><strong>Relay 1</strong></td><td>Bit 4 (Write)</td><td>Address 4 (Write)</td><td>Bit 4</td><td>Address 4</td>
+                        </tr>
+                        <tr><td><strong>Relay 2</strong></td><td>Bit 5 (Write)</td><td>Address 5 (Write)</td><td>Bit 5</td><td>Address 5</td></tr>
+                        <tr><td><strong>Relay 3</strong></td><td>Bit 6 (Write)</td><td>Address 6 (Write)</td><td>Bit 6</td><td>Address 6</td></tr>
+                        <tr><td><strong>Relay 4</strong></td><td>Bit 7 (Write)</td><td>Address 7 (Write)</td><td>Bit 7</td><td>Address 7</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SUPPORTED FUNCTION CODES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Supported Function Codes</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Function Code</th><th style="width: 30%;">Name</th><th style="width: 45%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>0x01 (01)</strong></td><td>Read Coils</td><td>Read input and relay states</td></tr>
+                        <tr><td><strong>0x02 (02)</strong></td><td>Read Discrete Inputs</td><td>Read input and relay states</td></tr>
+                        <tr><td><strong>0x03 (03)</strong></td><td>Read Holding Registers</td><td>Read input and relay states</td></tr>
+                        <tr><td><strong>0x04 (04)</strong></td><td>Read Input Registers</td><td>Read input and relay states</td></tr>
+                        <tr><td><strong>0x05 (05)</strong></td><td>Write Single Coil</td><td>Write a single relay (ON/OFF) at index 4-7</td></tr>
+                        <tr><td><strong>0x06 (06)</strong></td><td>Write Single Register</td><td>Write a single holding register at index 4-7 (value ≠ 0 = ON)</td></tr>
+                        <tr><td><strong>0x0F (15)</strong></td><td>Write Multiple Coils</td><td>Write multiple relays at once</td></tr>
+                        <tr><td><strong>0x10 (16)</strong></td><td>Write Multiple Registers</td><td>Write multiple holding registers at once</td></tr>
+                        <tr><td><strong>0x17 (23)</strong></td><td>Read/Write Multiple Registers</td><td>Read and write registers in one command</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <p>Write operations are <strong>only supported</strong> on Indices 4-7 of Coils (0x) and Holding Registers (4x). The C backend explicitly ignores writes to indices 0-3 (Inputs).</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable Modbus TCP</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable Modbus TCP</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Configure TCP Port</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>TCP Port</strong> number (default: 502).</li>
+                    <li>Valid range is 1-65535.</li>
+                </ol>
+
+                <h4>3. Configure Base Addresses</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Coils Address</strong> — base address for Function Code 01, 05, 15.</li>
+                    <li>Set the <strong>Discrete Inputs Address</strong> — base address for Function Code 02.</li>
+                    <li>Set the <strong>Holding Registers Address</strong> — base address for Function Code 03, 06, 16.</li>
+                    <li>Set the <strong>Input Registers Address</strong> — base address for Function Code 04.</li>
+                </ol>
+
+                <h4>4. Enable Modbus Control for Relays</h4>
+                <p>
+                    To enable relay control via Modbus, each output relay must be set to the <strong>Modbus</strong> control method.
+                </p>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
+                    <li>For each relay, set <strong>Relay Control</strong> to <strong>Modbus</strong> (Method 3).</li>
+                </ol>
+
+                <h4>5. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The Modbus server will restart with the new settings automatically.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            TESTING WITH MODBUS TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with Modbus Tools</h2>
+
+                <p>
+                    To verify that your Modbus TCP server is correctly configured and responding to commands,
+                    you can use the following tools to simulate a Modbus master.
+                </p>
+
+                <h4>Connection Parameters</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Parameter</th><th style="width: 70%;">Value</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Protocol</strong></td><td>TCP/IP</td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Device IP address</td></tr>
+                        <tr><td><strong>Port</strong></td><td>Configured TCP port (default: 502)</td></tr>
+                        <tr><td><strong>Unit ID</strong></td><td>1 (default, ignored in TCP)</td></tr>
+                        <tr><td><strong>Timeout</strong></td><td>1000-3000 ms recommended</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Command-Line Examples (libmodbus)</h4>
+                <div class="code-block">
+                    <span class="comment"># Read Coils (Function Code 01) from address 0 (Reads Inputs + Relays)</span><br>
+                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 0x -r 0 -c 8<br><br>
+                    <span class="comment"># Write Single Coil (Function Code 05) — Turn Relay 1 ON (Bit 4)</span><br>
+                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 0x -r 4 -c 1 -v 1<br><br>
+                    <span class="comment"># Read Holding Registers (Function Code 03) from address 0</span><br>
+                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 4x -r 0 -c 8
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING SERVICE STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h4>Checking Modbus Service Status via Web Console</h4>
+                <p>
+                    You can check the current status of the Modbus service using the <strong>Linux Console</strong> page:
+                </p>
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>Run the following command:</li>
+                </ol>
+                <div class="code-block">
+                    systemctl status modbus
+                </div>
+                <p>
+                    <strong>Expected Output (Running):</strong>
+                </p>
+                <div class="code-block">
+                    ● modbus.service - Modbus TCP Server<br>
+                       Loaded: loaded (/etc/systemd/system/modbus.service; enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC<br>
+                     Main PID: 1234 (modbus_server)
+                </div>
+
+                <p><strong>Useful service commands:</strong></p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>systemctl restart modbus</code></td><td>Restart the Modbus service</td></tr>
+                        <tr><td><code>journalctl -u modbus -n 50 --no-pager</code></td><td>View the last 50 log entries</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Server not running</td>
+                            <td>Check if Modbus TCP is enabled in web interface</td>
+                        </tr>
+                        <tr>
+                            <td>Write command fails</td>
+                            <td>Relay not set to Modbus control</td>
+                            <td>Set relay control to Modbus (Method 3) in Relay Configuration</td>
+                        </tr>
+                        <tr>
+                            <td>Inputs return wrong states</td>
+                            <td>Invert state active</td>
+                            <td>Check <strong>Input Configuration</strong>; if Invert is enabled, the Modbus logic is reversed.</td>
+                        </tr>
+                        <tr>
+                            <td>Exception response</td>
+                            <td>Invalid address or quantity</td>
+                            <td>Ensure quantity is 8 and address is within valid range (0-7)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin: 0 0 8px 0;">Address Reference (Example with Base Address 0)</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Data Type</th>
+                                <th style="width: 25%;">Function Code</th>
+                                <th style="width: 25%;">Modbus Address</th>
+                                <th style="width: 25%;">PLC Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Coils (Inputs 1-4)</td><td>01</td><td>0-3</td><td>00001-00004</td></tr>
+                            <tr><td>Coils (Relays 1-4)</td><td>05,15</td><td>4-7</td><td>00005-00008</td></tr>
+                            <tr><td>Discrete Inputs</td><td>02</td><td>0-7</td><td>10001-10008</td></tr>
+                            <tr><td>Holding Registers (Inputs)</td><td>03</td><td>0-3</td><td>40001-40004</td></tr>
+                            <tr><td>Holding Registers (Relays)</td><td>06,16</td><td>4-7</td><td>40005-40008</td></tr>
+                            <tr><td>Input Registers</td><td>04</td><td>0-7</td><td>30001-30008</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=input-conf.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=output-conf.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

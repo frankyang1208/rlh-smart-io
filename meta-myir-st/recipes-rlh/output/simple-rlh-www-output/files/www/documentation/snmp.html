@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNMP Configuration — Smart Output Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing and clean design -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 4.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1e2a36;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box-custom {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box-custom h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box-custom ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .success-box {
+            background: #e6f5e6;
+            border-left: 4px solid #2a7a3a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .success-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a5a2a;
+        }
+        .doc-content-wrapper .success-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .code-block .comment {
+            color: #75715e;
+        }
+        .doc-content-wrapper .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .feature-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .doc-content-wrapper .feature-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .doc-content-wrapper .feature-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        SNMP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-snmp">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 9</span>
+                <h1>SNMP Configuration</h1>
+            </div>
+
+            <p>
+                The <strong>SNMP</strong> (Simple Network Management Protocol) feature allows the Smart Output device
+                to be monitored and managed by network management systems (NMS). The device supports
+                <strong>SNMPv1/v2c</strong> for legacy compatibility and <strong>SNMPv3</strong> for secure,
+                authenticated monitoring with encryption. Additionally, the device includes a <strong>SNMP Trap Receiver</strong>
+                to receive and process traps from other network devices.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Overview</h2>
+                <p>
+                    The Smart Output device implements a full SNMP agent with comprehensive monitoring capabilities
+                    for relay states, configuration settings, and system information. The device also features a
+                    <strong>SNMP Trap Receiver</strong> that can listen for incoming trap messages from other SNMP-enabled
+                    devices on the network.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <h4>SNMP Agent</h4>
+                        <p>Responds to SNMP GET/SET requests from NMS. Supports SNMPv1/v2c and SNMPv3 with authentication and privacy.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Trap Sender</h4>
+                        <p>Sends trap notifications (alerts) to external trap receivers. Supports both SNMPv2c and SNMPv3 trap formats.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Trap Receiver</h4>
+                        <p>Listens for incoming trap messages from other SNMP-enabled devices. Supports both UDP and TCP transport protocols.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Pages</h2>
+                <p>
+                    Log in to the web administration panel using your administrator credentials. From the side
+                    navigation menu, you will find the following SNMP-related pages:
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Menu Item</th>
+                            <th style="width: 70%;">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>SNMP</strong></td><td>Main service settings (port, enable/disable versions).</td></tr>
+                        <tr><td><strong>SNMP Port</strong></td><td>Quick port and version toggles.</td></tr>
+                        <tr><td><strong>SNMPv1/v2c Config</strong></td><td>Community strings and view assignment for legacy versions.</td></tr>
+                        <tr><td><strong>SNMPv3 View Config</strong></td><td>Define MIB views (which OIDs are accessible) for all SNMP versions.</td></tr>
+                        <tr><td><strong>SNMPv3 User Config</strong></td><td>Create SNMPv3 users and assign the views defined earlier.</td></tr>
+                        <tr><td><strong>SNMP Traps</strong></td><td>Trap sender settings (v2c and v3).</td></tr>
+                        <tr><td><strong>SNMP Trap Receiver</strong></td><td>Configure the device to receive and process SNMP traps.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            RECOMMENDED WORKFLOW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Recommended Workflow</h2>
+
+                <p>
+                    Always follow this order when configuring SNMP to ensure proper setup and avoid configuration errors:
+                </p>
+                <ol class="step-list">
+                    <li><strong>Define Views</strong> – decide which parts of the MIB each type of user/community should see.</li>
+                    <li><strong>Configure Communities (v1/v2c)</strong> – assign views to community strings for legacy SNMP access.</li>
+                    <li><strong>Create Users (v3)</strong> – add usernames, security levels, passwords, and <strong>assign the views</strong> you just created.</li>
+                    <li><strong>Enable SNMP</strong> – on the main <em>SNMP</em> page, enable the desired versions (v1/v2c and/or v3).</li>
+                    <li><strong>Configure Trap Sender</strong> – set up trap destinations for outgoing alerts.</li>
+                    <li><strong>Configure Trap Receiver</strong> – set up the trap receiver to process incoming traps from other devices.</li>
+                    <li><strong>Configure Relay Trap Actions</strong> – for each relay, configure which traps trigger relay ON/OFF actions.</li>
+                </ol>
+
+                <p>
+                    <strong>Why This Order?</strong> Views must exist before they can be assigned to communities or users.
+                    SNMPv3 users cannot be created without views. SNMP must be enabled after all configurations are in place.
+                    Trap configurations depend on the SNMP service being properly set up first.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            MIB OVERVIEW
+            ============================================================ -->
+            <div class="section-block">
+                <h2>MIB Overview – RLH-OUTPUT</h2>
+
+                <p>
+                    The <strong>RLH-OUTPUT MIB</strong> (Management Information Base) defines all SNMP objects available
+                    on this device. The MIB is structured hierarchically under the enterprise OID
+                    <code>1.3.6.1.4.1.38714</code> (RLH Industries).
+                </p>
+
+                <p>
+                    <strong>Downloading the MIB File:</strong> The MIB file (<code>RLH-OUTPUT.mib</code>) is available
+                    for download directly from the device's web interface. Navigate to <strong>Certificate Management</strong>
+                    and click on the provided MIB file link to save the file. Importing this file into your SNMP NMS
+                    or MIB Browser translates numeric OIDs into human-readable names. Load the file directly via your
+                    MIB browser's import function.
+                </p>
+
+                <h4>Root Structure</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 0.5rem 0 1.5rem 0; overflow-x: auto;">
+    <div style="padding-left: 0;">rlh (1.3.6.1.4.1.38714)</div>
+    <div style="padding-left: 24px;">├── smartCommonConfig (1) — Common device configuration</div>
+    <div style="padding-left: 48px;">├── networkConfig (1) — Network settings</div>
+    <div style="padding-left: 48px;">├── webConfig (2) — Web server settings</div>
+    <div style="padding-left: 48px;">├── smtpConfig (3) — Email/SMTP settings</div>
+    <div style="padding-left: 48px;">├── ntpConfig (4) — Time/NTP settings</div>
+    <div style="padding-left: 48px;">├── snmpConfig (5) — SNMP configuration</div>
+    <div style="padding-left: 72px;">├── snmpPort (1) — Port settings</div>
+    <div style="padding-left: 72px;">├── snmpv2Config (2) — v1/v2c configuration</div>
+    <div style="padding-left: 72px;">├── viewConfig (3) — MIB view configuration</div>
+    <div style="padding-left: 72px;">├── userConfig (4) — v3 user configuration</div>
+    <div style="padding-left: 72px;">├── trapConfig (5) — Trap sender configuration</div>
+    <div style="padding-left: 96px;">├── trapSnmpv2 (1) — v2c trap settings</div>
+    <div style="padding-left: 96px;">└── trapSnmpv3 (2) — v3 trap settings</div>
+    <div style="padding-left: 72px;">└── trapReceiverConfig (7) — Trap receiver configuration</div>
+    <div style="padding-left: 96px;">├── trapReceiverSnmpv1v2c (3) — v1/v2c receiver</div>
+    <div style="padding-left: 96px;">└── trapReceiverSnmpv3 (4) — v3 receiver</div>
+    <div style="padding-left: 48px;">├── dnpv3Config (6) — DNPv3 protocol settings</div>
+    <div style="padding-left: 48px;">├── modbusConfig (7) — Modbus TCP settings</div>
+    <div style="padding-left: 48px;">├── mqttConfig (8) — MQTT settings</div>
+    <div style="padding-left: 48px;">├── ddsConfig (9) — DDS settings</div>
+    <div style="padding-left: 48px;">└── sysConfig (10) — System operations</div>
+    <div style="padding-left: 24px;">└── smartOutput (4) — Smart Output device</div>
+    <div style="padding-left: 48px;">├── deviceName (1) — Device name (read-only)</div>
+    <div style="padding-left: 48px;">├── deviceVersion (2) — Device version (read-only)</div>
+    <div style="padding-left: 48px;">├── outputState (3) — Relay status (1-8)</div>
+    <div style="padding-left: 48px;">├── outputConfig (4) — Relay configuration</div>
+    <div style="padding-left: 72px;">├── output1Config (1) — Relay 1 configuration</div>
+    <div style="padding-left: 96px;">├── output1TrapOn (10) — Trap ON settings</div>
+    <div style="padding-left: 96px;">└── output1TrapOff (11) — Trap OFF settings</div>
+    <div style="padding-left: 72px;">└── ... (2-8) — Relays 2-8 configuration</div>
+    <div style="padding-left: 48px;">├── outputLinkConfig (5) — Link pairing configuration</div>
+    <div style="padding-left: 48px;">└── notification (6) — Trap notifications (1-8)</div>
+</div>
+
+                <h4>Key OIDs for SNMP Configuration</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 50%;">OID</th><th style="width: 50%;">Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.1</code></td><td>snmpPortData</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.2</code></td><td>snmpv2Enable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.3</code></td><td>snmpv3Enable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.2.1</code></td><td>readCommunity</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.2.2</code></td><td>writeCommunity</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.1</code></td><td>trapReceiverTCPUDP</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.2</code></td><td>trapReceiverPort</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.3.1</code></td><td>trapReceiverSNMPv1v2cEnable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.3.2</code></td><td>trapReceiverSNMPv1v2cCommunity</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.1</code></td><td>trapReceiverSNMPv3Enable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.2</code></td><td>trapReceiverSNMPv3Username</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.3</code></td><td>trapReceiverSNMPv3SecurityLevel</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.4</code></td><td>trapReceiverSNMPv3Auth</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.5</code></td><td>trapReceiverSNMPv3AuthPassword</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.6</code></td><td>trapReceiverSNMPv3Priv</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.7</code></td><td>trapReceiverSNMPv3PrivPassword</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.8</code></td><td>trapReceiverSNMPv3EngineID</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.4.3.1</code></td><td>relay1status</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.4.4.1.10.1</code></td><td>relay1EnableTrapOn</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.4.4.1.11.1</code></td><td>relay1EnableTrapOff</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            MAIN SNMP CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Main SNMP Configuration</h2>
+
+                <p>
+                    This page turns the SNMP service on/off and sets basic parameters.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">MIB Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>SNMP Port</strong></td><td>UDP port for the agent (default 161).</td><td><code>snmpPortData</code></td></tr>
+                        <tr><td><strong>Enable SNMPv1/v2c</strong></td><td>Toggle legacy support.</td><td><code>snmpv2Enable</code></td></tr>
+                        <tr><td><strong>Enable SNMPv3</strong></td><td>Activate SNMPv3 (after creating users and views).</td><td><code>snmpv3Enable</code></td></tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    <strong>Important:</strong> If you enable SNMPv3 but have not created any users, the agent will
+                    not accept SNMPv3 requests. Always configure users first.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SNMP PORT CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>SNMP Port Configuration</h2>
+
+                <p>
+                    A quick page to change the listening port and enable/disable versions without touching advanced parameters.
+                </p>
+                <ul class="step-list">
+                    <li><strong>SNMP Port</strong> – set the port.</li>
+                    <li><strong>Enable SNMPv1/v2c</strong> – on/off.</li>
+                    <li><strong>Enable SNMPv3</strong> – on/off.</li>
+                </ul>
+                <p>Click <strong>Save</strong> to apply.</p>
+            </div>
+
+            <!-- ============================================================
+            SNMPv3 VIEW CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>SNMPv3 View Configuration</h2>
+
+                <p>
+                    <strong>Views define which OID subtrees are visible.</strong> This applies to all SNMP versions —
+                    views are shared resources used by both SNMPv1/v2c communities and SNMPv3 users.
+                </p>
+
+                <h4>Adding a New View</h4>
+                <ol class="step-list">
+                    <li>Enter a <strong>View Name</strong> (e.g., <code>systemView</code>, <code>relayView</code>).</li>
+                    <li>Choose the <strong>View Type</strong>:
+                        <ul><li><strong>Included</strong> – the OID subtree is accessible.</li>
+                            <li><strong>Excluded</strong> – the OID subtree is blocked.</li></ul>
+                    </li>
+                    <li>Enter the <strong>OID Subtree</strong> (e.g., <code>.1.3.6.1.2.1.1</code> for system info).</li>
+                    <li>Click <strong>Add</strong>.</li>
+                </ol>
+                <p><strong>Limits:</strong> You can create up to 5 views.</p>
+
+                <h4>Example Views for RLH Smart Output</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">View Name</th><th style="width: 20%;">Type</th><th style="width: 30%;">OID</th><th style="width: 25%;">Purpose</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>system</code></td><td>Included</td><td><code>.1.3.6.1.2.1.1</code></td><td>Read system information.</td></tr>
+                        <tr><td><code>rlhDevice</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714</code></td><td>Access all RLH device objects.</td></tr>
+                        <tr><td><code>relayStatus</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.4.3</code></td><td>Access relay status values.</td></tr>
+                        <tr><td><code>relayConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.4.4</code></td><td>Access relay configuration.</td></tr>
+                        <tr><td><code>snmpConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.1.5</code></td><td>Allow SNMP configuration management.</td></tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    Views are a shared resource; you can use the same views for SNMPv1/v2c communities and SNMPv3 users.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SNMPv1/v2c CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>SNMPv1/v2c Configuration</h2>
+
+                <p>
+                    For legacy versions, you set community strings and assign views to restrict access.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">MIB Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Read Community</strong></td><td>The read-only string.</td><td><code>readCommunity</code></td></tr>
+                        <tr><td><strong>Write Community</strong></td><td>The read-write string.</td><td><code>writeCommunity</code></td></tr>
+                        <tr><td><strong>Selected Views</strong></td><td>Shows which views are already linked (read-only).</td><td>–</td></tr>
+                        <tr><td><strong>Views</strong></td><td>Tick the views this community may access.</td><td>–</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SNMPv3 USER CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>SNMPv3 User Configuration</h2>
+
+                <p>
+                    After defining views and configuring communities, you can create SNMPv3 users and assign views to them.
+                </p>
+
+                <h4>Adding a New SNMPv3 User</h4>
+                <ol class="step-list">
+                    <li><strong>USM User</strong> – enter a unique username (max 49 characters).</li>
+                    <li><strong>User ACL</strong> – choose <em>Read</em> or <em>Read &amp; Write</em>.</li>
+                    <li><strong>Security Level</strong> – select one:
+                        <ul>
+                            <li><code>noAuthNoPriv</code> – no security (not recommended).</li>
+                            <li><code>authNoPriv</code> – authentication only.</li>
+                            <li><code>authPriv</code> – authentication + encryption (recommended).</li>
+                        </ul>
+                    </li>
+                    <li>If authentication is required, select <strong>Auth Algorithm</strong> (MD5 or SHA) and enter an <strong>Auth Password</strong> (min 8 characters).</li>
+                    <li>If privacy is required, select <strong>Privacy Algorithm</strong> (DES or AES) and enter a <strong>Privacy Password</strong> (min 8 characters).</li>
+                    <li><strong>Views</strong> – tick the views this user is allowed to access.</li>
+                    <li>Click <strong>Add</strong>.</li>
+                </ol>
+                <p><strong>Limits:</strong> Maximum 10 users.</p>
+
+                <h4>Example User Setup for RLH Smart Output</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 20%;">Username</th><th style="width: 20%;">Security Level</th><th style="width: 15%;">Auth</th><th style="width: 15%;">Privacy</th><th style="width: 20%;">Assigned Views</th><th style="width: 10%;">ACL</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>monitor</code></td>
+                            <td>authPriv</td>
+                            <td>SHA</td>
+                            <td>AES</td>
+                            <td><code>system</code>, <code>relayStatus</code></td>
+                            <td>Read</td>
+                        </tr>
+                        <tr>
+                            <td><code>admin</code></td>
+                            <td>authPriv</td>
+                            <td>SHA</td>
+                            <td>AES</td>
+                            <td><code>rlhDevice</code>, <code>snmpConfig</code>, <code>relayConfig</code></td>
+                            <td>Read &amp; Write</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SNMP TRAP SENDER
+            ============================================================ -->
+            <div class="section-block">
+                <h2>SNMP Trap Sender</h2>
+
+                <p>
+                    This page configures the device to send traps (alerts) to external trap receivers.
+                </p>
+
+                <p>
+                    <strong>Important:</strong> When trap notifications are enabled, the device sends trap messages
+                    <strong>every second</strong> while the condition is active. This provides continuous alerting
+                    for critical conditions.
+                </p>
+
+                <h4>SNMPv2c Traps</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Enable SNMPv2c Trap</strong>.</li>
+                    <li>For each receiver (up to 2), provide:
+                        <ul>
+                            <li><strong>Host Server Address</strong> – IP/hostname.</li>
+                            <li><strong>Port</strong> – usually 162.</li>
+                            <li><strong>Community</strong> – the community string.</li>
+                        </ul>
+                    </li>
+                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                </ul>
+
+                <h4>SNMPv3 Traps</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Enable SNMPv3 Trap</strong>.</li>
+                    <li>Provide the <strong>Host Server Address</strong> and <strong>Port</strong>.</li>
+                    <li>Enter the <strong>USM User</strong> – must match a user on the receiver side.</li>
+                    <li>Select the <strong>Security Level</strong> and fill in the corresponding credentials.</li>
+                    <li><strong>Engine ID</strong> – optional.</li>
+                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                </ul>
+
+                <p>
+                    <strong>Trap Behavior Details:</strong> When enabled, the device sends a trap notification
+                    every second while the condition is active. When the condition clears, a clear trap is sent
+                    to indicate the condition has returned to normal. This is useful for continuous monitoring
+                    of critical alarms where immediate notification is required. Consider network bandwidth when
+                    enabling traps for multiple conditions.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            RELAY TRAP CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Relay Trap Configuration</h2>
+
+                <p>
+                    Each relay can be configured to respond to incoming SNMP traps. When a trap matches the configured
+                    criteria, the relay will turn ON or OFF automatically.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Field</th>
+                            <th style="width: 40%;">Description</th>
+                            <th style="width: 30%;">MIB Object</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Trap On</strong></td>
+                            <td>Enable/Disable turning relay ON via SNMP Trap</td>
+                            <td><code>relayXEnableTrapOn</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trap Version</strong></td>
+                            <td>SNMP version to listen for (v1 or v2c/v3)</td>
+                            <td><code>relayXTrapOnVersion</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Source IP</strong></td>
+                            <td>Allowed source IP address for the trap</td>
+                            <td><code>relayXTrapOnSourceIP</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Generic Trap Type</strong></td>
+                            <td>Generic trap type to match</td>
+                            <td><code>relayXTrapOnGenericTrapType</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trap OID</strong></td>
+                            <td>Variable OID to match in the trap</td>
+                            <td><code>relayXTrapOnTrapOID</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trap Value</strong></td>
+                            <td>Value to match in the trap</td>
+                            <td><code>relayXTrapOnTrapValue</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enterprise OID</strong></td>
+                            <td>Enterprise OID for v1 traps or enterprise-specific</td>
+                            <td><code>relayXTrapOnEnterpriseOID</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    <strong>Trap Matching Logic:</strong> Enable Trap On allows the relay to turn ON when a matching
+                    trap is received. Enable Trap Off allows the relay to turn OFF when a matching trap is received.
+                    Source IP provides optional filtering by source IP address. Generic Trap Type matches standard
+                    trap types (ColdStart, WarmStart, LinkDown, etc.). Trap OID + Value matches specific variable
+                    bindings in the trap. Enterprise OID is required for SNMPv1 enterprise-specific traps.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            TRAP RECEIVER VS TRAP SENDER
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Trap Receiver vs Trap Sender</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Feature</th>
+                            <th style="width: 35%;">Trap Receiver</th>
+                            <th style="width: 35%;">Trap Sender</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td>Listens for incoming traps</td>
+                            <td>Sends outgoing traps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Typically 162 (listening)</td>
+                            <td>Typically 162 (destination)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Protocol</strong></td>
+                            <td>UDP or TCP (incoming)</td>
+                            <td>UDP (outgoing)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Versions</strong></td>
+                            <td>SNMPv1, v2c, v3</td>
+                            <td>SNMPv2c, v3</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Use Case</strong></td>
+                            <td>React to alerts from other devices</td>
+                            <td>Send alerts to NMS</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Configuration</strong></td>
+                            <td>Credentials, port, protocols</td>
+                            <td>Receiver IPs, communities, users</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            BEST PRACTICES
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Best Practices</h2>
+
+                <ul class="step-list">
+                    <li><strong>Always define views before configuring communities or users</strong> – otherwise you cannot assign any MIB access.</li>
+                    <li><strong>Use <code>authPriv</code></strong> for production environments to protect data in transit.</li>
+                    <li><strong>Limit each user/community</strong> to the absolute minimum set of views required for their role.</li>
+                    <li><strong>Use unique, strong passwords</strong> for each user.</li>
+                    <li>For trap receivers, make sure your firewall allows inbound traffic on the selected port (usually UDP 162).</li>
+                    <li><strong>Be mindful of trap frequency</strong> – sending traps every second can generate significant network traffic. Enable only for critical conditions.</li>
+                    <li><strong>Use the MIB</strong> to understand what objects are available for monitoring and configuration.</li>
+                    <li><strong>Import the MIB file</strong> into your SNMP management system to access meaningful object names instead of numeric OIDs.</li>
+                    <li><strong>For relay trap control</strong>, ensure Source IP filtering is used to prevent unauthorized relay control.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Likely Cause</th><th style="width: 35%;">Fix</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SNMPv3 user cannot access any OID</td>
+                            <td>No views assigned to the user</td>
+                            <td>Edit the user and check at least one view.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMPv1/v2c community cannot access OIDs</td>
+                            <td>No views assigned to the community</td>
+                            <td>Edit the community and assign views.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMPv3 authentication fails</td>
+                            <td>Password or algorithm mismatch</td>
+                            <td>Verify the username, password, and algorithm.</td>
+                        </tr>
+                        <tr>
+                            <td>Traps not arriving at receiver</td>
+                            <td>Receiver not running or wrong port/community</td>
+                            <td>Check the trap receiver configuration and firewall.</td>
+                        </tr>
+                        <tr>
+                            <td>Trap Receiver not receiving traps</td>
+                            <td>Wrong port, protocol, or credentials</td>
+                            <td>Verify port, UDP/TCP selection, and community/user credentials.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay not responding to trap</td>
+                            <td>Trap matching criteria not met</td>
+                            <td>Verify Source IP, Generic Trap Type, OID, and Value match.</td>
+                        </tr>
+                        <tr>
+                            <td>Too many traps flooding the network</td>
+                            <td>Traps enabled and condition continuously active</td>
+                            <td>Disable trap notifications for non-critical conditions.</td>
+                        </tr>
+                        <tr>
+                            <td>Views not visible in user/community list</td>
+                            <td>Views were deleted after assignment</td>
+                            <td>Re-create the views and reassign them.</td>
+                        </tr>
+                        <tr>
+                            <td>Agent does not start</td>
+                            <td>SNMPv3 enabled but no users created</td>
+                            <td>Create at least one SNMPv3 user before enabling.</td>
+                        </tr>
+                        <tr>
+                            <td>MIB objects not accessible</td>
+                            <td>View doesn't include the OID</td>
+                            <td>Add the OID to the view.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Testing SNMP Access</h4>
+                <div class="code-block">
+                    <span class="comment"># Test SNMPv2c access</span><br>
+                    snmpget -v 2c -c &lt;community&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.4.1<br><br>
+                    <span class="comment"># Test SNMPv3 access (authPriv)</span><br>
+                    snmpget -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.4.1<br><br>
+                    <span class="comment"># Walk the entire RLH MIB</span><br>
+                    snmpwalk -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714<br><br>
+                    <span class="comment"># Test Trap Receiver</span><br>
+                    <span class="comment"># Send a test trap to the device</span><br>
+                    snmptrap -v 2c -c public &lt;device_ip&gt; 162 .1.3.6.1.4.1.38714 .1.3.6.1.4.1.38714.4.3.1 i 1
+                </div>
+            </div>
+
+            <!-- NEXT STEPS -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=system-pairing.html">System Pairing</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

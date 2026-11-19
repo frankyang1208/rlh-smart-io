@@ -84,7 +84,6 @@
                         <li><strong>Select-Operate Model</strong> — Select validates the request, Operate performs the action.</li>
                         <li><strong>Event Reporting</strong> — Automatic event generation for input state changes and relay status changes.</li>
                         <li><strong>Unsolicited Messages</strong> — Master is instantly notified of changes.</li>
-                        <li><strong>Master Connection Tracking</strong> — DNP3 connection state is logged to the database for system alarms.</li>
                         <li><strong>TLS Encryption</strong> — Optional secure communication using X.509 certificates.</li>
                     </ul>
                 </div>
@@ -133,7 +132,7 @@
                 <h2>Accessing the Configuration Page</h2>
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
-                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong>.</li>
                     <li>Click <strong>DNP TCP</strong>.</li>
                 </ol>
             </div>
@@ -352,7 +351,6 @@
                 <ul>
                     <li><strong>Input Changes:</strong> The background thread polls the 4 inputs. If a state changes, a Binary Input event (Group 2) is generated and immediately sent to the master if unsolicited messages are enabled.</li>
                     <li><strong>Relay Changes:</strong> When a relay is toggled (by Master command, Schedule, or Logic Engine), a Binary Output Status event (Group 11) is generated.</li>
-                    <li><strong>Master Connection Tracking:</strong> The device tracks the TCP channel state (Open/Closed). If the connection state changes, it updates the <code>dnp</code> table in the database (<code>connection=1</code> or <code>0</code>), which can be used to trigger <strong>Connection Alarms</strong>.</li>
                 </ul>
 
                 <div class="warn-box">
@@ -465,11 +463,6 @@
                             <td>No events received</td>
                             <td>Unsolicited messages disabled</td>
                             <td>Enable Send Unsolicited Messages in configuration.</td>
-                        </tr>
-                        <tr>
-                            <td>Connection Alarm not triggering</td>
-                            <td>DNP tracking disabled or DB issue</td>
-                            <td>Verify the service can reach the database. Check that the Connection Alarm feature is enabled in the web interface.</td>
                         </tr>
                         <tr>
                             <td>TLS connection fails</td>

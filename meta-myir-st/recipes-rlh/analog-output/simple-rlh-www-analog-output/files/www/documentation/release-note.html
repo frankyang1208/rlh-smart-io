@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Release Notes — Smart Analog Output Series</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+============================================================ -->
+<div class="doc-content-wrapper">
+
+  <!-- ============================================================
+       RELEASE NOTES
+  ============================================================ -->
+  <section class="chapter" id="chapter-release-notes">
+
+    <div class="chapter-header">
+      <span class="chapter-number-badge">Resources</span>
+      <h2>Release Notes</h2>
+    </div>
+
+    <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+      This document outlines the features and capabilities of the
+      <strong>Smart Analog Output Series Web Interface</strong>. It covers the
+      web-based management platform for configuring, monitoring, and controlling four analog
+      output channels.
+    </p>
+
+    <!-- ============================================================
+         CORE FEATURES
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-check-circle" style="color: #5a6c7d;"></i>
+        Core Features
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Device Configuration</strong> —
+          Complete configuration management for all device settings
+        </li>
+        <li>
+          <strong>Analog Outputs 1–4</strong> —
+          Individual configuration and control for each analog output channel
+          (AO1, AO2, AO3, and AO4)
+        </li>
+        <li>
+          <strong>Analog Output Types</strong> —
+          Support for <strong>4–20 mA</strong> and <strong>0–10 V</strong> analog output ranges
+        </li>
+        <li>
+          <strong>Output Source Options</strong> —
+          Mapping to the Analog Input, Constant Output, and Others
+          (REST API, MQTT, Modbus TCP, Trap Receiver, DNP TCP, Calibration)
+        </li>
+        <li>
+          <strong>Protocol Support</strong> —
+          System Pairing, MQTT Subscriber, MQTT Broker, Modbus TCP, DNPv3 TCP,
+          SNMP, and REST API
+        </li>
+        <li>
+          <strong>Network Configuration</strong> —
+          Ethernet port settings for Fiber and Copper interfaces
+        </li>
+        <li>
+          <strong>Web Security</strong> —
+          HTTP/HTTPS, access control, and local user authentication
+        </li>
+        <li>
+          <strong>SNMP Management</strong> —
+          SNMP v1/v2c/v3 configuration, trap notifications, and trap receiver support
+        </li>
+        <li>
+          <strong>System Tools</strong> —
+          Backup &amp; Export, certificate management, and firmware upgrade
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         ANALOG OUTPUT FEATURES
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-sliders-h" style="color: #5a6c7d;"></i>
+        Analog Output Features
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Four Independent Outputs</strong> —
+          AO1, AO2, AO3, and AO4 can be configured and controlled independently
+        </li>
+        <li>
+          <strong>4–20 mA Output</strong> —
+          Supports industrial current-loop applications
+        </li>
+        <li>
+          <strong>0–10 V Output</strong> —
+          Supports voltage-based analog control applications
+        </li>
+        <li>
+          <strong>Output Value Configuration</strong> —
+          Configure and monitor the current analog output value for each channel
+        </li>
+        <li>
+          <strong>Output Naming</strong> —
+          Assign a custom name and description to each analog output
+        </li>
+        <li>
+          <strong>Adjustment Settings</strong> —
+          Offset and Gain adjustments to fine-tune the output value
+        </li>
+        <li>
+          <strong>Calibration</strong> —
+          Enable Calibration and Set Calibration workflows for accurate output
+        </li>
+        <li>
+          <strong>Retain Last Value</strong> —
+          Keep the last output value if the analog input is lost
+        </li>
+        <li>
+          <strong>Alert Configuration</strong> —
+          Email and SNMP trap alerts with Low/High thresholds and a configurable time frame
+        </li>
+        <li>
+          <strong>Real-Time Monitoring</strong> —
+          View the current output values and communication status through the web interface
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         LINUX CONSOLE
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-terminal" style="color: #5a6c7d;"></i>
+        Linux Console
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Web-based Terminal</strong> —
+          Execute Linux commands directly from your browser
+        </li>
+        <li>
+          <strong>Stop/Kill Functionality</strong> —
+          Interrupt running commands with Ctrl+C or the Stop button
+        </li>
+        <li>
+          <strong>Network Diagnostics</strong> —
+          ping, netstat, ss, nslookup, dig, host, traceroute
+        </li>
+        <li>
+          <strong>IP Configuration Viewer</strong> —
+          View network settings using ip addr, ip route, and ifconfig
+        </li>
+        <li>
+          <strong>Command Auto-completion</strong> —
+          Tab-based completion for commands and paths
+        </li>
+        <li>
+          <strong>Command History</strong> —
+          Last 10 commands with click-to-reuse
+        </li>
+        <li>
+          <strong>Security Controls</strong> —
+          Blocked access to /var/www and protected system directories
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         SECURITY FEATURES
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i>
+        Security Features
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Authentication</strong> —
+          Secure login with session management
+        </li>
+        <li>
+          <strong>Role-Based Access</strong> —
+          Admin and Guest user roles
+        </li>
+        <li>
+          <strong>Input Validation</strong> —
+          Strict validation of all user inputs
+        </li>
+        <li>
+          <strong>Command Whitelist</strong> —
+          Only approved commands can be executed
+        </li>
+        <li>
+          <strong>Path Restrictions</strong> —
+          Blocked access to sensitive directories
+        </li>
+        <li>
+          <strong>Service Whitelist</strong> —
+          Limited systemctl commands to approved services
+        </li>
+        <li>
+          <strong>TLS/SSL Encryption</strong> —
+          Certificate-based encryption for secure services
+        </li>
+        <li>
+          <strong>Audit Logging</strong> —
+          Complete event logging for configuration and control actions
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         DOCUMENTATION
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-book" style="color: #5a6c7d;"></i>
+        Documentation
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Complete User Manual</strong> —
+          Comprehensive guide covering all device features
+        </li>
+        <li>
+          <strong>Quick Reference</strong> —
+          Essential commands and configuration references
+        </li>
+        <li>
+          <strong>Troubleshooting Guide</strong> —
+          Common issues and recommended solutions
+        </li>
+        <li>
+          <strong>Service Status Guide</strong> —
+          Essential service monitoring commands
+        </li>
+        <li>
+          <strong>Network Configuration</strong> —
+          IP address and network setup instructions
+        </li>
+        <li>
+          <strong>Protocol Configuration</strong> —
+          System Pairing, MQTT, Modbus TCP, DNPv3 TCP, SNMP, and REST API
+        </li>
+        <li>
+          <strong>Security Guidelines</strong> —
+          Best practices for secure device operation
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         SUPPORTED FEATURES
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i>
+        Supported Features
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Device Management</strong> —
+          Overview dashboard with system status and analog output values
+        </li>
+        <li>
+          <strong>Analog Output Control</strong> —
+          Manual output control, mapping to the analog input, and protocol-based control
+        </li>
+        <li>
+          <strong>Output Configuration</strong> —
+          Individual configuration of AO1–AO4, including output type, name, description,
+          source, adjustments, calibration, retain, and alerts
+        </li>
+        <li>
+          <strong>Event Logging</strong> —
+          Complete audit trail of configuration and output control actions
+        </li>
+        <li>
+          <strong>Monitoring</strong> —
+          Connection Alarm and Protocol Status
+        </li>
+        <li>
+          <strong>Network Services</strong> —
+          Web server, SSH, and SNMP
+        </li>
+        <li>
+          <strong>Protocol Services</strong> —
+          System Pairing, MQTT Subscriber, MQTT Broker, Modbus TCP, DNPv3 TCP, SNMP, and REST API
+        </li>
+        <li>
+          <strong>System Maintenance</strong> —
+          Restart, firmware upgrade, and backup
+        </li>
+        <li>
+          <strong>User Management</strong> —
+          Local user accounts and RADIUS authentication
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         SYSTEM REQUIREMENTS
+    ============================================================ -->
+    <div style="background: white; border-radius: 12px; padding: 24px 28px;
+                border: 1px solid #e9ecef; margin-bottom: 24px;">
+
+      <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+        <i class="fas fa-info-circle" style="color: #5a6c7d;"></i>
+        System Requirements
+      </h4>
+
+      <ul class="step-list" style="margin-bottom: 0;">
+        <li>
+          <strong>Web Browser</strong> —
+          Chrome 80+, Firefox 75+, Edge 80+, Safari 13+
+        </li>
+        <li>
+          <strong>Screen Resolution</strong> —
+          1024×768 or higher recommended
+        </li>
+        <li>
+          <strong>Network</strong> —
+          Stable network connection to the device
+        </li>
+        <li>
+          <strong>JavaScript</strong> —
+          Enabled in browser
+        </li>
+        <li>
+          <strong>Cookies</strong> —
+          Enabled for session management
+        </li>
+      </ul>
+    </div>
+
+    <!-- ============================================================
+         RELATED TOPICS
+    ============================================================ -->
+    <div class="quick-nav-chapter">
+      <h4>Related Topics</h4>
+
+      <a href="manual.php?page=getting-started.html">Getting Started</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=overview.html">Overview</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=modbus.html">Modbus TCP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+
+      <a href="manual.php?page=rest-api.html">REST API</a>
+    </div>
+
+  </section>
+
+</div>
+
+<style>
+/* ============================================================
+   RELEASE NOTES STYLES
+   ============================================================ */
+
+.release-version {
+  background: #f0f7ff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #2c7da0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.release-version h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #1a1a2e;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.release-badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-success {
+  background: #28a745;
+  color: white;
+}
+
+.release-note-box {
+  background: #e8f4f8;
+  border-left: 4px solid #2c7da0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.release-note-box p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #1a2a3a;
+}
+
+.release-note-box i {
+  margin-right: 8px;
+}
+
+.quick-nav-chapter {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-top: 32px;
+  border: 1px solid #e9ecef;
+}
+
+.quick-nav-chapter h4 {
+  font-size: 1rem;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+}
+
+.quick-nav-chapter a {
+  color: #2c7da0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.quick-nav-chapter a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .release-version h4 {
+    font-size: 1rem;
+  }
+  .quick-nav-chapter a {
+    font-size: 0.85rem;
+  }
+}
+</style>
+
+</body>
+</html>
