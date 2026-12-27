@@ -1,9 +1,5 @@
 github Token
 
-
-TOKEN of remote:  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
-
-
 1. git remote add origin https://github.com/frankyang1208/myir-st-linux.git
 
 (origin is for local branch)
